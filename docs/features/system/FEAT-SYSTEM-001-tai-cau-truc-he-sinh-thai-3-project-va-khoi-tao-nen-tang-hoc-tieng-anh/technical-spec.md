@@ -1,135 +1,132 @@
-# Technical Specification: [FEAT-SYSTEM-001] - Tái Cấu Trúc Hệ Sinh Thái 3 Projects & Khởi Tạo Nền Tảng Học Tiếng Anh Duolingo-Style
+---
+id: features-system-feat-system-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh-technical-spec
+layer: 2-spoke
+keywords: ["FEAT-SYSTEM-001", "Workspace Root", "interactive_videos", "learning_paths", "path_stages", "questions", "subscription_orders", "system_configurations", "/api/v1/health", "sinh", "projects", "anh", "duolingo", "style"]
+related_code: ["memofit-api/prisma/schema.prisma", "memofit-api/src/middleware/role.middleware.js", "memofit-api/src/routes/index.js", "memofit-api/src/services/payos.service.js", "memofit-admin/src/app/app.routes.ts", "memofit-web/package.json", "memofit-web/src/App.tsx", "memofit-web/src/features/roadmap/"]
+ai_links: []
+---
+
+# Technical Specification: [FEAT-SYSTEM-001] - Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh
 
 - **Mã tính năng**: `FEAT-SYSTEM-001`
-- **Tài liệu kế hoạch**: [plan.md](file:///home/thnh/Documents/Projects/memofit/docs/features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/plan.md)
+- **Phân hệ**: `Workspace Root` | **Sprint**: `Sprint 0: Nền Tảng Kỹ Thuật & Design System`
+- **Đường găng**: 🔴 **[CRITICAL PATH]** | **Bán kính tác động**: **`HIGH`**
+- **Ngày tạo / Cập nhật**: 2026-11-10
+
+> **Cam kết chất lượng**: 100% Zero-Comment Policy, No-Mock, No-Hardcode, tuân thủ chặt chẽ Sơ Đồ Luồng Dữ Liệu Toàn Cục · Chuẩn Hóa API RESTful · Từ Điển Biến Môi Trường.
 
 ---
 
-## 1. Sơ Đồ Kiến Trúc Hệ Sinh Thái 3 Dự Án (Ecosystem Architecture)
+## 1. TỔNG QUAN KIẾN TRÚC & PATTERN ÁP DỤNG · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
-```mermaid
-graph TD
-    subgraph FrontendZone ["TẦNG FRONTEND"]
-        Web["🌐 memofit-web (React + Vite)<br/>Port: 5173<br/>• Gamified UI (Hearts, Streaks, Confetti)<br/>• 5 Ranks Duolingo-style Roadmap<br/>• Dictation / Shadowing Player<br/>• Writing & TOEIC Practice Engine"]
-        Admin["🛡️ memofit-admin (Angular 21)<br/>Port: 4200<br/>• User Management & Progression Audit<br/>• Content CMS (Roadmaps, Videos, Topics)<br/>• AI Questions Approval<br/>• Exams & PayOS Logs"]
-    end
+Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử lý dữ liệu và hợp đồng API chuẩn hóa cho tính năng `Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh` (`FEAT-SYSTEM-001`). Tài liệu đóng vai trò **Single Source of Truth** hướng dẫn trực tiếp quá trình viết mã sạch, loại bỏ hoàn toàn comment trong mã nguồn.
 
-    subgraph BackendZone ["TẦNG BACKEND & LOGIC TRUNG TÂM"]
-        API["🚀 memofit-api (Express 5)<br/>Port: 5000<br/>• Auth & JWT Token Manager<br/>• RBAC Middleware (Role: USER / ADMIN)<br/>• Client Routes (/api/v1/client/*)<br/>• Admin Routes (/api/v1/admin/*)"]
-        Worker["⚙️ Background Workers<br/>• 00:00 Daily Streak Evaluator<br/>• Expired OTP Cleanup<br/>• PayOS Webhook Handler"]
-    end
+- **Kiến trúc áp dụng**: Monorepo Architecture, Unified Package Management, Workspaces Orchestration.
+- **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
+- **Hợp đồng dữ liệu kế thừa**: `Monorepo Root Setup, Workspace Dependencies, Base Scripts`.
 
-    subgraph DataZone ["TẦNG DỮ LIỆU & DỊCH VỤ NGOÀI"]
-        PostgreSQL[("🐘 PostgreSQL (Prisma ORM)")]
-        GeminiAI["✨ Google Gemini GenAI"]
-        PayOS["💳 Cổng Thanh Toán PayOS (VietQR)"]
-    end
+---
 
-    Web -->|Bearer JWT: Role USER| API
-    Admin -->|Bearer JWT: Role ADMIN| API
-    API --> PostgreSQL
-    API --> Worker
-    Worker --> PostgreSQL
-    API --> GeminiAI
-    API --> PayOS
+## 2. HỢP ĐỒNG DỮ LIỆU & API SPECIFICATIONS (SWAGGER SPECS & RFC 7807) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
+
+### 2.1. Danh Sách Endpoint & Phương Thức HTTP · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
+
+| Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
+| :---: | :--- | :---: | :--- |
+| `POST` | `GET /api/v1/health` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-SYSTEM-001` |
+| `GET` | `GET /api/v1/health` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+
+### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
+
+```typescript
+export interface None {
+  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
+  None
+}
 ```
 
+### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
+
+```json
+{
+    "success": true,
+    "data": {
+      "status": "UP",
+      "database": "CONNECTED",
+      "redis": "CONNECTED",
+      "version": "1.0.0"
+    },
+    "timestamp": "2026-11-10T15:00:00.000Z"
+  }
+```
+
+### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
+
+Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `503` với định dạng chuẩn `application/problem+json`:
+
+```json
+{
+  "type": "https://api.memofit.vn/errors/system-maintenance",
+  "title": "Hệ thống đang bảo trì",
+  "status": 503,
+  "detail": "Hệ thống đang tiến hành nâng cấp định kỳ.",
+  "instance": "GET /api/v1/health",
+  "timestamp": "2026-11-10T15:00:00.000Z"
+}
+```
+
+> [!TIP]
+> Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
+
 ---
 
-## 2. Luồng Xử Lý Nghiệp Vụ Cốt Lõi (Core Sequence Flows)
-
-### 2.1. Luồng Học Viên Hoàn Thành Bài Học Vượt Ải (Lesson Completion & Gamification Flow)
+## 3. SƠ ĐỒ LUỒNG DỮ LIỆU CHI TIẾT (SYSTEM ARCHITECTURE & SEQUENCE FLOW) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Learner as Học Viên
-    participant Web as memofit-web (React)
-    participant API as memofit-api (Express)
-    participant DB as PostgreSQL (Prisma)
+    actor Actor as Kỹ Sư Hệ Thống / DevOps
+    participant UI as Presentation (Root Workspace Scripts)
+    participant Guard as Middleware & Security Guards
+    participant Service as SystemBootstrapService
+    participant DB as PostgreSQL (All 28 PostgreSQL Tables)
 
-    Learner->>Web: Hoàn thành bài học tại Node lộ trình (VD: Unit 1)
-    Web->>Web: Kích hoạt âm thanh thắng cuộc (victory.mp3) + Pháo hoa Canvas-Confetti
-    Web->>API: POST /api/v1/client/lessons/complete { stageId, correctCount, timeSpentMs }
-    API->>API: Tính toán điểm kinh nghiệm (EXP +20) & Cập nhật Streak
-    API->>DB: UPDATE user_path_progress & UPDATE users (exp, streak)
-    API-->>Web: Response 200 { newExp: 140, streak: 5, unlockedNextStageId: 102 }
-    Web->>Web: Mở khóa Node tiếp theo trên bản đồ với hiệu ứng sáng bóng (Glow animation)
-```
-
-### 2.2. Luồng Thanh Toán Mua Gói Học Qua VietQR PayOS (Payment Flow)
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Learner as Học Viên
-    participant Web as memofit-web (React)
-    participant API as memofit-api (Express)
-    participant PayOS as Cổng Thanh Toán PayOS
-    participant BankApp as App Ngân Hàng Học Viên
-
-    Learner->>Web: Chọn gói "Pro Member 1 Năm"
-    Web->>API: POST /api/v1/client/subscriptions/create-checkout { planId: 'PRO_YEAR' }
-    API->>PayOS: Gọi PayOS API tạo Payment Link kèm mã đơn hàng
-    PayOS-->>API: Trả về { checkoutUrl, qrCode, orderCode }
-    API-->>Web: Trả về mã QR thanh toán VietQR
-    Web->>Learner: Hiển thị Popup QR kèm đồng hồ đếm ngược 15 phút
-    Learner->>BankApp: Quét mã QR và chuyển khoản
-    BankApp->>PayOS: Giao dịch ngân hàng hoàn tất
-    PayOS->>API: Webhook POST /api/v1/payments/webhook { orderCode, status: 'PAID' }
-    API->>API: Xác thực chữ ký số Webhook PayOS
-    API->>API: Nâng cấp tài khoản user lên role 'PRO_USER'
-    API-->>Web: WebSocket / Polling báo thanh toán thành công
-    Web->>Learner: Hiển thị màn hình chúc mừng mở khóa tài khoản Pro!
+    Actor->>UI: Thao tác giao diện [Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh]
+    UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
+    Note over Guard: Xác thực JWT & Kiểm tra RBAC Matrix Guard
+    Guard->>Guard: Kiểm định schema DTO với Zod Validator
+    Guard->>Service: Chuyển tiếp DTO hợp lệ vào Service Layer
+    Service->>DB: Thực thi truy vấn dữ liệu ($transaction)
+    Note over DB: Ghi nhận bản ghi thực tế, kiểm tra tính toàn vẹn khóa ngoại
+    DB-->>Service: Trả về tập kết quả dữ liệu từ PostgreSQL
+    Service->>Service: Serialize dữ liệu theo DTO Envelope Chuẩn
+    Service-->>UI: Response JSON (HTTP 200/201)
+    UI-->>Actor: Cập nhật trạng thái giao diện & Thông báo thành công
 ```
 
 ---
 
-## 3. Đặc Tả Hợp Đồng API (API Contracts)
+## 4. TỪ ĐIỂN BIẾN MÔI TRƯỜNG & THAM SỐ CẤU HÌNH CỦA TASK · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
-### 3.1. Phân Nhánh API Học Viên (`/api/v1/client/*`)
+### 4.1. Biến Môi Trường (.env) Bắt Buộc & Tùy Chọn · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
-* `GET /api/v1/client/roadmap`: Trả về toàn bộ cây lộ trình 5 Ranks, danh sách Topics và trạng thái từng Node của học viên.
-* `GET /api/v1/client/lessons/:id`: Trả về dữ liệu bài học (danh sách từ vựng, câu hỏi trắc nghiệm, bài tập viết).
-* `POST /api/v1/client/lessons/:id/submit`: Nộp bài làm, tính điểm SM-2 và nhận thưởng EXP.
-* `GET /api/v1/client/videos`: Danh sách video tương tác phục vụ Dictation & Shadowing.
-* `GET /api/v1/client/videos/:id/subtitles`: Dữ liệu phụ đề theo mốc thời gian để làm bài chép chính tả.
-* `POST /api/v1/client/subscriptions/create-checkout`: Khởi tạo đơn hàng thanh toán VietQR PayOS.
+| Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| `NODE_ENV` | `All Repos` | `String` | Có | `development` | Môi trường runtime toàn hệ thống |
+| `PORT` | `memofit-api` | `Number` | Không | `3000` | Cổng kết nối máy chủ API |
 
-### 3.2. Phân Nhánh API Quản Trị (`/api/v1/admin/*`) — Yêu cầu Role `ADMIN`
+### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
-* `GET /api/v1/admin/users`: Danh sách học viên, phân trang, lọc theo trạng thái tài khoản.
-* `PUT /api/v1/admin/users/:id/status`: Khóa hoặc mở khóa tài khoản học viên.
-* `POST /api/v1/admin/roadmaps/topics`: Tạo Topic mới cho một Rank.
-* `POST /api/v1/admin/videos`: Tải lên video mới kèm file phụ đề VTT/SRT.
-* `GET /api/v1/admin/questions/pending`: Danh sách câu hỏi AI tạo đang chờ duyệt.
-* `PUT /api/v1/admin/questions/:id/approve`: Duyệt câu hỏi đưa vào kho đề chính thức.
-* `GET /api/v1/admin/transactions`: Lịch sử giao dịch thanh toán gói học qua PayOS.
+| Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
+| :--- | :---: | :---: | :--- |
+| `SYSTEM_MAINTENANCE_MODE` | `Boolean` | `false` | Cờ kích hoạt chế độ bảo trì toàn hệ thống |
 
 ---
 
-## 4. Đặc Tả Cơ Sở Dữ Liệu Bổ Sung (Prisma Schema Additions)
+## Smart Links · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
-```prisma
-enum user_role {
-  USER
-  PRO_USER
-  MODERATOR
-  ADMIN
-  SUPER_ADMIN
-}
-
-// Bảng đơn hàng thanh toán gói học
-model subscription_orders {
-  id              Int       @id @default(autoincrement())
-  user_id         Int
-  order_code      BigInt    @unique
-  plan_type       String    @db.VarChar(50) // 'MONTHLY', 'YEARLY', 'LIFETIME'
-  amount          Int
-  status          String    @default("PENDING") @db.VarChar(50) // 'PENDING', 'PAID', 'CANCELLED'
-  payos_payment_link_id String? @db.VarChar(255)
-  created_at      DateTime  @default(now()) @db.Timestamp(6)
-  paid_at         DateTime? @db.Timestamp(6)
-  users           users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-}
-```
+- Kiểm thử FEAT-SYSTEM-001: 10 test case `TC-FEAT-SYSTEM-001-01`…`TC-FEAT-SYSTEM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/test-spec|FEAT-SYSTEM-001 · test-spec]]).
+- Lịch sử FEAT-SYSTEM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-02 ([AUTO-SKIP] [[features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/changelog|FEAT-SYSTEM-001 · changelog]]).
+- Bảng dữ liệu FEAT-SYSTEM-001: `interactive_videos`, `learning_paths`, `path_stages`, `questions`, `subscription_orders`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

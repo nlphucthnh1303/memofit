@@ -1,0 +1,136 @@
+---
+id: features-payment-feat-payment-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02-technical-spec
+layer: 2-spoke
+keywords: ["FEAT-PAYMENT-003", "TASK-P5-06", "memofit-web", "system_configurations", "users", "/api/v1/payment/payos/create", "giao", "dien", "dang", "goi", "pro", "quet", "vietqr", "lich", "don", "hang", "web", "pay"]
+related_code: ["memofit-web/src/features/payment/PricingTable.tsx", "memofit-web/src/features/payment/VietQRModal.tsx", "memofit-web/src/features/payment/OrderHistory.tsx"]
+ai_links: []
+---
+
+# Technical Specification: [FEAT-PAYMENT-003] - Giao dien Dang ky Goi PRO Quet ma VietQR va Lich su Don hang WEB-PAY-01 WEB-PAY-02
+
+- **Mã tính năng**: `FEAT-PAYMENT-003`
+- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 8: Thương Mại Hóa VietQR PayOS & Thuê Bao`
+- **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`LOW`**
+- **Ngày tạo / Cập nhật**: 2026-11-10
+
+> **Cam kết chất lượng**: 100% Zero-Comment Policy, No-Mock, No-Hardcode, tuân thủ chặt chẽ Sơ Đồ Luồng Dữ Liệu Toàn Cục · Chuẩn Hóa API RESTful · Từ Điển Biến Môi Trường.
+
+---
+
+## 1. TỔNG QUAN KIẾN TRÚC & PATTERN ÁP DỤNG · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử lý dữ liệu và hợp đồng API chuẩn hóa cho tính năng `Giao dien Dang ky Goi PRO Quet ma VietQR va Lich su Don hang WEB-PAY-01 WEB-PAY-02` (`FEAT-PAYMENT-003`). Tài liệu đóng vai trò **Single Source of Truth** hướng dẫn trực tiếp quá trình viết mã sạch, loại bỏ hoàn toàn comment trong mã nguồn.
+
+- **Kiến trúc áp dụng**: PayOS VietQR Payment Gateway, HMAC SHA256 Signature Verification, Webhook Idempotency Guard.
+- **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
+- **Hợp đồng dữ liệu kế thừa**: `VietQR Checkout Spec`.
+
+---
+
+## 2. HỢP ĐỒNG DỮ LIỆU & API SPECIFICATIONS (SWAGGER SPECS & RFC 7807) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+### 2.1. Danh Sách Endpoint & Phương Thức HTTP · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+| Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
+| :---: | :--- | :---: | :--- |
+| `POST` | `POST /api/v1/payment/payos/create` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-PAYMENT-003` |
+| `GET` | `POST /api/v1/payment/payos/create` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+
+### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+```typescript
+export interface CreatePayOSOrderRequestDTO {
+  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
+  planId: string ('PRO_YEARLY' | 'PRO_LIFETIME', required);\n  returnUrl: string (URL, optional)
+}
+```
+
+### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+```json
+{
+    "success": true,
+    "data": {
+      "orderCode": 892019,
+      "amount": 599000,
+      "checkoutUrl": "https://pay.payos.vn/web/892019",
+      "qrCode": "00020101021238580010A000000727012800069704540114...",
+      "status": "PENDING",
+      "expiresAt": "2026-11-10T15:15:00.000Z"
+    },
+    "timestamp": "2026-11-10T15:00:00.000Z"
+  }
+```
+
+### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `401` với định dạng chuẩn `application/problem+json`:
+
+```json
+{
+  "type": "https://api.memofit.vn/errors/invalid-hmac-signature",
+  "title": "Chữ ký số Webhook PayOS không hợp lệ",
+  "status": 401,
+  "detail": "Chữ ký HMAC SHA256 từ webhook không khớp với PAYOS_CHECKSUM_KEY. Yêu cầu bị từ chối.",
+  "instance": "POST /api/v1/payment/payos/create",
+  "timestamp": "2026-11-10T15:00:00.000Z"
+}
+```
+
+> [!TIP]
+> Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
+
+---
+
+## 3. SƠ ĐỒ LUỒNG DỮ LIỆU CHI TIẾT (SYSTEM ARCHITECTURE & SEQUENCE FLOW) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Actor as Học Viên / PayOS Webhook
+    participant UI as Presentation (VietQR Checkout Modal (memofit-web))
+    participant Guard as Middleware & Security Guards
+    participant Service as PayOSPaymentService
+    participant DB as PostgreSQL (orders, subscriptions, users)
+
+    Actor->>UI: Thao tác giao diện [Giao dien Dang ky Goi PRO Quet ma VietQR va Lich su Don hang WEB-PAY-01 WEB-PAY-02]
+    UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
+    Note over Guard: Xác thực JWT & Kiểm tra RBAC Matrix Guard
+    Guard->>Guard: Kiểm định schema DTO với Zod Validator
+    Guard->>Service: Chuyển tiếp DTO hợp lệ vào Service Layer
+    Service->>DB: Thực thi truy vấn dữ liệu ($transaction)
+    Note over DB: Ghi nhận bản ghi thực tế, kiểm tra tính toàn vẹn khóa ngoại
+    DB-->>Service: Trả về tập kết quả dữ liệu từ PostgreSQL
+    Service->>Service: Serialize dữ liệu theo DTO Envelope Chuẩn
+    Service-->>UI: Response JSON (HTTP 200/201)
+    UI-->>Actor: Cập nhật trạng thái giao diện & Thông báo thành công
+```
+
+---
+
+## 4. TỪ ĐIỂN BIẾN MÔI TRƯỜNG & THAM SỐ CẤU HÌNH CỦA TASK · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+### 4.1. Biến Môi Trường (.env) Bắt Buộc & Tùy Chọn · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+| Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| `PAYOS_CLIENT_ID` | `memofit-api` | `String` | Có (Secret) | `c94e82aa-XXXX-XXXX-XXXX-XXXXXXXXXXXX` | Mã định danh ứng dụng PayOS |
+| `PAYOS_API_KEY` | `memofit-api` | `String` | Có (Secret) | `b214a123-XXXX-XXXX-XXXX-XXXXXXXXXXXX` | Khóa API tích hợp VietQR PayOS |
+| `PAYOS_CHECKSUM_KEY` | `memofit-api` | `String` | Có (Secret) | `e439bb613511...` | Khóa bí mật đối soát chữ ký số HMAC-SHA256 |
+| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Lưu đơn hàng và cập nhật quyền lợi thuê bao PRO trong $transaction |
+
+### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+| Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
+| :--- | :---: | :---: | :--- |
+| `PRO_SUBSCRIPTION_DAYS` | `Integer` | `365` | Số ngày hiệu lực của gói PRO sau khi thanh toán thành công |
+
+---
+
+## Smart Links · FEAT-PAYMENT-003 Giao dien Dang ky Goi PRO Quet ma
+
+- Kiểm thử FEAT-PAYMENT-003: 10 test case `TC-FEAT-PAYMENT-003-01`…`TC-FEAT-PAYMENT-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/test-spec|FEAT-PAYMENT-003 · test-spec]]).
+- Lịch sử FEAT-PAYMENT-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/changelog|FEAT-PAYMENT-003 · changelog]]).
+- Bảng dữ liệu FEAT-PAYMENT-003: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

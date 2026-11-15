@@ -1,3 +1,11 @@
+---
+id: ai-framework-migration-multi-repo-setup-report
+layer: 3-leaf
+keywords: ["multi-repo", "setup", "report", "MULTI-REPO-SETUP-REPORT"]
+related_code: []
+ai_links: []
+---
+
 # Multi-Repository AI Framework Setup & Migration Report
 
 **Workspace**: Memofit Multi-Repository Workspace  
@@ -9,7 +17,7 @@
 
 ---
 
-## 1. EXECUTIVE SUMMARY
+## 1. EXECUTIVE SUMMARY · Multi-Repo Setup Report
 
 The centralized AI Development Framework has been successfully configured and validated for the **Memofit** workspace containing multiple independent repositories (`back-end` and `front-end`). The shared framework is referenced via a single symbolic entry `AI-FRAMEWORK/` without duplicating `.ai/` into any application repository.
 
@@ -17,7 +25,7 @@ Lightweight adapters and slash command wrappers have been established across all
 
 ---
 
-## 2. WORKSPACE TOPOLOGY & SCOPE
+## 2. WORKSPACE TOPOLOGY & SCOPE · Multi-Repo Setup Report
 
 ```
 WORKSPACE ROOT (./)
@@ -66,11 +74,11 @@ WORKSPACE ROOT (./)
 
 ---
 
-## 3. ACTIVE REPOSITORIES & TECHNOLOGY PROFILE
+## 3. ACTIVE REPOSITORIES & TECHNOLOGY PROFILE · Multi-Repo Setup Report
 
 | Attribute | `back-end` | `front-end` |
 |---|---|---|
-| **Path** | [back-end/](../../../back-end/) | [front-end/](../../../front-end/) |
+| **Path** | back-end/ | front-end/ |
 | **Role** | Central REST API, SM-2 Engine, AI Question Generation | Responsive Web App & SSR Client, Flashcard UI, Audio TTS |
 | **Core Framework** | Express `^5.2.1` | Angular `^21.2.17` (@angular/core, @angular/ssr) |
 | **Language / Runtime** | Node.js `v24.18.0`, JavaScript | TypeScript `~5.9.2`, Node.js `v24.18.0` |
@@ -82,14 +90,14 @@ WORKSPACE ROOT (./)
 
 ---
 
-## 4. CLAUDE CODE SLASH COMMAND WRAPPERS
+## 4. CLAUDE CODE SLASH COMMAND WRAPPERS · Multi-Repo Setup Report
 
 The workflows in `AI-FRAMEWORK/.ai/workflows/` were enumerated and mapped to thin wrappers. Wrappers were created at:
 1. Workspace root: `.claude/commands/`
 2. Sub-repository `back-end`: `back-end/.claude/commands/`
 3. Sub-repository `front-end`: `front-end/.claude/commands/`
 
-### Wrapper Inventory & Mapping Matrix
+### Wrapper Inventory & Mapping Matrix · Multi-Repo Setup Report
 
 | Slash Command | File Name | Target Workflow in Shared Framework | Frontmatter Description | Argument Hint | Built-in Collision Handling |
 |---|---|---|---|---|---|
@@ -107,21 +115,21 @@ The workflows in `AI-FRAMEWORK/.ai/workflows/` were enumerated and mapped to thi
 
 ---
 
-## 5. VALIDATION & VERIFICATION CHECKLIST
+## 5. VALIDATION & VERIFICATION CHECKLIST · Multi-Repo Setup Report
 
 Each of the 14 mandatory validation criteria has been verified:
 
 | # | Validation Item | Verification Result | Details |
 |---|---|---|---|
 | **1** | `.ai/` exists only in the shared framework | **PASS** | Verified via `find . -name ".ai" -type d`. The only `.ai/` directory resides in `AI-FRAMEWORK/.ai/`. No duplicates exist inside repositories. |
-| **2** | Each active repository outside `AI-FRAMEWORK/` has `PROJECT.md` | **PASS** | Created [back-end/PROJECT.md](../../../back-end/PROJECT.md) and [front-end/PROJECT.md](../../../front-end/PROJECT.md) with complete, verified technical stacks. |
+| **2** | Each active repository outside `AI-FRAMEWORK/` has `PROJECT.md` | **PASS** | Created back-end/PROJECT.md and front-end/PROJECT.md with complete, verified technical stacks. |
 | **3** | Each active repository has a lightweight adapter only when required | **PASS** | Each repository contains thin adapters (`CLAUDE.md`, `AGENTS.md`, `.agents/rules/00-framework.md`) referencing the shared framework. |
 | **4** | No duplicated framework exists | **PASS** | Zero framework documentation, core protocols, or workflow logic files were duplicated into the repositories. |
-| **5** | Repository isolation is enforced | **PASS** | Stated in [WORKSPACE.md](../../../WORKSPACE.md), repository `PROJECT.md`, and adapters. Agents must identify the active repository and never touch adjacent repos. |
+| **5** | Repository isolation is enforced | **PASS** | Stated in WORKSPACE.md, repository `PROJECT.md`, and adapters. Agents must identify the active repository and never touch adjacent repos. |
 | **6** | Framework discovery works using relative paths | **PASS** | Discovery order: (1) Current repository, (2) `../AI-FRAMEWORK/.ai/`, (3) `AI-FRAMEWORK/.ai/`. Verified that all relative paths resolve cleanly. |
 | **7** | Technology-specific standards can be selected | **PASS** | `back-end` maps to Node/Express/Prisma/PostgreSQL standards (`api.md`, `database.md`); `front-end` maps to Angular/TypeScript/Tailwind standards (`performance.md`, `coding.md`). |
-| **8** | Claude can locate the shared framework | **PASS** | [CLAUDE.md](../../../CLAUDE.md) at root and [back-end/CLAUDE.md](../../../back-end/CLAUDE.md), [front-end/CLAUDE.md](../../../front-end/CLAUDE.md) guide Claude Code via relative paths. |
-| **9** | Antigravity can locate the shared framework | **PASS** | Root [AGENTS.md](../../../AGENTS.md) and sub-repo `AGENTS.md` + `.agents/rules/00-framework.md` declare SSOT path. |
+| **8** | Claude can locate the shared framework | **PASS** | CLAUDE.md at root and back-end/CLAUDE.md, front-end/CLAUDE.md guide Claude Code via relative paths. |
+| **9** | Antigravity can locate the shared framework | **PASS** | Root AGENTS.md and sub-repo `AGENTS.md` + `.agents/rules/00-framework.md` declare SSOT path. |
 | **10** | Gemini can operate through Antigravity using the shared framework | **PASS** | Antigravity adapter rules and skills load `AGENT_PROTOCOL.md` and `MODES.md` directly. |
 | **11** | `.claude/commands/` exists at workspace root and covers all workflows | **PASS** | All 8 workflows from `AI-FRAMEWORK/.ai/workflows/` are wrapped at root `.claude/commands/`. |
 | **12** | Every wrapper's relative link resolves from wrapper's location | **PASS** | Automated python test checked all 31 wrappers across 3 locations; 100% of relative links resolved successfully. |
@@ -130,9 +138,9 @@ Each of the 14 mandatory validation criteria has been verified:
 
 ---
 
-## 6. KICKSTART & GREETING SPECIFICATION VERIFICATION
+## 6. KICKSTART & GREETING SPECIFICATION VERIFICATION · Multi-Repo Setup Report
 
-The kickstart skill [.agents/skills/start/SKILL.md](../../../.agents/skills/start/SKILL.md) and command wrapper [.claude/commands/start.md](../../../.claude/commands/start.md) are configured with the required behavior:
+The kickstart skill .agents/skills/start/SKILL.md and command wrapper .claude/commands/start.md are configured with the required behavior:
 
 1. **Workspace Topology Reading**: Reads `WORKSPACE.md`.
 2. **Framework SSOT Loading**: Reads `AI-FRAMEWORK/.ai/core/AGENT_PROTOCOL.md` and `AI-FRAMEWORK/CHANGELOG.md`.
@@ -148,7 +156,7 @@ The kickstart skill [.agents/skills/start/SKILL.md](../../../.agents/skills/star
 
 ---
 
-## 7. RELATIVE PATH & ZERO DESTRUCTIVE ACTION GUARANTEE
+## 7. RELATIVE PATH & ZERO DESTRUCTIVE ACTION GUARANTEE · Multi-Repo Setup Report
 
 - **Strict Relative Path Compliance**: All generated markdown files use relative path syntax (`./`, `../`, `../../`, `../../../`). Zero absolute paths, drive letters, or `./` URLs exist in generated configuration.
 - **Zero Source Code Modification**: No application code in `back-end/src` or `front-end/src` was modified.

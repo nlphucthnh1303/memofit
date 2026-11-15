@@ -1,14 +1,24 @@
+---
+id: architecture-multi-project-ecosystem-specification
+layer: 2-spoke
+keywords: ["ecosystem", "spec", "multi-project-ecosystem-specification", "collections", "exams", "interactive_videos", "learning_paths", "password_resets", "path_stages", "users", "video_subtitles", "vocabularies"]
+related_code: ["memofit-api", "memofit-web", "memofit-admin"]
+ai_links:
+  - target: "[[architecture/enterprise-crm-billing-database-spec]]"
+    when: "thay đổi cột, quan hệ hoặc migration Prisma"
+---
+
 # Multi-Project Ecosystem Specification & Architecture Blueprint
 # Hệ Sinh Thái Nền Tảng Học Ngôn Ngữ Memofit (3 Sub-Projects)
 
 > **Trạng thái**: Draft / Architecture Specification  
 > **Ngôn ngữ hỗ trợ (Giai đoạn 1)**: Tiếng Anh - Tiếng Việt (English - Vietnamese)  
 > **Mô hình kiến trúc**: Multi-Project Monorepo (Shared Workspace Root)  
-> **Tài liệu tham chiếu**: [WORKSPACE.md](file:///home/thnh/Documents/Projects/memofit/WORKSPACE.md), [system-flow-overview.md](file:///home/thnh/Documents/Projects/memofit/docs/01-architecture/system-flow-overview.md)
+> **Tài liệu tham chiếu**: WORKSPACE.md, system-flow-overview.md
 
 ---
 
-## 1. TỔNG QUAN TẦM NHÌN NỀN TẢNG (PLATFORM VISION)
+## 1. TỔNG QUAN TẦM NHÌN NỀN TẢNG (PLATFORM VISION) · Ecosystem Spec
 
 Memofit là nền tảng học ngôn ngữ thông minh, lấy phương pháp Lặp lại ngắt quãng (Spaced Repetition - SM-2), công nghệ tạo câu hỏi tự động qua Trí tuệ nhân tạo (Google Gemini AI) và tổng hợp âm thanh giọng đọc chuẩn bản ngữ ngoại tuyến (Piper TTS via ONNX Runtime Web) làm hạt nhân.
 
@@ -43,7 +53,7 @@ graph TD
 
 ---
 
-## 2. QUY HOẠCH CẤU TRÚC THƯ MỤC 3 PROJECTS (PROJECT DIRECTORY BLUEPRINT)
+## 2. QUY HOẠCH CẤU TRÚC THƯ MỤC 3 PROJECTS (PROJECT DIRECTORY BLUEPRINT) · Ecosystem Spec
 
 Cấu trúc thư mục tại Workspace Root `./` được tổ chức như sau:
 
@@ -63,7 +73,7 @@ memofit/
 
 ---
 
-### 2.1. Cấu Trúc Thư Mục `memofit-web` (Client Web Học Viên - React + Vite)
+### 2.1. Cấu Trúc Thư Mục `memofit-web` (Client Web Học Viên - React + Vite) · Ecosystem Spec
 
 Dự án mới xây dựng chuyên sâu về **Hoạt họa (Animations), Gamification và Học tương tác phong cách Duolingo**:
 
@@ -100,7 +110,7 @@ memofit-web/
 
 ---
 
-### 2.2. Cấu Trúc Thư Mục `memofit-admin` (Admin Portal - Angular 21)
+### 2.2. Cấu Trúc Thư Mục `memofit-admin` (Admin Portal - Angular 21) · Ecosystem Spec
 
 Tái sử dụng và chuyển đổi mục đích từ thư mục `front-end/` hiện tại, tận dụng Angular Material và cấu trúc SSR/SPA có sẵn để phục vụ quản trị:
 
@@ -134,7 +144,7 @@ memofit-admin/
 
 ---
 
-### 2.3. Cấu Trúc Thư Mục `memofit-api` (Backend API & Worker - Express 5)
+### 2.3. Cấu Trúc Thư Mục `memofit-api` (Backend API & Worker - Express 5) · Ecosystem Spec
 
 Kế thừa và chuẩn hóa từ `back-end/` hiện tại, bổ sung module Admin và Worker:
 
@@ -184,9 +194,9 @@ memofit-api/
 
 ---
 
-## 3. MA TRẬN CHỨC NĂNG CHI TIẾT (PROJECT FEATURE MATRIX)
+## 3. MA TRẬN CHỨC NĂNG CHI TIẾT (PROJECT FEATURE MATRIX) · Ecosystem Spec
 
-### 3.1. Dự Án `memofit-web` — Hệ Sinh Thái Học Tập Gamification Phong Cách Duolingo
+### 3.1. Dự Án `memofit-web` — Hệ Sinh Thái Học Tập Gamification Phong Cách Duolingo · Ecosystem Spec
 
 Mục tiêu trọng tâm của `memofit-web` là nền tảng học tiếng Anh & luyện thi TOEIC kết hợp **Gamification (Game hóa học tập)** tương tự Duolingo với hiệu ứng âm thanh, chuyển động sinh động (Animations) và cây tiến độ từng bước.
 
@@ -239,7 +249,7 @@ Không chỉ học từ vựng rời rạc, nền tảng cung cấp phòng luy�
 
 ---
 
-### 3.2. Dự Án `memofit-admin` (Dành cho Quản Trị Viên)
+### 3.2. Dự Án `memofit-admin` (Dành cho Quản Trị Viên) · Ecosystem Spec
 
 | Nhóm Nghiệp Vụ | Tên Chức Năng | Mô Tả Chi Tiết |
 |---|---|---|
@@ -257,7 +267,7 @@ Không chỉ học từ vựng rời rạc, nền tảng cung cấp phòng luy�
 
 ---
 
-### 3.3. Dự Án `memofit-api` (Xử Lý Trung Tâm & Background Tasks)
+### 3.3. Dự Án `memofit-api` (Xử Lý Trung Tâm & Background Tasks) · Ecosystem Spec
 
 | Nhóm Nhiệm Vụ | Trách Nhiệm Kỹ Thuật | Chi Tiết Thực Thi |
 |---|---|---|
@@ -270,9 +280,9 @@ Không chỉ học từ vựng rời rạc, nền tảng cung cấp phòng luy�
 
 ---
 
-## 4. QUY ƯỚC BẢO MẬT & MỞ RỘNG CƠ SỞ DỮ LIỆU (DATABASE & RBAC DESIGN)
+## 4. QUY ƯỚC BẢO MẬT & MỞ RỘNG CƠ SỞ DỮ LIỆU (DATABASE & RBAC DESIGN) · Ecosystem Spec
 
-### 4.1. Phân Quyền RBAC (Role-Based Access Control)
+### 4.1. Phân Quyền RBAC (Role-Based Access Control) · Ecosystem Spec
 Cập nhật bảng `users` trong PostgreSQL:
 
 ```prisma
@@ -289,7 +299,7 @@ enum user_role {
 
 ---
 
-### 4.2. Mở Rộng Schema Cho Lộ Trình & Video Học Tập (Schema Expansion)
+### 4.2. Mở Rộng Schema Cho Lộ Trình & Video Học Tập (Schema Expansion) · Ecosystem Spec
 
 Để hỗ trợ học theo lộ trình và học qua video tương tác (Dictation & Shadowing), cơ sở dữ liệu bổ sung các thực thể sau:
 
@@ -341,7 +351,7 @@ model video_subtitles {
 
 ---
 
-## 5. KẾ HOẠCH TRIỂN KHAI THEO GIAI ĐOẠN (IMPLEMENTATION ROADMAP)
+## 5. KẾ HOẠCH TRIỂN KHAI THEO GIAI ĐOẠN (IMPLEMENTATION ROADMAP) · Ecosystem Spec
 
 ```mermaid
 gantt
@@ -362,6 +372,13 @@ gantt
 ```
 
 1. **Bước 1**: Rà soát và cập nhật Schema cơ sở dữ liệu (`prisma/schema.prisma`), bổ sung Enum `user_role` và phân tách rõ ràng các Controller cho Client và Admin.
-2. **Bước 2**: Thực hiện đổi tên và cập nhật cấu hình điều hướng Workspace [WORKSPACE.md](file:///home/thnh/Documents/Projects/memofit/WORKSPACE.md).
+2. **Bước 2**: Thực hiện đổi tên và cập nhật cấu hình điều hướng Workspace WORKSPACE.md.
 3. **Bước 3**: Khởi tạo project `memofit-admin` bằng React + Vite, thiết lập UI Component System cho Admin.
 4. **Bước 4**: Triển khai từng phân hệ quản trị trên Admin và đồng bộ hoàn thiện với `memofit-web`.
+
+---
+
+## Smart Links · Ecosystem Spec
+
+- Schema chuẩn: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([READ-IF: thay đổi cột, quan hệ hoặc migration Prisma] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

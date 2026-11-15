@@ -1,0 +1,9 @@
+docs/features/features-db.json
+features-db.json
+AI_FRAMEWORK_AND_SKILLS_EXPORT.md
+playwright-report*/
+test-results/
+*.jsonl
+.agents/docs_fts.db
+.agents/scripts/__pycache__/
+node_modules/

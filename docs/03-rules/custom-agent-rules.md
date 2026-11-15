@@ -1,3 +1,11 @@
+---
+id: 03-rules-custom-agent-rules
+layer: 3-leaf
+keywords: ["custom", "agent", "rules", "custom-agent-rules"]
+related_code: []
+ai_links: []
+---
+
 # Custom Agent Rules (Quy Tắc Tùy Chỉnh Bổ Sung)
 
 > **Mô tả:** Tài liệu này ghi nhận và lưu trữ các quy tắc bổ sung được thêm mới hoặc cập nhật thông qua lệnh `/rule`.  
@@ -5,7 +13,7 @@
 
 ---
 
-## 1. DANH SÁCH QUY TẮC BỔ SUNG
+## 1. DANH SÁCH QUY TẮC BỔ SUNG · Custom Agent Rules
 
 | ID | Ngày Bổ Sung | Tiêu Đề Quy Tắc | Nội Dung & Phạm Vi Áp Dụng | Trạng Thái |
 |---|---|---|---|---|
@@ -13,5 +21,5 @@
 
 ---
 
-## 2. NHẬT KÝ THAY ĐỔI QUY TẮC
+## 2. NHẬT KÝ THAY ĐỔI QUY TẮC · Custom Agent Rules
 - **2026-10-25**: Khởi tạo tài liệu quy tắc tùy chỉnh theo đặc tả kỹ thuật hệ sinh thái AI Agent.

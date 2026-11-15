@@ -1,0 +1,136 @@
+---
+id: features-crm-feat-crm-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02-technical-spec
+layer: 2-spoke
+keywords: ["FEAT-CRM-001", "TASK-P5-07", "memofit-admin", "system_configurations", "users", "/api/v1/admin/users", "/api/v1/admin/users/:id/360.", "/api/v1/crm/learners", "/api/v1/crm/learners/:id/360", "crm", "quan", "tri", "hoc", "vien", "360", "adm", "user"]
+related_code: ["memofit-admin/src/app/components/crm/user-list.component.ts", "memofit-admin/src/app/components/crm/user-detail.component.ts", "memofit-admin/src/app/services/crm.service.ts"]
+ai_links: []
+---
+
+# Technical Specification: [FEAT-CRM-001] - CRM Quan tri Hoc vien va Ho so 360 Do ADM-USER-01 ADM-USER-02
+
+- **Mã tính năng**: `FEAT-CRM-001`
+- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 9: CRM Vận Hành & Executive Dashboard`
+- **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`HIGH`**
+- **Ngày tạo / Cập nhật**: 2026-11-10
+
+> **Cam kết chất lượng**: 100% Zero-Comment Policy, No-Mock, No-Hardcode, tuân thủ chặt chẽ Sơ Đồ Luồng Dữ Liệu Toàn Cục · Chuẩn Hóa API RESTful · Từ Điển Biến Môi Trường.
+
+---
+
+## 1. TỔNG QUAN KIẾN TRÚC & PATTERN ÁP DỤNG · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử lý dữ liệu và hợp đồng API chuẩn hóa cho tính năng `CRM Quan tri Hoc vien va Ho so 360 Do ADM-USER-01 ADM-USER-02` (`FEAT-CRM-001`). Tài liệu đóng vai trò **Single Source of Truth** hướng dẫn trực tiếp quá trình viết mã sạch, loại bỏ hoàn toàn comment trong mã nguồn.
+
+- **Kiến trúc áp dụng**: Customer Support Ledger, Audit Logging Interceptor.
+- **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/crm/learners, GET /api/v1/crm/learners/:id/360, users, user_progress, subscriptions tables`.
+
+---
+
+## 2. HỢP ĐỒNG DỮ LIỆU & API SPECIFICATIONS (SWAGGER SPECS & RFC 7807) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+### 2.1. Danh Sách Endpoint & Phương Thức HTTP · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+| Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
+| :---: | :--- | :---: | :--- |
+| `POST` | `GET /api/v1/crm/learners` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-CRM-001` |
+| `GET` | `GET /api/v1/crm/learners` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+
+### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+```typescript
+export interface GetLearnersFilterDTO {
+  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
+  page: number;\n  limit: number;\n  search: string (email/name);\n  role: 'LEARNER' | 'PRO_LEARNER'
+}
+```
+
+### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+```json
+{
+    "success": true,
+    "data": [
+      {
+        "id": "usr_991823",
+        "name": "Nguyen Van A",
+        "email": "learner@memofit.vn",
+        "tier": "PRO",
+        "totalVocabMastered": 142,
+        "streakDays": 15
+      }
+    ],
+    "pagination": { "page": 1, "limit": 20, "totalItems": 120 },
+    "timestamp": "2026-11-10T15:00:00.000Z"
+  }
+```
+
+### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `404` với định dạng chuẩn `application/problem+json`:
+
+```json
+{
+  "type": "https://api.memofit.vn/errors/learner-not-found",
+  "title": "Không tìm thấy hồ sơ học viên",
+  "status": 404,
+  "detail": "Học viên với mã định danh cung cấp không tồn tại trong CSDL.",
+  "instance": "GET /api/v1/crm/learners",
+  "timestamp": "2026-11-10T15:00:00.000Z"
+}
+```
+
+> [!TIP]
+> Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
+
+---
+
+## 3. SƠ ĐỒ LUỒNG DỮ LIỆU CHI TIẾT (SYSTEM ARCHITECTURE & SEQUENCE FLOW) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Actor as Staff / Super Admin
+    participant UI as Presentation (Learner CRM Support View (memofit-admin))
+    participant Guard as Middleware & Security Guards
+    participant Service as CRMService
+    participant DB as PostgreSQL (users, crm_support_tickets, audit_logs)
+
+    Actor->>UI: Thao tác giao diện [CRM Quan tri Hoc vien va Ho so 360 Do ADM-USER-01 ADM-USER-02]
+    UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
+    Note over Guard: Xác thực JWT & Kiểm tra RBAC Matrix Guard
+    Guard->>Guard: Kiểm định schema DTO với Zod Validator
+    Guard->>Service: Chuyển tiếp DTO hợp lệ vào Service Layer
+    Service->>DB: Thực thi truy vấn dữ liệu ($transaction)
+    Note over DB: Ghi nhận bản ghi thực tế, kiểm tra tính toàn vẹn khóa ngoại
+    DB-->>Service: Trả về tập kết quả dữ liệu từ PostgreSQL
+    Service->>Service: Serialize dữ liệu theo DTO Envelope Chuẩn
+    Service-->>UI: Response JSON (HTTP 200/201)
+    UI-->>Actor: Cập nhật trạng thái giao diện & Thông báo thành công
+```
+
+---
+
+## 4. TỪ ĐIỂN BIẾN MÔI TRƯỜNG & THAM SỐ CẤU HÌNH CỦA TASK · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+### 4.1. Biến Môi Trường (.env) Bắt Buộc & Tùy Chọn · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+| Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Truy vấn danh sách học viên và nhật ký hỗ trợ kỹ thuật |
+
+### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+| Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
+| :--- | :---: | :---: | :--- |
+| `CRM_EXPORT_MAX_ROWS` | `Integer` | `5000` | Giới hạn số dòng xuất báo cáo CRM tối đa |
+
+---
+
+## Smart Links · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
+
+- Kiểm thử FEAT-CRM-001: 10 test case `TC-FEAT-CRM-001-01`…`TC-FEAT-CRM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/test-spec|FEAT-CRM-001 · test-spec]]).
+- Lịch sử FEAT-CRM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/changelog|FEAT-CRM-001 · changelog]]).
+- Bảng dữ liệu FEAT-CRM-001: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

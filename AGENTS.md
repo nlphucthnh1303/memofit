@@ -29,7 +29,7 @@
 - Định dạng Feature Code: `FEAT-[MODULE]-[NUMBER]` (Ví dụ: `FEAT-AUTH-001`).
 - Quản lý qua Local DB: [`docs/features/features-db.json`](./docs/features/features-db.json) và script CLI [`.agents/scripts/feature_db.py`](./.agents/scripts/feature_db.py).
 - Cây tài liệu chuẩn:
-  `docs/features/[module]/[feature-code]-[slug]/` (`plan.md`, `technical-spec.md`, `changelog.md`).
+  `docs/features/[module]/[feature-code]-[slug]/` (`plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`).
 
 ---
 
@@ -57,5 +57,28 @@
 
 - **Tư duy phản biện khi lập Plan**: Chất vấn tính cần thiết, loại bỏ slop, phân rã 5 tầng và đánh giá Token Economy.
 - **Không hỏi lại khi đang làm (Zero Unnecessary Prompts)**: Làm liên tục từ đầu đến cuối sau khi plan được duyệt.
-- **Chống đi đường tắt & Zero-Mock-Fallback**: Cấm chữa cháy tạm bợ, cấm sinh dữ liệu giả khi lỗi mạng.
+- **Chống đi đường tắt & Zero-Mock-Fallback**: Cấm chữa cháy tạm bợ, cấm tuyệt đối sinh dữ liệu giả khi lỗi mạng, cấm hardcode tham số.
+- **Tài liệu kiểm thử bắt buộc (test-spec.md)**: Mọi task đều phải có tài liệu kiểm thử toàn diện, bắt các lỗi làm tắt, rỗng dữ liệu, ngoại lệ và chạy test thực tế trước khi hoàn thành.
+- **Swagger / OpenAPI cho API**: Mọi endpoint backend phải có tài liệu và test được trên Swagger UI (`/api-docs`).
 - **Cách ly Repository (Repository Isolation)**: Chỉ thao tác trên repository được yêu cầu (`back-end` hoặc `front-end`), không sửa chéo nếu chưa được phân công.
+
+---
+
+## 5. ĐỊNH TUYẾN NGỮ CẢNH & TRA CỨU TÀI LIỆU (CONTEXT ROUTING PROTOCOL)
+
+### 5.1. Two-Tier Execution Routing
+- **TIER 1 — Fast-Track (mặc định)**: Bỏ qua hoàn toàn chuỗi đọc thủ tục `WORKSPACE.md` → `PROJECT.md` → `MODES.md` → `workflows/`. Đi thẳng: tra cứu CLI → mở đúng file code mục tiêu → sửa → kiểm chứng. Tổng ngữ cảnh nạp vào dưới 20.000 tokens.
+- **TIER 2 — Architecture Mode**: Chỉ kích hoạt khi người dùng gắn nhãn `[ARCH]` hoặc yêu cầu thiết kế tính năng mới liên repo. Khi đó mới được đọc tài liệu kiến trúc qua cổng `[READ-IF]` trong [docs/00-ROUTER.md](./docs/00-ROUTER.md).
+
+### 5.2. CLI-First Documentation Lookup
+- Cấm dùng `read_file` đọc mò các file trong `docs/`. Điểm vào duy nhất là bảng định tuyến [docs/00-ROUTER.md](./docs/00-ROUTER.md) (dưới 60 dòng).
+- Tra cứu quy tắc hoặc đặc tả: `python3 .agents/scripts/doc_engine.py search "<keywords>"` (Top 3 chunk, dưới 800 tokens).
+- Tra cứu mã tính năng: `python3 .agents/scripts/feature_db.py search "<keywords>" --code-only`, sau đó `python3 .agents/scripts/doc_engine.py search "<FEAT-CODE> <chủ đề>"`.
+- Cấm `read_file` lên `features-db.json`, `AI_FRAMEWORK_AND_SKILLS_EXPORT.md`, `playwright-report*/`, `test-results/`, `*.jsonl` (danh sách đầy đủ trong `.agyignore`).
+- Sau khi thêm hoặc sửa tài liệu: `python3 .agents/scripts/doc_graph.py apply && python3 .agents/scripts/doc_graph.py check && python3 .agents/scripts/doc_engine.py build`.
+
+### 5.3. Smart Link Traversal Protocol
+- Tuyệt đối không mở link `[[wikilink]]` có nhãn `[AUTO-SKIP]`: câu chứa link đã có đủ tóm tắt tại chỗ.
+- Chỉ mở link có nhãn `[READ-IF: <condition>]` khi nhiệm vụ hiện tại khớp 100% với `<condition>`.
+- **Max Hop Depth = 1**: Đã mở một file qua cổng `[READ-IF]` thì dừng tại file đó, không đọc dây chuyền sang bất kỳ link nào bên trong file thứ hai.
+- File tầng `3-leaf` (`test-spec.md`, `changelog.md`, `rules/`, schema DB, env, API standards) là điểm dừng tuyệt đối, không có link đi tiếp.

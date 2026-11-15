@@ -1,45 +1,141 @@
-# FEAT-AUTH-001 - Sơ Đồ Luồng Hoạt Động (Data & Logic Flow)
+---
+id: 02-features-feat-auth-001-xac-thuc-nguoi-dung-02-flow
+layer: 2-spoke
+keywords: ["FEAT-AUTH-001", "memofit-api", "system_configurations", "users", "/api/auth/register", "/api/auth/verify-otp", "/api/auth/login", "/api/auth/forgot-password", "authentication"]
+related_code: ["memofit-api"]
+ai_links: []
+---
+
+# [FEAT-AUTH-001] - Sơ Đồ Luồng Hoạt Động & Đặc Tả Kỹ Thuật (Data & Logic Flow)
+
+- **Mã tính năng**: `FEAT-AUTH-001`
+- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 1: Xác Thực, Phân Quyền RBAC & Cấu Hình Động`
+- **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`LOW`**
+- **Ngày tạo / Cập nhật**: 2026-11-10
+
+> **Cam kết chất lượng**: 100% Zero-Comment Policy, No-Mock, No-Hardcode, tuân thủ chặt chẽ Sơ Đồ Luồng Dữ Liệu Toàn Cục · Chuẩn Hóa API RESTful · Từ Điển Biến Môi Trường.
+
+---
+
+## 1. TỔNG QUAN KIẾN TRÚC & PATTERN ÁP DỤNG · FEAT-AUTH-001 Xác Thực Người Dùng
+
+Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử lý dữ liệu và hợp đồng API chuẩn hóa cho tính năng `Xác thực người dùng` (`FEAT-AUTH-001`). Tài liệu đóng vai trò **Single Source of Truth** hướng dẫn trực tiếp quá trình viết mã sạch, loại bỏ hoàn toàn comment trong mã nguồn.
+
+- **Kiến trúc áp dụng**: Factory Pattern (Email Templates), Service Pattern, Time-based Verification Token, Stateless JWT Guard.
+- **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
+- **Hợp đồng dữ liệu kế thừa**: `Legacy Auth Module (Được thay thế bởi FEAT-AUTH-002 & FEAT-AUTH-003)`.
+
+---
+
+## 2. HỢP ĐỒNG DỮ LIỆU & API SPECIFICATIONS (SWAGGER SPECS & RFC 7807) · FEAT-AUTH-001 Xác Thực Người Dùng
+
+### 2.1. Danh Sách Endpoint & Phương Thức HTTP · FEAT-AUTH-001 Xác Thực Người Dùng
+
+| Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
+| :---: | :--- | :---: | :--- |
+| `POST` | `POST /api/v1/auth/otp/verify` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-AUTH-001` |
+| `GET` | `POST /api/v1/auth/otp` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+
+### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-AUTH-001 Xác Thực Người Dùng
+
+```typescript
+export interface VerifyOtpRequestDTO {
+  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
+  email: string (format email, required);\n  otpCode: string (6 digits, required);\n  type: 'REGISTER' | 'RESET_PASSWORD'
+}
+```
+
+### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-AUTH-001 Xác Thực Người Dùng
+
+```json
+{
+    "success": true,
+    "data": {
+      "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "user": {
+        "id": "usr_991823",
+        "email": "learner@memofit.vn",
+        "role": "LEARNER",
+        "isVerified": true
+      }
+    },
+    "timestamp": "2026-11-10T15:00:00.000Z"
+  }
+```
+
+### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-AUTH-001 Xác Thực Người Dùng
+
+Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `400` với định dạng chuẩn `application/problem+json`:
+
+```json
+{
+  "type": "https://api.memofit.vn/errors/otp-expired",
+  "title": "Mã xác thực OTP đã hết hạn hoặc không tồn tại",
+  "status": 400,
+  "detail": "Mã OTP đã hết hiệu lực sau 300 giây. Vui lòng yêu cầu mã xác nhận mới.",
+  "instance": "POST /api/v1/auth/otp/verify",
+  "timestamp": "2026-11-10T15:00:00.000Z"
+}
+```
+
+> [!TIP]
+> Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
+
+---
+
+## 3. SƠ ĐỒ LUỒNG DỮ LIỆU CHI TIẾT (SYSTEM ARCHITECTURE & SEQUENCE FLOW) · FEAT-AUTH-001 Xác Thực Người Dùng
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as Học Viên
-    participant FE as Frontend (Angular Auth)
-    participant API as Backend Route & Middleware
-    participant Ctrl as Auth Controller
-    participant DB as PostgreSQL (Prisma)
-    participant Mail as Nodemailer SMTP
+    actor Actor as Học Viên / User
+    participant UI as Presentation (React Auth Component (memofit-web))
+    participant Guard as Middleware & Security Guards
+    participant Service as AuthService & OTPService
+    participant DB as PostgreSQL (users, verification_tokens)
 
-    User->>FE: Nhập email & password, bấm Đăng Ký
-    FE->>API: POST /api/auth/register
-    API->>API: Validate định dạng với Zod
-    API->>Ctrl: handleRegister()
-    Ctrl->>DB: Kiểm tra email đã tồn tại?
-    alt Email đã tồn tại
-        Ctrl-->>FE: 400 Bad Request (EMAIL_ALREADY_EXISTS)
-        FE-->>User: Hiển thị thông báo email đã được đăng ký
-    else Email chưa tồn tại
-        Ctrl->>Ctrl: Sinh mã OTP 6 số ngẫu nhiên
-        Ctrl->>Ctrl: Mã hóa mật khẩu với bcrypt
-        Ctrl->>DB: Lưu user tạm thời kèm hashed password & OTP
-        Ctrl->>Mail: Gửi email chứa mã OTP
-        Mail-->>User: Nhận mã OTP trong hộp thư
-        Ctrl-->>FE: 200 OK (OTP_SENT)
-        FE-->>User: Chuyển hướng màn hình nhập OTP
-    end
-
-    User->>FE: Nhập mã OTP 6 chữ số
-    FE->>API: POST /api/auth/verify-otp
-    API->>Ctrl: handleVerifyOtp()
-    Ctrl->>DB: Kiểm tra mã OTP & thời hạn hiệu lực (<= 5 phút)
-    alt OTP hợp lệ
-        Ctrl->>DB: Đánh dấu user is_verified = true
-        Ctrl->>Ctrl: Ký phát Access Token (JWT)
-        Ctrl-->>FE: 200 OK { token, user }
-        FE->>FE: Lưu token vào LocalStorage/Cookie
-        FE-->>User: Chuyển hướng vào Dashboard
-    else OTP sai hoặc hết hạn
-        Ctrl-->>FE: 400 Bad Request (INVALID_OR_EXPIRED_OTP)
-        FE-->>User: Báo lỗi mã OTP không chính xác
-    end
+    Actor->>UI: Thao tác giao diện [Xác thực người dùng]
+    UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
+    Note over Guard: Xác thực JWT & Kiểm tra RBAC Matrix Guard
+    Guard->>Guard: Kiểm định schema DTO với Zod Validator
+    Guard->>Service: Chuyển tiếp DTO hợp lệ vào Service Layer
+    Service->>DB: Thực thi truy vấn dữ liệu ($transaction)
+    Note over DB: Ghi nhận bản ghi thực tế, kiểm tra tính toàn vẹn khóa ngoại
+    DB-->>Service: Trả về tập kết quả dữ liệu từ PostgreSQL
+    Service->>Service: Serialize dữ liệu theo DTO Envelope Chuẩn
+    Service-->>UI: Response JSON (HTTP 200/201)
+    UI-->>Actor: Cập nhật trạng thái giao diện & Thông báo thành công
 ```
+
+---
+
+## 4. TỪ ĐIỂN BIẾN MÔI TRƯỜNG & THAM SỐ CẤU HÌNH CỦA TASK · FEAT-AUTH-001 Xác Thực Người Dùng
+
+### 4.1. Biến Môi Trường (.env) Bắt Buộc & Tùy Chọn · FEAT-AUTH-001 Xác Thực Người Dùng
+
+| Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Chuỗi kết nối CSDL PostgreSQL truy vấn bảng users và verification_tokens |
+| `JWT_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_ultra_secret_key_32chars` | Khóa bí mật ký phát Access Token (HMAC SHA256) |
+| `JWT_EXPIRES_IN` | `memofit-api` | `String` | Không | `1d` | Thời hạn hiệu lực của Access Token |
+| `REFRESH_TOKEN_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_refresh_secret_key_32chars` | Khóa ký phát Refresh Token độc lập |
+| `EMAIL_USER` | `memofit-api` | `Email` | Có (Secret) | `noreply.memofit@gmail.com` | Tài khoản hòm thư gửi mã OTP |
+| `EMAIL_PASS` | `memofit-api` | `String` | Có (Secret) | `xxxx yyyy zzzz wwww` | Mật khẩu ứng dụng SMTP Nodemailer |
+
+### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-AUTH-001 Xác Thực Người Dùng
+
+| Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
+| :--- | :---: | :---: | :--- |
+| `OTP_EXPIRATION_SECONDS` | `Integer` | `300` | Thời hạn tồn tại của mã OTP xác thực (5 phút) |
+| `OTP_MAX_RETRY_ATTEMPTS` | `Integer` | `3` | Số lần nhập sai OTP tối đa trước khi khóa tạm thời |
+
+---
+
+## Smart Links · FEAT-AUTH-001 Xác Thực Người Dùng
+
+- Kiểm thử FEAT-AUTH-001: 10 test case `TC-FEAT-AUTH-001-01`…`TC-FEAT-AUTH-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[02-features/feat-auth-001-xac-thuc-nguoi-dung/test-spec|FEAT-AUTH-001 · test-spec]]).
+- Lịch sử FEAT-AUTH-001: trạng thái `COMPLETED`, cập nhật gần nhất 2026-10-25 ([AUTO-SKIP] [[02-features/feat-auth-001-xac-thuc-nguoi-dung/03-changelog|FEAT-AUTH-001 · 03-changelog]]).
+- Bảng dữ liệu FEAT-AUTH-001: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).
