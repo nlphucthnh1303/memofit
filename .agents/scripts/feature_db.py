@@ -74,6 +74,7 @@ def create_feature(module_name, title):
     
     plan_path = os.path.join(rel_feature_dir, "plan.md")
     spec_path = os.path.join(rel_feature_dir, "technical-spec.md")
+    test_path = os.path.join(rel_feature_dir, "test-spec.md")
     changelog_path = os.path.join(rel_feature_dir, "changelog.md")
     
     now_iso = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
@@ -91,10 +92,14 @@ def create_feature(module_name, title):
             f.write("- **Độ phức tạp task**: [ 🟢 LOW | 🟡 MEDIUM | 🔴 HIGH ]\n")
             f.write("- **Cấu hình tối ưu**: [ Model: Gemini Flash-Lite / Flash / Pro ] | [ Thinking: Low / Medium / High ]\n")
             f.write("- **Lý do**: [ Phân tích ngắn gọn phạm vi file, rủi ro database / logic nghiệp vụ ]\n\n---\n\n")
-            f.write("## 1. Danh Sách File Cần Chỉnh Sửa / Tạo Mới (File Matrix)\n\n")
+            f.write("## 1. Kiến Trúc & Design Pattern Áp Dụng\n")
+            f.write("- **Backend Pattern**: [ Strategy / Repository-Service / Factory / Observer ]\n")
+            f.write("- **Frontend Pattern**: [ Presentational-Container / Compound Component / Custom Hooks / AI-UI Pattern ]\n")
+            f.write("- **Lý do lựa chọn**: [ Diễn giải tại sao pattern này tối ưu cho module ]\n\n---\n\n")
+            f.write("## 2. Danh Sách File Cần Chỉnh Sửa / Tạo Mới (File Matrix)\n\n")
             f.write("| Đường dẫn file | Phân loại | Trách nhiệm chính |\n")
             f.write("|---|---|---|\n\n---\n\n")
-            f.write("## 2. Phương Án Kỹ Thuật (Data -> Logic -> UI)\n\n")
+            f.write("## 3. Phương Án Kỹ Thuật (Data -> Logic -> UI)\n\n")
 
     abs_spec = os.path.join(get_workspace_root(), spec_path)
     if not os.path.exists(abs_spec):
@@ -102,11 +107,31 @@ def create_feature(module_name, title):
             f.write(f"# Technical Specification: [{feature_code}] - {title}\n\n")
             f.write(f"- **Mã tính năng**: {feature_code}\n\n## 1. Luồng Xử Lý (Sequence Flow)\n\n")
 
+    abs_test = os.path.join(get_workspace_root(), test_path)
+    if not os.path.exists(abs_test):
+        with open(abs_test, "w", encoding="utf-8") as f:
+            f.write(f"# Test Specification: [{feature_code}] - {title}\n\n")
+            f.write(f"- **Mã tính năng**: {feature_code}\n\n")
+            f.write("## 1. Anti-Cheat Code Audit Checklist\n")
+            f.write("- [ ] **Zero-Mock**: Không có file mock, không hardcode mock array trong state component.\n")
+            f.write("- [ ] **Zero-Hardcode**: Không hardcode URLs, tokens, secrets, thresholds.\n")
+            f.write("- [ ] **Zero-Fallback**: Catch block không tự sinh fake ID, không tự set thành công khi có lỗi mạng.\n\n")
+            f.write("## 2. Persistence & Data Integrity Tests\n")
+            f.write("- [ ] Dữ liệu tạo mới qua UI/API được commit vào PostgreSQL thật.\n\n")
+            f.write("## 3. Boundary & Chaos Tests\n")
+            f.write("- [ ] Empty State hiển thị chuẩn khi DB trống.\n")
+            f.write("- [ ] Khi API offline/500, UI hiển thị Error State trung thực.\n\n")
+            f.write("## 4. Swagger Verification\n")
+            f.write("- [ ] API xuất hiện trên Swagger UI (/api-docs) và test thành công.\n\n")
+            f.write("## 5. Execution Matrix Sign-off\n\n")
+            f.write("| Test ID | Kịch Bản Kiểm Thử | Dữ Liệu Input | Kỳ Vọng | Bằng Chứng Thực Tế | Trạng Thái |\n")
+            f.write("|---|---|---|---|---|---|\n")
+
     abs_changelog = os.path.join(get_workspace_root(), changelog_path)
     if not os.path.exists(abs_changelog):
         with open(abs_changelog, "w", encoding="utf-8") as f:
             f.write(f"# Changelog: [{feature_code}] - {title}\n\n")
-            f.write(f"## [{today_str}] Khởi tạo kế hoạch tính năng\n- Tạo tài liệu plan.md và technical-spec.md.\n")
+            f.write(f"## [{today_str}] Khởi tạo kế hoạch tính năng\n- Tạo tài liệu plan.md, technical-spec.md, và test-spec.md.\n")
 
     db = load_db()
     record = {
@@ -118,6 +143,7 @@ def create_feature(module_name, title):
         "status": "Planned",
         "planPath": plan_path,
         "docPath": spec_path,
+        "testPath": test_path,
         "changelogPath": changelog_path,
         "createdAt": now_iso,
         "updatedAt": now_iso
