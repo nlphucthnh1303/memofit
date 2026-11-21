@@ -1,156 +1,135 @@
-import { useState } from "react";
-import { Play, Pause, Mic, MicOff, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import { Play, Video as VideoIcon, Search, Clock } from 'lucide-react';
+import { videoService, type InteractiveVideo } from '../../services/videoService';
+import { InteractiveVideoPlayer } from './InteractiveVideoPlayer';
+import { Skeleton } from '../../components/feedback/Skeleton';
 
 export const VideoView: React.FC = () => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [dictationInput, setDictationInput] = useState("");
-  const [isEvaluated, setIsEvaluated] = useState(false);
-  const [mode, setMode] = useState<"dictation" | "shadowing">("dictation");
-  const [isRecording, setIsRecording] = useState(false);
-  const [speechScore, setSpeechScore] = useState<number | null>(null);
+  const [videos, setVideos] = useState<InteractiveVideo[]>([]);
+  const [selectedVideo, setSelectedVideo] = useState<InteractiveVideo | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [activeBand, setActiveBand] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const currentSentence = "Good morning everyone, welcome to our annual marketing meeting.";
-  const currentSentenceVi = "Chào buổi sáng mọi người, chào mừng đến với cuộc họp tiếp thị thường niên của chúng ta.";
-
-  const handleTogglePlay = () => {
-    setIsPlaying(!isPlaying);
-  };
-
-  const handleCheckDictation = () => {
-    setIsEvaluated(true);
-  };
-
-  const handleToggleRecording = () => {
-    if (!isRecording) {
-      setIsRecording(true);
-      setTimeout(() => {
-        setIsRecording(false);
-        setSpeechScore(88);
-      }, 3000);
+  const fetchVideos = async () => {
+    setIsLoading(true);
+    try {
+      const data = await videoService.getVideos();
+      setVideos(data);
+    } catch {
+      setVideos([]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
+  if (selectedVideo) {
+    return (
+      <InteractiveVideoPlayer
+        video={selectedVideo}
+        onBack={() => setSelectedVideo(null)}
+      />
+    );
+  }
+
+  const filteredVideos = videos.filter((v) => {
+    const matchesBand = activeBand === 'ALL' || v.level === activeBand;
+    const matchesSearch = v.title.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesBand && matchesSearch;
+  });
+
   return (
-    <div className="max-w-xl mx-auto w-full p-4 flex flex-col items-center pb-24">
-      <div className="flex gap-2 w-full mb-4">
-        <button
-          onClick={() => {
-            setMode("dictation");
-            setIsEvaluated(false);
-          }}
-          className={`flex-1 py-2.5 rounded-2xl font-black text-sm border-2 transition-all ${
-            mode === "dictation"
-              ? "bg-sky-50 border-sky-400 text-sky-600 shadow-xs"
-              : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
-          }`}
-        >
-          1. CHÉP CHÍNH TẢ (DICTATION)
-        </button>
-        <button
-          onClick={() => {
-            setMode("shadowing");
-            setSpeechScore(null);
-          }}
-          className={`flex-1 py-2.5 rounded-2xl font-black text-sm border-2 transition-all ${
-            mode === "shadowing"
-              ? "bg-purple-50 border-purple-400 text-purple-600 shadow-xs"
-              : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
-          }`}
-        >
-          2. NHẠI GIỌNG (SHADOWING)
-        </button>
+    <div className="max-w-4xl mx-auto w-full p-4 flex flex-col space-y-6 pb-24">
+      <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-1.5">
+        <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 block">
+          VIDEO BÀI GIẢNG TƯƠNG TÁC
+        </span>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Học Tiếng Anh Qua Video & Phụ Đề Chuẩn</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
+          Chạm vào bất kỳ từ vựng nào trong phụ đề video để tra nghĩa tức thì và luyện nghe chính tả.
+        </p>
       </div>
 
-      <div className="w-full bg-slate-900 rounded-3xl overflow-hidden aspect-video relative flex flex-col items-center justify-center p-6 text-center shadow-lg mb-6">
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col items-center gap-3">
-          <button
-            onClick={handleTogglePlay}
-            className="w-16 h-16 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-md btn-3d"
-          >
-            {isPlaying ? <Pause className="w-8 h-8 fill-slate-900" /> : <Play className="w-8 h-8 fill-slate-900 ml-1" />}
-          </button>
-          <span className="text-white/80 text-xs font-bold tracking-wider">HỘI THOẠI DOANH NGHIỆP • 0:15 / 0:45</span>
-        </div>
-
-        <div className="absolute bottom-4 left-4 right-4 text-center z-10">
-          <p className="text-white font-extrabold text-base drop-shadow-md">
-            {mode === "shadowing" ? currentSentence : "••••••••••••••••••••••••••••••••••••••••"}
-          </p>
-          <span className="text-white/60 text-xs font-semibold">{currentSentenceVi}</span>
-        </div>
-      </div>
-
-      {mode === "dictation" ? (
-        <div className="w-full bg-slate-50 border-2 border-slate-200 rounded-3xl p-6">
-          <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wide block mb-3">
-            Nghe video và gõ lại nội dung từng câu:
-          </span>
-          <textarea
-            value={dictationInput}
-            onChange={(e) => setDictationInput(e.target.value)}
-            placeholder="Nhập những gì bạn nghe được..."
-            rows={3}
-            className="w-full p-4 border-2 border-slate-300 rounded-2xl font-bold text-slate-800 text-base focus:border-sky-500 focus:outline-none bg-white mb-4"
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm kiếm bài giảng video..."
+            className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:outline-hidden focus:border-slate-400 text-slate-800 dark:text-slate-200"
           />
+        </div>
 
-          {isEvaluated ? (
-            <div className="flex flex-col gap-3">
-              <div className="p-4 bg-emerald-50 border-2 border-emerald-300 rounded-2xl text-emerald-800 text-sm">
-                <span className="font-extrabold block mb-1">Đối chiếu đáp án chuẩn:</span>
-                <p className="font-bold">{currentSentence}</p>
-              </div>
-              <button
-                onClick={() => {
-                  setDictationInput("");
-                  setIsEvaluated(false);
-                }}
-                className="w-full py-3.5 bg-sky-500 text-white font-black rounded-2xl border-b-4 border-sky-700 btn-3d"
-              >
-                CÂU TIẾP THEO
-              </button>
-            </div>
-          ) : (
+        <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+          {['ALL', 'A1', 'A2', 'B1', 'B2', 'C1'].map((band) => (
             <button
-              onClick={handleCheckDictation}
-              disabled={!dictationInput.trim()}
-              className="w-full py-3.5 bg-sky-500 disabled:bg-slate-300 text-white font-black rounded-2xl border-b-4 border-sky-700 disabled:border-slate-400 btn-3d"
+              key={band}
+              onClick={() => setActiveBand(band)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                activeBand === band
+                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+              }`}
             >
-              KIỂM TRA CHÍNH TẢ
+              {band === 'ALL' ? 'Tất cả' : `Band ${band}`}
             </button>
-          )}
+          ))}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-44 w-full rounded-2xl" />
+        </div>
+      ) : filteredVideos.length === 0 ? (
+        <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 space-y-2">
+          <VideoIcon className="w-10 h-10 text-slate-300 mx-auto" />
+          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Chưa tìm thấy video bài giảng phù hợp</p>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            Hệ thống đang chuẩn bị thêm các video bài giảng mới. Vui lòng thử chọn cấp độ CEFR khác.
+          </p>
         </div>
       ) : (
-        <div className="w-full bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 text-center flex flex-col items-center">
-          <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wide block mb-4">
-            Lắng nghe câu mẫu và bấm Mic nhại giọng (Shadowing):
-          </span>
-
-          <button
-            onClick={handleToggleRecording}
-            className={`w-20 h-20 rounded-full flex items-center justify-center text-white border-b-4 btn-3d transition-all mb-4 ${
-              isRecording
-                ? "bg-rose-500 border-rose-700 animate-pulse ring-8 ring-rose-200"
-                : "bg-purple-600 border-purple-800 hover:brightness-105"
-            }`}
-          >
-            {isRecording ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
-          </button>
-
-          <span className="text-sm font-extrabold text-slate-700">
-            {isRecording ? "Đang lắng nghe... Hãy nói ngay!" : "Chạm để thu âm phát âm của bạn"}
-          </span>
-
-          {speechScore !== null && (
-            <div className="mt-6 p-5 bg-white border-2 border-purple-200 rounded-2xl w-full flex items-center justify-around shadow-xs">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-amber-500" />
-                <span className="font-black text-slate-800 text-lg">Độ chuẩn xác:</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {filteredVideos.map((v) => (
+            <div
+              key={v.id}
+              onClick={() => setSelectedVideo(v)}
+              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 rounded-2xl overflow-hidden shadow-xs transition-all cursor-pointer flex flex-col justify-between group"
+            >
+              <div className="aspect-video bg-slate-950 relative flex items-center justify-center text-white">
+                <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-xs flex items-center justify-center group-hover:bg-white/20 transition">
+                  <Play className="w-4 h-4 fill-white ml-0.5" />
+                </div>
+                <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/80 rounded-md text-[10px] font-mono text-white flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  {v.duration_s || 120}s
+                </span>
+                {v.level && (
+                  <span className="absolute top-2 left-2 px-2 py-0.5 bg-slate-800/90 border border-white/10 rounded-md text-[10px] font-bold text-white uppercase">
+                    {v.level}
+                  </span>
+                )}
               </div>
-              <span className="text-2xl font-black text-purple-600">{speechScore}%</span>
+
+              <div className="p-4 space-y-2">
+                <h3 className="font-semibold text-slate-900 dark:text-white text-xs line-clamp-2 group-hover:text-emerald-600 transition">
+                  {v.title}
+                </h3>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <span>{v.category || 'Giao tiếp'}</span>
+                  <span>{v._count?.subtitles || 0} phụ đề</span>
+                </div>
+              </div>
             </div>
-          )}
+          ))}
         </div>
       )}
     </div>

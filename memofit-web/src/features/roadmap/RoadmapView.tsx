@@ -1,120 +1,237 @@
-import React from "react";
-import { Check, Lock, Star, Trophy, Headphones, BookOpen } from "lucide-react";
-import { useGameStore } from "../../stores/gameStore";
+import React, { useEffect, useState } from "react";
+import { Check, Lock, Star, BookOpen, AlertCircle, RefreshCw } from "lucide-react";
+import { curriculumService, type LearningPath } from "../../services/curriculumService";
+import { Skeleton } from "../../components/feedback/Skeleton";
 
 interface RoadmapViewProps {
   onStartLesson: (nodeId: string, title: string) => void;
 }
 
+const CEFR_BANDS = [
+  { id: "A1", label: "0 - 250", rank: "Sơ cấp A1" },
+  { id: "A2", label: "255 - 450", rank: "Nền tảng A2" },
+  { id: "B1", label: "455 - 650", rank: "Độc lập B1" },
+  { id: "B2", label: "655 - 800", rank: "Chuyên nghiệp B2" },
+  { id: "C1", label: "805 - 900", rank: "Cao cấp C1" },
+  { id: "C2", label: "905 - 990", rank: "Thành thạo C2" }
+];
+
 export const RoadmapView: React.FC<RoadmapViewProps> = ({ onStartLesson }) => {
-  const { activeRank, setActiveRank, completedNodes } = useGameStore();
+  const [activeBand, setActiveBand] = useState<string>("B1");
+  const [paths, setPaths] = useState<LearningPath[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const ranks = [
-    { id: 1, name: "CƠ BẢN", sub: "Bronze (Target 0 - 450)", color: "from-amber-600 to-amber-700" },
-    { id: 2, name: "TRUNG CẤP", sub: "Silver (Target 450 - 650)", color: "from-slate-400 to-slate-500" },
-    { id: 3, name: "NÂNG CAO", sub: "Gold (Target 650 - 800)", color: "from-yellow-400 to-yellow-500" },
-    { id: 4, name: "CAO THỦ", sub: "Diamond (Target 800 - 900)", color: "from-cyan-400 to-blue-500" },
-    { id: 5, name: "THÁCH ĐẤU", sub: "Legend (TOEIC 900+ Master)", color: "from-purple-500 to-indigo-600" }
-  ];
-
-  const topics = [
-    {
-      id: "t1",
-      title: "Chủ Đề 1: Gặp Gỡ & Chào Hỏi Nơi Công Sở",
-      nodes: [
-        { id: "r1-t1-n1", label: "Từ vựng mở đầu", icon: Star, offset: 0 },
-        { id: "r1-t1-n2", label: "Phản xạ nghe", icon: Headphones, offset: 40 },
-        { id: "r1-t1-n3", label: "Ghép câu giao tiếp", icon: BookOpen, offset: -40 },
-        { id: "r1-t1-n4", label: "Thử Thách Vượt Ải", icon: Trophy, offset: 0, isBoss: true }
-      ]
-    },
-    {
-      id: "t2",
-      title: "Chủ Đề 2: Đặt Lịch Hẹn & Email Khách Hàng",
-      nodes: [
-        { id: "r1-t2-n1", label: "Thuật ngữ đặt lịch", icon: Star, offset: 0 },
-        { id: "r1-t2-n2", label: "Luyện nghe giờ hẹn", icon: Headphones, offset: -45 },
-        { id: "r1-t2-n3", label: "Điền mẫu email", icon: BookOpen, offset: 35 },
-        { id: "r1-t2-n4", label: "Kiểm Tra Trùm Cuối", icon: Trophy, offset: 0, isBoss: true }
-      ]
+  const fetchPaths = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await curriculumService.getPaths(activeBand);
+      setPaths(data);
+    } catch (err: any) {
+      setError(err?.message || "Không thể tải lộ trình học");
+    } finally {
+      setIsLoading(false);
     }
-  ];
+  };
+
+  useEffect(() => {
+    fetchPaths();
+  }, [activeBand]);
 
   return (
-    <div className="flex flex-col items-center w-full max-w-2xl mx-auto pb-24">
-      <div className="flex gap-2 overflow-x-auto w-full p-2 mb-6 scrollbar-none">
-        {ranks.map((rank) => (
-          <button
-            key={rank.id}
-            onClick={() => setActiveRank(rank.id)}
-            className={`flex-1 min-w-[140px] px-3 py-2 rounded-2xl text-left border-2 transition-all ${
-              activeRank === rank.id
-                ? "border-emerald-500 bg-emerald-50 shadow-sm"
-                : "border-slate-200 bg-white hover:bg-slate-50"
-            }`}
-          >
-            <span className="block font-black text-xs text-slate-500">RANK {rank.id}</span>
-            <span className="block font-extrabold text-sm text-slate-800">{rank.name}</span>
-            <span className="block text-[11px] font-semibold text-slate-400 truncate">{rank.sub}</span>
-          </button>
-        ))}
+    <div className="flex flex-col items-center w-full max-w-3xl mx-auto pb-24 px-4">
+      <div className="w-full flex gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none">
+        {CEFR_BANDS.map((band) => {
+          const isActive = activeBand === band.id;
+          return (
+            <button
+              key={band.id}
+              onClick={() => setActiveBand(band.id)}
+              className={`flex-1 min-w-[120px] p-3 rounded-xl text-left border transition-all ${
+                isActive
+                  ? "border-slate-900 dark:border-white bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs"
+                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+              }`}
+            >
+              <span className="block font-bold text-[10px] tracking-wider uppercase opacity-75">
+                Band {band.id}
+              </span>
+              <span className="block font-bold text-xs mt-0.5">
+                {band.rank}
+              </span>
+              <span className="block text-[10px] opacity-70 mt-0.5">
+                TOEIC {band.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
-      {topics.map((topic) => (
-        <div key={topic.id} className="w-full mb-10 flex flex-col items-center">
-          <div className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-5 text-white shadow-md mb-8">
-            <span className="text-xs font-black tracking-wider uppercase opacity-90">BÀI HỌC TRỌNG TÂM</span>
-            <h2 className="text-lg font-black mt-1 text-white">{topic.title}</h2>
-          </div>
-
-          <div className="relative flex flex-col items-center gap-7 w-full">
-            {topic.nodes.map((node) => {
-              const Icon = node.icon;
-              const isCompleted = completedNodes.includes(node.id);
-              const isCurrent = !isCompleted && completedNodes.length === 2 && node.id === "r1-t1-n3";
-              const isLocked = !isCompleted && !isCurrent;
-
-              return (
-                <div
-                  key={node.id}
-                  style={{ transform: `translateX(${node.offset}px)` }}
-                  className="flex flex-col items-center relative transition-transform"
-                >
-                  <button
-                    disabled={isLocked}
-                    onClick={() => onStartLesson(node.id, node.label)}
-                    className={`w-20 h-20 rounded-full flex items-center justify-center relative btn-3d transition-all ${
-                      node.isBoss
-                        ? isCompleted
-                          ? "bg-amber-400 border-b-8 border-amber-600 text-white"
-                          : isCurrent
-                          ? "bg-yellow-400 border-b-8 border-yellow-600 text-amber-950 animate-pulse ring-4 ring-yellow-200"
-                          : "bg-slate-200 border-b-8 border-slate-300 text-slate-400"
-                        : isCompleted
-                        ? "bg-emerald-500 border-b-8 border-emerald-700 text-white"
-                        : isCurrent
-                        ? "bg-emerald-400 border-b-8 border-emerald-600 text-white animate-bounce ring-4 ring-emerald-200"
-                        : "bg-slate-200 border-b-8 border-slate-300 text-slate-400"
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <Check className="w-9 h-9 stroke-[3]" />
-                    ) : isLocked ? (
-                      <Lock className="w-7 h-7" />
-                    ) : (
-                      <Icon className="w-9 h-9" />
-                    )}
-                  </button>
-
-                  <span className="mt-2 text-xs font-extrabold text-slate-700 bg-white/90 px-3 py-1 rounded-full border border-slate-200 shadow-xs">
-                    {node.label}
-                  </span>
-                </div>
-              );
-            })}
+      {isLoading && (
+        <div className="w-full space-y-4">
+          <Skeleton className="h-28 w-full rounded-2xl" />
+          <div className="flex flex-col items-center gap-6 py-6">
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <Skeleton className="h-16 w-16 rounded-full" />
+            <Skeleton className="h-16 w-16 rounded-full" />
           </div>
         </div>
-      ))}
+      )}
+
+      {error && !isLoading && (
+        <div className="w-full bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center text-rose-700 space-y-3">
+          <AlertCircle className="w-6 h-6 mx-auto text-rose-500" />
+          <p className="text-xs font-semibold">{error}</p>
+          <button
+            onClick={fetchPaths}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Thử lại
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !error && paths.length === 0 && (
+        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3">
+          <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Chưa có bài học cho Band {activeBand}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+            Hệ thống đang chuẩn bị nội dung bài học theo chuẩn CEFR cho cấp độ này. Bạn có thể chọn các cấp độ khác như B1 hoặc A2 để luyện tập ngay.
+          </p>
+        </div>
+      )}
+
+      {!isLoading && !error && paths.length > 0 && (
+        <div className="w-full space-y-8">
+          {paths.map((path) => (
+            <div key={path.id} className="space-y-6">
+              <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span className="font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    BẢN ĐỒ LỘ TRÌNH CHINH PHỤC CEFR
+                  </span>
+                  <span className="font-medium">Cấp độ {activeBand}</span>
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">{path.title}</h2>
+                {path.description && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed font-normal">
+                    {path.description}
+                  </p>
+                )}
+              </div>
+
+              {path.topics && path.topics.length > 0 ? (
+                path.topics.map((topic) => (
+                  <div key={topic.id} className="space-y-4">
+                    <div className="border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center justify-between">
+                      <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
+                        {topic.title}
+                      </h3>
+                      {topic.description && (
+                        <span className="text-[11px] text-slate-400">{topic.description}</span>
+                      )}
+                    </div>
+
+                    <div className="relative flex flex-col items-center gap-6 w-full py-4">
+                      {topic.stages && topic.stages.map((stage, idx) => {
+                        const isCompleted = stage.user_path_progress?.some((p) => p.is_completed) || false;
+                        const isCurrent = !isCompleted && idx === 0;
+                        const isLocked = !isCompleted && !isCurrent;
+                        const offset = (idx % 3 === 1 ? 32 : idx % 3 === 2 ? -32 : 0);
+
+                        return (
+                          <div
+                            key={stage.id}
+                            style={{ transform: `translateX(${offset}px)` }}
+                            className="flex flex-col items-center relative transition-transform"
+                          >
+                            <button
+                              disabled={isLocked}
+                              onClick={() => onStartLesson(stage.id.toString(), stage.title)}
+                              className={`w-16 h-16 rounded-2xl flex items-center justify-center relative transition-all border ${
+                                isCompleted
+                                  ? "bg-emerald-600 border-emerald-700 text-white shadow-xs"
+                                  : isCurrent
+                                  ? "bg-slate-900 dark:bg-white border-slate-950 text-white dark:text-slate-900 shadow-sm ring-4 ring-slate-200 dark:ring-slate-700"
+                                  : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed"
+                              }`}
+                            >
+                              {isCompleted ? (
+                                <Check className="w-6 h-6 stroke-[2.5]" />
+                              ) : isLocked ? (
+                                <Lock className="w-5 h-5 text-slate-400" />
+                              ) : (
+                                <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
+                              )}
+                            </button>
+
+                            <div className="mt-2 text-center max-w-[130px]">
+                              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">
+                                {stage.title}
+                              </span>
+                              <span className="text-[10px] text-slate-400 block">
+                                {isCompleted ? "Đã hoàn thành" : isCurrent ? "Đang học" : "Chưa mở"}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              ) : path.stages && path.stages.length > 0 ? (
+                <div className="relative flex flex-col items-center gap-6 w-full py-4">
+                  {path.stages.map((stage, idx) => {
+                    const isCompleted = stage.user_path_progress?.some((p) => p.is_completed) || false;
+                    const isCurrent = !isCompleted && idx === 0;
+                    const isLocked = !isCompleted && !isCurrent;
+                    const offset = (idx % 3 === 1 ? 32 : idx % 3 === 2 ? -32 : 0);
+
+                    return (
+                      <div
+                        key={stage.id}
+                        style={{ transform: `translateX(${offset}px)` }}
+                        className="flex flex-col items-center relative transition-transform"
+                      >
+                        <button
+                          disabled={isLocked}
+                          onClick={() => onStartLesson(stage.id.toString(), stage.title)}
+                          className={`w-16 h-16 rounded-2xl flex items-center justify-center relative transition-all border ${
+                            isCompleted
+                              ? "bg-emerald-600 border-emerald-700 text-white shadow-xs"
+                              : isCurrent
+                              ? "bg-slate-900 dark:bg-white border-slate-950 text-white dark:text-slate-900 shadow-sm ring-4 ring-slate-200 dark:ring-slate-700"
+                              : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed"
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <Check className="w-6 h-6 stroke-[2.5]" />
+                          ) : isLocked ? (
+                            <Lock className="w-5 h-5 text-slate-400" />
+                          ) : (
+                            <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
+                          )}
+                        </button>
+
+                        <div className="mt-2 text-center max-w-[130px]">
+                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">
+                            {stage.title}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block">
+                            {isCompleted ? "Đã hoàn thành" : isCurrent ? "Đang học" : "Chưa mở"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
