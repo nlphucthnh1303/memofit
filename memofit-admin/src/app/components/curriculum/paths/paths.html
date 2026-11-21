@@ -1,170 +1,124 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+<div class="mf-page">
   <app-page-header
     title="Quản Lý Lộ Trình Học"
     subtitle="Thiết lập các lộ trình theo khung tham chiếu CEFR từ A1 đến C2"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="loadPaths()"
     actionLabel="Thêm lộ trình mới"
     actionIcon="add"
     (actionClick)="openCreateModal()">
   </app-page-header>
 
-  <div class="flex items-center gap-2 overflow-x-auto pb-2">
-    <button
-      type="button"
-      (click)="onBandFilterChange('ALL')"
-      [class.bg-blue-600]="filterBand() === 'ALL'"
-      [class.text-white]="filterBand() === 'ALL'"
-      class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition">
-      Tất cả CEFR
-    </button>
-    @for (band of bands; track band) {
-      <button
-        type="button"
-        (click)="onBandFilterChange(band)"
-        [class.bg-blue-600]="filterBand() === band"
-        [class.text-white]="filterBand() === band"
-        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 transition">
-        Band {{ band }}
-      </button>
-    }
-  </div>
+  <section class="mf-card">
+    <div class="mf-tabs">
+      <div class="mf-tabs-list" role="tablist">
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="filterBand() === 'ALL'" [attr.aria-selected]="filterBand() === 'ALL'" (click)="onBandFilterChange('ALL')">Tất cả CEFR</button>
+        @for (band of bands; track band) {
+          <button type="button" role="tab" class="mf-tab" [class.is-active]="filterBand() === band" [attr.aria-selected]="filterBand() === band" (click)="onBandFilterChange(band)">{{ band }}</button>
+        }
+      </div>
+      <div class="mf-tabs-summary">
+        <span><b>{{ paths().length }}</b> lộ trình</span>
+      </div>
+    </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-    <table class="w-full text-left border-collapse">
-      <thead>
-        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-          <th class="py-3 px-4 w-16">Thứ tự</th>
-          <th class="py-3 px-4">Tên Lộ Trình</th>
-          <th class="py-3 px-4 w-28">Khung CEFR</th>
-          <th class="py-3 px-4">Mô tả</th>
-          <th class="py-3 px-4 w-28 text-right">Thao tác</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
-        @if (isLoading()) {
+    <div class="mf-table-wrap">
+      <table class="mf-table">
+        <thead>
           <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400">Đang tải danh sách lộ trình...</td>
+            <th style="width: 80px">Thứ tự</th>
+            <th>Tên lộ trình</th>
+            <th>Khung CEFR</th>
+            <th>Mô tả</th>
+            <th class="is-right">Thao tác</th>
           </tr>
-        } @else if (errorMessage()) {
-          <tr>
-            <td colspan="5">
-              <app-error-state [message]="errorMessage()" (retry)="loadPaths()"></app-error-state>
-            </td>
-          </tr>
-        } @else if (paths().length === 0) {
-          <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400">Chưa có lộ trình nào</td>
-          </tr>
-        }
-        @for (path of paths(); track path.id) {
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3.5 px-4 font-mono font-medium text-slate-400">#{{ path.order_index }}</td>
-            <td class="py-3.5 px-4 font-semibold text-slate-900">{{ path.title }}</td>
-            <td class="py-3.5 px-4">
-              <span class="inline-flex px-2 py-0.5 rounded-md font-bold text-[10px] bg-blue-50 text-blue-700 border border-blue-200">
-                {{ path.target_band }}
-              </span>
-            </td>
-            <td class="py-3.5 px-4 text-slate-500 max-w-md truncate">{{ path.description || '—' }}</td>
-            <td class="py-3.5 px-4 text-right space-x-2">
-              <button
-                type="button"
-                (click)="openEditModal(path)"
-                class="text-slate-600 hover:text-blue-600 font-medium">
-                Sửa
-              </button>
-              <button
-                type="button"
-                (click)="deletePath(path.id)"
-                class="text-rose-500 hover:text-rose-700 font-medium">
-                Xoá
-              </button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="5" class="is-state">
+                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách lộ trình...</span></div>
+              </td>
+            </tr>
+          } @else if (errorMessage()) {
+            <tr>
+              <td colspan="5" class="is-state">
+                <app-error-state [message]="errorMessage()" (retry)="loadPaths()"></app-error-state>
+              </td>
+            </tr>
+          } @else if (paths().length === 0) {
+            <tr>
+              <td colspan="5" class="is-state">
+                <div class="mf-state">
+                  <div class="mf-state-icon"><mat-icon>map</mat-icon></div>
+                  <p class="mf-state-text">Chưa có lộ trình nào</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (path of paths(); track path.id) {
+              <tr>
+                <td><span class="mf-chip mf-num">{{ path.order_index }}</span></td>
+                <td class="mf-entity">{{ path.title }}</td>
+                <td><span class="mf-badge mf-badge-primary">{{ path.target_band }}</span></td>
+                <td class="mf-muted" style="max-width: 420px"><span class="mf-clamp-2">{{ path.description || '—' }}</span></td>
+                <td class="is-right">
+                  <div class="mf-row-actions">
+                    <button type="button" class="mf-icon-btn" (click)="openEditModal(path)" aria-label="Sửa lộ trình" title="Sửa">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button type="button" class="mf-icon-btn is-danger" (click)="deletePath(path.id)" aria-label="Xoá lộ trình" title="Xoá">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
 
 @if (isModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <button
-      type="button"
-      (click)="closeModal()"
-      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
-      aria-label="Đóng cửa sổ">
-    </button>
-    <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-bold text-slate-900">
-          {{ isEditing() ? 'Cập Nhật Lộ Trình' : 'Thêm Lộ Trình Mới' }}
-        </h3>
-        <button
-          type="button"
-          (click)="closeModal()"
-          class="text-slate-400 hover:text-slate-600">
-          ✕
-        </button>
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <button type="button" (click)="closeModal()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
+    <form [formGroup]="pathForm" (ngSubmit)="savePath()" class="mf-modal relative">
+      <div class="mf-modal-header">
+        <h3 class="mf-modal-title">{{ isEditing() ? 'Cập nhật lộ trình' : 'Thêm lộ trình mới' }}</h3>
+        <button type="button" class="mf-icon-btn" (click)="closeModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
       </div>
-
-      <form [formGroup]="pathForm" (ngSubmit)="savePath()" class="space-y-4 text-xs">
-        <div>
-          <label for="pathTitle" class="block font-semibold text-slate-700 mb-1">Tên lộ trình</label>
-          <input
-            id="pathTitle"
-            type="text"
-            formControlName="title"
-            placeholder="Ví dụ: Lộ Trình B1 Giao Tiếp Công Sở"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-blue-500" />
+      <div class="mf-modal-body">
+        <div class="mf-field">
+          <label for="pathTitle" class="mf-label">Tên lộ trình</label>
+          <input id="pathTitle" type="text" formControlName="title" placeholder="Ví dụ: Lộ Trình B1 Giao Tiếp Công Sở" class="mf-input" />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="pathTargetBand" class="block font-semibold text-slate-700 mb-1">Khung CEFR</label>
-            <select
-              id="pathTargetBand"
-              formControlName="target_band"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-blue-500">
+        <div class="mf-form-grid">
+          <div class="mf-field">
+            <label for="pathTargetBand" class="mf-label">Khung CEFR</label>
+            <select id="pathTargetBand" formControlName="target_band" class="mf-select">
               @for (band of bands; track band) {
                 <option [value]="band">{{ band }}</option>
               }
             </select>
           </div>
-          <div>
-            <label for="pathOrderIndex" class="block font-semibold text-slate-700 mb-1">Thứ tự hiển thị</label>
-            <input
-              id="pathOrderIndex"
-              type="number"
-              formControlName="order_index"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-blue-500" />
+          <div class="mf-field">
+            <label for="pathOrderIndex" class="mf-label">Thứ tự hiển thị</label>
+            <input id="pathOrderIndex" type="number" formControlName="order_index" class="mf-input" />
           </div>
         </div>
-
-        <div>
-          <label for="pathDescription" class="block font-semibold text-slate-700 mb-1">Mô tả tóm tắt</label>
-          <textarea
-            id="pathDescription"
-            formControlName="description"
-            rows="3"
-            placeholder="Mô tả mục tiêu của lộ trình..."
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-blue-500"></textarea>
+        <div class="mf-field">
+          <label for="pathDescription" class="mf-label">Mô tả tóm tắt</label>
+          <textarea id="pathDescription" formControlName="description" rows="3" placeholder="Mô tả mục tiêu của lộ trình..." class="mf-textarea"></textarea>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button
-            type="button"
-            (click)="closeModal()"
-            class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
-            Hủy
-          </button>
-          <button
-            type="submit"
-            [disabled]="pathForm.invalid"
-            class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold disabled:opacity-50">
-            Lưu thông tin
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="mf-modal-footer">
+        <button type="button" (click)="closeModal()" class="mf-btn mf-btn-secondary">Hủy</button>
+        <button type="submit" [disabled]="pathForm.invalid" class="mf-btn mf-btn-primary">Lưu thông tin</button>
+      </div>
+    </form>
   </div>
 }

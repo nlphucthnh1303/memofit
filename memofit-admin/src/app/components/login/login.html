@@ -1,96 +1,75 @@
-<div class="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-[#001e2b] p-4">
-  <div class="w-full max-w-sm bg-white dark:bg-[#0a2533] p-8 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800">
-    <div class="flex items-center justify-center gap-2 mb-6">
-      <div class="w-8 h-8 rounded-lg bg-[#00ed64] flex items-center justify-center text-slate-900 font-black text-base shadow-xs">
-        M
-      </div>
-      <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-        MEMOFIT ADMIN
-      </h1>
-    </div>
+<div class="mf-auth">
+  <app-auth-brand />
+  <main class="mf-auth-main">
+    <div class="mf-auth-card">
+      <span class="mf-logo mf-auth-mobile-logo">
+        <span class="mf-logo-mark">M</span>
+        <span class="mf-logo-text">
+          <span class="mf-logo-name">Memofit</span>
+          <span class="mf-logo-tag">Admin Console</span>
+        </span>
+      </span>
 
-    <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-1 text-center">
-      Đăng nhập quản trị
-    </h2>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mb-6 text-center leading-relaxed">
-      Hệ thống quản lý nội dung và vận hành nền tảng Memofit
-    </p>
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1.5">
-        <label for="email" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Địa chỉ email
-        </label>
-        <input
-          type="email"
-          id="email"
-          formControlName="email"
-          placeholder="admin@memofit.vn"
-          [class.border-rose-500]="loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)"
-          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00ed64]/20 focus:border-[#00ed64] transition-colors"
-        />
-        @if (loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)) {
-          <span class="text-xs text-rose-500">
-            @if (loginForm.get('email')?.errors?.['required']) { Email không được để trống }
-            @if (loginForm.get('email')?.errors?.['email']) { Vui lòng nhập email hợp lệ }
-          </span>
-        }
+      <div>
+        <h1 class="mf-auth-title">Đăng nhập quản trị</h1>
+        <p class="mf-auth-subtitle">Hệ thống quản lý nội dung và vận hành nền tảng Memofit</p>
       </div>
 
-      <div class="flex flex-col gap-1.5">
-        <div class="flex justify-between items-center">
-          <label for="password" class="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Mật khẩu
-          </label>
-          <a href="/forgot-password" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-            Quên mật khẩu?
-          </a>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mf-auth-form">
+        <div class="mf-field">
+          <label for="email" class="mf-label">Địa chỉ email</label>
+          <input
+            type="email"
+            id="email"
+            formControlName="email"
+            placeholder="admin@memofit.vn"
+            autocomplete="username"
+            class="mf-input"
+            [class.is-invalid]="loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)"
+          />
+          @if (loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)) {
+            <span class="mf-field-error">
+              @if (loginForm.get('email')?.errors?.['required']) { Email không được để trống }
+              @if (loginForm.get('email')?.errors?.['email']) { Vui lòng nhập email hợp lệ }
+            </span>
+          }
         </div>
-        <input
-          type="password"
-          id="password"
-          formControlName="password"
-          placeholder="••••••••"
-          [class.border-rose-500]="loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)"
-          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#00ed64]/20 focus:border-[#00ed64] transition-colors"
-        />
-        @if (loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)) {
-          <span class="text-xs text-rose-500">
-            @if (loginForm.get('password')?.errors?.['required']) { Mật khẩu không được để trống }
-            @if (loginForm.get('password')?.errors?.['minlength']) { Tối thiểu 6 ký tự }
-          </span>
-        }
-      </div>
 
-      <div class="flex items-center gap-2 mt-1">
-        <input
-          type="checkbox"
-          id="rememberMe"
-          formControlName="rememberMe"
-          class="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-[#00ed64]"
-        />
-        <label for="rememberMe" class="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
-          Ghi nhớ phiên đăng nhập
+        <div class="mf-field">
+          <div class="flex justify-between items-center">
+            <label for="password" class="mf-label">Mật khẩu</label>
+            <a href="/forgot-password" class="mf-btn-link" style="font-size: 12px">Quên mật khẩu?</a>
+          </div>
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            class="mf-input"
+            [class.is-invalid]="loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)"
+          />
+          @if (loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)) {
+            <span class="mf-field-error">
+              @if (loginForm.get('password')?.errors?.['required']) { Mật khẩu không được để trống }
+              @if (loginForm.get('password')?.errors?.['minlength']) { Tối thiểu 6 ký tự }
+            </span>
+          }
+        </div>
+
+        <label class="mf-check" for="rememberMe">
+          <input type="checkbox" id="rememberMe" formControlName="rememberMe" />
+          <span>Ghi nhớ phiên đăng nhập</span>
         </label>
-      </div>
 
-      <button
-        type="submit"
-        [disabled]="loginForm.invalid"
-        class="w-full bg-[#00ed64] hover:bg-[#00b545] active:bg-[#008c34] text-slate-950 font-semibold py-2.5 rounded-lg text-sm transition-colors shadow-xs disabled:opacity-50 disabled:pointer-events-none cursor-pointer mt-2"
-      >
-        Đăng nhập vào hệ thống
-      </button>
-    </form>
-  </div>
+        <button type="submit" [disabled]="loginForm.invalid" class="mf-btn mf-btn-primary mf-btn-lg mf-btn-block">
+          Đăng nhập vào hệ thống
+        </button>
+      </form>
+    </div>
+  </main>
 </div>
 
-<ngx-spinner
-  bdColor="rgba(0, 0, 0, 0.7)"
-  size="medium"
-  color="#00ed64"
-  type="ball-scale-multiple"
-  [fullScreen]="true"
->
+<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
   <p style="color: white; font-size: 14px">Đang xác thực thông tin...</p>
 </ngx-spinner>

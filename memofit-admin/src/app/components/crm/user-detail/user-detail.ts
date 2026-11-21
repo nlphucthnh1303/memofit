@@ -6,11 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { UsersService } from '../../../services/users.service';
 import { UserProfileDetail } from '../../../models/user-profile.model';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-crm-user-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './user-detail.html'
 })
 export class UserProfile360Component implements OnInit {

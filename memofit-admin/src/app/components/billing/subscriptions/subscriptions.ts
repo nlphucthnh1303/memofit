@@ -6,11 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BillingService } from '../../../services/billing.service';
 import { UserSubscriptionItem } from '../../../models/billing.model';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-billing-subscriptions',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './subscriptions.html'
 })
 export class SubscriptionsComponent implements OnInit {

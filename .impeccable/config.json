@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "createdAt": "2026-11-21T16:14:14.806Z",
+        "reason": "orchestrator brief: admin redesign mandates Be Vietnam Pro (academy reference)"
+      }
+    ]
+  }
+}

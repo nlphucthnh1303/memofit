@@ -1,132 +1,104 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+<div class="mf-page">
   <app-page-header
     title="AI Reading Studio"
     subtitle="Không gian sáng tạo nội dung bài đọc chuẩn CEFR hỗ trợ bởi Google Gemini AI"
     actionLabel="Sinh bài đọc AI"
     actionIcon="auto_awesome"
+    [actionDisabled]="isGenerating()"
     (actionClick)="onGenerate()">
   </app-page-header>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-      <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
-        Thông số bài đọc
-      </h3>
-
-      <form [formGroup]="studioForm" (ngSubmit)="onGenerate()" class="space-y-4 text-xs">
-        <div>
-          <label for="readingTopic" class="block font-semibold text-slate-700 mb-1">Chủ đề bài đọc</label>
-          <input
-            id="readingTopic"
-            type="text"
-            formControlName="topic"
-            placeholder="Ví dụ: Project Management and Deadline Crunch"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+  <div class="mf-split is-aside" style="grid-template-columns: minmax(0, 360px) minmax(0, 1fr)">
+    <section class="mf-card self-start">
+      <div class="mf-card-header">
+        <h2 class="mf-card-title">Thông số bài đọc</h2>
+      </div>
+      <form [formGroup]="studioForm" (ngSubmit)="onGenerate()" class="mf-card-body flex flex-col gap-4">
+        <div class="mf-field">
+          <label for="readingTopic" class="mf-label">Chủ đề bài đọc</label>
+          <input id="readingTopic" type="text" formControlName="topic" placeholder="Ví dụ: Project Management and Deadline Crunch" class="mf-input" />
         </div>
-
-        <div>
-          <label for="targetBand" class="block font-semibold text-slate-700 mb-1">Cấp độ CEFR mục tiêu</label>
-          <select
-            id="targetBand"
-            formControlName="targetBand"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500">
+        <div class="mf-field">
+          <label for="targetBand" class="mf-label">Cấp độ CEFR mục tiêu</label>
+          <select id="targetBand" formControlName="targetBand" class="mf-select">
             @for (band of bands; track band) {
               <option [value]="band">Band {{ band }}</option>
             }
           </select>
         </div>
-
-        <div>
-          <label for="targetWords" class="block font-semibold text-slate-700 mb-1">Từ vựng mục tiêu lồng ghép (cách nhau bởi dấu phẩy)</label>
-          <textarea
-            id="targetWords"
-            formControlName="targetWords"
-            rows="3"
-            placeholder="agenda, milestone, negotiate, deliverable"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500"></textarea>
+        <div class="mf-field">
+          <label for="targetWords" class="mf-label">Từ vựng mục tiêu lồng ghép (cách nhau bởi dấu phẩy)</label>
+          <textarea id="targetWords" formControlName="targetWords" rows="3" placeholder="agenda, milestone, negotiate, deliverable" class="mf-textarea"></textarea>
         </div>
-
-        <button
-          type="submit"
-          [disabled]="studioForm.invalid || isGenerating()"
-          class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-xs transition disabled:opacity-50">
+        <button type="submit" class="mf-btn mf-btn-primary mf-btn-block" [disabled]="studioForm.invalid || isGenerating()">
           @if (!isGenerating()) {
+            <mat-icon>auto_awesome</mat-icon>
             <span>Tạo bài đọc mới</span>
           } @else {
+            <span class="mf-spinner is-sm is-light"></span>
             <span>Gemini đang soạn thảo...</span>
           }
         </button>
       </form>
-    </div>
+    </section>
 
-    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between min-h-[420px]">
-      <div>
-        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-slate-800">Bản xem trước bài đọc</span>
-            @if (generatedPassage(); as passage) {
-              <span
-                class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                {{ passage.level }}
-              </span>
-            }
-          </div>
-          @if (generatedPassage()) {
-            <button
-              type="button"
-              (click)="saveToCurriculum()"
-              [disabled]="isSaving()"
-              class="px-3 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700 transition disabled:opacity-50">
-              {{ isSaving() ? 'Đang lưu...' : 'Lưu vào Kho Bài Đọc' }}
-            </button>
+    <section class="mf-card flex flex-col" style="min-height: 420px">
+      <div class="mf-card-header">
+        <div class="flex items-center gap-2">
+          <h2 class="mf-card-title">Bản xem trước bài đọc</h2>
+          @if (generatedPassage(); as passage) {
+            <span class="mf-badge mf-badge-primary">{{ passage.level }}</span>
           }
         </div>
+        @if (generatedPassage()) {
+          <button type="button" class="mf-btn mf-btn-primary mf-btn-sm" (click)="saveToCurriculum()" [disabled]="isSaving()">
+            <mat-icon>save</mat-icon>
+            <span>{{ isSaving() ? 'Đang lưu...' : 'Lưu vào Kho Bài Đọc' }}</span>
+          </button>
+        }
+      </div>
 
+      <div class="mf-card-body flex-1 flex flex-col gap-4">
         @if (saveSuccessMessage()) {
-          <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
-            {{ saveSuccessMessage() }}
+          <div class="mf-alert is-success">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ saveSuccessMessage() }}</span>
           </div>
         }
 
         @if (isGenerating()) {
-          <div class="py-20 text-center space-y-3">
-            <div class="w-8 h-8 border-3 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p class="text-xs font-semibold text-slate-500">Gemini AI đang tổng hợp từ vựng và cấu trúc ngữ pháp...</p>
+          <div class="mf-loading flex-col" style="padding: 80px 24px">
+            <span class="mf-spinner"></span>
+            <span>Gemini AI đang tổng hợp từ vựng và cấu trúc ngữ pháp...</span>
           </div>
         } @else if (errorMessage()) {
           <app-error-state [message]="errorMessage()" (retry)="onGenerate()"></app-error-state>
         } @else if (!generatedPassage()) {
-          <div class="py-20 text-center text-slate-400 space-y-2">
-            <p class="text-sm font-semibold">Chưa có bài đọc nào được tạo</p>
-            <p class="text-xs">Điền chủ đề bên trái và bấm nút "Tạo bài đọc mới" để AI sinh văn bản hoàn chỉnh.</p>
+          <div class="mf-state" style="padding: 80px 24px">
+            <div class="mf-state-icon"><mat-icon>auto_stories</mat-icon></div>
+            <p class="mf-state-title">Chưa có bài đọc nào được tạo</p>
+            <p class="mf-state-text">Điền chủ đề và bấm "Tạo bài đọc mới" để AI sinh văn bản hoàn chỉnh.</p>
           </div>
         }
 
         @if (!isGenerating() && generatedPassage()) {
-          <div class="space-y-4">
-            <h2 class="text-lg font-black text-slate-900">{{ generatedPassage()?.title }}</h2>
-            <div class="p-4 bg-slate-50 border border-slate-100 rounded-xl font-serif text-sm leading-relaxed text-slate-800 whitespace-pre-line">
-              {{ generatedPassage()?.content }}
+          <div class="flex flex-col gap-3">
+            <h3 class="m-0 text-lg font-bold" style="color: var(--mf-text-main)">{{ generatedPassage()?.title }}</h3>
+            <div class="whitespace-pre-line" style="padding: 16px; background: var(--mf-bg-subtle); border: 1px solid var(--mf-border-light); border-radius: var(--mf-radius-md); font-size: 14px; line-height: 1.75; color: var(--mf-text-main)">{{ generatedPassage()?.content }}</div>
+          </div>
+        }
+
+        @if (generatedPassage()?.target_vocabularies?.length) {
+          <div class="mt-auto pt-3" style="border-top: 1px solid var(--mf-border-light)">
+            <p class="mf-section-title" style="margin-bottom: 8px">Từ vựng đã tích hợp</p>
+            <div class="flex flex-wrap gap-1.5">
+              @for (word of generatedPassage()?.target_vocabularies; track $index) {
+                <span class="mf-chip">{{ word }}</span>
+              }
             </div>
           </div>
         }
       </div>
-
-      @if (generatedPassage()?.target_vocabularies?.length) {
-        <div class="mt-4 pt-3 border-t border-slate-100">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
-            Từ vựng đã tích hợp:
-          </span>
-          <div class="flex flex-wrap gap-1.5">
-            @for (word of generatedPassage()?.target_vocabularies; track $index) {
-              <span
-                class="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-medium rounded-lg">
-                {{ word }}
-              </span>
-            }
-          </div>
-        </div>
-      }
-    </div>
+    </section>
   </div>
 </div>

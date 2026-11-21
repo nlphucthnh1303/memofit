@@ -1,88 +1,81 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+<div class="mf-page">
   <app-page-header
     title="Vai Trò & Ma Trận Phân Quyền (RBAC)"
     subtitle="Quản lý vai trò nhân sự và phân bổ quyền hạn chi tiết trên từng phân hệ"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="loadRoles()"
     actionLabel="Tạo vai trò mới"
-    actionIcon="add_moderator"
+    actionIcon="add"
     (actionClick)="openCreateModal()"
   />
 
-  <app-data-toolbar
-    searchPlaceholder="Tìm kiếm vai trò theo mã, tên..."
-    [searchValue]="searchKeyword()"
-    [columns]="columns()"
-    (searchChange)="onSearch($event)"
-  />
+  <section class="mf-card">
+    <app-data-toolbar
+      searchPlaceholder="Tìm kiếm vai trò theo mã, tên..."
+      [searchValue]="searchKeyword()"
+      [columns]="columns()"
+      (searchChange)="onSearch($event)"
+    >
+      <span class="mf-result-count"><b>{{ filteredRoles().length }}</b> vai trò</span>
+    </app-data-toolbar>
 
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse text-sm">
+    <div class="mf-table-wrap">
+      <table class="mf-table">
         <thead>
-          <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            <th class="py-3.5 px-4">Mã vai trò</th>
-            <th class="py-3.5 px-4">Tên hiển thị</th>
-            <th class="py-3.5 px-4">Mô tả</th>
-            <th class="py-3.5 px-4 text-center">Hệ thống</th>
-            <th class="py-3.5 px-4 text-center">Số quyền hạn</th>
-            <th class="py-3.5 px-4 text-right">Thao tác</th>
+          <tr>
+            <th>Mã vai trò</th>
+            <th>Tên hiển thị</th>
+            <th>Mô tả</th>
+            <th class="is-center">Hệ thống</th>
+            <th class="is-center">Số quyền hạn</th>
+            <th class="is-right">Thao tác</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        <tbody>
           @if (isLoading()) {
             <tr>
-              <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
-                Đang tải danh sách vai trò...
+              <td colspan="6" class="is-state">
+                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách vai trò...</span></div>
               </td>
             </tr>
           } @else if (errorMessage()) {
             <tr>
-              <td colspan="6">
+              <td colspan="6" class="is-state">
                 <app-error-state [message]="errorMessage()" (retry)="loadRoles()"></app-error-state>
               </td>
             </tr>
           } @else {
             @for (role of filteredRoles(); track role.id) {
-              <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-                <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
-                  {{ role.role_code }}
-                </td>
-                <td class="py-3.5 px-4 font-medium text-slate-800 dark:text-slate-200">
-                  {{ role.name }}
-                </td>
-                <td class="py-3.5 px-4 text-slate-500 text-xs">
-                  {{ role.description || 'Chưa có mô tả' }}
-                </td>
-                <td class="py-3.5 px-4 text-center">
+              <tr>
+                <td class="mf-code">{{ role.role_code }}</td>
+                <td class="mf-entity">{{ role.name }}</td>
+                <td class="mf-muted">{{ role.description || 'Chưa có mô tả' }}</td>
+                <td class="is-center">
                   @if (role.is_system) {
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                      Bảo vệ
-                    </span>
+                    <span class="mf-badge mf-badge-info">Bảo vệ</span>
                   } @else {
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                      Tùy biến
-                    </span>
+                    <span class="mf-badge mf-badge-muted">Tùy biến</span>
                   }
                 </td>
-                <td class="py-3.5 px-4 text-center">
-                  <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#00ed64]/15 text-[#00684a] dark:text-[#00ed64]">
-                    {{ role.admin_permissions?.length || 0 }} quyền
-                  </span>
+                <td class="is-center">
+                  <span class="mf-badge mf-badge-primary">{{ role.admin_permissions?.length || 0 }} quyền</span>
                 </td>
-                <td class="py-3.5 px-4 text-right">
-                  <button
-                    type="button"
-                    (click)="openPermissionMatrix(role)"
-                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                  >
-                    <i class="material-icons text-sm">tune</i>
+                <td class="is-right">
+                  <button type="button" class="mf-btn mf-btn-secondary mf-btn-sm" (click)="openPermissionMatrix(role)">
+                    <mat-icon>tune</mat-icon>
                     <span>Phân quyền</span>
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
-                  Không tìm thấy vai trò nào
+                <td colspan="6" class="is-state">
+                  <div class="mf-state">
+                    <div class="mf-state-icon"><mat-icon>search_off</mat-icon></div>
+                    <p class="mf-state-text">Không tìm thấy vai trò nào</p>
+                  </div>
                 </td>
               </tr>
             }
@@ -90,129 +83,79 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 
   @if (isCreateModalOpen()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
-        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Tạo vai trò quản trị mới</h3>
-        <div class="flex flex-col gap-4">
+    <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+      <div class="mf-modal is-sm">
+        <div class="mf-modal-header">
+          <h3 class="mf-modal-title">Tạo vai trò quản trị mới</h3>
+          <button type="button" class="mf-icon-btn" (click)="isCreateModalOpen.set(false)" aria-label="Đóng"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="mf-modal-body">
           <app-form-field label="Mã vai trò" [required]="true">
-            <input
-              type="text"
-              [(ngModel)]="newRoleCode"
-              placeholder="Ví dụ: EDITOR_LEAD"
-              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white uppercase font-mono"
-            />
+            <input type="text" [(ngModel)]="newRoleCode" placeholder="Ví dụ: EDITOR_LEAD" class="mf-input uppercase" />
           </app-form-field>
-
           <app-form-field label="Tên vai trò" [required]="true">
-            <input
-              type="text"
-              [(ngModel)]="newRoleName"
-              placeholder="Ví dụ: Trưởng nhóm biên tập"
-              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
-            />
+            <input type="text" [(ngModel)]="newRoleName" placeholder="Ví dụ: Trưởng nhóm biên tập" class="mf-input" />
           </app-form-field>
-
           <app-form-field label="Mô tả công việc">
-            <textarea
-              [(ngModel)]="newRoleDescription"
-              rows="3"
-              placeholder="Mô tả phạm vi trách nhiệm của vai trò"
-              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white resize-none"
-            ></textarea>
+            <textarea [(ngModel)]="newRoleDescription" rows="3" placeholder="Mô tả phạm vi trách nhiệm của vai trò" class="mf-textarea"></textarea>
           </app-form-field>
         </div>
-
-        <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <button
-            type="button"
-            (click)="isCreateModalOpen.set(false)"
-            class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-          >
-            Hủy bỏ
-          </button>
-          <button
-            type="button"
-            (click)="createRole()"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-[#00ed64] hover:bg-[#00b545] text-slate-950 transition-colors shadow-xs"
-          >
-            Lưu vai trò
-          </button>
+        <div class="mf-modal-footer">
+          <button type="button" (click)="isCreateModalOpen.set(false)" class="mf-btn mf-btn-secondary">Hủy bỏ</button>
+          <button type="button" (click)="createRole()" class="mf-btn mf-btn-primary">Lưu vai trò</button>
         </div>
       </div>
     </div>
   }
 
   @if (isMatrixModalOpen() && selectedRole()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] flex flex-col">
-        <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+      <div class="mf-modal is-lg">
+        <div class="mf-modal-header">
           <div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">
-              Ma Trận Quyền Hạn: {{ selectedRole()?.name }}
-            </h3>
-            <p class="text-xs text-slate-500 font-mono mt-0.5">
-              Role Code: {{ selectedRole()?.role_code }}
-            </p>
+            <h3 class="mf-modal-title">Ma trận quyền hạn: {{ selectedRole()?.name }}</h3>
+            <p class="mf-modal-subtitle">Mã vai trò: {{ selectedRole()?.role_code }}</p>
           </div>
-          <button
-            type="button"
-            (click)="isMatrixModalOpen.set(false)"
-            class="p-1 rounded-lg text-slate-400 hover:text-slate-700"
-          >
-            <i class="material-icons text-lg">close</i>
-          </button>
+          <button type="button" class="mf-icon-btn" (click)="isMatrixModalOpen.set(false)" aria-label="Đóng"><mat-icon>close</mat-icon></button>
         </div>
-
-        <div class="overflow-y-auto py-4 flex-1">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 uppercase">
-                <th class="py-2.5 px-3">Phân hệ</th>
-                @for (act of actions; track act) {
-                  <th class="py-2.5 px-3 text-center">{{ act }}</th>
-                }
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              @for (mod of modules; track mod) {
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30">
-                  <td class="py-3 px-3 font-semibold text-slate-800 dark:text-slate-200 font-mono text-xs">
-                    {{ mod }}
-                  </td>
+        <div class="mf-modal-body" style="padding: 0">
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th>Phân hệ</th>
                   @for (act of actions; track act) {
-                    <td class="py-3 px-3 text-center">
-                      <input
-                        type="checkbox"
-                        [checked]="permissionMap[mod + '_' + act]"
-                        (change)="togglePermission(mod, act)"
-                        class="w-4 h-4 rounded text-[#00ed64] focus:ring-[#00ed64] cursor-pointer"
-                      />
-                    </td>
+                    <th class="is-center">{{ act }}</th>
                   }
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (mod of modules; track mod) {
+                  <tr>
+                    <td class="mf-entity">{{ mod }}</td>
+                    @for (act of actions; track act) {
+                      <td class="is-center">
+                        <input
+                          type="checkbox"
+                          class="w-4 h-4 cursor-pointer"
+                          [checked]="permissionMap[mod + '_' + act]"
+                          (change)="togglePermission(mod, act)"
+                          [attr.aria-label]="mod + ' ' + act"
+                        />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
-
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <button
-            type="button"
-            (click)="isMatrixModalOpen.set(false)"
-            class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
-          >
-            Đóng
-          </button>
-          <button
-            type="button"
-            (click)="savePermissions()"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-[#00ed64] hover:bg-[#00b545] text-slate-950 transition-colors shadow-xs"
-          >
-            Lưu thay đổi ma trận
-          </button>
+        <div class="mf-modal-footer">
+          <button type="button" (click)="isMatrixModalOpen.set(false)" class="mf-btn mf-btn-secondary">Đóng</button>
+          <button type="button" (click)="savePermissions()" class="mf-btn mf-btn-primary">Lưu thay đổi ma trận</button>
         </div>
       </div>
     </div>

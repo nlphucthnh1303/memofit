@@ -5,12 +5,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AnalyticsService } from '../../services/analytics.service';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { ExecutiveOverview, RecentUserItem } from '../../models/analytics.model';
 
 @Component({
   selector: 'app-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './overview.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

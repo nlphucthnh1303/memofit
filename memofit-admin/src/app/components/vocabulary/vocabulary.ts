@@ -22,6 +22,7 @@ import { VocabularyImportRow } from '../../models/vocabulary-import.model';
   imports: [ReactiveFormsModule, NgxSpinnerModule, DecimalPipe, CommonModule, MatIconModule, PageHeaderComponent, ErrorStateComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './vocabulary.html',
+  styleUrl: './vocabulary.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Vocabulary implements OnInit {

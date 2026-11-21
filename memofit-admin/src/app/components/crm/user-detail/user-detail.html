@@ -1,179 +1,145 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
-  <div class="flex items-center justify-between pb-4 border-b border-slate-200">
-    <div class="flex items-center gap-3">
-      <a
-        routerLink="/dashboard/crm/users"
-        class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition flex items-center justify-center"
-      >
-        <mat-icon class="text-base w-4 h-4">arrow_back</mat-icon>
-      </a>
-      <div>
-        <h1 class="text-xl font-bold text-slate-900">Hồ Sơ Học Viên 360°</h1>
-        <p class="text-xs text-slate-500 mt-0.5">
-          Toàn cảnh hành vi học tập, tiến độ bài tập và lịch sử đăng ký thuê bao
-        </p>
-      </div>
-    </div>
-
-    <button
-      (click)="loadUser360()"
-      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition"
-    >
-      <mat-icon class="text-base w-4 h-4">refresh</mat-icon>
-      <span>Tải Lại Hồ Sơ</span>
-    </button>
+<div class="mf-page">
+  <div class="flex flex-col gap-2">
+    <a routerLink="/dashboard/crm/users" class="mf-back-link">
+      <mat-icon class="mf-i-16">arrow_back</mat-icon>
+      <span>CRM Học viên</span>
+    </a>
+    <app-page-header
+      title="Hồ Sơ Học Viên 360°"
+      subtitle="Toàn cảnh hành vi học tập, tiến độ bài tập và lịch sử đăng ký thuê bao"
+      secondaryActionLabel="Làm mới"
+      secondaryActionIcon="refresh"
+      [secondaryActionDisabled]="isLoading"
+      (secondaryActionClick)="loadUser360()"
+    />
   </div>
 
   @if (isLoading) {
-    <div class="p-12 text-center text-slate-400">
-      Đang tải dữ liệu hồ sơ 360 độ...
+    <div class="mf-card">
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu hồ sơ 360 độ...</span></div>
     </div>
   } @else if (errorMessage) {
-    <app-error-state [message]="errorMessage" (retry)="loadUser360()"></app-error-state>
+    <div class="mf-card">
+      <app-error-state [message]="errorMessage" (retry)="loadUser360()"></app-error-state>
+    </div>
   } @else if (!user) {
-    <div class="p-12 text-center text-slate-400">
-      Không tìm thấy dữ liệu học viên.
+    <div class="mf-card">
+      <div class="mf-state">
+        <div class="mf-state-icon"><mat-icon>person_off</mat-icon></div>
+        <p class="mf-state-text">Không tìm thấy dữ liệu học viên.</p>
+      </div>
     </div>
   } @else {
-    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <div class="flex items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-black shadow-md">
-          {{ (user.username || 'U').charAt(0).toUpperCase() }}
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-lg font-black text-slate-900">{{ user.username }}</h2>
-            <span
-              class="px-2 py-0.5 rounded-md text-[10px] font-bold"
-              [class.bg-amber-100]="user.role === 'PRO_USER'"
-              [class.text-amber-800]="user.role === 'PRO_USER'"
-              [class.bg-slate-100]="user.role !== 'PRO_USER'"
-              [class.text-slate-600]="user.role !== 'PRO_USER'"
-            >
-              {{ user.role }}
-            </span>
+    <section class="mf-card">
+      <div class="mf-card-body flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="flex items-center gap-4 min-w-0">
+          <span class="mf-avatar is-lg">{{ (user.username || 'U').charAt(0).toUpperCase() }}</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="mf-card-title" style="font-size: 18px">{{ user.username }}</h2>
+              <span class="mf-badge" [class.mf-badge-gold]="user.role === 'PRO_USER'" [class.mf-badge-muted]="user.role !== 'PRO_USER'">{{ user.role }}</span>
+            </div>
+            <div class="mf-sub mt-1 break-all">{{ user.email }} · Tham gia từ {{ formatDate(user.created_at) }}</div>
           </div>
-          <div class="text-xs text-slate-500 mt-1">
-            {{ user.email }} • Tham gia từ {{ formatDate(user.created_at) }}
+        </div>
+
+        <div class="mf-stats is-3 lg:min-w-[480px]">
+          <div class="mf-stat is-accent" style="min-height: 0">
+            <p class="mf-stat-label">Chuỗi hiện tại</p>
+            <h3 class="mf-stat-value">{{ user.current_streak || 0 }} <span class="mf-stat-unit">ngày</span></h3>
+          </div>
+          <div class="mf-stat is-success" style="min-height: 0">
+            <p class="mf-stat-label">Kỷ lục chuỗi</p>
+            <h3 class="mf-stat-value">{{ user.longest_streak || 0 }} <span class="mf-stat-unit">ngày</span></h3>
+          </div>
+          <div class="mf-stat" style="min-height: 0">
+            <p class="mf-stat-label">Mục tiêu CEFR</p>
+            <h3 class="mf-stat-value">{{ (user.user_study_goals && user.user_study_goals[0]?.target_band) || '—' }}</h3>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <span class="text-[10px] font-bold text-amber-600 uppercase block">Chuỗi Hiện Tại</span>
-          <span class="text-xl font-black text-slate-900">{{ user.current_streak || 0 }} ngày</span>
+    <div class="mf-split">
+      <section class="mf-card">
+        <div class="mf-card-header">
+          <h2 class="mf-card-title">Mục tiêu học tập cá nhân</h2>
         </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <span class="text-[10px] font-bold text-emerald-600 uppercase block">Kỷ Lục Chuỗi</span>
-          <span class="text-xl font-black text-slate-900">{{ user.longest_streak || 0 }} ngày</span>
-        </div>
-        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <span class="text-[10px] font-bold text-blue-600 uppercase block">Mục Tiêu CEFR</span>
-          <span class="text-xl font-black text-slate-900">
-            {{ (user.user_study_goals && user.user_study_goals[0]?.target_band) || 'B1' }}
-          </span>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
-          <mat-icon class="text-blue-600 text-base w-4 h-4">track_changes</mat-icon>
-          <span>Mục Tiêu Học Tập Cá Nhân</span>
-        </h3>
-
         @if (user.user_study_goals && user.user_study_goals.length > 0) {
-          <div class="flex flex-col gap-2.5 text-xs">
-            <div class="flex justify-between py-1.5 border-b border-slate-100">
-              <span class="text-slate-500">Mục tiêu chứng chỉ:</span>
-              <span class="font-bold text-slate-900">{{ user.user_study_goals[0].target_band }}</span>
-            </div>
-            <div class="flex justify-between py-1.5 border-b border-slate-100">
-              <span class="text-slate-500">Thời gian học mỗi ngày:</span>
-              <span class="font-bold text-emerald-600">{{ user.user_study_goals[0].daily_target_minutes }} phút/ngày</span>
-            </div>
-            <div class="flex justify-between py-1.5">
-              <span class="text-slate-500">Từ vựng mới mỗi ngày:</span>
-              <span class="font-bold text-blue-600">{{ user.user_study_goals[0].daily_words_target }} từ/ngày</span>
-            </div>
+          <div class="mf-card-body">
+            <dl class="mf-dl">
+              <dt>Mục tiêu CEFR</dt>
+              <dd>{{ user.user_study_goals[0].target_band }}</dd>
+              <dt>Thời gian học mỗi ngày</dt>
+              <dd>{{ user.user_study_goals[0].daily_target_minutes }} phút/ngày</dd>
+              <dt>Từ vựng mới mỗi ngày</dt>
+              <dd>{{ user.user_study_goals[0].daily_words_target }} từ/ngày</dd>
+            </dl>
           </div>
         } @else {
-          <div class="p-6 text-center text-xs text-slate-400">
-            Học viên chưa thiết lập mục tiêu học tập.
+          <div class="mf-state">
+            <div class="mf-state-icon"><mat-icon>flag</mat-icon></div>
+            <p class="mf-state-text">Học viên chưa thiết lập mục tiêu học tập.</p>
           </div>
         }
-      </div>
+      </section>
 
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
-        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
-          <mat-icon class="text-amber-500 text-base w-4 h-4">workspace_premium</mat-icon>
-          <span>Lịch Sử Gói Thuê Bao</span>
-        </h3>
-
+      <section class="mf-card">
+        <div class="mf-card-header">
+          <h2 class="mf-card-title">Lịch sử gói thuê bao</h2>
+        </div>
         @if (user.user_subscriptions && user.user_subscriptions.length > 0) {
-          <div class="flex flex-col gap-2">
+          <div class="mf-list">
             @for (sub of user.user_subscriptions; track sub.id) {
-              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
-                <div>
-                  <span class="font-bold text-slate-900">{{ sub.plan?.name || sub.plan?.plan_code }}</span>
-                  <div class="text-[11px] text-slate-500">
-                    {{ formatDate(sub.start_date) }} - {{ formatDate(sub.end_date) }}
-                  </div>
+              <div class="mf-list-item">
+                <div class="min-w-0">
+                  <div class="mf-entity">{{ sub.plan?.name || sub.plan?.plan_code }}</div>
+                  <div class="mf-sub">{{ formatDate(sub.start_date) }} – {{ formatDate(sub.end_date) }}</div>
                 </div>
-                <span
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                  [class.bg-emerald-100]="sub.status === 'ACTIVE'"
-                  [class.text-emerald-700]="sub.status === 'ACTIVE'"
-                  [class.bg-slate-200]="sub.status !== 'ACTIVE'"
-                  [class.text-slate-600]="sub.status !== 'ACTIVE'"
-                >
-                  {{ sub.status }}
-                </span>
+                <span class="mf-badge" [class.mf-badge-success]="sub.status === 'ACTIVE'" [class.mf-badge-muted]="sub.status !== 'ACTIVE'">{{ sub.status }}</span>
               </div>
             }
           </div>
         } @else {
-          <div class="p-6 text-center text-xs text-slate-400">
-            Chưa có gói thuê bao nào được ghi nhận.
+          <div class="mf-state">
+            <div class="mf-state-icon"><mat-icon>workspace_premium</mat-icon></div>
+            <p class="mf-state-text">Chưa có gói thuê bao nào được ghi nhận.</p>
           </div>
         }
-      </div>
+      </section>
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
-      <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-3">
-        <mat-icon class="text-emerald-600 text-base w-4 h-4">history</mat-icon>
-        <span>Hoạt Động Học Gần Nhất (Streak History)</span>
-      </h3>
-
+    <section class="mf-card">
+      <div class="mf-card-header">
+        <h2 class="mf-card-title">Hoạt động học gần nhất</h2>
+      </div>
       @if (user.user_streak_history && user.user_streak_history.length > 0) {
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+        <div class="mf-table-wrap">
+          <table class="mf-table">
+            <thead>
               <tr>
-                <th class="py-2.5 px-3">Ngày Học</th>
-                <th class="py-2.5 px-3">Số Từ Đã Nạp</th>
-                <th class="py-2.5 px-3">Thời Gian Học (phút)</th>
+                <th>Ngày học</th>
+                <th class="is-right">Số từ đã nạp</th>
+                <th class="is-right">Thời gian học</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
               @for (h of user.user_streak_history; track h.id) {
                 <tr>
-                  <td class="py-2 px-3 font-semibold text-slate-800">{{ formatDate(h.study_date) }}</td>
-                  <td class="py-2 px-3 font-bold text-emerald-600">{{ h.words_learned }} từ</td>
-                  <td class="py-2 px-3 text-slate-600">{{ (h.study_time_seconds / 60) | number:'1.0-0' }} phút</td>
+                  <td class="mf-entity">{{ formatDate(h.study_date) }}</td>
+                  <td class="is-num">{{ h.words_learned }} từ</td>
+                  <td class="is-num">{{ (h.study_time_seconds / 60) | number:'1.0-0' }} phút</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       } @else {
-        <div class="p-6 text-center text-xs text-slate-400">
-          Chưa có nhật ký hoạt động gần đây.
+        <div class="mf-state">
+          <div class="mf-state-icon"><mat-icon>history</mat-icon></div>
+          <p class="mf-state-text">Chưa có nhật ký hoạt động gần đây.</p>
         </div>
       }
-    </div>
+    </section>
   }
 </div>

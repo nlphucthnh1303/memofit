@@ -4,11 +4,12 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { VideoService, InteractiveVideo, VideoSubtitle } from '../../../services/video.service';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-video-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './video-list.html'
 })
 export class VideoListComponent implements OnInit {

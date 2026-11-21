@@ -7,6 +7,7 @@ import { takeWhile } from 'rxjs/operators';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
+import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
 
 interface StoredOtpSession {
   email?: string;
@@ -17,7 +18,7 @@ interface StoredOtpSession {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-authencation-otp',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './authencation-otp.html',
 })

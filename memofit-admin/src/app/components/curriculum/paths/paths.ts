@@ -5,11 +5,12 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 import { CurriculumService, LearningPath } from '../../../services/curriculum.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-curriculum-paths',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './paths.html'
 })
 export class CurriculumPathsComponent implements OnInit {

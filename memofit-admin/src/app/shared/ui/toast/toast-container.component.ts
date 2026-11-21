@@ -1,28 +1,19 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { ToastService, ToastType } from './toast.service';
 
 @Component({
   selector: 'app-toast-container',
   standalone: true,
-  imports: [CommonModule],
+  imports: [MatIconModule],
   template: `
-    <div class="fixed top-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none max-w-sm w-full">
+    <div class="toast-stack">
       @for (toast of toastService.toasts(); track toast.id) {
-        <div 
-          role="alert"
-          class="flex items-center gap-3 p-4 rounded-xl shadow-lg border pointer-events-auto transition-all duration-300 animate-slide-in-right glass-card"
-          [ngClass]="typeClasses[toast.type]"
-        >
-          <i class="text-xl fi" [ngClass]="iconClasses[toast.type]"></i>
-          <p class="text-sm flex-1 font-bold text-slate-800">{{ toast.message }}</p>
-          <button 
-            type="button" 
-            aria-label="Đóng"
-            class="text-slate-400 hover:text-slate-600 transition-colors ml-2"
-            (click)="toastService.remove(toast.id)"
-          >
-            <i class="fi fi-rr-cross"></i>
+        <div role="alert" class="toast" [attr.data-kind]="toast.type">
+          <mat-icon class="toast-icon">{{ iconNames[toast.type] }}</mat-icon>
+          <p class="toast-text">{{ toast.message }}</p>
+          <button type="button" aria-label="Đóng" class="mf-icon-btn toast-close" (click)="toastService.remove(toast.id)">
+            <mat-icon>close</mat-icon>
           </button>
         </div>
       }
@@ -30,34 +21,29 @@ import { ToastService, ToastType } from './toast.service';
   `,
   styles: [
     `
-    .glass-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-    }
-    .animate-slide-in-right {
-      animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes slideInRight {
-      from { transform: translateX(120%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
+    .toast-stack { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+    .toast { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--mf-bg-card); border: 1px solid var(--mf-border); border-left: 4px solid var(--mf-info); border-radius: var(--mf-radius-md); box-shadow: var(--mf-shadow-lg); pointer-events: auto; animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    .toast[data-kind="success"] { border-left-color: var(--mf-success); }
+    .toast[data-kind="error"] { border-left-color: var(--mf-error); }
+    .toast[data-kind="warning"] { border-left-color: var(--mf-warning); }
+    .toast-icon { font-size: 20px; width: 20px; height: 20px; line-height: 20px; flex-shrink: 0; color: var(--mf-info); }
+    .toast[data-kind="success"] .toast-icon { color: var(--mf-success); }
+    .toast[data-kind="error"] .toast-icon { color: var(--mf-error); }
+    .toast[data-kind="warning"] .toast-icon { color: var(--mf-warning); }
+    .toast-text { flex: 1; margin: 0; font-size: 13px; font-weight: 600; color: var(--mf-text-main); }
+    .toast-close { width: 26px; height: 26px; }
+    @keyframes toastIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
     `
   ]
 })
 export class ToastContainerComponent {
   toastService = inject(ToastService);
 
-  typeClasses: Record<ToastType, string> = {
-    success: 'border-l-4 border-l-emerald-500 border-y-slate-200 border-r-slate-200 border-t border-b border-r',
-    error: 'border-l-4 border-l-red-500 border-y-slate-200 border-r-slate-200 border-t border-b border-r',
-    warning: 'border-l-4 border-l-orange-500 border-y-slate-200 border-r-slate-200 border-t border-b border-r',
-    info: 'border-l-4 border-l-blue-500 border-y-slate-200 border-r-slate-200 border-t border-b border-r'
-  };
-
-  iconClasses: Record<ToastType, string> = {
-    success: 'fi-rr-check-circle text-emerald-500',
-    error: 'fi-rr-cross-circle text-red-500',
-    warning: 'fi-rr-triangle-warning text-orange-500',
-    info: 'fi-rr-info text-blue-500'
+  iconNames: Record<ToastType, string> = {
+    success: 'check_circle',
+    error: 'error',
+    warning: 'warning_amber',
+    info: 'info'
   };
 }

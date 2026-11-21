@@ -6,11 +6,12 @@ import { AiService, GeneratedPassage } from '../../../services/ai.service';
 import { CurriculumService } from '../../../services/curriculum.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-ai-reading-studio',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './reading-studio.html'
 })
 export class AiReadingStudioComponent {

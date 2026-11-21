@@ -1,0 +1,76 @@
+.import-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.import-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mf-text-faint);
+  white-space: nowrap;
+}
+
+.import-step.is-active {
+  color: var(--mf-primary);
+  font-weight: 600;
+}
+
+.import-step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1.5px solid var(--mf-border-strong);
+  background-color: var(--mf-bg-card);
+}
+
+.import-step.is-active .import-step-dot {
+  border-color: var(--mf-primary);
+  background-color: var(--mf-primary);
+  color: var(--mf-on-primary);
+}
+
+.import-step-line {
+  flex: 1;
+  height: 1px;
+  min-width: 16px;
+  background-color: var(--mf-border);
+}
+
+.import-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 20px;
+  border: 1.5px dashed var(--mf-border-strong);
+  border-radius: var(--mf-radius-lg);
+  background-color: var(--mf-bg-card);
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.import-tile:hover {
+  border-color: var(--mf-primary);
+  background-color: var(--mf-primary-soft);
+}
+
+@media (max-width: 640px) {
+  .import-step span:last-child {
+    display: none;
+  }
+
+  .import-step.is-active span:last-child {
+    display: inline;
+  }
+}

@@ -9,6 +9,7 @@ import { filter } from 'rxjs/internal/operators/filter';
   selector: 'app-dashboard',
   imports: [Sidebar, RouterOutlet, Header],
   templateUrl: './dashboard.html',
+  styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
   private router = inject(Router);

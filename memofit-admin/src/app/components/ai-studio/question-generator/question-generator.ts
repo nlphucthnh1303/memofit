@@ -9,11 +9,12 @@ import { ToastService } from '../../../shared/ui/toast/toast.service';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { Collections } from '../../../models/collections.model';
 import { Vocabularies } from '../../../models/vocabularies.model';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-ai-question-generator',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './question-generator.html'
 })
 export class AiQuestionGeneratorComponent implements OnInit {

@@ -1,6 +1,7 @@
 import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface ColumnOption {
   key: string;
@@ -11,7 +12,7 @@ export interface ColumnOption {
 @Component({
   selector: 'app-data-toolbar',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MatIconModule],
   templateUrl: './data-toolbar.component.html'
 })
 export class DataToolbarComponent {

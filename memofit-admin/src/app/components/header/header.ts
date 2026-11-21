@@ -5,9 +5,14 @@ import {
   HostListener,
   inject,
   Input,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { LayoutService } from '../../services/layout.service';
+import { getStoredUserRole } from '../../guards/role-routes';
 import { NotificationService } from '../../services/notification.service';
 import {
   Notification,
@@ -17,8 +22,9 @@ import {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-header',
-  imports: [],
+  imports: [RouterLink, MatIconModule],
   templateUrl: './header.html',
+  styleUrl: './header.css',
 })
 export class Header {
   @Input() title!: string;
@@ -26,6 +32,11 @@ export class Header {
   protected readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
+  private readonly platformId = inject(PLATFORM_ID);
+  protected readonly layout = inject(LayoutService);
+  readonly userName = signal<string>(this.readStoredUserName());
+  readonly userRole = signal<string>(getStoredUserRole() || '');
+  readonly userInitial = signal<string>((this.userName().charAt(0) || 'A').toUpperCase());
   readonly isDropdownOpen = signal(false);
   readonly notifications = this.notificationService.notifications;
   readonly unreadCount = this.notificationService.unreadCount;
@@ -64,26 +75,13 @@ export class Header {
   getNotificationIcon(type: NotificationType): string {
     switch (type) {
       case NotificationType.REVIEW_DUE:
-        return 'fi fi-rr-book-alt';
+        return 'menu_book';
       case NotificationType.STREAK:
-        return 'fi fi-rr-flame';
+        return 'local_fire_department';
       case NotificationType.SYSTEM:
-        return 'fi fi-rr-info';
+        return 'info';
       default:
-        return 'fi fi-rr-bell';
-    }
-  }
-
-  getNotificationColor(type: NotificationType): string {
-    switch (type) {
-      case NotificationType.REVIEW_DUE:
-        return 'text-amber-500';
-      case NotificationType.STREAK:
-        return 'text-orange-500';
-      case NotificationType.SYSTEM:
-        return 'text-blue-500';
-      default:
-        return 'text-slate-500';
+        return 'notifications';
     }
   }
 
@@ -99,5 +97,23 @@ export class Header {
     if (diffHours < 24) return `${diffHours} giờ trước`;
     if (diffDays < 7) return `${diffDays} ngày trước`;
     return new Date(date).toLocaleDateString('vi-VN');
+  }
+
+  private readStoredUserName(): string {
+    if (!isPlatformBrowser(this.platformId)) {
+      return '';
+    }
+    try {
+      const storageType = localStorage.getItem('storage_type');
+      const storage = storageType === 'session' ? sessionStorage : localStorage;
+      const raw = storage.getItem('user_login') || localStorage.getItem('user_login') || sessionStorage.getItem('user_login');
+      if (!raw) {
+        return '';
+      }
+      const parsed: { user?: { username?: string; email?: string } } = JSON.parse(raw);
+      return parsed?.user?.username || parsed?.user?.email || '';
+    } catch {
+      return '';
+    }
   }
 }

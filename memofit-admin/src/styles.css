@@ -1,28 +1,27 @@
 @import url('https://fonts.googleapis.com/icon?family=Material+Icons');
 @import url('https://cdn-uicons.flaticon.com/4.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css');
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "./styles/theme-tokens.css";
+@import "./styles/ui.css";
 @import "../node_modules/ngx-spinner/animations/ball-scale-multiple.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
 
-  --color-admin-primary: var(--admin-primary);
-  --color-admin-primary-dark: var(--admin-primary-dark);
-  --color-admin-sidebar: var(--admin-sidebar-bg);
-  --color-admin-sidebar-hover: var(--admin-sidebar-hover);
-  --color-admin-body: var(--admin-bg-body);
-  --color-admin-card: var(--admin-bg-card);
-  --color-admin-border: var(--admin-border-subtle);
-  --color-admin-border-strong: var(--admin-border-strong);
-}
-
-body {
-  background-color: var(--admin-bg-body);
-  color: var(--admin-text-main);
-  font-family: var(--font-sans);
-  margin: 0;
-  padding: 0;
+  --color-mf-primary: var(--mf-primary);
+  --color-mf-primary-hover: var(--mf-primary-hover);
+  --color-mf-primary-soft: var(--mf-primary-soft);
+  --color-mf-sidebar: var(--mf-sidebar);
+  --color-mf-accent: var(--mf-accent);
+  --color-mf-main: var(--mf-text-main);
+  --color-mf-sub: var(--mf-text-sub);
+  --color-mf-muted: var(--mf-text-muted);
+  --color-mf-faint: var(--mf-text-faint);
+  --color-mf-border: var(--mf-border);
+  --color-mf-subtle: var(--mf-bg-subtle);
+  --color-mf-error: var(--mf-error);
+  --color-mf-success: var(--mf-success);
 }

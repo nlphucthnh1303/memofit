@@ -1,179 +1,133 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
-    <div>
-      <h1 class="text-xl font-bold text-slate-900">Tổng Quan Báo Cáo Điều Hành</h1>
-      <p class="text-xs text-slate-500 mt-1">
-        Chỉ số tổng hợp kinh doanh, quy mô học viên và tài nguyên học liệu trên toàn hệ sinh thái
-      </p>
-    </div>
-    <button
-      (click)="loadOverview()"
-      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-    >
-      <mat-icon class="text-base w-4 h-4">refresh</mat-icon>
-      <span>Làm Mới Số Liệu</span>
-    </button>
-  </div>
+<div class="mf-page">
+  <app-page-header
+    title="Tổng Quan Báo Cáo Điều Hành"
+    subtitle="Chỉ số tổng hợp kinh doanh, quy mô học viên và tài nguyên học liệu trên toàn hệ sinh thái"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="loadOverview()"
+  />
 
   @if (isLoading()) {
-    <div class="p-12 text-center text-slate-400 text-sm">
-      Đang cập nhật số liệu phân tích điều hành...
+    <div class="mf-card">
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang cập nhật số liệu phân tích điều hành...</span></div>
     </div>
   } @else if (errorMessage()) {
-    <app-error-state [message]="errorMessage()" (retry)="loadOverview()"></app-error-state>
+    <div class="mf-card">
+      <app-error-state [message]="errorMessage()" (retry)="loadOverview()"></app-error-state>
+    </div>
   } @else {
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
-            Doanh Thu PayOS
-          </span>
-          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
-            <mat-icon class="text-base w-4 h-4">payments</mat-icon>
+    <div class="mf-stats">
+      <div class="mf-stat is-success">
+        <div class="mf-stat-top">
+          <div>
+            <p class="mf-stat-label">Doanh thu PayOS</p>
+            <h3 class="mf-stat-value">{{ formatPrice(overview()?.totalRevenueVnd) }}</h3>
           </div>
+          <span class="mf-stat-icon"><mat-icon>payments</mat-icon></span>
         </div>
-        <div class="mt-4">
-          <h3 class="font-mono text-2xl md:text-3xl font-black text-emerald-600 tracking-tight">
-            {{ formatPrice(overview()?.totalRevenueVnd) }}
-          </h3>
-          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
-            {{ overview()?.totalOrders || 0 }} đơn hàng ghi nhận
-          </div>
-        </div>
+        <div class="mf-stat-sub">{{ overview()?.totalOrders || 0 }} đơn hàng ghi nhận</div>
       </div>
 
-      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
-            Tổng Học Viên
-          </span>
-          <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
-            <mat-icon class="text-base w-4 h-4">group</mat-icon>
+      <div class="mf-stat">
+        <div class="mf-stat-top">
+          <div>
+            <p class="mf-stat-label">Tổng Học Viên</p>
+            <h3 class="mf-stat-value">{{ overview()?.totalUsers || 0 }}</h3>
           </div>
+          <span class="mf-stat-icon"><mat-icon>group</mat-icon></span>
         </div>
-        <div class="mt-4">
-          <h3 class="font-mono text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-            {{ overview()?.totalUsers || 0 }}
-          </h3>
-          <div class="font-mono text-[10px] md:text-xs text-emerald-600 font-medium mt-2">
-            {{ overview()?.totalActiveLearners || 0 }} tài khoản hoạt động
-          </div>
-        </div>
+        <div class="mf-stat-sub">{{ overview()?.totalActiveLearners || 0 }} tài khoản hoạt động</div>
       </div>
 
-      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
-            Thuê Bao PRO Đang Chạy
-          </span>
-          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-            <mat-icon class="text-base w-4 h-4">workspace_premium</mat-icon>
+      <div class="mf-stat is-accent">
+        <div class="mf-stat-top">
+          <div>
+            <p class="mf-stat-label">Thuê bao PRO đang chạy</p>
+            <h3 class="mf-stat-value">{{ overview()?.activeSubscriptions || 0 }}</h3>
           </div>
+          <span class="mf-stat-icon"><mat-icon>workspace_premium</mat-icon></span>
         </div>
-        <div class="mt-4">
-          <h3 class="font-mono text-2xl md:text-3xl font-black text-amber-600 tracking-tight">
-            {{ overview()?.activeSubscriptions || 0 }}
-          </h3>
-          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
-            {{ overview()?.totalSubscriptions || 0 }} lượt đăng ký tích lũy
-          </div>
-        </div>
+        <div class="mf-stat-sub">{{ overview()?.totalSubscriptions || 0 }} lượt đăng ký tích lũy</div>
       </div>
 
-      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
-            Tài Nguyên Học Liệu
-          </span>
-          <div class="w-8 h-8 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center">
-            <mat-icon class="text-base w-4 h-4">auto_stories</mat-icon>
+      <div class="mf-stat is-info">
+        <div class="mf-stat-top">
+          <div>
+            <p class="mf-stat-label">Tài nguyên học liệu</p>
+            <h3 class="mf-stat-value">{{ overview()?.totalVocabularies || 0 }} <span class="mf-stat-unit">từ</span></h3>
           </div>
+          <span class="mf-stat-icon"><mat-icon>auto_stories</mat-icon></span>
         </div>
-        <div class="mt-4">
-          <h3 class="font-mono text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-            {{ overview()?.totalVocabularies || 0 }} <span class="text-xs font-normal text-slate-500">từ</span>
-          </h3>
-          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
-            {{ overview()?.totalExams || 0 }} đề thi kiểm tra
-          </div>
-        </div>
+        <div class="mf-stat-sub">{{ overview()?.totalExams || 0 }} đề thi kiểm tra</div>
       </div>
     </div>
 
-    <div class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow gap-4">
-      <div class="flex items-center justify-between">
+    <section class="mf-card">
+      <div class="mf-card-header">
         <div>
-          <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <mat-icon class="text-blue-600 text-base w-4 h-4">person_add</mat-icon>
-            <span>Học Viên Đăng Ký Gần Nhất</span>
-          </h3>
-          <p class="text-xs text-slate-500 mt-0.5">Danh sách học viên vừa tạo tài khoản trên hệ thống</p>
+          <h2 class="mf-card-title">Học viên đăng ký gần nhất</h2>
+          <p class="mf-card-subtitle">Danh sách học viên vừa tạo tài khoản trên hệ thống</p>
         </div>
-        <a
-          routerLink="/dashboard/crm/users"
-          class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 transition"
-        >
+        <a routerLink="/dashboard/crm/users" class="mf-btn mf-btn-secondary mf-btn-sm">
           <span>Xem tất cả học viên</span>
-          <mat-icon class="text-sm w-3.5 h-3.5">arrow_forward</mat-icon>
+          <mat-icon>arrow_forward</mat-icon>
         </a>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
             <tr>
-              <th class="py-3 px-4">ID</th>
-              <th class="py-3 px-4">Tên Học Viên</th>
-              <th class="py-3 px-4">Email</th>
-              <th class="py-3 px-4">Vai Trò</th>
-              <th class="py-3 px-4">Trạng Thái</th>
-              <th class="py-3 px-4 text-right">Ngày Tạo</th>
+              <th>ID</th>
+              <th>Tên học viên</th>
+              <th>Email</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th class="is-right">Ngày tạo</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody>
             @if (recentUsers().length === 0) {
               <tr>
-                <td colspan="6" class="py-8 text-center text-slate-400">
-                  Chưa có học viên nào trong hệ thống.
+                <td colspan="6" class="is-state">
+                  <div class="mf-state">
+                    <div class="mf-state-icon"><mat-icon>person_off</mat-icon></div>
+                    <p class="mf-state-text">Chưa có học viên nào trong hệ thống.</p>
+                  </div>
                 </td>
               </tr>
             } @else {
               @for (user of recentUsers(); track user.id) {
-                <tr class="hover:bg-slate-50/80 transition">
-                  <td class="py-3 px-4 font-mono font-medium text-slate-400">#{{ user.id }}</td>
-                  <td class="py-3 px-4 font-semibold text-slate-900">{{ user.username }}</td>
-                  <td class="py-3 px-4 text-slate-600">{{ user.email }}</td>
-                  <td class="py-3 px-4">
-                    <span
-                      class="px-2 py-0.5 rounded text-[10px] font-bold"
-                      [class.bg-purple-100]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
-                      [class.text-purple-800]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
-                      [class.bg-blue-100]="user.role === 'PRO_USER'"
-                      [class.text-blue-800]="user.role === 'PRO_USER'"
-                      [class.bg-slate-100]="user.role === 'USER'"
-                      [class.text-slate-700]="user.role === 'USER'"
-                    >
-                      {{ user.role }}
-                    </span>
+                <tr>
+                  <td class="mf-code">#{{ user.id }}</td>
+                  <td>
+                    <div class="flex items-center gap-2.5">
+                      <span class="mf-avatar">{{ (user.username || 'U').charAt(0).toUpperCase() }}</span>
+                      <span class="mf-entity">{{ user.username }}</span>
+                    </div>
                   </td>
-                  <td class="py-3 px-4">
+                  <td>{{ user.email }}</td>
+                  <td>
                     <span
-                      class="px-2 py-0.5 rounded text-[10px] font-semibold"
-                      [class.bg-emerald-100]="user.status === 'ACTIVE'"
-                      [class.text-emerald-800]="user.status === 'ACTIVE'"
-                      [class.bg-red-100]="user.status !== 'ACTIVE'"
-                      [class.text-red-800]="user.status !== 'ACTIVE'"
-                    >
+                      class="mf-badge"
+                      [class.mf-badge-violet]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
+                      [class.mf-badge-gold]="user.role === 'PRO_USER'"
+                      [class.mf-badge-muted]="user.role === 'USER'"
+                    >{{ user.role }}</span>
+                  </td>
+                  <td>
+                    <span class="mf-badge" [class.mf-badge-success]="user.status === 'ACTIVE'" [class.mf-badge-error]="user.status !== 'ACTIVE'">
                       {{ user.status }}
                     </span>
                   </td>
-                  <td class="py-3 px-4 text-right text-slate-500 font-mono">{{ formatDate(user.created_at) }}</td>
+                  <td class="is-num mf-muted">{{ formatDate(user.created_at) }}</td>
                 </tr>
               }
             }
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   }
 </div>

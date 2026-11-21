@@ -8,6 +8,7 @@ import { ExamsService } from '../../../services/exams.service';
 import { ExamQuestionsService } from '../../../services/exam-questions.service';
 import { QuestionsService } from '../../../services/questions.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
+import { MatIconModule } from '@angular/material/icon';
 
 export interface QuestionBankDetail {
   id: number;
@@ -38,7 +39,7 @@ export interface ExamDetailRecord {
 @Component({
   selector: 'app-exam-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './exam-detail.html'
 })
 export class ExamDetailComponent implements OnInit {

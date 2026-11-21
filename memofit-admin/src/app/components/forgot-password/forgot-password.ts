@@ -4,12 +4,14 @@ import { AuthService } from '../../services/auth.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { Router } from '@angular/router';
+import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent, MatIconModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './forgot-password.html',
 })

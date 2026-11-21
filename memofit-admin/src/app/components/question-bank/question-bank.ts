@@ -5,11 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { AiService, QuestionItem } from '../../services/ai.service';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-question-bank',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './question-bank.html'
 })
 export class QuestionBankComponent implements OnInit {

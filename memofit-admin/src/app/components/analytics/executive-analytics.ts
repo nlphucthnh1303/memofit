@@ -6,11 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { AnalyticsService } from '../../services/analytics.service';
 import { ExecutiveOverview, RecentUserItem } from '../../models/analytics.model';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-executive-analytics',
   standalone: true,
-  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, RouterLink, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './executive-analytics.html'
 })
 export class ExecutiveAnalyticsComponent implements OnInit {

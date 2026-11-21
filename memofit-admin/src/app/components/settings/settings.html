@@ -1,55 +1,50 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+<div class="mf-page">
   <app-page-header
     title="Cài Đặt Tài Khoản"
     subtitle="Quản lý tài khoản quản trị và bảo mật phiên đăng nhập"
   />
 
-  <div class="flex flex-col lg:flex-row gap-6 md:gap-8">
-    <div
-      class="bg-white p-6 md:p-8 lg:p-12 rounded-3xl shadow-sm border border-slate-100 flex flex-col w-full lg:w-2/3"
-    >
-      <div class="flex items-center gap-4 mb-4">
-        <i class="fi fi-rr-lock text-blue-600 text-2xl"></i>
-        <h3 class="text-xl font-bold text-slate-900">
-          Đổi mật khẩu tài khoản
-        </h3>
-      </div>
-      <p
-        class="text-[15px] text-slate-600 leading-relaxed mb-8 md:mb-10 flex-1"
-      >
-        Chúng tôi khuyên bạn nên sử dụng mật khẩu mạnh bao gồm chữ cái, số và
-        ký tự đặc biệt để đảm bảo an toàn cho dữ liệu học tập. Đổi mật khẩu
-        định kỳ giúp tăng cường bảo mật.
-      </p>
-
-      <button
-        (click)="resetpassword()"
-        class="bg-blue-600 hover:bg-blue-700 text-white px-8 md:px-10 py-4 rounded-xl font-semibold text-[15px] transition-colors flex items-center justify-center gap-3 w-full sm:w-fit cursor-pointer"
-      >
-        <i class="fi fi-rr-password-lock text-lg"></i> Đổi mật khẩu ngay
-      </button>
-    </div>
-
-    <div
-      class="bg-blue-50/70 p-6 md:p-8 lg:p-12 rounded-3xl flex flex-col justify-between w-full lg:w-1/3 gap-8 md:gap-10 lg:gap-0"
-    >
-      <div>
-        <div class="flex items-center gap-4 mb-4">
-          <i class="fi fi-rr-enter text-blue-600 text-2xl"></i>
-          <h3 class="text-xl font-bold text-slate-900">Đăng xuất</h3>
+  <div class="mf-split">
+    <section class="mf-card">
+      <div class="mf-card-header">
+        <div>
+          <h2 class="mf-card-title">Đổi mật khẩu tài khoản</h2>
+          <p class="mf-card-subtitle">Bảo mật đăng nhập</p>
         </div>
-        <p class="text-[15px] text-slate-600 leading-relaxed">
-          Đăng xuất khỏi thiết bị này. Đảm bảo bạn đã lưu các tiến trình học
-          tập hiện tại.
-        </p>
+        <span class="mf-stat-icon"><mat-icon>lock</mat-icon></span>
       </div>
+      <div class="mf-card-body flex flex-col gap-4">
+        <p class="m-0 mf-muted" style="line-height: 1.6">
+          Chúng tôi khuyên bạn nên sử dụng mật khẩu mạnh bao gồm chữ cái, số và ký tự đặc biệt để đảm bảo an toàn cho dữ liệu học tập. Đổi mật khẩu định kỳ giúp tăng cường bảo mật.
+        </p>
+        <div>
+          <button type="button" (click)="resetpassword()" class="mf-btn mf-btn-primary">
+            <mat-icon>password</mat-icon>
+            <span>Đổi mật khẩu ngay</span>
+          </button>
+        </div>
+      </div>
+    </section>
 
-      <button
-        (click)="logout()"
-        class="bg-white hover:bg-slate-50 border border-slate-100 text-blue-700 px-8 py-4 rounded-xl font-semibold text-[15px] transition-colors flex items-center justify-center gap-3 w-full cursor-pointer"
-      >
-        <i class="fi fi-rr-enter text-lg"></i> Đăng xuất
-      </button>
-    </div>
+    <section class="mf-card">
+      <div class="mf-card-header">
+        <div>
+          <h2 class="mf-card-title">Đăng xuất</h2>
+          <p class="mf-card-subtitle">Phiên đăng nhập hiện tại</p>
+        </div>
+        <span class="mf-stat-icon" style="background: var(--mf-error-soft); color: var(--mf-error)"><mat-icon>logout</mat-icon></span>
+      </div>
+      <div class="mf-card-body flex flex-col gap-4">
+        <p class="m-0 mf-muted" style="line-height: 1.6">
+          Đăng xuất khỏi thiết bị này. Đảm bảo bạn đã lưu các tiến trình học tập hiện tại.
+        </p>
+        <div>
+          <button type="button" (click)="logout()" class="mf-btn mf-btn-danger">
+            <mat-icon>logout</mat-icon>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 </div>

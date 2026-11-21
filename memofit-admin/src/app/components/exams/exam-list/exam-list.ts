@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject, PLATFORM_ID, ChangeDetectorRef } fro
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { ExamsService } from '../../../services/exams.service';
 import { ToastService } from '../../../shared/ui/toast/toast.service';
@@ -18,7 +19,7 @@ export interface ExamRowItem {
 @Component({
   selector: 'app-exam-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, PageHeaderComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, MatIconModule, PageHeaderComponent, ErrorStateComponent],
   templateUrl: './exam-list.html'
 })
 export class ExamListComponent implements OnInit {

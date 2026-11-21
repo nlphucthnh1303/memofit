@@ -1,42 +1,73 @@
 :root {
-  --admin-primary: #00ed64;
-  --admin-primary-dark: #00684a;
-  --admin-sidebar-bg: #001e2b;
-  --admin-sidebar-hover: #003d4f;
-  --admin-sidebar-text: #f9fbfa;
-  --admin-sidebar-muted: #7c8c9a;
+  --mf-primary: #0F5C52;
+  --mf-primary-hover: #0B4A42;
+  --mf-primary-soft: #E6F0EE;
+  --mf-primary-ring: 0 0 0 3px rgba(15, 92, 82, 0.16);
+  --mf-sidebar: #0B3B36;
+  --mf-sidebar-deep: #082D29;
+  --mf-sidebar-line: rgba(255, 255, 255, 0.08);
+  --mf-sidebar-text: rgba(255, 255, 255, 0.78);
+  --mf-sidebar-muted: rgba(255, 255, 255, 0.42);
+  --mf-accent: #E9B949;
+  --mf-accent-hover: #D9A633;
+  --mf-accent-soft: rgba(233, 185, 73, 0.14);
+  --mf-on-dark: #FFFFFF;
+  --mf-on-primary: #FFFFFF;
 
-  --admin-bg-body: #f8fafc;
-  --admin-bg-card: #ffffff;
-  --admin-bg-header: #ffffff;
+  --mf-bg-app: #FFFFFF;
+  --mf-bg-card: #FFFFFF;
+  --mf-bg-subtle: #F8FAFC;
+  --mf-bg-hover: #F8FAFC;
+  --mf-bg-muted: #F3F4F6;
+  --mf-bg-table-header: #F8FAFC;
+  --mf-bg-chip: #EEF4F2;
 
-  --admin-border-subtle: #e2e8f0;
-  --admin-border-strong: #cbd5e1;
+  --mf-border: #E5E7EB;
+  --mf-border-light: #F3F4F6;
+  --mf-border-strong: #D1D5DB;
 
-  --admin-text-main: #0f172a;
-  --admin-text-muted: #64748b;
-  --admin-text-subtle: #94a3b8;
+  --mf-text-main: #1F2937;
+  --mf-text-sub: #374151;
+  --mf-text-muted: #6B7280;
+  --mf-text-faint: #9CA3AF;
 
-  --admin-table-header-bg: #f8fafc;
-  --admin-table-row-hover: #f1f5f9;
+  --mf-success: #2F9E44;
+  --mf-warning: #E07B39;
+  --mf-error: #E63946;
+  --mf-error-hover: #C92A37;
+  --mf-error-soft: #FFF5F5;
+  --mf-error-line: #F3C6CB;
+  --mf-info: #3B82F6;
 
-  --admin-radius-sm: 6px;
-  --admin-radius-md: 10px;
-  --admin-radius-lg: 14px;
-}
+  --mf-badge-success-bg: #CFEAD8;
+  --mf-badge-success-text: #14532D;
+  --mf-badge-warning-bg: #F7D9BE;
+  --mf-badge-warning-text: #7C3A0C;
+  --mf-badge-error-bg: #F7D0D4;
+  --mf-badge-error-text: #8A1C28;
+  --mf-badge-info-bg: #D3E2F8;
+  --mf-badge-info-text: #173F85;
+  --mf-badge-gold-bg: #F4E2B4;
+  --mf-badge-gold-text: #5E4210;
+  --mf-badge-primary-bg: #CFE3DF;
+  --mf-badge-primary-text: #0B3B36;
+  --mf-badge-muted-bg: #E5E7EB;
+  --mf-badge-muted-text: #4B5563;
+  --mf-badge-violet-bg: #E4DDF6;
+  --mf-badge-violet-text: #43307A;
 
-.dark {
-  --admin-bg-body: #090d16;
-  --admin-bg-card: #0f172a;
-  --admin-bg-header: #0f172a;
+  --mf-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --mf-shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --mf-shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --mf-overlay: rgba(6, 30, 27, 0.55);
 
-  --admin-border-subtle: #1e293b;
-  --admin-border-strong: #334155;
+  --mf-radius-sm: 6px;
+  --mf-radius-md: 8px;
+  --mf-radius-lg: 10px;
+  --mf-radius-xl: 12px;
 
-  --admin-text-main: #f8fafc;
-  --admin-text-muted: #94a3b8;
-  --admin-text-subtle: #64748b;
-
-  --admin-table-header-bg: #1e293b;
-  --admin-table-row-hover: #1e293b/50;
+  --mf-sidebar-width: 256px;
+  --mf-sidebar-collapsed: 68px;
+  --mf-topbar-height: 56px;
+  --mf-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
 }

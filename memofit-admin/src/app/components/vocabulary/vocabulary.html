@@ -1,918 +1,325 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
-  <div>
-    <button
-      type="button"
-      class="text-slate-500 hover:text-blue-700 transition-colors text-xs font-semibold flex items-center gap-1 cursor-pointer"
-      (click)="goBackToCollections()"
-    >
-      <mat-icon class="text-base w-4 h-4">arrow_back</mat-icon>
-      <span>Quay lại</span>
+<div class="mf-page">
+  <div class="flex flex-col gap-2">
+    <button type="button" class="mf-back-link" (click)="goBackToCollections()">
+      <mat-icon class="mf-i-16">arrow_back</mat-icon>
+      <span>Bộ sưu tập</span>
     </button>
+    <app-page-header
+      [title]="currentCollectionTitle()"
+      subtitle="Quản lý và cập nhật danh sách từ vựng trong bộ sưu tập"
+      actionLabel="Thêm từ vựng"
+      actionIcon="add"
+      (actionClick)="openVocabularyModal()"
+      secondaryActionLabel="Nhập từ file"
+      secondaryActionIcon="upload"
+      (secondaryActionClick)="openImportModal()"
+    />
   </div>
 
-  <app-page-header
-    [title]="currentCollectionTitle()"
-    subtitle="Quản lý và cập nhật danh sách từ vựng trong bộ sưu tập"
-    actionLabel="Thêm mới"
-    actionIcon="add"
-    (actionClick)="openVocabularyModal()"
-    secondaryActionLabel="Nhập"
-    secondaryActionIcon="upload"
-    (secondaryActionClick)="openImportModal()"
-  />
-
-  <div class="flex items-center justify-between gap-4">
-    <div class="relative w-full max-w-xs">
-      <mat-icon class="absolute left-3 top-2.5 text-slate-400 text-base w-4 h-4">search</mat-icon>
-      <input
-        type="search"
-        [value]="searchKeyword()"
-        (input)="onSearchInput($event)"
-        placeholder="Tìm kiếm..."
-        class="w-full bg-white border border-slate-200 pl-9 pr-3 py-2 rounded-xl text-xs focus:outline-hidden focus:border-blue-500 shadow-xs"
-      />
-    </div>
-  </div>
-
-  @if (errorMessage()) {
-    <app-error-state [message]="errorMessage()" (retry)="onRetry()"></app-error-state>
-  } @else {
-    <div
-      class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto text-sm"
-    >
-      <table class="w-full text-left min-w-200">
-        <thead>
-          <tr class="border-b border-slate-200 bg-slate-50/50">
-            <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[25%]"
-            >
-              Từ vựng
-            </th>
-            <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[35%]"
-            >
-              Nghĩa
-            </th>
-            <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[30%]"
-            >
-              Ví dụ
-            </th>
-            <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[10%] text-right"
-            >
-              Thao tác
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (word of paginatedWords(); track word.id) {
-          <tr
-            class="border-b border-slate-100 hover:bg-slate-50/50 transition-colors"
-          >
-            <td class="px-6 py-3 align-center">
-              <div class="font-bold text-[15px] text-slate-900 mb-1.5">
-                {{ word.word }}
-              </div>
-              <div class="text-slate-500 font-mono text-[13px] tracking-tight">
-                {{ word.ipa }} <span class="mx-1.5">•</span> {{ word.pos }}
-              </div>
-            </td>
-            <td class="px-6 py-3 align-center">
-              <p class="text-slate-700 leading-relaxed">{{ word.meaning }}</p>
-            </td>
-            <td class="px-6 py-3 align-top">
-              <div
-                class="bg-slate-100/70 text-slate-600 rounded-lg p-3 text-sm italic leading-relaxed border border-slate-200/50"
-              >
-                {{ word.example_sentence }}
-              </div>
-            </td>
-            <td class="px-6 py-3 align-center text-right">
-              <div class="flex justify-end gap-2">
-                <button
-                  type="button"
-                  class="text-slate-400 hover:text-blue-600 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-blue-50 cursor-pointer"
-                  (click)="onEditWord(word)"
-                  title="Sửa"
-                >
-                  <mat-icon class="text-base w-4 h-4">edit</mat-icon>
-                </button>
-                <button
-                  type="button"
-                  class="text-slate-400 hover:text-red-500 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-red-50 cursor-pointer"
-                  (click)="onDeleteWord(word?.id!)"
-                  title="Xóa"
-                >
-                  <mat-icon class="text-base w-4 h-4">delete</mat-icon>
-                </button>
-              </div>
-            </td>
-          </tr>
-          } @empty {
-          <tr>
-            <td colspan="4" class="py-16 text-center">
-              <div class="flex flex-col items-center max-w-md mx-auto">
-                <h3 class="text-xl font-bold text-slate-800 my-2">
-                  Không tìm thấy dữ liệu
-                </h3>
-
-                <p class="text-sm text-slate-500 mb-4 leading-relaxed">
-                  Hệ thống hiện tại chưa ghi nhận thông tin hoặc dữ liệu mà bạn
-                  đang tìm kiếm. Vui lòng thử tải lại trang hoặc thêm mới dữ
-                  liệu đầu tiên.
-                </p>
-              </div>
-            </td>
-          </tr>
-          }
-        </tbody>
-      </table>
-
-      <div
-        class="px-6 py-6 border-t border-slate-200 flex justify-center items-center gap-2"
-      >
-        <button
-          type="button"
-          class="w-8 h-8 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors min-h-11 min-w-11"
-          (click)="prevPage()"
-          [disabled]="currentPage() === 1"
-          [class.opacity-50]="currentPage() === 1"
-          [class.cursor-not-allowed]="currentPage() === 1"
-        >
-          <mat-icon class="text-base w-4 h-4">chevron_left</mat-icon>
-        </button>
-
-        @for (page of visiblePages(); track $index) { @if (page === '...') {
-        <span class="text-slate-400 px-1">...</span>
-        } @else {
-        <button
-          type="button"
-          class="w-8 h-8 flex justify-center items-center rounded font-semibold min-h-11 min-w-11 transition-colors cursor-pointer"
-          [class.bg-blue-700]="currentPage() === page"
-          [class.text-white]="currentPage() === page"
-          [class.text-slate-600]="currentPage() !== page"
-          [class.hover:bg-slate-100]="currentPage() !== page"
-          (click)="goToPage(page)"
-        >
-          {{ page }}
-        </button>
-        } }
-
-        <button
-          type="button"
-          class="w-8 h-8 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors min-h-11 min-w-11"
-          (click)="nextPage()"
-          [disabled]="currentPage() === totalPages()"
-          [class.opacity-50]="currentPage() === totalPages()"
-          [class.cursor-not-allowed]="currentPage() === totalPages()"
-        >
-          <mat-icon class="text-base w-4 h-4">chevron_right</mat-icon>
-        </button>
-      </div>
-    </div>
-
-    <div class="md:hidden flex flex-col gap-4">
-      @for (word of paginatedWords(); track word.id) {
-      <div
-        class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm relative overflow-hidden"
-      >
-        <div
-          class="absolute left-0 top-0 bottom-0 w-1"
-          [class.bg-emerald-500]="word.is_delete === '0'"
-          [class.bg-red-500]="word.is_delete !== '0'"
-        ></div>
-
-        <div class="pl-2">
-          <div class="flex justify-between items-start mb-2">
-            <div>
-              <div class="font-bold text-lg text-slate-900">
-                {{ word.word }}
-              </div>
-              <div class="text-slate-500 font-mono text-xs tracking-tight mt-1">
-                {{ word.ipa }} <span class="mx-1.5">•</span> {{ word.pos }}
-              </div>
-            </div>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                class="text-slate-400 hover:text-blue-600 transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-slate-50"
-                (click)="onEditWord(word)"
-              >
-                <mat-icon class="text-base w-4 h-4">edit</mat-icon>
-              </button>
-              @if (word.id !== undefined) {
-              <button
-                type="button"
-                class="text-slate-400 hover:text-red-600 transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-red-50"
-                (click)="onDeleteWord(word.id!)"
-              >
-                <mat-icon class="text-base w-4 h-4">delete</mat-icon>
-              </button>
-              }
-            </div>
-          </div>
-
-          <p class="text-slate-700 text-sm leading-relaxed mb-3">
-            {{ word.meaning }}
-          </p>
-
-          <div
-            class="bg-slate-50 rounded-xl p-3 text-sm italic text-slate-600 mb-4 border border-slate-100"
-          >
-            {{ word.example_sentence }}
-          </div>
+  <section class="mf-card">
+    <div class="mf-toolbar">
+      <div class="mf-toolbar-left">
+        <div class="mf-search">
+          <mat-icon>search</mat-icon>
+          <input type="search" [value]="searchKeyword()" (input)="onSearchInput($event)" placeholder="Tìm kiếm từ vựng..." aria-label="Tìm kiếm từ vựng" />
         </div>
       </div>
-      } @empty {
-      <div
-        class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm text-center"
-      >
-        <h3 class="text-xl font-bold text-slate-800 mb-2">
-          Không tìm thấy dữ liệu
-        </h3>
-
-        <p class="text-sm text-slate-500 mb-8 leading-relaxed">
-          Hệ thống hiện tại chưa ghi nhận thông tin hoặc dữ liệu mà bạn đang tìm
-          kiếm. Vui lòng thử tải lại trang hoặc thêm mới dữ liệu đầu tiên.
-        </p>
-      </div>
-      }
-
-      <div class="py-4 flex justify-center items-center gap-1 w-full mt-2">
-        <button
-          type="button"
-          class="w-10 h-10 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors"
-          (click)="prevPage()"
-          [disabled]="currentPage() === 1"
-          [class.opacity-50]="currentPage() === 1"
-          [class.cursor-not-allowed]="currentPage() === 1"
-        >
-          <mat-icon class="text-base w-4 h-4">chevron_left</mat-icon>
-        </button>
-
-        @for (page of visiblePages(); track $index) { @if (page === '...') {
-        <span class="text-slate-400 px-1">...</span>
-        } @else {
-        <button
-          type="button"
-          class="w-10 h-10 flex justify-center items-center rounded font-semibold transition-colors cursor-pointer"
-          [class.bg-blue-700]="currentPage() === page"
-          [class.text-white]="currentPage() === page"
-          [class.text-slate-600]="currentPage() !== page"
-          [class.hover:bg-slate-100]="currentPage() !== page"
-          (click)="goToPage(page)"
-        >
-          {{ page }}
-        </button>
-        } }
-
-        <button
-          type="button"
-          class="w-10 h-10 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors"
-          (click)="nextPage()"
-          [disabled]="currentPage() === totalPages()"
-          [class.opacity-50]="currentPage() === totalPages()"
-          [class.cursor-not-allowed]="currentPage() === totalPages()"
-        >
-          <mat-icon class="text-base w-4 h-4">chevron_right</mat-icon>
-        </button>
+      <div class="mf-toolbar-right">
+        <span class="mf-result-count"><b>{{ vocabularies().length }}</b> từ vựng</span>
       </div>
     </div>
-  }
+
+    @if (errorMessage()) {
+      <app-error-state [message]="errorMessage()" (retry)="onRetry()"></app-error-state>
+    } @else {
+      <div class="mf-table-wrap">
+        <table class="mf-table" style="min-width: 760px">
+          <thead>
+            <tr>
+              <th style="width: 24%">Từ vựng</th>
+              <th style="width: 32%">Nghĩa</th>
+              <th style="width: 34%">Ví dụ</th>
+              <th class="is-right" style="width: 10%">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (word of paginatedWords(); track word.id) {
+              <tr>
+                <td>
+                  <div class="mf-entity" style="font-size: 14px">{{ word.word }}</div>
+                  <div class="mf-sub">{{ word.ipa }} · {{ word.pos }}</div>
+                </td>
+                <td>{{ word.meaning }}</td>
+                <td>
+                  <span class="mf-muted" style="font-style: italic">{{ word.example_sentence }}</span>
+                </td>
+                <td class="is-right">
+                  <div class="mf-row-actions">
+                    <button type="button" class="mf-icon-btn" (click)="onEditWord(word)" title="Sửa" aria-label="Sửa từ vựng">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button type="button" class="mf-icon-btn is-danger" (click)="onDeleteWord(word?.id!)" title="Xóa" aria-label="Xóa từ vựng">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="is-state">
+                  <div class="mf-state">
+                    <div class="mf-state-icon"><mat-icon>menu_book</mat-icon></div>
+                    <p class="mf-state-title">Không tìm thấy dữ liệu</p>
+                    <p class="mf-state-text">Bộ sưu tập chưa có từ vựng phù hợp. Thêm mới hoặc nhập từ file để bắt đầu.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-pager">
+        <span>Trang <b>{{ currentPage() }}</b> / {{ totalPages() }}</span>
+        <div class="mf-pager-pages">
+          <button type="button" class="mf-pager-btn" (click)="prevPage()" [disabled]="currentPage() === 1" aria-label="Trang trước">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          @for (page of visiblePages(); track $index) {
+            @if (page === '...') {
+              <span class="mf-pager-btn" style="cursor: default">…</span>
+            } @else {
+              <button type="button" class="mf-pager-btn" [class.is-active]="currentPage() === page" (click)="goToPage(page)">{{ page }}</button>
+            }
+          }
+          <button type="button" class="mf-pager-btn" (click)="nextPage()" [disabled]="currentPage() === totalPages()" aria-label="Trang sau">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+  </section>
 </div>
 
 @if (showImportModal()) {
-<div
-  class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-0 md:p-4"
->
-  <div
-    class="bg-white md:rounded-3xl shadow-xl w-full max-w-4xl h-dvh md:h-auto md:max-h-[90vh] flex flex-col font-sans"
-  >
-    <div
-      class="px-6 md:px-8 py-4 md:py-6 border-b border-slate-100 flex justify-between items-start relative shrink-0"
-    >
-      <div>
-        <h2
-          class="text-xl md:text-2xl font-bold text-slate-900 mb-2 md:mb-1 leading-snug"
-        >
-          Nhập từ vựng bằng file
-        </h2>
-        <p class="text-slate-500 text-sm md:text-[15px] leading-relaxed">
-          Thêm nhiều từ vựng cùng lúc qua file Excel.
-        </p>
-      </div>
-      <button
-        type="button"
-        class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11 cursor-pointer"
-        (click)="closeImportModal()"
-      >
-        <mat-icon class="text-xl w-5 h-5">close</mat-icon>
-      </button>
-    </div>
-
-    <div class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50/50 pb-20 md:pb-8">
-      <div
-        class="hidden md:flex items-center justify-center mb-8 md:mb-10 max-w-lg mx-auto"
-      >
-        <div
-          class="flex flex-col items-center gap-2 relative z-10 w-20 md:w-24"
-        >
-          <div
-            class="w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold shadow-sm"
-            [class.bg-blue-700]="importStep() >= 1"
-            [class.text-white]="importStep() >= 1"
-            [class.bg-slate-200]="importStep() < 1"
-            [class.text-slate-500]="importStep() < 1"
-          >
-            1
-          </div>
-          <span
-            class="font-mono text-[9px] md:text-xs uppercase tracking-widest font-bold text-blue-700 text-center leading-tight"
-            >Tải file lên</span
-          >
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <div class="mf-modal is-xl">
+      <div class="mf-modal-header">
+        <div>
+          <h2 class="mf-modal-title">Nhập từ vựng bằng file</h2>
+          <p class="mf-modal-subtitle">Thêm nhiều từ vựng cùng lúc qua file Excel.</p>
         </div>
-        <div class="flex-1 h-0.5 bg-slate-200 -mt-6"></div>
-        <div
-          class="flex flex-col items-center gap-2 relative z-10 w-20 md:w-24"
-        >
-          <div
-            class="w-7 h-7 md:w-8 md:h-8 rounded-full border-2 bg-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm"
-            [class.border-blue-700]="importStep() >= 2"
-            [class.text-blue-700]="importStep() >= 2"
-            [class.border-slate-200]="importStep() < 2"
-            [class.text-slate-400]="importStep() < 2"
-          >
-            2
-          </div>
-          <span
-            class="font-mono text-[9px] md:text-[11px] uppercase tracking-widest font-bold text-center leading-tight"
-            [class.text-blue-700]="importStep() >= 2"
-            [class.text-slate-400]="importStep() < 2"
-            >Kiểm tra</span
-          >
-        </div>
-        <div class="flex-1 h-0.5 bg-slate-200 -mt-6"></div>
-        <div
-          class="flex flex-col items-center gap-2 relative z-10 w-20 md:w-24"
-        >
-          <div
-            class="w-7 h-7 md:w-8 md:h-8 rounded-full border-2 bg-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm"
-            [class.border-blue-700]="importStep() === 3"
-            [class.text-blue-700]="importStep() === 3"
-            [class.border-slate-200]="importStep() < 3"
-            [class.text-slate-300]="importStep() < 3"
-          >
-            3
-          </div>
-          <span
-            class="font-mono text-[9px] md:text-xs uppercase tracking-widest font-bold text-slate-300 text-center leading-tight"
-            >Hoàn tất</span
-          >
-        </div>
-      </div>
-      <div class="md:hidden flex items-center justify-center mb-6">
-        <div
-          class="bg-blue-50 text-blue-700 px-4 py-2 rounded-full font-bold text-sm"
-        >
-          Bước {{ importStep() }}/2: {{ importStep() === 1 ? 'Tải file lên' :
-          'Kiểm tra dữ liệu' }}
-        </div>
+        <button type="button" class="mf-icon-btn" (click)="closeImportModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
       </div>
 
-      @if (importStep() === 1) {
-      <div class="flex flex-col items-center justify-center py-10 space-y-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-          <button
-            type="button"
-            (click)="downloadTemplate()"
-            class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center hover:border-blue-500 hover:bg-blue-50/30 transition-all cursor-pointer group"
-          >
-            <div
-              class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
-            >
-              <mat-icon class="text-3xl w-8 h-8">download</mat-icon>
-            </div>
-            <h4 class="font-bold text-slate-800 mb-1">Tải file mẫu</h4>
-            <p class="text-xs text-slate-500 mb-4">
-              File Excel (.xlsx) định dạng chuẩn
-            </p>
-            <span
-              class="text-blue-700 text-sm font-bold flex items-center gap-2"
-              >Tải về máy <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon
-            ></span>
-          </button>
-
-          <div
-            class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center hover:border-blue-500 hover:bg-blue-50/30 transition-all cursor-pointer group relative"
-          >
-            <input
-              type="file"
-              (change)="onFileSelected($event)"
-              accept=".xlsx, .xls"
-              class="absolute inset-0 opacity-0 cursor-pointer z-10"
-            />
-            <div
-              class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
-            >
-              <mat-icon class="text-3xl w-8 h-8">upload</mat-icon>
-            </div>
-            <h4 class="font-bold text-slate-800 mb-1">Tải file dữ liệu</h4>
-            <p class="text-xs text-slate-500 mb-4">
-              Kéo thả hoặc nhấn để chọn file
-            </p>
-            <span
-              class="text-blue-700 text-sm font-bold flex items-center gap-2"
-              >Chọn file từ máy <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon
-            ></span>
+      <div class="mf-modal-body">
+        <div class="import-steps">
+          <div class="import-step" [class.is-active]="importStep() >= 1">
+            <span class="import-step-dot">1</span>
+            <span>Tải file lên</span>
+          </div>
+          <span class="import-step-line"></span>
+          <div class="import-step" [class.is-active]="importStep() >= 2">
+            <span class="import-step-dot">2</span>
+            <span>Kiểm tra</span>
+          </div>
+          <span class="import-step-line"></span>
+          <div class="import-step" [class.is-active]="importStep() === 3">
+            <span class="import-step-dot">3</span>
+            <span>Hoàn tất</span>
           </div>
         </div>
-      </div>
-      } @if (importStep() === 2) {
-      <div
-        class="bg-blue-50/50 border border-blue-100 rounded-xl p-5 mb-8 flex items-center justify-between"
-      >
-        <div class="flex items-center gap-4">
-          <div class="bg-blue-600 text-white p-3 rounded-lg">
-            <mat-icon class="text-2xl w-6 h-6">description</mat-icon>
-          </div>
-          <div>
-            <div class="font-bold text-slate-900 font-mono text-sm mb-1">
-              {{ selectedFile()?.name }}
-            </div>
-            <div class="text-[13px] text-slate-500">
-              Kích thước: {{ (selectedFile()?.size || 0) / 1024 | number:'1.0-2'
-              }} KB
+
+        @if (importStep() === 1) {
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button type="button" class="import-tile" (click)="downloadTemplate()">
+              <span class="mf-stat-icon"><mat-icon>download</mat-icon></span>
+              <span class="mf-entity">Tải file mẫu</span>
+              <span class="mf-sub">File Excel (.xlsx) định dạng chuẩn</span>
+              <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">Tải về máy <mat-icon class="mf-i-16">arrow_forward</mat-icon></span>
+            </button>
+            <div class="import-tile relative">
+              <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer z-10" aria-label="Chọn file dữ liệu" />
+              <span class="mf-stat-icon"><mat-icon>upload</mat-icon></span>
+              <span class="mf-entity">Tải file dữ liệu</span>
+              <span class="mf-sub">Kéo thả hoặc nhấn để chọn file</span>
+              <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">Chọn file từ máy <mat-icon class="mf-i-16">arrow_forward</mat-icon></span>
             </div>
           </div>
-        </div>
-        <div class="relative">
-          <input
-            type="file"
-            (change)="onFileSelected($event)"
-            accept=".xlsx, .xls"
-            class="absolute inset-0 opacity-0 cursor-pointer z-10"
-          />
-          <button
-            type="button"
-            class="text-blue-700 text-sm font-mono font-bold flex items-center gap-2 hover:bg-blue-100 px-4 py-2 rounded-lg transition-colors cursor-pointer"
-          >
-            <mat-icon class="text-base w-4 h-4">refresh</mat-icon> Chọn file khác
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6 mb-6 md:mb-8">
-        <div
-          class="bg-white border border-slate-200 rounded-xl p-4 md:p-6 flex flex-col justify-between md:h-32 shadow-sm"
-        >
-          <div
-            class="text-xs md:text-sm font-medium text-slate-600 mb-2 md:mb-0"
-          >
-            Tổng số dòng
-          </div>
-          <div class="text-3xl md:text-4xl font-bold text-slate-900">
-            {{ stats().total }}
-          </div>
-        </div>
-        <div
-          class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 md:p-6 flex flex-col justify-between md:h-32 relative overflow-hidden shadow-sm"
-        >
-          <div
-            class="text-xs md:text-sm font-medium text-emerald-800 mb-2 md:mb-0"
-          >
-            Hợp lệ
-          </div>
-          <div
-            class="text-3xl md:text-4xl font-bold text-emerald-700 relative z-10"
-          >
-            {{ stats().valid }}
-          </div>
-          <mat-icon
-            class="absolute -bottom-4 -right-4 text-emerald-100 text-7xl opacity-50"
-          >check_circle</mat-icon>
-        </div>
-        <div
-          class="bg-red-50/50 border border-red-200 rounded-xl p-4 md:p-6 flex flex-col justify-between md:h-32 relative overflow-hidden shadow-sm"
-        >
-          <div
-            class="text-xs md:text-sm font-medium text-red-700 mb-2 md:mb-0"
-          >
-            Dòng lỗi
-          </div>
-          <div
-            class="text-3xl md:text-4xl font-bold text-red-600 relative z-10"
-          >
-            {{ stats().invalid }}
-          </div>
-          <mat-icon
-            class="absolute -bottom-4 -right-4 text-red-100 text-7xl opacity-50"
-          >warning</mat-icon>
-        </div>
-      </div>
-
-      <div
-        class="bg-white border border-slate-200 rounded-xl shadow-sm flex flex-col"
-      >
-        <div
-          class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50"
-        >
-          <div class="font-mono text-sm font-bold text-slate-800">
-            Chi tiết dữ liệu
-          </div>
-          <button
-            type="button"
-            (click)="toggleErrorFilter()"
-            [class.bg-blue-700]="onlyShowErrors()"
-            [class.text-white]="onlyShowErrors()"
-            [class.bg-red-50]="!onlyShowErrors()"
-            [class.text-red-700]="!onlyShowErrors()"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-2 hover:opacity-80 transition-colors cursor-pointer"
-          >
-            <mat-icon class="text-base w-4 h-4">filter_list</mat-icon> Chỉ hiện lỗi
-          </button>
-        </div>
-
-        <div class="overflow-x-hidden md:overflow-x-auto">
-          <table class="w-full text-left text-sm min-w-full md:min-w-175">
-            <thead class="bg-slate-50 hidden md:table-header-group">
-              <tr class="border-b border-slate-200">
-                <th
-                  class="px-6 py-4 w-12 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest text-center"
-                >
-                  Dòng
-                </th>
-                <th
-                  class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest"
-                >
-                  Từ vựng
-                </th>
-                <th
-                  class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest"
-                >
-                  Nghĩa
-                </th>
-                <th
-                  class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest"
-                >
-                  Thông tin khác
-                </th>
-                <th
-                  class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest"
-                >
-                  Trạng thái
-                </th>
-                <th
-                  class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest text-center"
-                >
-                  Thao tác
-                </th>
-              </tr>
-            </thead>
-            <tbody
-              class="flex flex-col p-4 gap-4 bg-slate-50 md:bg-transparent md:p-0 md:gap-0 md:table-row-group"
-            >
-              @for (row of filteredPreviewData(); track $index) {
-              <tr
-                class="flex flex-col bg-white border border-slate-200 rounded-xl p-4 shadow-sm md:table-row md:border-b md:border-slate-100 md:border-x-0 md:border-t-0 md:rounded-none md:p-0 md:shadow-none"
-                [class.bg-red-50]="!row.isValid"
-              >
-                <td
-                  class="pb-2 mb-2 border-b border-slate-100 border-dashed md:border-none md:p-0 md:mb-0 md:table-cell text-left md:text-center text-slate-500 font-mono"
-                >
-                  <div class="flex items-center justify-between md:hidden">
-                    <span
-                      class="font-bold text-[10px] uppercase tracking-wider text-slate-400"
-                      >Dòng</span
-                    >
-                    <span class="font-bold text-sm">#{{ row.row }}</span>
-                  </div>
-                  <span class="hidden md:inline px-6 py-4">{{ row.row }}</span>
-                </td>
-                <td
-                  class="py-1 md:px-6 md:py-4 font-medium md:table-cell flex flex-col md:block"
-                >
-                  <span
-                    class="md:hidden font-mono font-bold text-[10px] uppercase tracking-wider text-slate-400 mb-0.5"
-                    >Từ vựng</span
-                  >
-                  <div
-                    [class.text-red-600]="hasFieldError(row, 'Từ vựng')"
-                  >
-                    {{ row.data.word || '(Trống)' }}
-                  </div>
-                  <div class="text-[11px] text-slate-400 font-normal">
-                    {{ row.data.ipa }}
-                  </div>
-                </td>
-                <td
-                  class="py-1 md:px-6 md:py-4 md:table-cell flex flex-col md:block"
-                >
-                  <span
-                    class="md:hidden font-mono font-bold text-[10px] uppercase tracking-wider text-slate-400 mb-0.5"
-                    >Nghĩa</span
-                  >
-                  <span
-                    class="wrap-break-word"
-                    [class.text-red-600]="hasFieldError(row, 'Nghĩa')"
-                  >
-                    {{ row.data.meaning || '(Trống)' }}
-                  </span>
-                </td>
-                <td
-                  class="py-1 md:px-6 md:py-4 md:table-cell flex flex-col md:block"
-                >
-                  <span
-                    class="md:hidden font-mono font-bold text-[10px] uppercase tracking-wider text-slate-400 mb-1"
-                    >Khác</span
-                  >
-                  <div class="flex flex-wrap gap-1.5">
-                    @if (row.data.pos) {
-                    <span
-                      class="bg-slate-200/70 text-slate-600 px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase"
-                      >{{ row.data.pos }}</span
-                    >
-                    }
-                  </div>
-                </td>
-                <td
-                  class="pt-2 mt-2 md:px-6 md:py-4 border-t border-slate-100 border-dashed md:border-none md:table-cell flex items-center md:block"
-                >
-                  @if (row.isValid) {
-                  <div
-                    class="flex items-center gap-1.5 text-emerald-600 font-medium text-[13px]"
-                  >
-                    <mat-icon class="text-base w-4 h-4">check_circle</mat-icon> Hợp lệ
-                  </div>
-                  } @else {
-                  <div
-                    class="flex flex-col gap-1 text-red-600 font-medium text-[13px]"
-                  >
-                    <div class="flex items-center gap-1.5">
-                      <mat-icon class="text-base w-4 h-4">warning</mat-icon> Lỗi
-                    </div>
-                    @for (err of row.errors; track err) {
-                    <div class="text-[11px] font-normal italic">
-                      • {{ err }}
-                    </div>
-                    }
-                  </div>
-                  }
-                </td>
-                <td class="md:px-6 md:py-4 md:table-cell text-center">
-                  <button
-                    type="button"
-                    (click)="removePreviewRow($index)"
-                    class="text-slate-400 hover:text-red-600 p-2 md:p-0 cursor-pointer"
-                  >
-                    <mat-icon class="text-base w-4 h-4">delete</mat-icon>
-                  </button>
-                </td>
-              </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <div
-          class="bg-slate-50 text-center py-3 text-xs text-slate-500 rounded-b-xl border-t border-slate-100"
-        >
-          Hiển thị {{ filteredPreviewData().length }} dòng
-        </div>
-      </div>
-      }
-    </div>
-
-    <div
-      class="px-4 md:px-8 py-4 md:py-5 border-t border-slate-200 bg-white md:rounded-b-3xl flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 md:gap-0 shrink-0"
-    >
-      <button
-        type="button"
-        class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 hidden md:block cursor-pointer"
-        (click)="closeImportModal()"
-      >
-        HỦY BỎ
-      </button>
-      <div
-        class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 w-full md:w-auto"
-      >
-        <button
-          type="button"
-          class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 md:hidden w-full text-center py-2 cursor-pointer"
-          (click)="closeImportModal()"
-        >
-          HỦY BỎ
-        </button>
+        }
 
         @if (importStep() === 2) {
-        <button
-          type="button"
-          (click)="resetImport()"
-          class="border border-slate-200 text-slate-600 px-6 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-slate-50 transition-colors justify-center flex items-center cursor-pointer"
-        >
-          Làm lại
-        </button>
-        <button
-          type="button"
-          (click)="confirmImport()"
-          [disabled]="stats().valid === 0"
-          [class.opacity-50]="stats().valid === 0"
-          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
-        >
-          <span>Nhập {{ stats().valid }} từ hợp lệ</span>
-          <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon>
-        </button>
+          <div class="mf-alert is-info" style="align-items: center">
+            <mat-icon>description</mat-icon>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold truncate">{{ selectedFile()?.name }}</div>
+              <div style="font-size: 12px">Kích thước: {{ (selectedFile()?.size || 0) / 1024 | number:'1.0-2' }} KB</div>
+            </div>
+            <div class="relative shrink-0">
+              <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer z-10" aria-label="Chọn file khác" />
+              <button type="button" class="mf-btn mf-btn-secondary mf-btn-sm">
+                <mat-icon>refresh</mat-icon>
+                <span>Chọn file khác</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mf-stats is-3">
+            <div class="mf-stat is-muted" style="min-height: 0">
+              <p class="mf-stat-label">Tổng số dòng</p>
+              <div class="mf-stat-value">{{ stats().total }}</div>
+            </div>
+            <div class="mf-stat is-success" style="min-height: 0">
+              <p class="mf-stat-label">Hợp lệ</p>
+              <div class="mf-stat-value">{{ stats().valid }}</div>
+            </div>
+            <div class="mf-stat is-error" style="min-height: 0">
+              <p class="mf-stat-label">Dòng lỗi</p>
+              <div class="mf-stat-value">{{ stats().invalid }}</div>
+            </div>
+          </div>
+
+          <div class="mf-card">
+            <div class="mf-card-header" style="padding: 12px 16px">
+              <h3 class="mf-card-title">Chi tiết dữ liệu</h3>
+              <button type="button" class="mf-filter-toggle" [class.is-open]="onlyShowErrors()" (click)="toggleErrorFilter()">
+                <mat-icon>filter_list</mat-icon>
+                <span>Chỉ hiện lỗi</span>
+              </button>
+            </div>
+            <div class="mf-table-wrap">
+              <table class="mf-table" style="min-width: 680px">
+                <thead>
+                  <tr>
+                    <th class="is-center" style="width: 64px">Dòng</th>
+                    <th>Từ vựng</th>
+                    <th>Nghĩa</th>
+                    <th>Thông tin khác</th>
+                    <th>Trạng thái</th>
+                    <th class="is-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of filteredPreviewData(); track $index) {
+                    <tr [style.background-color]="row.isValid ? null : 'var(--mf-error-soft)'">
+                      <td class="is-center mf-num">{{ row.row }}</td>
+                      <td>
+                        <div class="mf-entity" [style.color]="hasFieldError(row, 'Từ vựng') ? 'var(--mf-error)' : null">{{ row.data.word || '(Trống)' }}</div>
+                        <div class="mf-sub">{{ row.data.ipa }}</div>
+                      </td>
+                      <td>
+                        <span class="break-words" [style.color]="hasFieldError(row, 'Nghĩa') ? 'var(--mf-error)' : null">{{ row.data.meaning || '(Trống)' }}</span>
+                      </td>
+                      <td>
+                        @if (row.data.pos) {
+                          <span class="mf-badge mf-badge-muted is-square">{{ row.data.pos }}</span>
+                        }
+                      </td>
+                      <td>
+                        @if (row.isValid) {
+                          <span class="mf-badge mf-badge-success"><mat-icon>check_circle</mat-icon>Hợp lệ</span>
+                        } @else {
+                          <div class="flex flex-col gap-1">
+                            <span class="mf-badge mf-badge-error self-start"><mat-icon>warning</mat-icon>Lỗi</span>
+                            @for (err of row.errors; track err) {
+                              <span class="mf-sub" style="color: var(--mf-badge-error-text)">{{ err }}</span>
+                            }
+                          </div>
+                        }
+                      </td>
+                      <td class="is-center">
+                        <button type="button" class="mf-icon-btn is-danger" (click)="removePreviewRow($index)" aria-label="Bỏ dòng" title="Bỏ dòng">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="mf-pager" style="justify-content: center">Hiển thị <b>{{ filteredPreviewData().length }}</b> dòng</div>
+          </div>
+        }
+      </div>
+
+      <div class="mf-modal-footer">
+        <button type="button" class="mf-btn mf-btn-ghost" (click)="closeImportModal()">Hủy bỏ</button>
+        @if (importStep() === 2) {
+          <button type="button" class="mf-btn mf-btn-secondary" (click)="resetImport()">Làm lại</button>
+          <button type="button" class="mf-btn mf-btn-primary" (click)="confirmImport()" [disabled]="stats().valid === 0">
+            <span>Nhập {{ stats().valid }} từ hợp lệ</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
         }
       </div>
     </div>
   </div>
-</div>
 }
 
 @if (showVocabularyModal()) {
-<div
-  class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex flex-col items-center justify-end md:justify-center p-0 md:p-4"
->
-  <div
-    class="bg-white rounded-t-3xl md:rounded-3xl shadow-xl w-full max-w-3xl flex flex-col font-sans mb-0 md:mb-auto transform transition-transform h-full h-dvh md:h-auto md:max-h-[90vh] overflow-hidden"
-  >
-    <form
-      [formGroup]="vocabularyForm"
-      (ngSubmit)="onSubmitVocabularyForm()"
-      class="flex flex-col h-full md:h-auto"
-    >
-      <div
-        class="px-6 md:px-8 py-4 md:py-6 border-b border-slate-100 flex justify-between items-center relative shrink-0"
-      >
-        <h2 class="text-xl md:text-2xl font-bold text-slate-900">
-          {{ isEditMode() ? 'Cập Nhật Từ Vựng' : 'Thêm Từ Vựng Mới' }}
-        </h2>
-        <button
-          type="button"
-          class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11 -mr-2 cursor-pointer"
-          (click)="closeVocabularyModal()"
-        >
-          <mat-icon class="text-xl w-5 h-5">close</mat-icon>
-        </button>
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <form [formGroup]="vocabularyForm" (ngSubmit)="onSubmitVocabularyForm()" class="mf-modal is-lg">
+      <div class="mf-modal-header">
+        <h2 class="mf-modal-title">{{ isEditMode() ? 'Cập nhật từ vựng' : 'Thêm từ vựng mới' }}</h2>
+        <button type="button" class="mf-icon-btn" (click)="closeVocabularyModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
       </div>
 
-      <div
-        class="flex-1 overflow-y-auto p-6 md:p-8 space-y-6"
-        style="max-height: 400px; overflow-y: auto"
-      >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label
-              for="vocWord"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Từ vựng (Word) <span class="text-red-500">*</span></label
-            >
-            <input
-              type="text"
-              id="vocWord"
-              formControlName="word"
-              class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400"
-              [class.border-red-500]="isFieldInvalid('word')"
-              placeholder="Hello"
-            />
+      <div class="mf-modal-body">
+        <div class="mf-form-grid">
+          <div class="mf-field">
+            <label for="vocWord" class="mf-label">Từ vựng (Word)<span class="mf-required">*</span></label>
+            <input type="text" id="vocWord" formControlName="word" class="mf-input" [class.is-invalid]="isFieldInvalid('word')" placeholder="Hello" />
             @if (isFieldInvalid('word')) {
-            <p class="text-red-500 text-xs mt-1">Từ vựng không được bỏ trống</p>
+              <span class="mf-field-error">Từ vựng không được bỏ trống</span>
             }
           </div>
-
-          <div>
-            <label
-              for="vocIpa"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Phiên âm (ipa)</label
-            >
-            <input
-              type="text"
-              id="vocIpa"
-              formControlName="ipa"
-              class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400"
-              placeholder="/həˈləʊ/"
-            />
+          <div class="mf-field">
+            <label for="vocIpa" class="mf-label">Phiên âm (IPA)</label>
+            <input type="text" id="vocIpa" formControlName="ipa" class="mf-input" placeholder="/həˈləʊ/" />
           </div>
-
-          <div>
-            <label
-              for="vocPos"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Từ loại (Part of speech)</label
-            >
-            <div class="relative">
-              <select
-                id="vocPos"
-                formControlName="pos"
-                class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all appearance-none cursor-pointer"
-              >
-                <option value="Nouns" selected>Nouns (Danh từ)</option>
-                <option value="Verbs">Verbs (Động từ)</option>
-                <option value="Adjectives">Adjectives (Tính từ)</option>
-                <option value="Adverbs">Adverbs (Trạng từ)</option>
-              </select>
-              <mat-icon
-                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base w-4 h-4"
-              >arrow_drop_down</mat-icon>
-            </div>
+          <div class="mf-field">
+            <label for="vocPos" class="mf-label">Từ loại (Part of speech)</label>
+            <select id="vocPos" formControlName="pos" class="mf-select">
+              <option value="Nouns" selected>Nouns (Danh từ)</option>
+              <option value="Verbs">Verbs (Động từ)</option>
+              <option value="Adjectives">Adjectives (Tính từ)</option>
+              <option value="Adverbs">Adverbs (Trạng từ)</option>
+            </select>
           </div>
-
-          <div>
-            <label
-              for="vocCollectionId"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Bộ sưu tập (Collection)
-              <span class="text-red-500">*</span></label
-            >
-            <div class="relative">
-              <select
-                id="vocCollectionId"
-                formControlName="collection_id"
-                class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all appearance-none cursor-pointer"
-                [class.border-red-500]="isFieldInvalid('collection_id')"
-              >
-                <option value="" disabled selected>
-                  -- Chọn bộ sưu tập --
-                </option>
-                @for (col of collectionsList(); track col.id) {
+          <div class="mf-field">
+            <label for="vocCollectionId" class="mf-label">Bộ sưu tập (Collection)<span class="mf-required">*</span></label>
+            <select id="vocCollectionId" formControlName="collection_id" class="mf-select" [class.is-invalid]="isFieldInvalid('collection_id')">
+              <option value="" disabled selected>-- Chọn bộ sưu tập --</option>
+              @for (col of collectionsList(); track col.id) {
                 <option [value]="col.id">{{ col.title }}</option>
-                }
-              </select>
-              <mat-icon
-                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base w-4 h-4"
-              >arrow_drop_down</mat-icon>
-            </div>
+              }
+            </select>
             @if (isFieldInvalid('collection_id')) {
-            <p class="text-red-500 text-xs mt-1">
-              Vui lòng lựa chọn một bộ từ vựng
-            </p>
+              <span class="mf-field-error">Vui lòng lựa chọn một bộ từ vựng</span>
             }
           </div>
-
-          <div class="md:col-span-2">
-            <label
-              for="vocMeaning"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Định nghĩa (Meaning) <span class="text-red-500">*</span></label
-            >
-            <textarea
-              id="vocMeaning"
-              formControlName="meaning"
-              class="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none min-h-25"
-              [class.border-red-500]="isFieldInvalid('meaning')"
-              placeholder="Xin chào..."
-            ></textarea>
+          <div class="mf-field mf-span-all">
+            <label for="vocMeaning" class="mf-label">Định nghĩa (Meaning)<span class="mf-required">*</span></label>
+            <textarea id="vocMeaning" formControlName="meaning" rows="3" class="mf-textarea" [class.is-invalid]="isFieldInvalid('meaning')" placeholder="Xin chào..."></textarea>
             @if (isFieldInvalid('meaning')) {
-            <p class="text-red-500 text-xs mt-1">
-              Định nghĩa không được để trống
-            </p>
+              <span class="mf-field-error">Định nghĩa không được để trống</span>
             }
           </div>
-
-          <div class="md:col-span-2">
-            <label
-              for="vocExample"
-              class="block text-sm font-semibold text-slate-700 mb-2"
-              >Câu ví dụ (Example)</label
-            >
-            <textarea
-              id="vocExample"
-              formControlName="example_sentence"
-              class="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none min-h-25"
-              placeholder="Hello world..."
-            ></textarea>
+          <div class="mf-field mf-span-all">
+            <label for="vocExample" class="mf-label">Câu ví dụ (Example)</label>
+            <textarea id="vocExample" formControlName="example_sentence" rows="3" class="mf-textarea" placeholder="Hello world..."></textarea>
           </div>
         </div>
       </div>
 
-      <div
-        class="px-6 md:px-8 py-4 md:py-6 border-t border-slate-100 flex justify-end gap-3 shrink-0 bg-white"
-      >
-        <button
-          type="button"
-          class="px-6 py-2.5 min-h-11 rounded-xl font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors text-[15px] cursor-pointer"
-          (click)="closeVocabularyModal()"
-        >
-          Hủy bỏ
-        </button>
-        <button
-          type="submit"
-          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm text-[15px] cursor-pointer"
-        >
-          Lưu
-        </button>
+      <div class="mf-modal-footer">
+        <button type="button" class="mf-btn mf-btn-secondary" (click)="closeVocabularyModal()">Hủy bỏ</button>
+        <button type="submit" class="mf-btn mf-btn-primary">Lưu</button>
       </div>
     </form>
   </div>
-</div>
 }
 
-<ngx-spinner
-  bdColor="rgba(0, 0, 0, 0.7)"
-  size="medium"
-  color="#fff"
-  type="ball-scale-multiple"
-  [fullScreen]="true"
->
-  <p style="color: white; font-size: 18px">Vui lòng đợi trong giây lát...</p>
+<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
+  <p style="color: white; font-size: 14px">Vui lòng đợi trong giây lát...</p>
 </ngx-spinner>

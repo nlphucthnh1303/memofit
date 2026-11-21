@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { BillingService, PlanModel } from '../../../services/billing.service';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-billing-plans',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './plans.html'
 })
 export class PlansComponent implements OnInit {

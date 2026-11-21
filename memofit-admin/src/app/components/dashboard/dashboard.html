@@ -1,26 +1,9 @@
-<div class="app-container">
+<div class="admin-layout">
   <app-sidebar></app-sidebar>
-  <div class="main-content">
+  <div class="admin-main">
     <app-header [title]="headerTitle"></app-header>
-    <router-outlet></router-outlet>
+    <main class="admin-scroll">
+      <router-outlet></router-outlet>
+    </main>
   </div>
 </div>
-
-<style>
-  .app-container {
-    display: flex;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  app-sidebar {
-    flex-shrink: 0;
-  }
-
-  .main-content {
-    flex-grow: 1;
-    height: 100%;
-    overflow-y: auto;
-  }
-</style>

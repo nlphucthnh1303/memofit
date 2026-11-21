@@ -1,216 +1,160 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+<div class="mf-page">
   <app-page-header
     title="Quản Lý Ải Học & Bài Đọc"
     subtitle="Thiết lập từng chặng thử thách và biên soạn bài đọc ngữ cảnh cho học viên"
+    secondaryActionLabel="Biên soạn bài đọc mới"
+    secondaryActionIcon="edit_note"
+    (secondaryActionClick)="openPassageEditor()"
     actionLabel="Thêm ải học mới"
     actionIcon="add"
     (actionClick)="openCreateStageModal()">
   </app-page-header>
 
-  <div class="flex items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-    <span class="text-xs font-semibold text-slate-600">Chọn lộ trình:</span>
-    <select
-      [ngModel]="selectedPathId()"
-      (ngModelChange)="selectPath($event)"
-      class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-medium focus:outline-hidden focus:border-emerald-500">
-      @for (path of paths(); track path.id) {
-        <option [value]="path.id">
-          [{{ path.target_band }}] {{ path.title }}
-        </option>
-      }
-    </select>
+  <section class="mf-card">
+    <div class="mf-toolbar">
+      <div class="mf-toolbar-left">
+        <div class="mf-filter-field" style="flex-direction: row; align-items: center; gap: 10px">
+          <label for="stagePathFilter" class="mf-label whitespace-nowrap">Lộ trình</label>
+          <select id="stagePathFilter" [ngModel]="selectedPathId()" (ngModelChange)="selectPath($event)" class="mf-select is-sm" style="min-width: 260px; max-width: 100%">
+            @for (path of paths(); track path.id) {
+              <option [value]="path.id">[{{ path.target_band }}] {{ path.title }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="mf-toolbar-right">
+        <span class="mf-result-count"><b>{{ stages().length }}</b> ải học</span>
+      </div>
+    </div>
 
-    <button
-      type="button"
-      (click)="openPassageEditor()"
-      class="ml-auto px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-emerald-500 text-emerald-700 hover:bg-emerald-50 transition">
-      Biên soạn bài đọc mới
-    </button>
-  </div>
-
-  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-    <table class="w-full text-left border-collapse">
-      <thead>
-        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-          <th class="py-3 px-4 w-16">Thứ tự</th>
-          <th class="py-3 px-4">Tên Ải Học</th>
-          <th class="py-3 px-4">Bài Đọc Ngữ Cảnh Liên Kết</th>
-          <th class="py-3 px-4 w-28 text-right">Thao tác</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
-        @if (isLoading()) {
+    <div class="mf-table-wrap">
+      <table class="mf-table">
+        <thead>
           <tr>
-            <td colspan="4" class="py-8 text-center text-slate-400">Đang tải danh sách ải học...</td>
+            <th style="width: 80px">Thứ tự</th>
+            <th>Tên ải học</th>
+            <th>Bài đọc ngữ cảnh liên kết</th>
+            <th class="is-right">Thao tác</th>
           </tr>
-        } @else if (errorMessage()) {
-          <tr>
-            <td colspan="4">
-              <app-error-state [message]="errorMessage()!" (retry)="retryLoad()"></app-error-state>
-            </td>
-          </tr>
-        } @else if (stages().length === 0) {
-          <tr>
-            <td colspan="4" class="py-8 text-center text-slate-400">Lộ trình này chưa có ải học nào</td>
-          </tr>
-        }
-        @for (stage of stages(); track stage.id) {
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3.5 px-4 font-mono font-medium text-slate-400">#{{ stage.order_index }}</td>
-            <td class="py-3.5 px-4 font-semibold text-slate-900">{{ stage.title }}</td>
-            <td class="py-3.5 px-4">
-              @if (stage.reading_passage) {
-                <span class="inline-flex items-center gap-1.5 text-slate-700 font-medium">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                  {{ stage.reading_passage.title }}
-                </span>
-              } @else {
-                <span class="text-slate-400 italic">Không liên kết bài đọc</span>
-              }
-            </td>
-            <td class="py-3.5 px-4 text-right space-x-2">
-              <button
-                type="button"
-                (click)="openEditStageModal(stage)"
-                class="text-slate-600 hover:text-emerald-600 font-medium">
-                Sửa
-              </button>
-              <button
-                type="button"
-                (click)="deleteStage(stage.id)"
-                class="text-rose-500 hover:text-rose-700 font-medium">
-                Xoá
-              </button>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          @if (isLoading()) {
+            <tr>
+              <td colspan="4" class="is-state">
+                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách ải học...</span></div>
+              </td>
+            </tr>
+          } @else if (errorMessage()) {
+            <tr>
+              <td colspan="4" class="is-state">
+                <app-error-state [message]="errorMessage()!" (retry)="retryLoad()"></app-error-state>
+              </td>
+            </tr>
+          } @else if (stages().length === 0) {
+            <tr>
+              <td colspan="4" class="is-state">
+                <div class="mf-state">
+                  <div class="mf-state-icon"><mat-icon>route</mat-icon></div>
+                  <p class="mf-state-text">Lộ trình này chưa có ải học nào</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (stage of stages(); track stage.id) {
+              <tr>
+                <td><span class="mf-chip mf-num">{{ stage.order_index }}</span></td>
+                <td class="mf-entity">{{ stage.title }}</td>
+                <td>
+                  @if (stage.reading_passage) {
+                    <span class="inline-flex items-center gap-2">
+                      <span class="mf-dot is-success"></span>
+                      <span>{{ stage.reading_passage.title }}</span>
+                    </span>
+                  } @else {
+                    <span class="mf-faint">Không liên kết bài đọc</span>
+                  }
+                </td>
+                <td class="is-right">
+                  <div class="mf-row-actions">
+                    <button type="button" class="mf-icon-btn" (click)="openEditStageModal(stage)" aria-label="Sửa ải học" title="Sửa">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button type="button" class="mf-icon-btn is-danger" (click)="deleteStage(stage.id)" aria-label="Xoá ải học" title="Xoá">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
 
 @if (isStageModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <button
-      type="button"
-      (click)="closeStageModal()"
-      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
-      aria-label="Đóng cửa sổ">
-    </button>
-    <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-bold text-slate-900">
-          {{ isEditingStage() ? 'Cập Nhật Ải Học' : 'Thêm Ải Học Mới' }}
-        </h3>
-        <button
-          type="button"
-          (click)="closeStageModal()"
-          class="text-slate-400 hover:text-slate-600">
-          ✕
-        </button>
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <button type="button" (click)="closeStageModal()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
+    <form [formGroup]="stageForm" (ngSubmit)="saveStage()" class="mf-modal relative">
+      <div class="mf-modal-header">
+        <h3 class="mf-modal-title">{{ isEditingStage() ? 'Cập nhật ải học' : 'Thêm ải học mới' }}</h3>
+        <button type="button" class="mf-icon-btn" (click)="closeStageModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
       </div>
-
-      <form [formGroup]="stageForm" (ngSubmit)="saveStage()" class="space-y-4 text-xs">
-        <div>
-          <label for="stageTitle" class="block font-semibold text-slate-700 mb-1">Tên ải học</label>
-          <input
-            id="stageTitle"
-            type="text"
-            formControlName="title"
-            placeholder="Ví dụ: Từ vựng mở đầu: Chào hỏi nơi công sở"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+      <div class="mf-modal-body">
+        <div class="mf-field">
+          <label for="stageTitle" class="mf-label">Tên ải học</label>
+          <input id="stageTitle" type="text" formControlName="title" placeholder="Ví dụ: Từ vựng mở đầu: Chào hỏi nơi công sở" class="mf-input" />
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="stagePathId" class="block font-semibold text-slate-700 mb-1">Lộ trình</label>
-            <select
-              id="stagePathId"
-              formControlName="path_id"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500">
+        <div class="mf-form-grid">
+          <div class="mf-field">
+            <label for="stagePathId" class="mf-label">Lộ trình</label>
+            <select id="stagePathId" formControlName="path_id" class="mf-select">
               @for (path of paths(); track path.id) {
                 <option [value]="path.id">{{ path.title }}</option>
               }
             </select>
           </div>
-          <div>
-            <label for="stageOrderIndex" class="block font-semibold text-slate-700 mb-1">Thứ tự hiển thị</label>
-            <input
-              id="stageOrderIndex"
-              type="number"
-              formControlName="order_index"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+          <div class="mf-field">
+            <label for="stageOrderIndex" class="mf-label">Thứ tự hiển thị</label>
+            <input id="stageOrderIndex" type="number" formControlName="order_index" class="mf-input" />
           </div>
         </div>
-
-        <div>
-          <label for="stagePassageId" class="block font-semibold text-slate-700 mb-1">Bài đọc liên kết (Tùy chọn)</label>
-          <select
-            id="stagePassageId"
-            formControlName="passage_id"
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500">
+        <div class="mf-field">
+          <label for="stagePassageId" class="mf-label">Bài đọc liên kết (tùy chọn)</label>
+          <select id="stagePassageId" formControlName="passage_id" class="mf-select">
             <option [ngValue]="null">Không liên kết bài đọc</option>
             @for (p of passages(); track p.id) {
               <option [value]="p.id">[{{ p.level }}] {{ p.title }}</option>
             }
           </select>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button
-            type="button"
-            (click)="closeStageModal()"
-            class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
-            Hủy
-          </button>
-          <button
-            type="submit"
-            [disabled]="stageForm.invalid"
-            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold disabled:opacity-50">
-            Lưu ải học
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="mf-modal-footer">
+        <button type="button" (click)="closeStageModal()" class="mf-btn mf-btn-secondary">Hủy</button>
+        <button type="submit" [disabled]="stageForm.invalid" class="mf-btn mf-btn-primary">Lưu ải học</button>
+      </div>
+    </form>
   </div>
 }
 
 @if (isPassageModalOpen()) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <button
-      type="button"
-      (click)="closePassageEditor()"
-      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
-      aria-label="Đóng cửa sổ">
-    </button>
-    <div class="relative w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-bold text-slate-900">Trình Biên Soạn Bài Đọc Ngữ Cảnh</h3>
-        <button
-          type="button"
-          (click)="closePassageEditor()"
-          class="text-slate-400 hover:text-slate-600">
-          ✕
-        </button>
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <button type="button" (click)="closePassageEditor()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
+    <form [formGroup]="passageForm" (ngSubmit)="savePassage()" class="mf-modal is-lg relative">
+      <div class="mf-modal-header">
+        <h3 class="mf-modal-title">Trình biên soạn bài đọc ngữ cảnh</h3>
+        <button type="button" class="mf-icon-btn" (click)="closePassageEditor()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
       </div>
-
-      <form [formGroup]="passageForm" (ngSubmit)="savePassage()" class="space-y-4 text-xs">
-        <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-2">
-            <label for="passageTitle" class="block font-semibold text-slate-700 mb-1">Tiêu đề bài đọc</label>
-            <input
-              id="passageTitle"
-              type="text"
-              formControlName="title"
-              placeholder="Ví dụ: Morning Team Briefing at TechCorp"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+      <div class="mf-modal-body">
+        <div class="mf-form-grid-3">
+          <div class="mf-field mf-span-2">
+            <label for="passageTitle" class="mf-label">Tiêu đề bài đọc</label>
+            <input id="passageTitle" type="text" formControlName="title" placeholder="Ví dụ: Morning Team Briefing at TechCorp" class="mf-input" />
           </div>
-          <div>
-            <label for="passageLevel" class="block font-semibold text-slate-700 mb-1">Cấp độ CEFR</label>
-            <select
-              id="passageLevel"
-              formControlName="level"
-              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500">
+          <div class="mf-field">
+            <label for="passageLevel" class="mf-label">Cấp độ CEFR</label>
+            <select id="passageLevel" formControlName="level" class="mf-select">
               <option value="A1">A1</option>
               <option value="A2">A2</option>
               <option value="B1">B1</option>
@@ -220,42 +164,19 @@
             </select>
           </div>
         </div>
-
-        <div>
-          <label for="passageAudioUrl" class="block font-semibold text-slate-700 mb-1">URL Audio phát âm (Tùy chọn)</label>
-          <input
-            id="passageAudioUrl"
-            type="text"
-            formControlName="audio_url"
-            placeholder="https://..."
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+        <div class="mf-field">
+          <label for="passageAudioUrl" class="mf-label">URL audio phát âm (tùy chọn)</label>
+          <input id="passageAudioUrl" type="text" formControlName="audio_url" placeholder="https://..." class="mf-input" />
         </div>
-
-        <div>
-          <label for="passageContent" class="block font-semibold text-slate-700 mb-1">Nội dung đoạn văn</label>
-          <textarea
-            id="passageContent"
-            formControlName="content"
-            rows="8"
-            placeholder="Nhập toàn bộ nội dung bài đọc bằng tiếng Anh..."
-            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500 font-serif text-sm leading-relaxed"></textarea>
+        <div class="mf-field">
+          <label for="passageContent" class="mf-label">Nội dung đoạn văn</label>
+          <textarea id="passageContent" formControlName="content" rows="9" placeholder="Nhập toàn bộ nội dung bài đọc bằng tiếng Anh..." class="mf-textarea" style="font-size: 14px; line-height: 1.7"></textarea>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button
-            type="button"
-            (click)="closePassageEditor()"
-            class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
-            Hủy
-          </button>
-          <button
-            type="submit"
-            [disabled]="passageForm.invalid"
-            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold disabled:opacity-50">
-            Lưu bài đọc
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="mf-modal-footer">
+        <button type="button" (click)="closePassageEditor()" class="mf-btn mf-btn-secondary">Hủy</button>
+        <button type="submit" [disabled]="passageForm.invalid" class="mf-btn mf-btn-primary">Lưu bài đọc</button>
+      </div>
+    </form>
   </div>
 }

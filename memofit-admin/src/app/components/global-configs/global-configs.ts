@@ -8,11 +8,12 @@ import { DataToolbarComponent, ColumnOption } from '../../shared/components/data
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-global-configs',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, DataToolbarComponent, FormFieldComponent, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, DataToolbarComponent, FormFieldComponent, ErrorStateComponent, MatIconModule],
   templateUrl: './global-configs.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })

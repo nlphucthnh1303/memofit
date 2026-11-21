@@ -1,113 +1,79 @@
-<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
-    <div>
-      <h1 class="text-xl font-bold text-slate-900">Quản Lý Bộ Sưu Tập Từ Vựng</h1>
-      <p class="text-xs text-slate-500 mt-1">
-        Cấu hình các bộ sưu tập từ vựng chủ đề phục vụ ải học và bài đọc ngữ cảnh
-      </p>
-    </div>
-    <button
-      type="button"
-      (click)="openCollectionModal()"
-      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-    >
-      <mat-icon class="text-base w-4 h-4">add</mat-icon>
-      <span>Thêm Bộ Sưu Tập</span>
-    </button>
-  </div>
+<div class="mf-page">
+  <app-page-header
+    title="Quản Lý Bộ Sưu Tập Từ Vựng"
+    subtitle="Cấu hình các bộ sưu tập từ vựng chủ đề phục vụ ải học và bài đọc ngữ cảnh"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    (secondaryActionClick)="getCollectionsList()"
+    actionLabel="Thêm bộ sưu tập"
+    actionIcon="add"
+    (actionClick)="openCollectionModal()"
+  />
 
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div class="relative w-full md:w-80">
-      <mat-icon class="absolute left-3 top-2.5 text-slate-400 text-base w-4 h-4">search</mat-icon>
-      <input
-        type="search"
-        [value]="searchCollection()"
-        (input)="onSearchChange($event)"
-        placeholder="Tìm kiếm bộ sưu tập..."
-        class="w-full bg-white border border-slate-200 pl-9 pr-3 py-2 rounded-xl text-xs focus:outline-hidden focus:border-blue-500 shadow-xs"
-      />
+  <section class="mf-card">
+    <div class="mf-toolbar" [style.border-bottom]="errorMessage() || collectionsList().length === 0 ? null : 'none'">
+      <div class="mf-toolbar-left">
+        <div class="mf-search">
+          <mat-icon>search</mat-icon>
+          <input type="search" [value]="searchCollection()" (input)="onSearchChange($event)" placeholder="Tìm kiếm bộ sưu tập..." aria-label="Tìm kiếm bộ sưu tập" />
+        </div>
+      </div>
+      <div class="mf-toolbar-right">
+        <span class="mf-result-count"><b>{{ collectionsList().length }}</b> bộ sưu tập</span>
+        <button type="button" class="mf-filter-toggle" (click)="toggleSortCollection()">
+          <mat-icon>sort</mat-icon>
+          <span>{{ sortCollection() === 'desc' ? 'Mới nhất' : 'Cũ nhất' }}</span>
+        </button>
+      </div>
     </div>
 
-    <div class="flex justify-start md:justify-end gap-2 w-full md:w-auto">
-      <button
-        type="button"
-        class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
-        (click)="toggleSortCollection()"
-      >
-        <mat-icon class="text-base w-4 h-4 text-slate-500">sort</mat-icon>
-        <span>{{ sortCollection() === 'desc' ? 'Mới nhất' : 'Cũ nhất' }}</span>
-      </button>
-    </div>
-  </div>
+    @if (errorMessage()) {
+      <app-error-state [message]="errorMessage()" (retry)="getCollectionsList()"></app-error-state>
+    } @else if (collectionsList().length === 0) {
+      <div class="mf-state">
+        <div class="mf-state-icon"><mat-icon>collections_bookmark</mat-icon></div>
+        <p class="mf-state-text">Chưa có bộ sưu tập nào được tạo.</p>
+      </div>
+    }
+  </section>
 
-  @if (errorMessage()) {
-    <app-error-state [message]="errorMessage()" (retry)="getCollectionsList()"></app-error-state>
-  } @else if (collectionsList().length === 0) {
-    <div class="p-12 text-center text-slate-400 text-sm bg-white rounded-2xl border border-slate-200">
-      Chưa có bộ sưu tập nào được tạo.
-    </div>
-  } @else {
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+  @if (!errorMessage() && collectionsList().length > 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
       @for (col of collectionsList(); track col.id) {
         <div
-          class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md hover:border-blue-300 transition cursor-pointer group flex flex-col h-full"
+          class="mf-card collection-card group"
           (click)="openCollection(col.id!)"
           (keydown.enter)="onCardKeydown($event, col.id!)"
           (keydown.space)="onCardKeydown($event, col.id!)"
           tabindex="0"
           role="button"
+          [attr.aria-label]="'Mở bộ sưu tập ' + col.title"
         >
-          <div class="h-36 md:h-44 w-full relative overflow-hidden bg-slate-100">
+          <div class="collection-cover">
             @if (col.cover_image) {
-              <img
-                [src]="col.cover_image"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                alt="Cover"
-              />
+              <img [src]="col.cover_image" alt="" />
             } @else {
-              <div class="w-full h-full flex items-center justify-center text-slate-300">
-                <mat-icon class="text-4xl w-10 h-10">collections_bookmark</mat-icon>
-              </div>
+              <mat-icon class="mf-i-32">collections_bookmark</mat-icon>
             }
-            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-xs text-slate-800 text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-xs font-mono">
-              <mat-icon class="text-xs w-3.5 h-3.5 text-blue-600">translate</mat-icon>
-              <span>ID: #{{ col.id }}</span>
-            </div>
+            <span class="mf-badge collection-id">#{{ col.id }}</span>
           </div>
 
-          <div class="p-4 md:p-5 flex-1 flex flex-col">
-            <h4 class="text-base font-bold text-slate-900 mb-1.5 group-hover:text-blue-700 transition">
-              {{ col.title }}
-            </h4>
-            <p class="text-slate-500 text-xs leading-relaxed line-clamp-2">
-              {{ col.description || 'Chưa có mô tả cho bộ sưu tập này' }}
-            </p>
+          <div class="collection-body">
+            <h4 class="mf-card-title collection-title">{{ col.title }}</h4>
+            <p class="mf-sub mf-clamp-2 m-0">{{ col.description || 'Chưa có mô tả cho bộ sưu tập này' }}</p>
           </div>
 
-          <div class="px-4 md:px-5 py-3 border-t border-slate-100 flex justify-between items-center mt-auto bg-slate-50/50">
-            <button
-              type="button"
-              class="text-blue-700 text-xs font-bold flex items-center gap-1 group-hover:text-blue-800 transition cursor-pointer"
-            >
+          <div class="collection-foot">
+            <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">
               <span>Xem từ vựng</span>
-              <mat-icon class="text-sm w-3.5 h-3.5">arrow_forward</mat-icon>
-            </button>
-            <div class="flex gap-1">
-              <button
-                type="button"
-                class="text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 p-1.5 rounded-lg transition cursor-pointer"
-                (click)="$event.stopPropagation(); onEditCollection(col)"
-                title="Sửa"
-              >
-                <mat-icon class="text-sm w-4 h-4">edit</mat-icon>
+              <mat-icon class="mf-i-16">arrow_forward</mat-icon>
+            </span>
+            <div class="mf-row-actions">
+              <button type="button" class="mf-icon-btn" (click)="$event.stopPropagation(); onEditCollection(col)" title="Sửa" aria-label="Sửa bộ sưu tập">
+                <mat-icon>edit</mat-icon>
               </button>
-              <button
-                type="button"
-                class="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition cursor-pointer"
-                (click)="$event.stopPropagation(); onDeleteCollection(col.id!)"
-                title="Xóa"
-              >
-                <mat-icon class="text-sm w-4 h-4">delete</mat-icon>
+              <button type="button" class="mf-icon-btn is-danger" (click)="$event.stopPropagation(); onDeleteCollection(col.id!)" title="Xóa" aria-label="Xóa bộ sưu tập">
+                <mat-icon>delete_outline</mat-icon>
               </button>
             </div>
           </div>
@@ -118,97 +84,52 @@
 </div>
 
 @if (showCollectionModal()) {
-  <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg border border-slate-200 overflow-hidden flex flex-col">
-      <form
-        id="CollectionForm"
-        [formGroup]="collectionForm"
-        (ngSubmit)="onSubmitCollectionForm()"
-        class="flex flex-col"
-      >
-        <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center">
-          <h2 class="text-sm font-bold text-slate-900">
-            {{ isEditMode() ? 'Cập Nhật Bộ Sưu Tập' : 'Tạo Bộ Sưu Tập Mới' }}
-          </h2>
-          <button
-            type="button"
-            class="text-slate-400 hover:text-slate-600 cursor-pointer"
-            (click)="closeCollectionModal()"
-          >
-            <mat-icon class="text-base w-5 h-5">close</mat-icon>
-          </button>
+  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
+    <form id="CollectionForm" [formGroup]="collectionForm" (ngSubmit)="onSubmitCollectionForm()" class="mf-modal">
+      <div class="mf-modal-header">
+        <h2 class="mf-modal-title">{{ isEditMode() ? 'Cập nhật bộ sưu tập' : 'Tạo bộ sưu tập mới' }}</h2>
+        <button type="button" class="mf-icon-btn" (click)="closeCollectionModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <div class="mf-modal-body">
+        <div class="mf-field">
+          <label for="collectionTitle" class="mf-label">Tiêu đề</label>
+          <input
+            type="text"
+            id="collectionTitle"
+            formControlName="collectionTitle"
+            class="mf-input"
+            [class.is-invalid]="collectionForm.get('collectionTitle')?.touched && collectionForm.get('collectionTitle')?.hasError('required')"
+            placeholder="Nhập tên bộ sưu tập..."
+          />
+          @if (collectionForm.get('collectionTitle')?.touched && collectionForm.get('collectionTitle')?.hasError('required')) {
+            <span class="mf-field-error">Tiêu đề không được để trống</span>
+          }
         </div>
 
-        <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-          <div>
-            <label for="collectionTitle" class="block text-xs font-semibold text-slate-700 mb-1">Tiêu đề</label>
-            <input
-              type="text"
-              id="collectionTitle"
-              formControlName="collectionTitle"
-              class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs focus:outline-hidden focus:border-blue-500"
-              placeholder="Nhập tên bộ sưu tập..."
-            />
-            @if (collectionForm.get('collectionTitle')?.touched && collectionForm.get('collectionTitle')?.hasError('required')) {
-              <p class="text-red-500 text-[11px] mt-1">Tiêu đề không được để trống</p>
+        <div class="mf-field">
+          <label for="collectionDescription" class="mf-label">Mô tả</label>
+          <textarea id="collectionDescription" formControlName="collectionDescription" rows="3" class="mf-textarea" placeholder="Thêm mô tả ngắn..."></textarea>
+        </div>
+
+        <div class="mf-field">
+          <label for="collectionFileInput" class="mf-label">Ảnh bìa</label>
+          <input type="file" id="collectionFileInput" #fileInput accept="image/*" class="hidden" (change)="onFileSelected($event)" />
+          <button type="button" (click)="fileInput.click()" class="collection-drop">
+            @if (imagePreview) {
+              <img [src]="imagePreview" alt="Ảnh bìa xem trước" />
+            } @else {
+              <mat-icon class="mf-i-24">add_photo_alternate</mat-icon>
+              <span>Nhấn để chọn ảnh bìa</span>
             }
-          </div>
-
-          <div>
-            <label for="collectionDescription" class="block text-xs font-semibold text-slate-700 mb-1">Mô tả</label>
-            <textarea
-              id="collectionDescription"
-              formControlName="collectionDescription"
-              class="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs focus:outline-hidden focus:border-blue-500 resize-none min-h-20"
-              placeholder="Thêm mô tả ngắn..."
-            ></textarea>
-          </div>
-
-          <div>
-            <label for="collectionFileInput" class="block text-xs font-semibold text-slate-700 mb-1">Ảnh bìa</label>
-            <input
-              type="file"
-              id="collectionFileInput"
-              #fileInput
-              accept="image/*"
-              class="hidden"
-              (change)="onFileSelected($event)"
-            />
-            <button
-              type="button"
-              (click)="fileInput.click()"
-              class="w-full h-28 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 flex flex-col items-center justify-center text-slate-500 hover:bg-slate-100 hover:border-blue-400 hover:text-blue-600 transition cursor-pointer overflow-hidden"
-            >
-              @if (imagePreview) {
-                <img
-                  [src]="imagePreview"
-                  alt="Preview"
-                  class="w-full h-full object-cover"
-                />
-              } @else {
-                <mat-icon class="text-2xl w-6 h-6 text-slate-400 mb-1">add_photo_alternate</mat-icon>
-                <span class="text-xs font-medium">Nhấn để chọn ảnh bìa</span>
-              }
-            </button>
-          </div>
-        </div>
-
-        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-          <button
-            type="button"
-            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-100 transition cursor-pointer"
-            (click)="closeCollectionModal()"
-          >
-            Hủy bỏ
-          </button>
-          <button
-            type="submit"
-            class="bg-blue-600 text-white px-5 py-2 rounded-xl text-xs font-semibold hover:bg-blue-700 transition shadow-xs cursor-pointer"
-          >
-            {{ isEditMode() ? 'Cập nhật' : 'Lưu' }}
           </button>
         </div>
-      </form>
-    </div>
+      </div>
+
+      <div class="mf-modal-footer">
+        <button type="button" class="mf-btn mf-btn-secondary" (click)="closeCollectionModal()">Hủy bỏ</button>
+        <button type="submit" class="mf-btn mf-btn-primary">{{ isEditMode() ? 'Cập nhật' : 'Lưu' }}</button>
+      </div>
+    </form>
   </div>
 }

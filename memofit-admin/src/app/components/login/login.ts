@@ -6,12 +6,13 @@ import { Router } from '@angular/router';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { isPlatformBrowser } from '@angular/common';
 import { isStaffRole } from '../../guards/role-routes';
+import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './login.html',
 })

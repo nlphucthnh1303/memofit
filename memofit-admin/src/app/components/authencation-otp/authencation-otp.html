@@ -1,91 +1,43 @@
-<div class="flex items-center justify-center min-h-screen bg-slate-100/50 p-4">
-  <div class="w-full max-w-sm bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
-    <h1 class="font-sans text-2xl font-bold text-blue-700 text-center mb-8">
-      Memofit
-    </h1>
+<div class="mf-auth">
+  <app-auth-brand />
+  <main class="mf-auth-main">
+    <div class="mf-auth-card">
+      <span class="mf-logo mf-auth-mobile-logo">
+        <span class="mf-logo-mark">M</span>
+        <span class="mf-logo-text">
+          <span class="mf-logo-name">Memofit</span>
+          <span class="mf-logo-tag">Admin Console</span>
+        </span>
+      </span>
 
-    <h2 class="font-sans text-xl font-semibold text-slate-900 mb-2">
-      Xác thực OTP
-    </h2>
-    <p class="font-sans text-sm text-slate-600 mb-6 leading-relaxed">
-      Mã xác minh đã được gửi đến email: {{emailSend}}
-    </p>
-
-    <form [formGroup]="otpForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-6 items-center">
-      <div class="flex gap-2">
-        <input
-          type="text"
-          maxlength="1"
-          id="otp1"
-          formControlName="otp1"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
-        <input
-          type="text"
-          maxlength="1"
-          id="otp2"
-          formControlName="otp2"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
-        <input
-          type="text"
-          maxlength="1"
-          id="otp3"
-          formControlName="otp3"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
-        <input
-          type="text"
-          maxlength="1"
-          id="otp4"
-          formControlName="otp4"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
-        <input
-          type="text"
-          maxlength="1"
-          id="otp5"
-          formControlName="otp5"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
-        <input
-          type="text"
-          maxlength="1"
-          id="otp6"
-          formControlName="otp6"
-          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
-        />
+      <div>
+        <h1 class="mf-auth-title">Xác thực OTP</h1>
+        <p class="mf-auth-subtitle">Mã xác minh đã được gửi đến email: <b>{{ emailSend }}</b></p>
       </div>
 
-      <button
-        type="submit"
-        [disabled]="otpForm.invalid"
-        class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-sans font-semibold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition duration-200"
-      >
-        Xác thực
-      </button>
-    </form>
-    <div class="mt-4 text-center">
-      <p class="font-sans text-sm text-slate-600">
+      <form [formGroup]="otpForm" (ngSubmit)="onSubmit()" class="mf-auth-form">
+        <div class="mf-otp-inputs">
+          <input type="text" maxlength="1" id="otp1" formControlName="otp1" aria-label="Ký tự OTP 1" inputmode="numeric" />
+          <input type="text" maxlength="1" id="otp2" formControlName="otp2" aria-label="Ký tự OTP 2" inputmode="numeric" />
+          <input type="text" maxlength="1" id="otp3" formControlName="otp3" aria-label="Ký tự OTP 3" inputmode="numeric" />
+          <input type="text" maxlength="1" id="otp4" formControlName="otp4" aria-label="Ký tự OTP 4" inputmode="numeric" />
+          <input type="text" maxlength="1" id="otp5" formControlName="otp5" aria-label="Ký tự OTP 5" inputmode="numeric" />
+          <input type="text" maxlength="1" id="otp6" formControlName="otp6" aria-label="Ký tự OTP 6" inputmode="numeric" />
+        </div>
+
+        <button type="submit" [disabled]="otpForm.invalid" class="mf-btn mf-btn-primary mf-btn-lg mf-btn-block">Xác thực</button>
+      </form>
+
+      <p class="m-0 mf-muted">
         Bạn chưa nhận được mã?
-        <button
-          type="button"
-          class="text-blue-700 font-semibold underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed ml-1"
-          (click)="onResendOtp()"
-          [disabled]="!canReset()"
-        >
+        <button type="button" class="mf-btn-link" style="font-size: 13px" (click)="onResendOtp()" [disabled]="!canReset()">
           Gửi lại mã sau {{ formatTime(countdown()) }}
         </button>
       </p>
     </div>
-  </div>
+  </main>
 </div>
-<ngx-spinner
-  bdColor="rgba(0, 0, 0, 0.7)"
-  size="medium"
-  color="#fff"
-  type="ball-scale-multiple"
-  [fullScreen]="true"
->
-  <p style="color: white; font-size: 18px">Vui lòng đợi trong giây lát...</p>
+
+<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
+  <p style="color: white; font-size: 14px">Vui lòng đợi trong giây lát...</p>
 </ngx-spinner>

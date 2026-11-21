@@ -13,13 +13,15 @@ import { Router } from '@angular/router';
 
 import { MatIconModule } from '@angular/material/icon';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, MatIconModule, ErrorStateComponent],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './collection.html',
+  styleUrl: './collection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Collection implements OnInit {

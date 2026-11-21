@@ -5,12 +5,13 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { DialogService } from '../../shared/ui/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-settings',
   standalone: true,
-  imports: [PageHeaderComponent],
+  imports: [PageHeaderComponent, MatIconModule],
   templateUrl: './settings.html'
 })
 export class Settings {

@@ -11,133 +11,156 @@ export interface NavItem {
   exact?: boolean;
 }
 
+export interface NavGroup {
+  id: string;
+  label: string;
+  items: NavItem[];
+}
+
 @Component({
   selector: 'app-sidebar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './sidebar.css',
   template: `
+    @if (layout.isMobileOpen()) {
+      <button type="button" class="sidebar-backdrop" aria-label="Đóng menu" (click)="layout.closeMobile()"></button>
+    }
     <aside
-      class="bg-slate-50 border-r border-slate-200 hidden overflow-hidden md:flex flex-col justify-between items-end sticky top-0 h-[100dvh] overflow-y-auto shrink-0 z-20 relative group"
-      style="contain: layout; will-change: width;"
-      [class.w-64]="!layout.collapsed"
-      [class.w-[76px]]="layout.collapsed"
-      [class.items-end]="!layout.collapsed"
-      [class.items-center]="layout.collapsed"
-      [class.p-4]="true"
+      class="admin-sidebar"
+      [class.is-collapsed]="rail()"
+      [class.is-mobile-open]="layout.isMobileOpen()"
+      aria-label="Điều hướng quản trị"
     >
-      <div class="w-full flex items-center justify-between mb-4">
-        <div
-          [class.block]="!layout.collapsed"
-          [class.hidden]="layout.collapsed"
-          [class.pointer-events-none]="layout.collapsed"
+      <div class="sidebar-head">
+        <a routerLink="/dashboard/overview" class="mf-logo sidebar-logo" (click)="layout.closeMobile()">
+          <span class="mf-logo-mark">M</span>
+          <span class="mf-logo-text sidebar-label">
+            <span class="mf-logo-name">Memofit</span>
+            <span class="mf-logo-tag">Admin Console</span>
+          </span>
+        </a>
+        <button
+          type="button"
+          class="sidebar-collapse-btn"
+          (click)="layout.toggle()"
+          [attr.aria-label]="layout.isCollapsed() ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'"
         >
-          <div class="flex items-center w-full h-12 shrink-0">
-            <span class="font-bold text-xl text-blue-800 whitespace-nowrap ml-3">
-              Memofit
-            </span>
-          </div>
-        </div>
-
-        <div class="px-2">
-          <button
-            class="bg-white border border-slate-200 text-slate-500 hover:text-blue-600 rounded-full w-7 h-7 flex items-center justify-center shadow-md z-30 hidden md:flex cursor-pointer"
-            (click)="layout.toggle()"
-            [class.rotate-180]="layout.collapsed"
-          >
-            <mat-icon class="text-sm scale-75">chevron_left</mat-icon>
-          </button>
-        </div>
+          <mat-icon>{{ layout.isCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+        </button>
+        <button type="button" class="sidebar-close-btn" aria-label="Đóng menu" (click)="layout.closeMobile()">
+          <mat-icon>close</mat-icon>
+        </button>
       </div>
 
-      <div class="w-full h-full flex flex-col justify-between relative">
-        <div class="w-full flex flex-col items-center">
-          <nav class="space-y-1.5 font-medium text-[14px] w-full flex flex-col">
-            @for (item of visibleNavItems(); track item.link) {
-              <a
-                [routerLink]="item.link"
-                routerLinkActive="text-blue-700 bg-blue-50/80 !border-blue-700 font-semibold"
-                [routerLinkActiveOptions]="{ exact: !!item.exact }"
-                class="flex items-center hover:bg-slate-200/50 hover:text-slate-900 rounded-xl relative group/nav cursor-pointer text-slate-600 h-10 px-2.5 w-full transition-colors"
-                [class.justify-center]="layout.collapsed"
+      <nav class="sidebar-nav">
+        @for (group of visibleGroups(); track group.id; let first = $first) {
+          <div class="sidebar-group">
+            @if (rail()) {
+              @if (!first) {
+                <div class="sidebar-group-divider"></div>
+              }
+            } @else {
+              <button
+                type="button"
+                class="sidebar-group-toggle"
+                (click)="layout.toggleGroup(group.id)"
+                [attr.aria-expanded]="!layout.isGroupCollapsed(group.id)"
               >
-                <div class="flex items-center justify-center shrink-0 w-7 h-7">
-                  <mat-icon class="text-[19px] w-5 h-5 flex items-center justify-center">
-                    {{ item.icon }}
-                  </mat-icon>
-                </div>
-                <span
-                  class="whitespace-nowrap overflow-hidden transition-all duration-200"
-                  [class.max-w-0]="layout.collapsed"
-                  [class.opacity-0]="layout.collapsed"
-                  [class.max-w-[180px]]="!layout.collapsed"
-                  [class.opacity-100]="!layout.collapsed"
-                  [class.ml-2.5]="!layout.collapsed"
-                >
-                  {{ item.label }}
-                </span>
-                @if (layout.collapsed) {
-                  <div
-                    class="absolute left-16 bg-slate-800 text-white text-xs py-1.5 px-3 rounded-lg font-sans whitespace-nowrap opacity-0 pointer-events-none group-hover/nav:opacity-100 shadow-lg z-50"
-                  >
-                    {{ item.label }}
-                  </div>
-                }
-              </a>
+                <span class="sidebar-group-label">{{ group.label }}</span>
+                <mat-icon class="sidebar-group-chevron" [class.is-closed]="layout.isGroupCollapsed(group.id)">expand_more</mat-icon>
+              </button>
             }
-          </nav>
-        </div>
+            @if (rail() || !layout.isGroupCollapsed(group.id)) {
+              <div class="sidebar-items">
+                @for (item of group.items; track item.link) {
+                  <a
+                    [routerLink]="item.link"
+                    routerLinkActive="is-active"
+                    [routerLinkActiveOptions]="{ exact: !!item.exact }"
+                    class="sidebar-link"
+                    [attr.aria-label]="rail() ? item.label : null"
+                    (click)="layout.closeMobile()"
+                  >
+                    <mat-icon class="sidebar-link-icon">{{ item.icon }}</mat-icon>
+                    <span class="sidebar-link-label">{{ item.label }}</span>
+                    <span class="sidebar-tooltip">{{ item.label }}</span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="sidebar-foot-text">Memofit · CEFR English</span>
       </div>
     </aside>
-
-    <nav
-      class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-50 flex justify-around items-center h-[72px] pb-[env(safe-area-inset-bottom)] px-2 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]"
-    >
-      @for (item of visibleMobileItems(); track item.link) {
-        <a
-          [routerLink]="item.link"
-          routerLinkActive="text-blue-700"
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
-          class="flex flex-col items-center justify-center flex-1 h-full text-slate-500 hover:text-blue-600 transition-colors"
-        >
-          <mat-icon class="text-[20px] mb-0.5">{{ item.icon }}</mat-icon>
-          <span class="text-[9px] font-medium truncate w-full text-center">{{ item.label }}</span>
-        </a>
-      }
-    </nav>
   `
 })
 export class Sidebar {
   layout = inject(LayoutService);
   userRole = signal<string | null>(getStoredUserRole());
 
-  readonly navItems: NavItem[] = [
-    { link: '/dashboard/overview', label: 'Bảng điều khiển', icon: 'dashboard', exact: true },
-    { link: '/dashboard/vocabulary', label: 'Kho Từ vựng', icon: 'menu_book' },
-    { link: '/dashboard/curriculum/paths', label: 'Lộ trình CEFR', icon: 'map' },
-    { link: '/dashboard/curriculum/stages', label: 'Ải học & Bài đọc', icon: 'route' },
-    { link: '/dashboard/ai-studio/reading-studio', label: 'AI Reading Studio', icon: 'auto_stories' },
-    { link: '/dashboard/ai-studio/question-generator', label: 'AI Question Gen', icon: 'psychology' },
-    { link: '/dashboard/ai-studio/prompt-templates', label: 'Prompt Gemini', icon: 'tune' },
-    { link: '/dashboard/question-bank', label: 'Ngân Hàng Câu Hỏi', icon: 'fact_check' },
-    { link: '/dashboard/media/videos', label: 'Video Bài Giảng', icon: 'smart_display' },
-    { link: '/dashboard/exams/list', label: 'Quản Lý Đề Thi', icon: 'assignment' },
-    { link: '/dashboard/crm/users', label: 'CRM Học Viên', icon: 'people' },
-    { link: '/dashboard/billing/plans', label: 'Gói Cước PRO', icon: 'loyalty' },
-    { link: '/dashboard/billing/subscriptions', label: 'Thuê Bao Đang Chạy', icon: 'card_membership' },
-    { link: '/dashboard/billing/orders', label: 'Đối Soát PayOS', icon: 'receipt_long' },
-    { link: '/dashboard/executive-analytics', label: 'Báo Cáo Điều Hành', icon: 'query_stats' },
-    { link: '/dashboard/roles', label: 'Vai Trò & Phân Quyền', icon: 'admin_panel_settings' },
-    { link: '/dashboard/global-configs', label: 'Cấu Hình Hệ Thống', icon: 'settings_suggest' },
-    { link: '/dashboard/settings', label: 'Cài đặt', icon: 'settings' }
+  readonly navGroups: NavGroup[] = [
+    {
+      id: 'overview',
+      label: 'TỔNG QUAN',
+      items: [
+        { link: '/dashboard/overview', label: 'Bảng điều khiển', icon: 'space_dashboard', exact: true },
+        { link: '/dashboard/executive-analytics', label: 'Báo Cáo Điều Hành', icon: 'query_stats' }
+      ]
+    },
+    {
+      id: 'content',
+      label: 'NỘI DUNG HỌC',
+      items: [
+        { link: '/dashboard/vocabulary', label: 'Kho Từ vựng', icon: 'menu_book' },
+        { link: '/dashboard/curriculum/paths', label: 'Lộ trình CEFR', icon: 'map' },
+        { link: '/dashboard/curriculum/stages', label: 'Ải học & Bài đọc', icon: 'route' },
+        { link: '/dashboard/question-bank', label: 'Ngân Hàng Câu Hỏi', icon: 'fact_check' },
+        { link: '/dashboard/exams/list', label: 'Quản Lý Đề Thi', icon: 'assignment' },
+        { link: '/dashboard/media/videos', label: 'Video Bài Giảng', icon: 'smart_display' }
+      ]
+    },
+    {
+      id: 'ai',
+      label: 'AI STUDIO',
+      items: [
+        { link: '/dashboard/ai-studio/reading-studio', label: 'AI Reading Studio', icon: 'auto_stories' },
+        { link: '/dashboard/ai-studio/question-generator', label: 'AI Question Gen', icon: 'psychology' },
+        { link: '/dashboard/ai-studio/prompt-templates', label: 'Prompt Gemini', icon: 'tune' }
+      ]
+    },
+    {
+      id: 'business',
+      label: 'HỌC VIÊN & DOANH THU',
+      items: [
+        { link: '/dashboard/crm/users', label: 'CRM Học Viên', icon: 'people' },
+        { link: '/dashboard/billing/plans', label: 'Gói Cước PRO', icon: 'loyalty' },
+        { link: '/dashboard/billing/subscriptions', label: 'Thuê Bao Đang Chạy', icon: 'card_membership' },
+        { link: '/dashboard/billing/orders', label: 'Đối Soát PayOS', icon: 'receipt_long' }
+      ]
+    },
+    {
+      id: 'system',
+      label: 'HỆ THỐNG',
+      items: [
+        { link: '/dashboard/roles', label: 'Vai Trò & Phân Quyền', icon: 'admin_panel_settings' },
+        { link: '/dashboard/global-configs', label: 'Cấu Hình Hệ Thống', icon: 'settings_suggest' },
+        { link: '/dashboard/settings', label: 'Cài đặt', icon: 'settings' }
+      ]
+    }
   ];
 
-  visibleNavItems = computed(() => {
-    const role = this.userRole();
-    return this.navItems.filter(item => isRouteAllowedForRole(role, item.link));
-  });
+  rail = computed(() => this.layout.isCollapsed() && !this.layout.isMobileOpen());
 
-  visibleMobileItems = computed(() => {
-    return this.visibleNavItems().slice(0, 5);
+  visibleGroups = computed(() => {
+    const role = this.userRole();
+    return this.navGroups
+      .map((group) => ({ ...group, items: group.items.filter((item) => isRouteAllowedForRole(role, item.link)) }))
+      .filter((group) => group.items.length > 0);
   });
 }

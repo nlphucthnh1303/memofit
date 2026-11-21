@@ -7,11 +7,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { UsersService } from '../../../services/users.service';
 import { UserProfileItem } from '../../../models/user-profile.model';
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 @Component({
   selector: 'app-crm-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, ErrorStateComponent],
+  imports: [CommonModule, FormsModule, RouterLink, MatIconModule, ErrorStateComponent, PageHeaderComponent],
   templateUrl: './users.html'
 })
 export class UsersCrmComponent implements OnInit {
@@ -25,6 +26,13 @@ export class UsersCrmComponent implements OnInit {
   errorMessage: string | null = null;
   searchKeyword = '';
   selectedRole = '';
+
+  readonly roleTabs = [
+    { value: '', label: 'Tất cả' },
+    { value: 'USER', label: 'USER (Miễn phí)' },
+    { value: 'PRO_USER', label: 'PRO_USER (Trả phí)' },
+    { value: 'ADMIN', label: 'ADMIN' }
+  ];
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -61,6 +69,10 @@ export class UsersCrmComponent implements OnInit {
       const matchRole = !this.selectedRole || u.role === this.selectedRole;
       return matchKw && matchRole;
     });
+  }
+
+  countByRole(role: string): number {
+    return role ? this.users.filter((u) => u.role === role).length : this.users.length;
   }
 
   onSearch(): void {

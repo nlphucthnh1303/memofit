@@ -6,6 +6,8 @@ import { AuthService } from '../../services/auth.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { isPlatformBrowser } from '@angular/common';
 import { getStoredUserRole, isStaffRole } from '../../guards/role-routes';
+import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
+import { MatIconModule } from '@angular/material/icon';
 
 interface StoredResetSession {
   email?: string;
@@ -38,7 +40,7 @@ interface ApiHttpErrorResponse {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-password',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, RouterLink],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, RouterLink, AuthBrandComponent, MatIconModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './change-password.html',
 })
