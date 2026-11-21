@@ -43,10 +43,10 @@ test.describe('Spaced Repetition Review Flow', () => {
     await startReviewButton.click();
 
     await expect(page.getByText('Chạm để lật đáp án')).toBeVisible();
-    const flashcard = page.locator('div[class*="[perspective:1000px]"]');
+    const flashcard = page.getByTestId('flashcard');
     await expect(flashcard).toBeVisible();
 
-    const cardWord = (await flashcard.locator('h2').textContent())?.trim();
+    const cardWord = (await flashcard.getByTestId('flashcard-word').textContent())?.trim();
     const targetVocab = fixtures.vocabularies.find((v) => v.word === cardWord);
     expect(targetVocab).toBeDefined();
     const targetVocabId = targetVocab!.id;

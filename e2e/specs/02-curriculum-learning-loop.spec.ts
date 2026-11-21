@@ -38,15 +38,15 @@ test.describe('Curriculum Learning Loop', () => {
     await page.getByRole('button', { name: /Band C1/i }).click();
     await expect(page.getByText(fixtures.pathTitle)).toBeVisible();
 
-    const stageButton = page.locator('div.flex.flex-col.items-center.relative').filter({ hasText: fixtures.stageTitle }).locator('button');
+    const stageButton = page.getByRole('button', { name: fixtures.stageTitle });
     await stageButton.click();
 
-    const lessonModal = page.locator('div.fixed.inset-0.z-50.bg-white');
+    const lessonModal = page.getByTestId('lesson-session');
     await expect(lessonModal).toBeVisible();
     await expect(lessonModal.getByText('Bước 1/3')).toBeVisible();
 
     for (let i = 0; i < fixtures.vocabularies.length; i++) {
-      await lessonModal.locator('div.cursor-pointer').click();
+      await lessonModal.getByTestId('flashcard').click();
       const nextCardButton = lessonModal.getByRole('button', { name: /Từ tiếp theo|Đã thuộc từ này/ });
       await nextCardButton.click();
     }
@@ -70,7 +70,7 @@ test.describe('Curriculum Learning Loop', () => {
     await lessonModal.getByRole('button', { name: wrongAnswer, exact: true }).click();
     await lessonModal.getByRole('button', { name: 'Kiểm tra đáp án' }).click();
 
-    const tutorDrawer = page.locator('div.relative.w-full.max-w-xl.bg-white.rounded-t-3xl');
+    const tutorDrawer = page.getByTestId('answer-feedback');
     await expect(tutorDrawer).toBeVisible();
     await tutorDrawer.getByRole('button', { name: 'Đã hiểu, tiếp tục bài học' }).click();
     await expect(tutorDrawer).not.toBeVisible();

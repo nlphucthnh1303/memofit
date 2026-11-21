@@ -31,7 +31,7 @@ test.describe('Authentication and Identity Lifecycle', () => {
     await page.getByRole('button', { name: 'Đăng nhập ngay' }).click();
 
     await expect(loginTitle).toBeVisible();
-    const errorDialogElement = page.locator('div.text-xs.text-\\[\\#ea2b2b\\]');
+    const errorDialogElement = page.getByRole('dialog').getByRole('alert');
     await expect(errorDialogElement).toBeVisible();
     await expect(errorDialogElement).toHaveText(expectedErrorMessage);
   });

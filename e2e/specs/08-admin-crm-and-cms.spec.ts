@@ -28,7 +28,7 @@ test.describe('Admin CMS, CRM & PayOS Reconciliation Flow', () => {
       await page.waitForURL((url) => url.pathname.startsWith('/dashboard'));
       await expect(page.locator('h1')).toContainText('Tổng Quan Báo Cáo Điều Hành');
 
-      const learnerCard = page.locator('div.bg-white').filter({ hasText: 'Tổng Học Viên' });
+      const learnerCard = page.locator('div.mf-stat').filter({ hasText: 'Tổng Học Viên' });
       await expect(learnerCard.locator('h3')).toHaveText(String(expectedCount));
     } finally {
       await client.end();

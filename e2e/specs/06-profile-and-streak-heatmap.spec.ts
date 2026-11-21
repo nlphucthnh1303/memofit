@@ -54,10 +54,10 @@ test.describe('Learner Profile and Streak Heatmap', () => {
 
     await expect(page.getByText('Biểu Đồ Nhiệt Chuỗi Ngày Học')).toBeVisible();
 
-    const streakCard = page.locator('div.p-3\\.5').filter({ hasText: 'Chuỗi Hiện Tại' });
+    const streakCard = page.getByTestId('stat-current-streak').filter({ hasText: 'Chuỗi hiện tại' });
     await expect(streakCard).toContainText(String(expectedStreak));
 
-    const activeCalendarCells = page.locator('div.overflow-x-auto div.cursor-pointer:not(.border-transparent)');
+    const activeCalendarCells = page.locator('[data-testid="heatmap-cell"]:not([data-level="0"])');
     await expect(activeCalendarCells.first()).toBeVisible();
 
     await activeCalendarCells.first().hover();

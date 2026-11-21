@@ -40,8 +40,8 @@ async function loadExamQuestions(client: Client, examId: number = 1): Promise<Ex
 }
 
 async function openExamAndAssertNoCorrectAnswer(page: Page, examId: number = 1, expectedQuestionCount: number): Promise<void> {
-  await page.getByRole('button', { name: 'Khảo thí TOEIC' }).click();
-  await expect(page.getByText('Đánh Giá Xếp Lớp & Thi Thử TOEIC')).toBeVisible();
+  await page.getByRole('button', { name: 'Kiểm tra CEFR', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Kiểm tra xếp lớp CEFR', level: 1 })).toBeVisible();
 
   const examResponsePromise = page.waitForResponse(
     (res) => res.url().includes(`/exams/${examId}`) && res.request().method() === 'GET'
@@ -56,7 +56,7 @@ async function openExamAndAssertNoCorrectAnswer(page: Page, examId: number = 1, 
   await page.getByRole('button', { name: 'Bắt đầu tính giờ làm bài' }).click();
   await expect(page.getByText('CÂU HỎI 1')).toBeVisible();
 
-  const questionNavButtons = page.locator('div.flex.gap-1\\.5.overflow-x-auto button');
+  const questionNavButtons = page.getByTestId('exam-question-nav').getByRole('button');
   await expect(questionNavButtons).toHaveCount(expectedQuestionCount);
   await expect(page.getByText(`Câu 1/${expectedQuestionCount}`)).toBeVisible();
 }
@@ -68,7 +68,7 @@ async function answerAllQuestions(
   chooseAnswer: (question: ExamQuestion) => string
 ): Promise<void> {
   for (let i = 0; i < expectedQuestionCount; i++) {
-    const questionText = (await page.locator('div.space-y-1\\.5 h2').textContent())?.trim();
+    const questionText = (await page.getByTestId('exam-question-text').textContent())?.trim();
     const dbQuestion = questionMap.get(questionText!);
     expect(dbQuestion).toBeDefined();
 
@@ -95,7 +95,7 @@ async function submitExamAndGetSessionId(page: Page, examId: number = 1): Promis
   return sessionId;
 }
 
-test.describe('UC07 & UC10: TOEIC & CEFR Placement Exam Runner Flow', () => {
+test.describe('UC07 & UC10: CEFR Placement Exam Runner Flow', () => {
   let createdSessionIds: number[] = [];
   let testStartTime: Date;
 
@@ -144,7 +144,7 @@ test.describe('UC07 & UC10: TOEIC & CEFR Placement Exam Runner Flow', () => {
       const sessionId = await submitExamAndGetSessionId(page, 1);
       createdSessionIds.push(sessionId);
 
-      const scoreElement = page.locator('div.grid > div').filter({ hasText: 'Độ chính xác' }).locator('span.text-2xl');
+      const scoreElement = page.getByTestId('exam-accuracy').getByTestId('exam-accuracy-value');
       await expect(scoreElement).toHaveText('100%');
 
       const sessionRes = await client.query(
@@ -183,7 +183,7 @@ test.describe('UC07 & UC10: TOEIC & CEFR Placement Exam Runner Flow', () => {
       const sessionId = await submitExamAndGetSessionId(page, 1);
       createdSessionIds.push(sessionId);
 
-      const scoreElement = page.locator('div.grid > div').filter({ hasText: 'Độ chính xác' }).locator('span.text-2xl');
+      const scoreElement = page.getByTestId('exam-accuracy').getByTestId('exam-accuracy-value');
       await expect(scoreElement).toHaveText('0%');
 
       const sessionRes = await client.query(
