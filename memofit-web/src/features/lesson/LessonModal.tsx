@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, Sparkles, RefreshCw } from 'lucide-react';
+import { X, Check, CheckCircle2, Sparkles, RefreshCw } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../../stores/gameStore';
 import { learningService, type StageSessionData } from '../../services/learningService';
 import { FlashcardDeckStep } from './FlashcardDeckStep';
@@ -9,6 +10,10 @@ import { AiTutorDrawer, type AiTutorFeedback } from './AiTutorDrawer';
 import { VictorySummaryView } from './VictorySummaryView';
 import { Skeleton } from '../../components/feedback/Skeleton';
 import { useToast } from '../../components/feedback/ToastContainer';
+import { Button } from '../../components/ui/Button';
+import { ProgressBar } from '../../components/ui/ProgressBar';
+import { FormError } from '../../components/ui/FormError';
+import { LessonFooter, StepHeading } from './LessonFooter';
 import { type ApiError } from '../../services/apiClient';
 
 interface LessonModalProps {
@@ -41,6 +46,13 @@ export const LessonModal: React.FC<LessonModalProps> = ({ nodeId, title, onClose
   const [isTutorLoading, setIsTutorLoading] = useState(false);
   const [lastUserAnswer, setLastUserAnswer] = useState('');
   const [lastCorrectAnswer, setLastCorrectAnswer] = useState('');
+  const [showCorrectFlash, setShowCorrectFlash] = useState(false);
+
+  useEffect(() => {
+    if (!showCorrectFlash) return;
+    const timer = setTimeout(() => setShowCorrectFlash(false), 1100);
+    return () => clearTimeout(timer);
+  }, [showCorrectFlash]);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -103,6 +115,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ nodeId, title, onClose
         setCorrectCount((prev) => prev + 1);
       }
       setHasErrorOnCurrent(false);
+      setShowCorrectFlash(true);
       setScrambleDone(true);
 
       if (!sessionData?.questions || sessionData.questions.length === 0) {
@@ -139,6 +152,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ nodeId, title, onClose
         setCorrectCount((prev) => prev + 1);
       }
       setHasErrorOnCurrent(false);
+      setShowCorrectFlash(true);
 
       if (practiceIndex < (sessionData?.questions.length || 1) - 1) {
         setPracticeIndex(practiceIndex + 1);
@@ -180,156 +194,160 @@ export const LessonModal: React.FC<LessonModalProps> = ({ nodeId, title, onClose
 
   const currentQ = sessionData?.questions?.[practiceIndex];
 
+  const answeredInPractice = (hasScramble && scrambleDone ? 1 : 0) + practiceIndex;
+  const stepProgress =
+    currentStep === 3 && totalQuestions > 0 ? (answeredInPractice / totalQuestions) * (100 / 3) : 0;
+  const progressValue = isFinished ? 100 : Math.max(4, ((currentStep - 1) / 3) * 100 + stepProgress);
+
   return (
-    <div className="fixed inset-0 z-50 bg-white flex flex-col justify-between max-w-2xl mx-auto w-full shadow-2xl">
-      <div className="p-4 flex items-center justify-between border-b border-slate-100 bg-white">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      data-testid="lesson-session"
+      className="fixed inset-0 z-50 bg-ground flex flex-col"
+    >
+      <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-2 flex items-center gap-3 sm:gap-4">
         <button
+          type="button"
           onClick={onClose}
-          className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition"
+          aria-label="Thoát bài học"
+          className="w-10 h-10 -ml-2 shrink-0 rounded-xl flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-6 h-6" strokeWidth={2.5} />
         </button>
-
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1">
-            {[1, 2, 3].map((step) => (
-              <div
-                key={step}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  currentStep === step
-                    ? 'w-8 bg-emerald-500'
-                    : currentStep > step
-                    ? 'w-4 bg-emerald-300'
-                    : 'w-4 bg-slate-200'
-                }`}
-              />
-            ))}
-          </div>
-          <span className="text-[11px] font-bold text-slate-400 ml-2">
-            Bước {currentStep}/3
-          </span>
-        </div>
-
-        <div className="w-9" />
+        <ProgressBar value={progressValue} label="Tiến độ bài học" className="flex-1" />
+        <span className="shrink-0 text-sm font-bold text-ink-soft tabular-nums">Bước {currentStep}/3</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-        {isLoading && (
-          <div className="space-y-6 py-12 max-w-md mx-auto">
-            <Skeleton className="h-6 w-32 mx-auto rounded-full" />
-            <Skeleton className="h-72 w-full rounded-3xl" />
-            <Skeleton className="h-12 w-full rounded-2xl" />
-          </div>
-        )}
+      <div className="flex-1 overflow-y-auto">
+        <div className="w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 min-h-full flex flex-col">
+          {isLoading && (
+            <div className="space-y-6 py-6">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-9 w-3/4" />
+              <Skeleton className="h-[340px] w-full rounded-3xl" />
+            </div>
+          )}
 
-        {!isLoading && isFinished && (
-          <VictorySummaryView
-            score={completionScore ?? 100}
-            streak={streak}
-            onFinish={onClose}
-          />
-        )}
+          {!isLoading && isFinished && (
+            <VictorySummaryView score={completionScore ?? 100} streak={streak} onFinish={onClose} />
+          )}
 
-        {!isLoading && !isFinished && currentStep === 1 && (
-          <FlashcardDeckStep
-            vocabularies={sessionData?.vocabularies || []}
-            onComplete={() => setCurrentStep(2)}
-          />
-        )}
+          {!isLoading && !isFinished && currentStep === 1 && (
+            <FlashcardDeckStep vocabularies={sessionData?.vocabularies || []} onComplete={() => setCurrentStep(2)} />
+          )}
 
-        {!isLoading && !isFinished && currentStep === 2 && (
-          <InteractiveReadingStep
-            passage={sessionData?.reading_passage || null}
-            vocabularies={sessionData?.vocabularies || []}
-            onComplete={() => setCurrentStep(3)}
-          />
-        )}
+          {!isLoading && !isFinished && currentStep === 2 && (
+            <InteractiveReadingStep
+              passage={sessionData?.reading_passage || null}
+              vocabularies={sessionData?.vocabularies || []}
+              onComplete={() => setCurrentStep(3)}
+            />
+          )}
 
-        {!isLoading && !isFinished && currentStep === 3 && (
-          <div className="h-full flex flex-col justify-between">
-            {hasScramble && !scrambleDone ? (
-              <WordScrambleExercise
-                sentence={sessionData!.vocabularies[0].example_sentence!}
-                vietnameseMeaning={sessionData!.vocabularies[0].example_meaning}
-                onAnswer={handleScrambleAnswer}
-              />
-            ) : currentQ ? (
-              <div className="flex flex-col justify-between h-full max-w-lg mx-auto py-2 px-2 space-y-6">
-                <div className="space-y-2">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">
-                    BƯỚC 3B: THỬ THÁCH TRẮC NGHIỆM
-                  </span>
-                  <h3 className="text-base font-bold text-slate-900 leading-relaxed">
-                    {currentQ.question_text}
-                  </h3>
-                </div>
+          {!isLoading && !isFinished && currentStep === 3 && (
+            <div className="flex-1 flex flex-col">
+              {hasScramble && !scrambleDone ? (
+                <WordScrambleExercise
+                  sentence={sessionData!.vocabularies[0].example_sentence!}
+                  vietnameseMeaning={sessionData!.vocabularies[0].example_meaning}
+                  onAnswer={handleScrambleAnswer}
+                />
+              ) : currentQ ? (
+                <div className="flex-1 flex flex-col">
+                  <StepHeading
+                    context={`Bước 3 · Trắc nghiệm ${practiceIndex + 1}/${sessionData?.questions?.length || 1}`}
+                    title={currentQ.question_text}
+                  />
 
-                <div className="space-y-3">
-                  {currentQ.options?.map((opt: string) => {
-                    const isSelected = selectedAnswer === opt;
-                    return (
+                  <div className="mt-6 flex flex-col gap-3">
+                    {currentQ.options?.map((opt: string) => {
+                      const isSelected = selectedAnswer === opt;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setSelectedAnswer(opt)}
+                          aria-pressed={isSelected}
+                          className={`press press-sm w-full min-h-14 px-4 py-3 rounded-2xl border-2 text-left text-[16px] font-semibold flex items-center justify-between gap-3 ${
+                            isSelected
+                              ? 'bg-brand-soft border-brand text-brand-ink [--press-edge:var(--mf-brand)]'
+                              : 'bg-surface border-line text-ink hover:bg-sunken'
+                          }`}
+                        >
+                          <span>{opt}</span>
+                          {isSelected && <Check className="w-5 h-5 shrink-0" strokeWidth={3} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {completionError && (
+                    <FormError message={completionError} className="mt-6">
                       <button
-                        key={opt}
-                        onClick={() => setSelectedAnswer(opt)}
-                        className={`w-full p-4 rounded-2xl border text-left text-sm font-semibold transition-all flex items-center justify-between ${
-                          isSelected
-                            ? 'border-emerald-500 bg-emerald-50/70 text-emerald-900 shadow-sm'
-                            : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                        }`}
+                        type="button"
+                        onClick={() => handleCompleteAll()}
+                        disabled={isCompleting}
+                        className="self-start inline-flex items-center gap-1.5 font-bold underline underline-offset-2 disabled:opacity-50"
                       >
-                        <span>{opt}</span>
-                        {isSelected && <Check className="w-4 h-4 text-emerald-600" />}
+                        <RefreshCw className={`w-4 h-4 ${isCompleting ? 'animate-spin' : ''}`} strokeWidth={2.5} />
+                        <span>Thử lại hoàn thành</span>
                       </button>
-                    );
-                  })}
-                </div>
+                    </FormError>
+                  )}
 
-                {completionError && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center space-y-2">
-                    <p className="text-xs font-semibold text-rose-700">{completionError}</p>
-                    <button
-                      onClick={() => handleCompleteAll()}
-                      disabled={isCompleting}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50"
+                  <LessonFooter className="mt-8">
+                    <Button
+                      size="lg"
+                      fullWidth
+                      onClick={() => handleMultipleChoiceCheck(currentQ)}
+                      disabled={!selectedAnswer || isCompleting || completionError !== null || completionScore !== null}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isCompleting ? 'animate-spin' : ''}`} />
-                      <span>Thử lại hoàn thành</span>
-                    </button>
+                      {isCompleting ? 'Đang hoàn tất...' : 'Kiểm tra đáp án'}
+                    </Button>
+                  </LessonFooter>
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col">
+                  <div className="flex-1 flex flex-col items-center justify-center text-center py-12 gap-4">
+                    <div className="w-16 h-16 rounded-full bg-brand-soft text-brand flex items-center justify-center">
+                      <Sparkles className="w-8 h-8" strokeWidth={2} />
+                    </div>
+                    <h2 className="text-xl font-extrabold text-ink">Bạn đã hoàn thành các câu hỏi của ải này</h2>
+                    {completionError && <FormError message={completionError} className="w-full max-w-sm text-left" />}
                   </div>
-                )}
-
-                <button
-                  onClick={() => handleMultipleChoiceCheck(currentQ)}
-                  disabled={!selectedAnswer || isCompleting || completionError !== null || completionScore !== null}
-                  className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md transition disabled:opacity-50"
-                >
-                  {isCompleting ? 'Đang hoàn tất...' : 'Kiểm tra đáp án'}
-                </button>
-              </div>
-            ) : (
-              <div className="text-center py-12 space-y-4">
-                <Sparkles className="w-12 h-12 text-emerald-500 mx-auto" />
-                <h3 className="text-base font-bold text-slate-800">Bạn đã hoàn thành các câu hỏi của ải này</h3>
-
-                {completionError && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center space-y-2 max-w-sm mx-auto">
-                    <p className="text-xs font-semibold text-rose-700">{completionError}</p>
-                  </div>
-                )}
-
-                <button
-                  onClick={() => handleCompleteAll()}
-                  disabled={isCompleting}
-                  className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md inline-flex items-center gap-2 disabled:opacity-50"
-                >
-                  {isCompleting && <RefreshCw className="w-4 h-4 animate-spin" />}
-                  <span>{completionError ? 'Thử lại hoàn thành' : 'Xem kết quả tổng kết'}</span>
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+                  <LessonFooter>
+                    <Button size="lg" fullWidth onClick={() => handleCompleteAll()} isLoading={isCompleting}>
+                      {completionError ? 'Thử lại hoàn thành' : 'Xem kết quả tổng kết'}
+                    </Button>
+                  </LessonFooter>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
+
+      <AnimatePresence>
+        {showCorrectFlash && !isTutorOpen && (
+          <motion.div
+            role="status"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: 'spring', damping: 30, stiffness: 340 }}
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] bg-success-soft border-t-2 border-success-line"
+          >
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 flex items-center gap-3">
+              <span className="w-10 h-10 rounded-full bg-success text-white dark:text-ground flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6" strokeWidth={2.75} />
+              </span>
+              <span className="text-2xl font-extrabold text-success-ink">Chính xác!</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AiTutorDrawer
         isOpen={isTutorOpen}

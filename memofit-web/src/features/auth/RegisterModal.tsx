@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { FormError } from '../../components/ui/FormError';
 import { authService } from '../../services/authService';
 import { type ApiError } from '../../services/apiClient';
 
@@ -67,7 +68,7 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
       description="Đăng ký tài khoản để bắt đầu lộ trình học cá nhân hóa"
       maxWidth="sm"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           label="Tên hiển thị"
           placeholder="Ví dụ: Nguyễn Văn A"
@@ -94,29 +95,25 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
           required
         />
 
-        {error && (
-          <div className="text-xs text-[#ea2b2b] bg-[#fee2e2]/60 dark:bg-[#3d1414]/60 p-2.5 rounded-lg border border-[#ea2b2b]/30">
-            {error}
-          </div>
-        )}
+        {error && <FormError message={error} />}
 
         <Button
           type="submit"
           variant="primary"
-          size="md"
+          size="lg"
           isLoading={isLoading}
-          className="w-full mt-2"
+          className="w-full mt-1"
         >
           Tiếp tục xác thực OTP
         </Button>
 
-        <div className="text-center mt-2">
-          <span className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc]">
+        <div className="text-center">
+          <span className="text-[15px] text-ink-soft">
             Đã có tài khoản?{' '}
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="font-semibold text-[#00684a] dark:text-[#00ed64] hover:underline"
+              className="font-bold text-brand-ink hover:underline underline-offset-2"
             >
               Đăng nhập
             </button>

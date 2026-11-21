@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { FormError } from '../../components/ui/FormError';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../stores/authStore';
 import { type ApiError } from '../../services/apiClient';
@@ -64,7 +65,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       description="Đăng nhập để tiếp tục lộ trình học của bạn"
       maxWidth="sm"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <Input
           label="Địa chỉ email"
           type="email"
@@ -74,7 +75,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           required
         />
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-2">
           <Input
             label="Mật khẩu"
             type="password"
@@ -87,7 +88,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <button
               type="button"
               onClick={onSwitchToForgot}
-              className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] hover:text-[#001e2b] dark:hover:text-[#f9fbfa]"
+              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
             >
               Quên mật khẩu?
             </button>
@@ -95,37 +96,36 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </div>
 
         {error && (
-          <div className="text-xs text-[#ea2b2b] bg-[#fee2e2]/60 dark:bg-[#3d1414]/60 p-2.5 rounded-lg border border-[#ea2b2b]/30 flex flex-col items-center gap-1.5 text-center">
-            <span>{error}</span>
+          <FormError message={error}>
             {isUnverified && onSwitchToOtp && (
               <button
                 type="button"
                 onClick={() => onSwitchToOtp(email)}
-                className="font-bold text-[#00684a] dark:text-[#00ed64] hover:underline"
+                className="self-start font-bold underline underline-offset-2"
               >
                 Nhập mã xác thực OTP
               </button>
             )}
-          </div>
+          </FormError>
         )}
 
         <Button
           type="submit"
           variant="primary"
-          size="md"
+          size="lg"
           isLoading={isLoading}
-          className="w-full mt-2"
+          className="w-full mt-1"
         >
           Đăng nhập ngay
         </Button>
 
-        <div className="text-center mt-2">
-          <span className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc]">
+        <div className="text-center">
+          <span className="text-[15px] text-ink-soft">
             Chưa có tài khoản?{' '}
             <button
               type="button"
               onClick={onSwitchToRegister}
-              className="font-semibold text-[#00684a] dark:text-[#00ed64] hover:underline"
+              className="font-bold text-brand-ink hover:underline underline-offset-2"
             >
               Đăng ký miễn phí
             </button>

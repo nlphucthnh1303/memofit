@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { RotateCcw, Check } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Button } from '../../components/ui/Button';
+import { LessonFooter, StepHeading } from './LessonFooter';
 
 interface WordScrambleExerciseProps {
   sentence: string;
@@ -8,11 +10,10 @@ interface WordScrambleExerciseProps {
   onAnswer: (isCorrect: boolean, userAnswer: string) => void;
 }
 
-export const WordScrambleExercise: React.FC<WordScrambleExerciseProps> = ({
-  sentence,
-  vietnameseMeaning,
-  onAnswer
-}) => {
+const chipClass =
+  'press press-sm h-11 px-4 rounded-xl border-2 border-line bg-surface text-[15px] font-semibold text-ink hover:bg-sunken';
+
+export const WordScrambleExercise: React.FC<WordScrambleExerciseProps> = ({ sentence, vietnameseMeaning, onAnswer }) => {
   const originalWords = sentence.split(' ').filter(Boolean);
   const [availableWords, setAvailableWords] = useState<string[]>([]);
   const [selectedWords, setSelectedWords] = useState<string[]>([]);
@@ -46,28 +47,28 @@ export const WordScrambleExercise: React.FC<WordScrambleExerciseProps> = ({
   };
 
   return (
-    <div className="flex flex-col justify-between h-full max-w-lg mx-auto py-2 px-2 space-y-6">
-      <div className="space-y-2">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest block">
-          BƯỚC 3A: SẮP XẾP CÂU HOÀN CHỈNH
-        </span>
-        {vietnameseMeaning && (
-          <h3 className="text-base font-bold text-slate-800 leading-snug">
-            "{vietnameseMeaning}"
-          </h3>
-        )}
-      </div>
+    <div className="flex flex-col min-h-full">
+      <StepHeading context="Bước 3 · Ghép câu" title="Sắp xếp thành câu hoàn chỉnh" />
+      {vietnameseMeaning && (
+        <p className="mt-4 rounded-2xl bg-sunken px-4 py-3 text-[17px] font-semibold text-ink leading-relaxed">
+          {vietnameseMeaning}
+        </p>
+      )}
 
-      <div className="min-h-[100px] p-4 bg-slate-50 dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-wrap gap-2 items-center justify-center">
+      <div
+        aria-label="Câu trả lời của bạn"
+        className="mt-6 min-h-[120px] p-3 rounded-2xl border-2 border-dashed border-line-strong flex flex-wrap content-start gap-2"
+      >
         {selectedWords.length === 0 ? (
-          <span className="text-xs text-slate-400 font-medium">Chạm vào các từ bên dưới để ghép câu</span>
+          <span className="m-auto text-[15px] font-medium text-ink-muted">Chạm vào các từ bên dưới để ghép câu</span>
         ) : (
           selectedWords.map((word, idx) => (
             <motion.button
               key={`${word}-${idx}`}
               layout
+              type="button"
               onClick={() => handleDeselectWord(word, idx)}
-              className="px-3.5 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-xs hover:bg-emerald-700 transition"
+              className={chipClass}
             >
               {word}
             </motion.button>
@@ -75,37 +76,28 @@ export const WordScrambleExercise: React.FC<WordScrambleExerciseProps> = ({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2 justify-center py-2">
+      <div className="mt-6 flex flex-wrap gap-2 justify-center">
         {availableWords.map((word, idx) => (
           <motion.button
             key={`${word}-${idx}`}
             layout
+            type="button"
             onClick={() => handleSelectWord(word, idx)}
-            className="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 font-semibold text-xs rounded-xl shadow-2xs hover:border-emerald-400 transition"
+            className={chipClass}
           >
             {word}
           </motion.button>
         ))}
       </div>
 
-      <div className="flex gap-2">
-        <button
-          onClick={handleReset}
-          className="p-3 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-          title="Xếp lại từ đầu"
-        >
-          <RotateCcw className="w-5 h-5" />
-        </button>
-
-        <button
-          onClick={handleCheck}
-          disabled={selectedWords.length === 0}
-          className="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition disabled:opacity-50"
-        >
-          <Check className="w-4 h-4" />
-          <span>Kiểm tra đáp án</span>
-        </button>
-      </div>
+      <LessonFooter className="flex gap-3">
+        <Button variant="secondary" size="lg" onClick={handleReset} title="Xếp lại từ đầu" aria-label="Xếp lại từ đầu" className="px-4">
+          <RotateCcw className="w-5 h-5" strokeWidth={2.5} />
+        </Button>
+        <Button size="lg" className="flex-1" onClick={handleCheck} disabled={selectedWords.length === 0}>
+          Kiểm tra đáp án
+        </Button>
+      </LessonFooter>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Clock, HelpCircle, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Clock, HelpCircle, Check, ArrowRight, ArrowLeft } from 'lucide-react';
 import { type ExamDetail } from '../../services/examService';
+import { Button } from '../../components/ui/Button';
 
 interface ExamIntroViewProps {
   exam: ExamDetail;
@@ -8,80 +9,63 @@ interface ExamIntroViewProps {
   onBack: () => void;
 }
 
-export const ExamIntroView: React.FC<ExamIntroViewProps> = ({
-  exam,
-  onStart,
-  onBack
-}) => {
-  return (
-    <div className="max-w-xl mx-auto w-full p-4 flex flex-col space-y-4 pb-24">
-      <button
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Quay lại danh sách đề thi</span>
-      </button>
+const rules = [
+  'Đồng hồ bắt đầu đếm ngược khi bạn nhấn nút bắt đầu.',
+  'Bạn có thể chuyển qua lại giữa các câu và đổi đáp án trước khi nộp.',
+  'Trình độ CEFR của bạn hiển thị ngay sau khi nộp bài.'
+];
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-6">
-        <div className="space-y-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md inline-block">
-            BÀI THI CHUẨN HOÁ
+export const ExamIntroView: React.FC<ExamIntroViewProps> = ({ exam, onStart, onBack }) => (
+  <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
+    <button
+      type="button"
+      onClick={onBack}
+      className="self-start inline-flex items-center gap-2 h-10 -ml-2 px-2 rounded-xl text-[15px] font-bold text-ink-soft hover:text-ink hover:bg-sunken transition-colors"
+    >
+      <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
+      <span>Quay lại danh sách đề thi</span>
+    </button>
+
+    <div>
+      <p className="text-sm font-bold text-brand">Kiểm tra xếp lớp</p>
+      <h1 className="mt-1 text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink leading-tight">{exam.title}</h1>
+      {exam.description && <p className="mt-2 text-[15px] text-ink-soft leading-relaxed">{exam.description}</p>}
+    </div>
+
+    <div className="grid grid-cols-2 gap-3">
+      <div className="rounded-2xl border-2 border-line p-4 flex items-center gap-3">
+        <Clock className="w-7 h-7 text-brand shrink-0" strokeWidth={2.25} />
+        <div className="min-w-0">
+          <span className="block text-xl font-extrabold text-ink leading-tight">{exam.time_limit_minutes} phút</span>
+          <span className="block text-sm text-ink-muted">Thời gian làm bài</span>
+        </div>
+      </div>
+      <div className="rounded-2xl border-2 border-line p-4 flex items-center gap-3">
+        <HelpCircle className="w-7 h-7 text-brand shrink-0" strokeWidth={2.25} />
+        <div className="min-w-0">
+          <span className="block text-xl font-extrabold text-ink leading-tight">
+            {exam.exam_questions?.length || exam.total_questions} câu
           </span>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white">{exam.title}</h1>
-          {exam.description && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              {exam.description}
-            </p>
-          )}
+          <span className="block text-sm text-ink-muted">Tổng số câu hỏi</span>
         </div>
-
-        <div className="grid grid-cols-2 gap-3 text-xs">
-          <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
-            <Clock className="w-5 h-5 text-slate-500 shrink-0" />
-            <div>
-              <span className="block font-bold text-slate-900 dark:text-white text-xs">{exam.time_limit_minutes} phút</span>
-              <span className="block text-slate-400 text-[10px]">Thời gian làm bài</span>
-            </div>
-          </div>
-
-          <div className="p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center gap-3">
-            <HelpCircle className="w-5 h-5 text-slate-500 shrink-0" />
-            <div>
-              <span className="block font-bold text-slate-900 dark:text-white text-xs">
-                {exam.exam_questions?.length || exam.total_questions} câu
-              </span>
-              <span className="block text-slate-400 text-[10px]">Tổng số câu hỏi</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">Quy chế phòng thi:</span>
-          <div className="space-y-2 text-xs text-slate-600 dark:text-slate-400 font-normal">
-            <div className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Đồng hồ bấm giờ sẽ tự động đếm ngược khi bạn nhấn nút bắt đầu.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Hệ thống tự động lưu câu trả lời sau mỗi lần bạn chọn đáp án.</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span>Kết quả xếp lớp CEFR và dự đoán điểm TOEIC hiển thị ngay sau khi nộp bài.</span>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={onStart}
-          className="w-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition"
-        >
-          <span>Bắt đầu tính giờ làm bài</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
       </div>
     </div>
-  );
-};
+
+    <section aria-labelledby="exam-rules" className="rounded-2xl bg-sunken p-5 sm:p-6">
+      <h2 id="exam-rules" className="text-base font-bold text-ink">Trước khi bắt đầu</h2>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {rules.map((rule) => (
+          <li key={rule} className="flex items-start gap-2.5 text-[15px] text-ink-soft leading-relaxed">
+            <Check className="w-5 h-5 text-brand shrink-0 mt-0.5" strokeWidth={3} />
+            <span>{rule}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <Button size="lg" fullWidth onClick={onStart}>
+      <span>Bắt đầu tính giờ làm bài</span>
+      <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+    </Button>
+  </div>
+);

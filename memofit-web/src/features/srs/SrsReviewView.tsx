@@ -1,8 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, ArrowRight, RefreshCw, Zap } from 'lucide-react';
+import { CheckCircle2, ArrowRight, RefreshCw } from 'lucide-react';
 import { srsService, type SrsDueItem } from '../../services/srsService';
+import { type ApiError } from '../../services/apiClient';
 import { SrsFlashcardSession } from './SrsFlashcardSession';
 import { Skeleton } from '../../components/feedback/Skeleton';
+import { ErrorAlert } from '../../components/feedback/ErrorAlert';
+import { EmptyState } from '../../components/feedback/EmptyState';
+import { Button } from '../../components/ui/Button';
+
+const ratingGuide = [
+  { label: 'Học lại', text: 'Chưa nhớ được nghĩa của từ' },
+  { label: 'Khó', text: 'Nhớ ra nhưng phải nghĩ rất lâu' },
+  { label: 'Tốt', text: 'Nhớ đúng sau một chút suy nghĩ' },
+  { label: 'Dễ', text: 'Nhớ ngay, không cần suy nghĩ' }
+];
 
 export const SrsReviewView: React.FC = () => {
   const [dueItems, setDueItems] = useState<SrsDueItem[]>([]);
@@ -18,8 +29,9 @@ export const SrsReviewView: React.FC = () => {
       const response = await srsService.getDueReviews();
       setDueItems(response.items);
       setMaxIntervalDays(response.maxIntervalDays);
-    } catch (err: any) {
-      setError(err?.message || 'Không thể tải danh sách từ vựng cần ôn tập');
+    } catch (err) {
+      const apiError = err as ApiError;
+      setError(apiError?.message || 'Không thể tải danh sách từ vựng cần ôn tập');
     } finally {
       setIsLoading(false);
     }
@@ -43,93 +55,64 @@ export const SrsReviewView: React.FC = () => {
   }
 
   return (
-    <div className="flex flex-col items-center w-full max-w-2xl mx-auto py-6 px-4 space-y-6">
-      <div className="text-center space-y-1.5">
-        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest block">
-          SUPERMEMO SM-2 SPACED REPETITION
-        </span>
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white">Trung Tâm Ôn Tập Ngắt Quãng</h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium max-w-md mx-auto leading-relaxed">
-          Thuật toán khoa học tự động tính toán thời điểm vàng bạn sắp quên từ vựng để nhắc nhở ôn tập.
+    <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink">Ôn tập ngắt quãng</h1>
+        <p className="mt-1.5 text-[15px] text-ink-soft leading-relaxed max-w-lg">
+          Thuật toán SM-2 nhắc bạn ôn lại mỗi từ vào đúng lúc bạn sắp quên nó.
         </p>
       </div>
 
       {isLoading ? (
-        <div className="w-full space-y-4">
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+        <div className="space-y-4">
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-32 w-full" />
         </div>
       ) : error ? (
-        <div className="w-full bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-8 text-center space-y-4 shadow-xs">
-          <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 mx-auto">
-            <RefreshCw className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Không thể tải dữ liệu ôn tập</h3>
-            <p className="text-xs text-rose-600 dark:text-rose-400 max-w-sm mx-auto">
-              {error}
-            </p>
-          </div>
-          <button
-            onClick={fetchDueReviews}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 rounded-xl text-xs font-semibold transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Thử lại</span>
-          </button>
-        </div>
+        <ErrorAlert title="Không thể tải dữ liệu ôn tập" message={error} onRetry={fetchDueReviews} />
       ) : dueItems.length === 0 ? (
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-4 shadow-xs">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600 mx-auto">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Không còn từ vựng nào cần ôn hôm nay!</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-              Bạn đã ôn tập toàn bộ các thẻ đến hạn. Hãy tiếp tục học bài mới trên bản đồ lộ trình nhé.
-            </p>
-          </div>
-          <button
-            onClick={fetchDueReviews}
-            className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Làm mới kiểm tra</span>
-          </button>
-        </div>
+        <EmptyState
+          icon={<CheckCircle2 className="w-8 h-8 text-success" strokeWidth={2.25} />}
+          title="Không còn từ vựng nào cần ôn hôm nay"
+          description="Bạn đã ôn hết các thẻ đến hạn. Hãy tiếp tục học bài mới trên lộ trình nhé."
+          actionText="Làm mới kiểm tra"
+          actionIcon={<RefreshCw className="w-4 h-4" strokeWidth={2.5} />}
+          onAction={fetchDueReviews}
+        />
       ) : (
-        <div className="w-full space-y-4">
-          <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                THẺ ĐẾN HẠN HÔM NAY
-              </span>
-              <div className="flex items-center gap-1 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                <span>Hôm nay</span>
-              </div>
+        <div className="rounded-2xl border-2 border-line overflow-hidden">
+          <div className="p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
+            <div className="w-28 h-28 shrink-0 rounded-3xl bg-brand text-on-brand border-b-[6px] border-brand-edge flex flex-col items-center justify-center">
+              <span className="text-[44px] leading-none font-extrabold">{dueItems.length}</span>
+              <span className="text-sm font-semibold opacity-85 mt-1">thẻ</span>
             </div>
-
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-black text-slate-900 dark:text-white">{dueItems.length}</span>
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">từ vựng cần củng cố</span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-extrabold text-ink">Thẻ đến hạn hôm nay</h2>
+              <p className="mt-1 text-[15px] text-ink-soft leading-relaxed">
+                {dueItems.length} từ vựng cần củng cố. Vài phút ôn lại bây giờ giúp bạn giữ chúng trong trí nhớ dài hạn.
+              </p>
             </div>
-
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              Dành 5 phút ôn lại ngay bây giờ sẽ giúp bạn củng cố trí nhớ dài hạn và tối ưu hoá điểm số TOEIC.
-            </p>
-
-            <button
-              onClick={() => setIsSessionActive(true)}
-              className="w-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition"
-            >
-              <Zap className="w-4 h-4 fill-current text-amber-400" />
+          </div>
+          <div className="px-5 sm:px-7 pb-5 sm:pb-7">
+            <Button size="lg" fullWidth onClick={() => setIsSessionActive(true)}>
               <span>Bắt đầu phiên ôn tập ({dueItems.length} thẻ)</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+            </Button>
           </div>
         </div>
       )}
+
+      <section aria-labelledby="srs-guide" className="rounded-2xl bg-sunken p-5 sm:p-6">
+        <h2 id="srs-guide" className="text-base font-bold text-ink">Bốn mức đánh giá sau khi lật thẻ</h2>
+        <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          {ratingGuide.map((item) => (
+            <div key={item.label} className="flex items-baseline gap-2.5">
+              <dt className="shrink-0 w-16 text-[15px] font-bold text-ink">{item.label}</dt>
+              <dd className="text-[15px] text-ink-soft">{item.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 };

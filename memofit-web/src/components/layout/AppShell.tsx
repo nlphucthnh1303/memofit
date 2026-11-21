@@ -8,17 +8,15 @@ interface AppShellProps {
   onOpenPayment?: () => void;
 }
 
-export const AppShell: React.FC<AppShellProps> = ({ children, onOpenPayment }) => {
-  return (
-    <div className="min-h-screen bg-[#f9fbfa] dark:bg-[#001e2b] text-[#001e2b] dark:text-[#f9fbfa] flex">
-      <Sidebar />
-      <div className="flex-1 flex flex-col sm:pl-64 min-w-0">
-        <Header onOpenPayment={onOpenPayment} />
-        <main className="flex-1 p-4 sm:p-6 pb-20 sm:pb-8 max-w-5xl mx-auto w-full">
-          {children}
-        </main>
-        <BottomNav />
-      </div>
+export const AppShell: React.FC<AppShellProps> = ({ children, onOpenPayment }) => (
+  <div className="min-h-dvh bg-ground text-ink">
+    <Sidebar />
+    <div className="lg:pl-64 min-w-0 flex flex-col min-h-dvh">
+      <Header onOpenPayment={onOpenPayment} />
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 pt-6 sm:pt-8 pb-[calc(var(--mf-bottom-nav-h)+40px)] lg:pb-16">
+        {children}
+      </main>
+      <BottomNav />
     </div>
-  );
-};
+  </div>
+);

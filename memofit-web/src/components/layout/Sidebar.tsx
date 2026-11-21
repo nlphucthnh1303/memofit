@@ -1,55 +1,38 @@
 import React from 'react';
-import { BookOpen, Award, Moon, Sun, RotateCw, User } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useGameStore } from '../../stores/gameStore';
 import { useTheme } from '../theme/ThemeProvider';
+import { BrandWordmark } from '../brand/BrandMark';
+import { navItems } from './navItems';
 
 export const Sidebar: React.FC = () => {
   const { activeTab, setActiveTab } = useGameStore();
   const { resolvedTheme, toggleTheme } = useTheme();
 
-  const navItems = [
-    { id: 'learn', label: 'Bản đồ bài học', icon: BookOpen },
-    { id: 'srs', label: 'Ôn tập SM-2', icon: RotateCw },
-    { id: 'exam', label: 'Khảo thí TOEIC', icon: Award },
-    { id: 'profile', label: 'Hồ sơ học viên', icon: User }
-  ] as const;
-
   return (
-    <aside className="hidden sm:flex fixed top-0 left-0 bottom-0 z-30 w-64 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 p-4 flex-col justify-between transition-colors">
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-3 px-3 py-2">
-          <div className="w-8 h-8 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-black text-sm tracking-tighter">
-            M
-          </div>
-          <div>
-            <span className="font-extrabold text-base text-slate-900 dark:text-white tracking-tight block">
-              MEMOFIT
-            </span>
-            <span className="block text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-              TOEIC Mastery
-            </span>
-          </div>
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-64 flex-col justify-between bg-ground border-r-2 border-line px-4 py-6">
+      <div className="flex flex-col gap-8">
+        <div className="px-3">
+          <BrandWordmark subtitle="Từ vựng chuẩn CEFR" />
         </div>
 
-        <nav className="flex flex-col gap-1 w-full">
+        <nav aria-label="Điều hướng chính" className="flex flex-col gap-1.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-xs transition-all text-left w-full ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3.5 h-12 px-4 rounded-2xl border-2 text-[15px] font-bold text-left transition-colors ${
                   isActive
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-brand-soft border-brand-line text-brand-ink'
+                    : 'border-transparent text-ink-soft hover:bg-sunken hover:text-ink'
                 }`}
               >
-                <Icon
-                  className={`w-4 h-4 transition-colors ${
-                    isActive ? 'text-emerald-400 dark:text-emerald-600' : 'text-slate-400'
-                  }`}
-                />
+                <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={2.25} />
                 <span>{item.label}</span>
               </button>
             );
@@ -57,16 +40,19 @@ export const Sidebar: React.FC = () => {
         </nav>
       </div>
 
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between px-2">
-        <span className="text-[11px] text-slate-400 font-medium">Chế độ giao diện</span>
-        <button
-          onClick={toggleTheme}
-          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          aria-label="Chuyển đổi giao diện"
-        >
-          {resolvedTheme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Chuyển đổi giao diện"
+        className="flex items-center gap-3.5 h-12 px-4 rounded-2xl border-2 border-transparent text-[15px] font-bold text-ink-soft hover:bg-sunken hover:text-ink transition-colors"
+      >
+        {resolvedTheme === 'dark' ? (
+          <Sun className="w-[22px] h-[22px] text-accent" strokeWidth={2.25} />
+        ) : (
+          <Moon className="w-[22px] h-[22px]" strokeWidth={2.25} />
+        )}
+        <span>{resolvedTheme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}</span>
+      </button>
     </aside>
   );
 };

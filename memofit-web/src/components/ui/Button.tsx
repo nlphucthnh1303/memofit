@@ -1,42 +1,48 @@
 import React from 'react';
 
+export type ButtonVariant = 'primary' | 'secondary' | 'accent' | 'danger' | 'ghost' | 'soft';
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   isLoading?: boolean;
+  fullWidth?: boolean;
 }
 
+const sizeStyles: Record<ButtonSize, string> = {
+  sm: 'h-10 px-4 text-sm gap-1.5 rounded-xl',
+  md: 'h-12 px-5 text-[15px] gap-2 rounded-2xl',
+  lg: 'h-14 px-6 text-base gap-2.5 rounded-2xl'
+};
+
+const variantStyles: Record<ButtonVariant, string> = {
+  primary:
+    'press [--press-edge:var(--mf-brand-edge)] bg-brand text-on-brand hover:bg-brand-hover disabled:bg-sunken disabled:text-ink-muted',
+  secondary:
+    'press [--press-edge:var(--mf-line-strong)] bg-surface text-ink border-2 border-line hover:bg-sunken disabled:text-ink-muted',
+  accent:
+    'press [--press-edge:var(--mf-accent-edge)] bg-accent text-on-accent hover:brightness-105 disabled:bg-sunken disabled:text-ink-muted',
+  danger:
+    'press [--press-edge:var(--mf-danger-edge)] bg-danger text-white dark:text-ground hover:brightness-105 disabled:bg-sunken disabled:text-ink-muted',
+  soft: 'bg-brand-soft text-brand-ink hover:brightness-[0.98] disabled:opacity-50',
+  ghost: 'bg-transparent text-ink-soft hover:bg-sunken hover:text-ink disabled:opacity-50'
+};
+
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'primary', size = 'md', isLoading = false, disabled, children, className = '', ...props }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none select-none focus:outline-none focus:ring-2 focus:ring-offset-2';
-
-    const sizeStyles = {
-      sm: 'px-3 py-1.5 text-xs rounded-md gap-1.5',
-      md: 'px-4 py-2 text-sm rounded-lg gap-2',
-      lg: 'px-6 py-3 text-base rounded-xl gap-2.5'
-    }[size];
-
-    const variantStyles = {
-      primary: 'bg-[#00ed64] hover:bg-[#00b545] active:bg-[#008c34] text-[#001e2b] font-semibold focus:ring-[#00ed64] shadow-sm',
-      secondary: 'bg-[#f4f7f6] dark:bg-[#103242] text-[#001e2b] dark:text-[#f9fbfa] hover:bg-[#e1e5e8] dark:hover:bg-[#1c3b4a] focus:ring-[#5c6c7a]',
-      outline: 'border border-[#e1e5e8] dark:border-[#1c3b4a] bg-transparent text-[#001e2b] dark:text-[#f9fbfa] hover:bg-[#f4f7f6] dark:hover:bg-[#103242] focus:ring-[#00ed64]',
-      ghost: 'bg-transparent text-[#5c6c7a] dark:text-[#a8b3bc] hover:bg-[#f4f7f6] dark:hover:bg-[#103242] hover:text-[#001e2b] dark:hover:text-[#f9fbfa] focus:ring-[#5c6c7a]',
-      danger: 'bg-[#ea2b2b] hover:bg-[#d42222] text-white focus:ring-[#ea2b2b] shadow-sm'
-    }[variant];
-
+  (
+    { variant = 'primary', size = 'md', isLoading = false, fullWidth = false, disabled, children, className = '', type = 'button', ...props },
+    ref
+  ) => {
     return (
       <button
         ref={ref}
+        type={type}
         disabled={disabled || isLoading}
-        className={`${baseStyles} ${sizeStyles} ${variantStyles} ${className}`}
+        className={`inline-flex items-center justify-center font-bold select-none whitespace-nowrap disabled:cursor-not-allowed ${sizeStyles[size]} ${variantStyles[variant]} ${fullWidth ? 'w-full' : ''} ${className}`}
         {...props}
       >
-        {isLoading && (
-          <svg className="animate-spin h-4 w-4 text-current" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-          </svg>
-        )}
+        {isLoading && <Spinner />}
         {children}
       </button>
     );
@@ -44,3 +50,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = 'Button';
+
+export const Spinner: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <span
+    aria-hidden="true"
+    className={`inline-block shrink-0 rounded-full border-[2.5px] border-current border-t-transparent animate-spin ${className}`}
+  />
+);

@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { Volume2, RotateCw, ArrowRight } from 'lucide-react';
+import { Volume2, RotateCw, ArrowRight, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
+import { LessonFooter, StepHeading } from './LessonFooter';
 
 export interface FlashcardItem {
   id?: number;
@@ -17,25 +20,15 @@ interface FlashcardDeckStepProps {
   onComplete: () => void;
 }
 
-export const FlashcardDeckStep: React.FC<FlashcardDeckStepProps> = ({
-  vocabularies,
-  onComplete
-}) => {
+export const FlashcardDeckStep: React.FC<FlashcardDeckStepProps> = ({ vocabularies, onComplete }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const currentCard = vocabularies[currentIndex] || {
-    word: 'Collaboration',
-    pos: 'noun',
-    ipa: '/kəˌlæb.əˈreɪ.ʃən/',
-    meaning: 'Sự hợp tác, cùng nhau làm việc',
-    example_sentence: 'Successful collaboration requires open communication and shared goals.',
-    example_meaning: 'Sự hợp tác thành công đòi hỏi sự giao tiếp cởi mở và mục tiêu chung.'
-  };
+  const currentCard = vocabularies[currentIndex];
 
   const handleSpeak = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if ('speechSynthesis' in window) {
+    if (currentCard && 'speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(currentCard.word);
       utterance.lang = 'en-US';
       window.speechSynthesis.speak(utterance);
@@ -51,84 +44,103 @@ export const FlashcardDeckStep: React.FC<FlashcardDeckStepProps> = ({
     }
   };
 
+  if (!currentCard) {
+    return (
+      <div className="flex flex-col min-h-full">
+        <StepHeading context="Bước 1 · Thẻ từ vựng" title="Ải này chưa có thẻ từ vựng" />
+        <div className="flex-1 flex flex-col items-center justify-center text-center py-12">
+          <div className="w-16 h-16 rounded-full bg-sunken flex items-center justify-center text-ink-muted mb-4">
+            <BookOpen className="w-8 h-8" strokeWidth={2} />
+          </div>
+          <p className="text-[15px] text-ink-soft max-w-sm">Bạn có thể chuyển sang phần đọc hiểu để tiếp tục bài học.</p>
+        </div>
+        <LessonFooter>
+          <Button size="lg" fullWidth onClick={onComplete}>
+            <span>Tiếp tục</span>
+            <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+          </Button>
+        </LessonFooter>
+      </div>
+    );
+  }
+
+  const toggleFlip = () => setIsFlipped((prev) => !prev);
+
   return (
-    <div className="flex flex-col items-center justify-between h-full max-w-md mx-auto py-4 px-2 space-y-6">
-      <div className="text-center space-y-1">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-          BƯỚC 1: KHỞI ĐỘNG TỪ VỰNG ({currentIndex + 1}/{Math.max(vocabularies.length, 1)})
-        </span>
-        <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">Chạm vào thẻ để lật xem nghĩa tiếng Việt</h3>
-      </div>
+    <div className="flex flex-col min-h-full">
+      <StepHeading
+        context={`Bước 1 · Thẻ từ vựng ${currentIndex + 1}/${vocabularies.length}`}
+        title="Chạm vào thẻ để xem nghĩa"
+      />
 
-      <div
-        onClick={() => setIsFlipped(!isFlipped)}
-        className="w-full h-80 cursor-pointer [perspective:1000px]"
-      >
-        <motion.div
-          animate={{ rotateY: isFlipped ? 180 : 0 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
-          className="relative w-full h-full rounded-2xl shadow-xs [transform-style:preserve-3d] border border-slate-200 dark:border-slate-800"
+      <div className="flex-1 flex items-center py-6">
+        <div
+          role="button"
+          tabIndex={0}
+          data-testid="flashcard"
+          aria-label={isFlipped ? `Nghĩa của ${currentCard.word}` : `Thẻ từ ${currentCard.word}, chạm để lật`}
+          onClick={toggleFlip}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleFlip();
+            }
+          }}
+          className="flip-scene w-full h-[340px] rounded-3xl"
         >
-          <div className="absolute inset-0 w-full h-full bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col justify-between items-center text-center [backface-visibility:hidden]">
-            <div className="w-full flex justify-between items-center text-xs text-slate-400">
-              <span className="font-mono text-[11px] uppercase tracking-wider">{currentCard.pos?.toUpperCase() || 'VOCAB'}</span>
-              <button
-                onClick={handleSpeak}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition"
-                title="Phát âm"
-              >
-                <Volume2 className="w-4 h-4 text-emerald-600" />
-              </button>
+          <motion.div
+            animate={{ rotateY: isFlipped ? 180 : 0 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="flip-inner relative w-full h-full"
+          >
+            <div className="flip-face absolute inset-0 rounded-3xl bg-surface border-2 border-line border-b-[6px] p-6 flex flex-col items-center justify-between text-center">
+              <div className="w-full flex items-center justify-between">
+                <Badge variant="neutral" size="sm">{currentCard.pos || 'từ vựng'}</Badge>
+                <button
+                  type="button"
+                  onClick={handleSpeak}
+                  title="Phát âm"
+                  aria-label="Phát âm"
+                  className="w-11 h-11 rounded-xl flex items-center justify-center bg-brand-soft text-brand-ink hover:brightness-95 transition"
+                >
+                  <Volume2 className="w-5 h-5" strokeWidth={2.5} />
+                </button>
+              </div>
+              <div className="space-y-2 px-2">
+                <h3 className="text-4xl sm:text-[44px] font-extrabold tracking-tight text-ink break-words">{currentCard.word}</h3>
+                {currentCard.ipa && <p className="text-lg text-ink-muted">{currentCard.ipa}</p>}
+              </div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink-muted">
+                <RotateCw className="w-4 h-4" strokeWidth={2.5} />
+                <span>Chạm để lật nghĩa</span>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{currentCard.word}</h2>
-              {currentCard.ipa && (
-                <p className="font-mono text-xs text-slate-400">{currentCard.ipa}</p>
-              )}
+            <div className="flip-face flip-back absolute inset-0 rounded-3xl bg-brand text-on-brand border-b-[6px] border-brand-edge p-6 flex flex-col items-center justify-between text-center">
+              <span className="text-sm font-semibold opacity-85">Ý nghĩa và ngữ cảnh</span>
+              <div className="space-y-4 w-full">
+                <h3 className="text-2xl sm:text-[28px] font-extrabold leading-tight">{currentCard.meaning}</h3>
+                {currentCard.example_sentence && (
+                  <div className="rounded-2xl bg-black/10 dark:bg-white/20 p-4 text-left">
+                    <p className="text-[15px] font-semibold leading-relaxed">{currentCard.example_sentence}</p>
+                    {currentCard.example_meaning && (
+                      <p className="mt-1.5 text-sm opacity-85 leading-relaxed">{currentCard.example_meaning}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <span className="text-sm opacity-80">Ghi nhớ cách phát âm và cấu trúc câu</span>
             </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-              <RotateCw className="w-3.5 h-3.5" />
-              <span>Chạm để lật nghĩa</span>
-            </div>
-          </div>
-
-          <div className="absolute inset-0 w-full h-full bg-slate-900 text-white rounded-2xl p-6 flex flex-col justify-between items-center text-center [transform:rotateY(180deg)] [backface-visibility:hidden]">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Ý NGHĨA & NGỮ CẢNH
-            </span>
-
-            <div className="space-y-3">
-              <h3 className="text-xl font-bold text-white">{currentCard.meaning}</h3>
-              {currentCard.example_sentence && (
-                <div className="p-3 bg-white/5 rounded-xl text-xs text-slate-300 leading-relaxed font-serif text-left">
-                  <p className="italic">"{currentCard.example_sentence}"</p>
-                  {currentCard.example_meaning && (
-                    <p className="mt-1 text-slate-400 not-italic font-sans text-[11px]">
-                      {currentCard.example_meaning}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <span className="text-[10px] text-slate-400">Ghi nhớ cách phát âm và cấu trúc câu</span>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      <button
-        onClick={handleNext}
-        className="w-full py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition"
-      >
-        <span>
-          {currentIndex < vocabularies.length - 1
-            ? 'Từ tiếp theo'
-            : 'Đã thuộc từ này, tiếp tục'}
-        </span>
-        <ArrowRight className="w-4 h-4" />
-      </button>
+      <LessonFooter>
+        <Button size="lg" fullWidth onClick={handleNext}>
+          <span>{currentIndex < vocabularies.length - 1 ? 'Từ tiếp theo' : 'Đã thuộc từ này, tiếp tục'}</span>
+          <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+        </Button>
+      </LessonFooter>
     </div>
   );
 };

@@ -1,19 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, Crown, LogOut, Target } from 'lucide-react';
+import { Flame, Crown, LogOut, Target, Moon, Sun } from 'lucide-react';
 import { useGameStore } from '../../stores/gameStore';
 import { useAuthStore } from '../../stores/authStore';
 import { analyticsService } from '../../services/analyticsService';
 import { useToast } from '../feedback/ToastContainer';
 import { type ApiError } from '../../services/apiClient';
+import { useTheme } from '../theme/ThemeProvider';
+import { BrandMark } from '../brand/BrandMark';
 
 interface HeaderProps {
   onOpenPayment?: () => void;
 }
 
+const iconButtonClass =
+  'w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors shrink-0';
+
 export const Header: React.FC<HeaderProps> = ({ onOpenPayment }) => {
   const { streak, isPro, setActiveTab, refreshStreak } = useGameStore();
   const { user, logout } = useAuthStore();
   const { showToast } = useToast();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [targetBand, setTargetBand] = useState<string>('');
 
   useEffect(() => {
@@ -37,57 +43,78 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPayment }) => {
   }, [user, refreshStreak, showToast]);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 py-2.5 flex items-center justify-between w-full transition-colors">
-      <div className="flex items-center gap-2 min-w-0">
-        {targetBand && (
-          <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
-            <Target className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span className="truncate">Mục tiêu {targetBand}</span>
-          </div>
-        )}
-      </div>
+    <header className="sticky top-0 z-30 bg-ground border-b-2 border-line">
+      <div className="h-16 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="lg:hidden">
+            <BrandMark size={32} />
+          </span>
+          {targetBand && (
+            <div
+              title="Mục tiêu trình độ"
+              className="flex items-center gap-1.5 h-9 px-3 rounded-xl border-2 border-line text-sm font-bold text-ink shrink-0"
+            >
+              <Target className="w-4 h-4 text-brand" strokeWidth={2.5} />
+              <span className="hidden sm:inline text-ink-soft font-semibold">Mục tiêu</span>
+              <span>{targetBand}</span>
+            </div>
+          )}
+        </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        {streak !== null && (
-          <div className="flex items-center gap-1 px-2.5 sm:px-3 py-1 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 rounded-xl text-xs font-semibold text-amber-600 dark:text-amber-400 shrink-0" title="Chuỗi ngày học">
-            <Flame className="w-3.5 h-3.5 fill-current" />
-            <span>{streak}</span>
-          </div>
-        )}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {streak !== null && (
+            <div
+              title="Chuỗi ngày học"
+              className="flex items-center gap-1.5 h-9 px-2.5 rounded-xl text-[15px] font-extrabold text-accent-ink dark:text-accent"
+            >
+              <Flame className="w-5 h-5 text-accent fill-accent" strokeWidth={2} />
+              <span>{streak}</span>
+            </div>
+          )}
 
-        {onOpenPayment && (
+          {onOpenPayment && (
+            <button
+              type="button"
+              onClick={onOpenPayment}
+              title={isPro ? 'Gói PRO' : 'Nâng cấp PRO'}
+              aria-label={isPro ? 'Gói PRO' : 'Nâng cấp PRO'}
+              className={`h-9 px-2.5 sm:px-3 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-colors shrink-0 ${
+                isPro
+                  ? 'bg-accent-soft text-accent-ink'
+                  : 'text-accent-ink dark:text-accent border-2 border-line hover:bg-accent-soft'
+              }`}
+            >
+              <Crown className="w-[18px] h-[18px]" strokeWidth={2.25} />
+              <span className="hidden sm:inline">{isPro ? 'Gói PRO' : 'Nâng cấp'}</span>
+            </button>
+          )}
+
           <button
-            onClick={onOpenPayment}
-            className={`p-1.5 sm:px-3 sm:py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-              isPro
-                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/60'
-                : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
-            }`}
-            title={isPro ? 'Gói PRO' : 'Nâng cấp PRO'}
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Chuyển đổi giao diện"
+            className={`${iconButtonClass} lg:hidden`}
           >
-            <Crown className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{isPro ? 'GÓI PRO' : 'NÂNG CẤP PRO'}</span>
+            {resolvedTheme === 'dark' ? <Sun className="w-5 h-5" strokeWidth={2.25} /> : <Moon className="w-5 h-5" strokeWidth={2.25} />}
           </button>
-        )}
 
-        {user && (
-          <div className="flex items-center gap-1 sm:gap-2 pl-1.5 sm:pl-2 border-l border-slate-200 dark:border-slate-800 shrink-0">
-            <button
-              onClick={() => setActiveTab('profile')}
-              className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs hover:border-slate-400 transition shrink-0"
-              title="Hồ sơ cá nhân"
-            >
-              {user.username.charAt(0).toUpperCase()}
-            </button>
-            <button
-              onClick={logout}
-              className="p-1 sm:p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors shrink-0"
-              title="Đăng xuất"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
+          {user && (
+            <>
+              <button
+                type="button"
+                onClick={() => setActiveTab('profile')}
+                title="Hồ sơ cá nhân"
+                aria-label="Hồ sơ cá nhân"
+                className="w-9 h-9 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center font-extrabold text-sm hover:brightness-95 transition shrink-0 ml-1"
+              >
+                {user.username.charAt(0).toUpperCase()}
+              </button>
+              <button type="button" onClick={logout} title="Đăng xuất" aria-label="Đăng xuất" className={iconButtonClass}>
+                <LogOut className="w-[18px] h-[18px]" strokeWidth={2.25} />
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

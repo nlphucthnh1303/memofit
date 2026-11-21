@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -10,7 +10,15 @@ export interface ModalProps {
   children: React.ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
   showCloseButton?: boolean;
+  footer?: React.ReactNode;
 }
+
+const maxWidthClass = {
+  sm: 'sm:max-w-[420px]',
+  md: 'sm:max-w-[520px]',
+  lg: 'sm:max-w-[600px]',
+  xl: 'sm:max-w-[680px]'
+};
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -19,77 +27,71 @@ export const Modal: React.FC<ModalProps> = ({
   description,
   children,
   maxWidth = 'md',
-  showCloseButton = true
+  showCloseButton = true,
+  footer
 }) => {
+  const titleId = useId();
+
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
-        onClose();
-      }
+      if (event.key === 'Escape') onClose();
     };
-
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  const maxWidthClass = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl'
-  }[maxWidth];
-
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="fixed inset-0 bg-[#001e2b]/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-scrim"
             onClick={onClose}
           />
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative w-full ${maxWidthClass} bg-white dark:bg-[#0a2533] rounded-2xl shadow-2xl border border-[#e1e5e8] dark:border-[#1c3b4a] p-6 z-10`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            initial={{ opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 32 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[92dvh] flex flex-col bg-surface rounded-t-3xl sm:rounded-3xl border-2 border-line shadow-float`}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div>
+              <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-2">
+                <div className="min-w-0">
                   {title && (
-                    <h3 className="text-lg font-semibold text-[#001e2b] dark:text-[#f9fbfa]">
+                    <h2 id={titleId} className="text-xl font-bold tracking-tight text-ink">
                       {title}
-                    </h3>
+                    </h2>
                   )}
-                  {description && (
-                    <p className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] mt-0.5">
-                      {description}
-                    </p>
-                  )}
+                  {description && <p className="text-[15px] text-ink-soft mt-1 leading-relaxed">{description}</p>}
                 </div>
                 {showCloseButton && (
                   <button
+                    type="button"
                     onClick={onClose}
-                    className="p-1 rounded-lg text-[#7c8c9a] hover:text-[#001e2b] dark:hover:text-[#f9fbfa] hover:bg-[#f4f7f6] dark:hover:bg-[#103242] transition-colors"
+                    aria-label="Đóng"
+                    className="shrink-0 -mr-2 -mt-1 w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-5 h-5" strokeWidth={2.5} />
                   </button>
                 )}
               </div>
             )}
-            <div>{children}</div>
+            <div className="px-6 pb-6 pt-2 overflow-y-auto">{children}</div>
+            {footer && <div className="px-6 py-4 border-t-2 border-line">{footer}</div>}
           </motion.div>
         </div>
       )}

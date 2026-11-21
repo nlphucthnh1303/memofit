@@ -6,29 +6,21 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   height?: string | number;
 }
 
-export const Skeleton: React.FC<SkeletonProps> = ({
-  variant = 'rounded',
-  width,
-  height,
-  className = '',
-  style,
-  ...props
-}) => {
-  const variantStyles = {
-    rectangular: 'rounded-none',
-    circular: 'rounded-full',
-    rounded: 'rounded-xl'
-  }[variant];
-
-  return (
-    <div
-      className={`animate-pulse bg-[#e1e5e8] dark:bg-[#103242] ${variantStyles} ${className}`}
-      style={{
-        width: typeof width === 'number' ? `${width}px` : width,
-        height: typeof height === 'number' ? `${height}px` : height,
-        ...style
-      }}
-      {...props}
-    />
-  );
+const variantStyles = {
+  rectangular: 'rounded-none',
+  circular: 'rounded-full',
+  rounded: 'rounded-2xl'
 };
+
+export const Skeleton: React.FC<SkeletonProps> = ({ variant = 'rounded', width, height, className = '', style, ...props }) => (
+  <div
+    aria-hidden="true"
+    className={`animate-pulse bg-sunken ${variantStyles[variant]} ${className}`}
+    style={{
+      width: typeof width === 'number' ? `${width}px` : width,
+      height: typeof height === 'number' ? `${height}px` : height,
+      ...style
+    }}
+    {...props}
+  />
+);

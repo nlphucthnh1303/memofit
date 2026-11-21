@@ -17,6 +17,13 @@ interface ToastContextType {
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
+const toastIcons: Record<ToastType, React.ReactNode> = {
+  success: <CheckCircle2 className="w-5 h-5 text-success" strokeWidth={2.5} />,
+  error: <AlertCircle className="w-5 h-5 text-danger" strokeWidth={2.5} />,
+  warning: <AlertTriangle className="w-5 h-5 text-accent" strokeWidth={2.5} />,
+  info: <Info className="w-5 h-5 text-brand" strokeWidth={2.5} />
+};
+
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -28,11 +35,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     (message: string, type: ToastType = 'info', duration = 3000) => {
       const id = `${Date.now()}-${Math.random()}`;
       setToasts((prev) => [...prev, { id, type, message, duration }]);
-
       if (duration > 0) {
-        setTimeout(() => {
-          removeToast(id);
-        }, duration);
+        setTimeout(() => removeToast(id), duration);
       }
     },
     [removeToast]
@@ -41,38 +45,34 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div
+        aria-live="polite"
+        className="fixed inset-x-0 z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none bottom-[calc(var(--mf-bottom-nav-h)+16px+env(safe-area-inset-bottom))] lg:bottom-6 lg:items-end lg:px-6"
+      >
         <AnimatePresence>
-          {toasts.map((toast) => {
-            const icons = {
-              success: <CheckCircle2 className="w-4 h-4 text-[#00b545]" />,
-              error: <AlertCircle className="w-4 h-4 text-[#ea2b2b]" />,
-              warning: <AlertTriangle className="w-4 h-4 text-[#fa6e39]" />,
-              info: <Info className="w-4 h-4 text-[#1cb0f6]" />
-            };
-
-            return (
-              <motion.div
-                key={toast.id}
-                initial={{ opacity: 0, y: 16, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
-                className="pointer-events-auto flex items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#0a2533] border border-[#e1e5e8] dark:border-[#1c3b4a] shadow-lg text-xs font-medium text-[#001e2b] dark:text-[#f9fbfa]"
+          {toasts.map((toast) => (
+            <motion.div
+              key={toast.id}
+              role="status"
+              layout
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.18 }}
+              className="pointer-events-auto w-full max-w-sm flex items-center gap-3 pl-4 pr-2 py-2.5 rounded-2xl bg-surface border-2 border-line shadow-float text-sm font-semibold text-ink"
+            >
+              <span className="shrink-0">{toastIcons[toast.type]}</span>
+              <span className="flex-1 min-w-0 break-words">{toast.message}</span>
+              <button
+                type="button"
+                onClick={() => removeToast(toast.id)}
+                aria-label="Đóng thông báo"
+                className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
               >
-                <div className="flex items-center gap-2.5">
-                  {icons[toast.type]}
-                  <span>{toast.message}</span>
-                </div>
-                <button
-                  onClick={() => removeToast(toast.id)}
-                  className="p-1 text-[#7c8c9a] hover:text-[#001e2b] dark:hover:text-[#f9fbfa] rounded-md transition-colors"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </motion.div>
-            );
-          })}
+                <X className="w-4 h-4" strokeWidth={2.5} />
+              </button>
+            </motion.div>
+          ))}
         </AnimatePresence>
       </div>
     </ToastContext.Provider>

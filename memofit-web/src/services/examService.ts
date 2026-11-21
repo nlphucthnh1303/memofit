@@ -12,6 +12,14 @@ export interface ExamQuestion {
   };
 }
 
+export interface ExamSummary {
+  id: number;
+  title: string;
+  description?: string | null;
+  time_limit_minutes: number;
+  total_questions: number;
+}
+
 export interface ExamDetail {
   id: number;
   title: string;
@@ -31,18 +39,17 @@ export interface ExamResultData {
   correct_count: number;
   total_questions: number;
   cefr_level: string;
-  estimated_toeic: number;
   session_id?: number | null;
 }
 
 export const examService = {
-  getExams: async (): Promise<any[]> => {
-    const res: any = await apiClient.get('/exams');
+  getExams: async (): Promise<ExamSummary[]> => {
+    const res = (await apiClient.get('/exams')) as unknown as { data?: ExamSummary[] };
     return res.data || [];
   },
 
   getExam: async (id: number | string): Promise<ExamDetail> => {
-    const res: any = await apiClient.get(`/exams/${id}`);
+    const res = (await apiClient.get(`/exams/${id}`)) as unknown as { data: ExamDetail };
     return res.data;
   },
 
@@ -50,7 +57,7 @@ export const examService = {
     examId: number | string,
     answers: Array<{ question_id: number; user_answer: string }>
   ): Promise<ExamResultData> => {
-    const res: any = await apiClient.post(`/exams/${examId}/submit`, { answers });
+    const res = (await apiClient.post(`/exams/${examId}/submit`, { answers })) as unknown as { data: ExamResultData };
     return res.data;
   }
 };

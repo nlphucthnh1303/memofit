@@ -1,23 +1,115 @@
-import React, { useEffect, useState } from "react";
-import { Check, Lock, Star, BookOpen, AlertCircle, RefreshCw } from "lucide-react";
-import { curriculumService, type LearningPath } from "../../services/curriculumService";
-import { Skeleton } from "../../components/feedback/Skeleton";
+import React, { useEffect, useState } from 'react';
+import { BookOpen } from 'lucide-react';
+import { curriculumService, type LearningPath, type Stage } from '../../services/curriculumService';
+import { type ApiError } from '../../services/apiClient';
+import { Skeleton } from '../../components/feedback/Skeleton';
+import { ErrorAlert } from '../../components/feedback/ErrorAlert';
+import { EmptyState } from '../../components/feedback/EmptyState';
+import { CEFR_LEVELS, findCefrLevel } from '../../constants/cefrLevels';
+import { PathNode, pathOffsetAt, type PathNodeState } from './PathNode';
 
 interface RoadmapViewProps {
   onStartLesson: (nodeId: string, title: string) => void;
 }
 
-const CEFR_BANDS = [
-  { id: "A1", label: "0 - 250", rank: "Sơ cấp A1" },
-  { id: "A2", label: "255 - 450", rank: "Nền tảng A2" },
-  { id: "B1", label: "455 - 650", rank: "Độc lập B1" },
-  { id: "B2", label: "655 - 800", rank: "Chuyên nghiệp B2" },
-  { id: "C1", label: "805 - 900", rank: "Cao cấp C1" },
-  { id: "C2", label: "905 - 990", rank: "Thành thạo C2" }
-];
+const statusLabels: Record<PathNodeState, string> = {
+  done: 'Đã hoàn thành',
+  current: 'Đang học',
+  locked: 'Chưa mở'
+};
+
+interface BandSelectorProps {
+  activeBand: string;
+  onSelect: (band: string) => void;
+}
+
+const BandChips: React.FC<BandSelectorProps> = ({ activeBand, onSelect }) => (
+  <div role="group" aria-label="Chọn cấp độ CEFR" className="grid grid-cols-6 gap-1.5 sm:gap-2">
+    {CEFR_LEVELS.map((level) => {
+      const isActive = activeBand === level.code;
+      return (
+        <button
+          key={level.code}
+          type="button"
+          onClick={() => onSelect(level.code)}
+          aria-pressed={isActive}
+          aria-label={`Band ${level.code} · ${level.descriptor}`}
+          className={`h-12 rounded-xl border-2 text-base font-extrabold transition-colors ${
+            isActive ? 'bg-brand-soft border-brand text-brand-ink' : 'bg-surface border-line text-ink-soft hover:bg-sunken'
+          }`}
+        >
+          {level.code}
+        </button>
+      );
+    })}
+  </div>
+);
+
+const BandRail: React.FC<BandSelectorProps> = ({ activeBand, onSelect }) => (
+  <div className="rounded-2xl border-2 border-line p-4">
+    <h2 className="px-2 pt-1 pb-3 text-base font-bold text-ink">Cấp độ CEFR</h2>
+    <div role="group" aria-label="Chọn cấp độ CEFR" className="flex flex-col gap-1">
+      {CEFR_LEVELS.map((level) => {
+        const isActive = activeBand === level.code;
+        return (
+          <button
+            key={level.code}
+            type="button"
+            onClick={() => onSelect(level.code)}
+            aria-pressed={isActive}
+            aria-label={`Band ${level.code} · ${level.descriptor}`}
+            className={`flex items-center gap-3 h-14 px-3 rounded-xl border-2 text-left transition-colors ${
+              isActive ? 'bg-brand-soft border-brand-line' : 'border-transparent hover:bg-sunken'
+            }`}
+          >
+            <span
+              className={`w-10 h-10 rounded-xl flex items-center justify-center text-[15px] font-extrabold shrink-0 ${
+                isActive ? 'bg-brand text-on-brand' : 'bg-sunken text-ink-soft'
+              }`}
+            >
+              {level.code}
+            </span>
+            <span className="min-w-0">
+              <span className={`block text-[15px] font-bold leading-tight ${isActive ? 'text-brand-ink' : 'text-ink'}`}>
+                {level.descriptor}
+              </span>
+              <span className="block text-[13px] text-ink-muted">{level.stage}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+interface StagePathProps {
+  stages: Stage[];
+  onStartLesson: (nodeId: string, title: string) => void;
+}
+
+const StagePath: React.FC<StagePathProps> = ({ stages, onStartLesson }) => (
+  <div className="flex flex-col items-center gap-9 pt-14 pb-4 [--path-scale:0.7] sm:[--path-scale:1]">
+    {stages.map((stage, idx) => {
+      const isCompleted = stage.user_path_progress?.some((p) => p.is_completed) || false;
+      const isCurrent = !isCompleted && idx === 0;
+      const state: PathNodeState = isCompleted ? 'done' : isCurrent ? 'current' : 'locked';
+      return (
+        <PathNode
+          key={stage.id}
+          state={state}
+          offset={pathOffsetAt(idx)}
+          title={stage.title}
+          statusText={statusLabels[state]}
+          ariaLabel={`${stage.title} · ${statusLabels[state]}`}
+          onSelect={() => onStartLesson(stage.id.toString(), stage.title)}
+        />
+      );
+    })}
+  </div>
+);
 
 export const RoadmapView: React.FC<RoadmapViewProps> = ({ onStartLesson }) => {
-  const [activeBand, setActiveBand] = useState<string>("B1");
+  const [activeBand, setActiveBand] = useState<string>('B1');
   const [paths, setPaths] = useState<LearningPath[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +120,9 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ onStartLesson }) => {
     try {
       const data = await curriculumService.getPaths(activeBand);
       setPaths(data);
-    } catch (err: any) {
-      setError(err?.message || "Không thể tải lộ trình học");
+    } catch (err) {
+      const apiError = err as ApiError;
+      setError(apiError?.message || 'Không thể tải lộ trình học');
     } finally {
       setIsLoading(false);
     }
@@ -39,199 +132,92 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ onStartLesson }) => {
     fetchPaths();
   }, [activeBand]);
 
+  const activeLevel = findCefrLevel(activeBand);
+
   return (
-    <div className="flex flex-col items-center w-full max-w-3xl mx-auto pb-24 px-4">
-      <div className="w-full flex gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none">
-        {CEFR_BANDS.map((band) => {
-          const isActive = activeBand === band.id;
-          return (
-            <button
-              key={band.id}
-              onClick={() => setActiveBand(band.id)}
-              className={`flex-1 min-w-[120px] p-3 rounded-xl text-left border transition-all ${
-                isActive
-                  ? "border-slate-900 dark:border-white bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs"
-                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300"
-              }`}
-            >
-              <span className="block font-bold text-[10px] tracking-wider uppercase opacity-75">
-                Band {band.id}
-              </span>
-              <span className="block font-bold text-xs mt-0.5">
-                {band.rank}
-              </span>
-              <span className="block text-[10px] opacity-70 mt-0.5">
-                TOEIC {band.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {isLoading && (
-        <div className="w-full space-y-4">
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <div className="flex flex-col items-center gap-6 py-6">
-            <Skeleton className="h-16 w-16 rounded-full" />
-            <Skeleton className="h-16 w-16 rounded-full" />
-            <Skeleton className="h-16 w-16 rounded-full" />
-          </div>
+    <div className="w-full xl:grid xl:grid-cols-[minmax(0,1fr)_288px] xl:gap-10">
+      <section aria-labelledby="roadmap-title" className="w-full max-w-xl mx-auto xl:max-w-none min-w-0">
+        <div className="flex items-baseline justify-between gap-3 mb-4">
+          <h1 id="roadmap-title" className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink">
+            Lộ trình học
+          </h1>
+          {activeLevel && (
+            <span className="xl:hidden text-[15px] font-semibold text-ink-soft truncate">
+              {activeLevel.code} · {activeLevel.descriptor}
+            </span>
+          )}
         </div>
-      )}
 
-      {error && !isLoading && (
-        <div className="w-full bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center text-rose-700 space-y-3">
-          <AlertCircle className="w-6 h-6 mx-auto text-rose-500" />
-          <p className="text-xs font-semibold">{error}</p>
-          <button
-            onClick={fetchPaths}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Thử lại
-          </button>
+        <div className="xl:hidden mb-8">
+          <BandChips activeBand={activeBand} onSelect={setActiveBand} />
         </div>
-      )}
 
-      {!isLoading && !error && paths.length === 0 && (
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center space-y-3">
-          <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
-          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">Chưa có bài học cho Band {activeBand}</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            Hệ thống đang chuẩn bị nội dung bài học theo chuẩn CEFR cho cấp độ này. Bạn có thể chọn các cấp độ khác như B1 hoặc A2 để luyện tập ngay.
-          </p>
-        </div>
-      )}
-
-      {!isLoading && !error && paths.length > 0 && (
-        <div className="w-full space-y-8">
-          {paths.map((path) => (
-            <div key={path.id} className="space-y-6">
-              <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span className="font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                    BẢN ĐỒ LỘ TRÌNH CHINH PHỤC CEFR
-                  </span>
-                  <span className="font-medium">Cấp độ {activeBand}</span>
-                </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">{path.title}</h2>
-                {path.description && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed font-normal">
-                    {path.description}
-                  </p>
-                )}
-              </div>
-
-              {path.topics && path.topics.length > 0 ? (
-                path.topics.map((topic) => (
-                  <div key={topic.id} className="space-y-4">
-                    <div className="border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center justify-between">
-                      <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide">
-                        {topic.title}
-                      </h3>
-                      {topic.description && (
-                        <span className="text-[11px] text-slate-400">{topic.description}</span>
-                      )}
-                    </div>
-
-                    <div className="relative flex flex-col items-center gap-6 w-full py-4">
-                      {topic.stages && topic.stages.map((stage, idx) => {
-                        const isCompleted = stage.user_path_progress?.some((p) => p.is_completed) || false;
-                        const isCurrent = !isCompleted && idx === 0;
-                        const isLocked = !isCompleted && !isCurrent;
-                        const offset = (idx % 3 === 1 ? 32 : idx % 3 === 2 ? -32 : 0);
-
-                        return (
-                          <div
-                            key={stage.id}
-                            style={{ transform: `translateX(${offset}px)` }}
-                            className="flex flex-col items-center relative transition-transform"
-                          >
-                            <button
-                              disabled={isLocked}
-                              onClick={() => onStartLesson(stage.id.toString(), stage.title)}
-                              className={`w-16 h-16 rounded-2xl flex items-center justify-center relative transition-all border ${
-                                isCompleted
-                                  ? "bg-emerald-600 border-emerald-700 text-white shadow-xs"
-                                  : isCurrent
-                                  ? "bg-slate-900 dark:bg-white border-slate-950 text-white dark:text-slate-900 shadow-sm ring-4 ring-slate-200 dark:ring-slate-700"
-                                  : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed"
-                              }`}
-                            >
-                              {isCompleted ? (
-                                <Check className="w-6 h-6 stroke-[2.5]" />
-                              ) : isLocked ? (
-                                <Lock className="w-5 h-5 text-slate-400" />
-                              ) : (
-                                <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
-                              )}
-                            </button>
-
-                            <div className="mt-2 text-center max-w-[130px]">
-                              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">
-                                {stage.title}
-                              </span>
-                              <span className="text-[10px] text-slate-400 block">
-                                {isCompleted ? "Đã hoàn thành" : isCurrent ? "Đang học" : "Chưa mở"}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))
-              ) : path.stages && path.stages.length > 0 ? (
-                <div className="relative flex flex-col items-center gap-6 w-full py-4">
-                  {path.stages.map((stage, idx) => {
-                    const isCompleted = stage.user_path_progress?.some((p) => p.is_completed) || false;
-                    const isCurrent = !isCompleted && idx === 0;
-                    const isLocked = !isCompleted && !isCurrent;
-                    const offset = (idx % 3 === 1 ? 32 : idx % 3 === 2 ? -32 : 0);
-
-                    return (
-                      <div
-                        key={stage.id}
-                        style={{ transform: `translateX(${offset}px)` }}
-                        className="flex flex-col items-center relative transition-transform"
-                      >
-                        <button
-                          disabled={isLocked}
-                          onClick={() => onStartLesson(stage.id.toString(), stage.title)}
-                          className={`w-16 h-16 rounded-2xl flex items-center justify-center relative transition-all border ${
-                            isCompleted
-                              ? "bg-emerald-600 border-emerald-700 text-white shadow-xs"
-                              : isCurrent
-                              ? "bg-slate-900 dark:bg-white border-slate-950 text-white dark:text-slate-900 shadow-sm ring-4 ring-slate-200 dark:ring-slate-700"
-                              : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 cursor-not-allowed"
-                          }`}
-                        >
-                          {isCompleted ? (
-                            <Check className="w-6 h-6 stroke-[2.5]" />
-                          ) : isLocked ? (
-                            <Lock className="w-5 h-5 text-slate-400" />
-                          ) : (
-                            <Star className="w-6 h-6 fill-amber-400 text-amber-400" />
-                          )}
-                        </button>
-
-                        <div className="mt-2 text-center max-w-[130px]">
-                          <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate">
-                            {stage.title}
-                          </span>
-                          <span className="text-[10px] text-slate-400 block">
-                            {isCompleted ? "Đã hoàn thành" : isCurrent ? "Đang học" : "Chưa mở"}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
+        {isLoading && (
+          <div className="space-y-6">
+            <Skeleton className="h-32 w-full" />
+            <div className="flex flex-col items-center gap-10 py-6">
+              <Skeleton variant="circular" className="h-[68px] w-[72px]" />
+              <Skeleton variant="circular" className="h-[68px] w-[72px] translate-x-12" />
+              <Skeleton variant="circular" className="h-[68px] w-[72px] translate-x-16" />
             </div>
-          ))}
+          </div>
+        )}
+
+        {error && !isLoading && (
+          <ErrorAlert title="Không thể tải lộ trình học" message={error} onRetry={fetchPaths} />
+        )}
+
+        {!isLoading && !error && paths.length === 0 && (
+          <EmptyState
+            icon={<BookOpen className="w-8 h-8" strokeWidth={2} />}
+            title={`Chưa có bài học cho cấp độ ${activeBand}`}
+            description="Nội dung cho cấp độ này đang được chuẩn bị. Bạn có thể chọn một cấp độ khác để luyện tập ngay."
+          />
+        )}
+
+        {!isLoading && !error && paths.length > 0 && (
+          <div className="flex flex-col gap-12">
+            {paths.map((path) => (
+              <article key={path.id} className="flex flex-col gap-6">
+                <div className="rounded-2xl bg-brand text-on-brand border-b-4 border-brand-edge px-5 py-5 sm:px-6 sm:py-6">
+                  <p className="text-sm font-semibold opacity-85">
+                    Cấp độ {activeBand}
+                    {activeLevel ? ` · ${activeLevel.descriptor}` : ''}
+                  </p>
+                  <h2 className="mt-1 text-[22px] sm:text-2xl font-extrabold tracking-tight leading-tight">{path.title}</h2>
+                  {path.description && (
+                    <p className="mt-2 text-[15px] leading-relaxed opacity-90 max-w-prose">{path.description}</p>
+                  )}
+                </div>
+
+                {path.topics && path.topics.length > 0 ? (
+                  path.topics.map((topic) => (
+                    <section key={topic.id} aria-label={topic.title} className="flex flex-col items-center">
+                      <div className="text-center max-w-md px-2">
+                        <h3 className="text-lg font-bold text-ink">{topic.title}</h3>
+                        {topic.description && (
+                          <p className="text-[15px] text-ink-soft mt-0.5 leading-relaxed">{topic.description}</p>
+                        )}
+                      </div>
+                      {topic.stages && topic.stages.length > 0 && (
+                        <StagePath stages={topic.stages} onStartLesson={onStartLesson} />
+                      )}
+                    </section>
+                  ))
+                ) : path.stages && path.stages.length > 0 ? (
+                  <StagePath stages={path.stages} onStartLesson={onStartLesson} />
+                ) : null}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <aside className="hidden xl:block">
+        <div className="sticky top-24">
+          <BandRail activeBand={activeBand} onSelect={setActiveBand} />
         </div>
-      )}
+      </aside>
     </div>
   );
 };

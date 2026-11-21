@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Calendar, Crown, Target, Sparkles } from 'lucide-react';
+import { Mail, CalendarDays, Crown, Target, Flame, Trophy, CalendarCheck, BookOpen } from 'lucide-react';
 import {
   analyticsService,
   type UserProfileData,
@@ -7,13 +7,42 @@ import {
   type HeatmapDay,
   type StudyGoals
 } from '../../services/analyticsService';
+import { type ApiError } from '../../services/apiClient';
 import { StreakHeatmap } from './StreakHeatmap';
 import { StudyGoalsModal } from './StudyGoalsModal';
 import { useAuthStore } from '../../stores/authStore';
+import { Button } from '../../components/ui/Button';
+import { Badge } from '../../components/ui/Badge';
+import { Skeleton } from '../../components/feedback/Skeleton';
+import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 
 interface UserProfileViewProps {
   onOpenPayment?: () => void;
 }
+
+interface StatTileProps {
+  label: string;
+  value: number | null;
+  unit: string;
+  icon: React.ReactNode;
+  testId?: string;
+}
+
+const StatTile: React.FC<StatTileProps> = ({ label, value, unit, icon, testId }) => (
+  <div data-testid={testId} className="rounded-2xl border-2 border-line p-4 flex items-start gap-3 min-w-0">
+    <span className="shrink-0 mt-0.5">{icon}</span>
+    <div className="min-w-0">
+      <div className="text-[26px] leading-none font-extrabold text-ink">
+        {value !== null ? value : '—'}
+        {value !== null && <span className="ml-1 text-sm font-semibold text-ink-muted">{unit}</span>}
+      </div>
+      <div className="mt-1.5 text-sm font-semibold text-ink-soft whitespace-nowrap">{label}</div>
+    </div>
+  </div>
+);
+
+const roleLabels: Record<string, string> = { LEARNER: 'Học viên', USER: 'Học viên', STUDENT: 'Học viên' };
+const statusLabels: Record<string, string> = { ACTIVE: 'Đang hoạt động', INACTIVE: 'Tạm ngưng', BANNED: 'Bị khóa' };
 
 export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment }) => {
   const { user: authUser } = useAuthStore();
@@ -22,25 +51,36 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
   const [heatmapDays, setHeatmapDays] = useState<HeatmapDay[]>([]);
   const [isGoalsModalOpen, setIsGoalsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
 
   const currentYear = new Date().getFullYear();
 
   const loadProfileData = async () => {
-    try {
-      setIsLoading(true);
-      const [profileData, streakData, heatmapData] = await Promise.all([
-        analyticsService.getUserProfile().catch(() => null),
-        analyticsService.getStreak().catch(() => null),
-        analyticsService.getHeatmap(currentYear).catch(() => ({ year: currentYear, totalDaysActive: 0, records: [] }))
-      ]);
+    setIsLoading(true);
+    const [profileResult, streakResult, heatmapResult] = await Promise.allSettled([
+      analyticsService.getUserProfile(),
+      analyticsService.getStreak(),
+      analyticsService.getHeatmap(currentYear)
+    ]);
 
-      if (profileData) setProfile(profileData);
-      if (streakData) setStreakInfo(streakData);
-      if (heatmapData) setHeatmapDays(heatmapData.records || []);
-    } catch {
-    } finally {
-      setIsLoading(false);
+    const errors: string[] = [];
+    if (profileResult.status === 'fulfilled') {
+      setProfile(profileResult.value);
+    } else {
+      errors.push((profileResult.reason as ApiError)?.message || 'Không thể tải hồ sơ');
     }
+    if (streakResult.status === 'fulfilled') {
+      setStreakInfo(streakResult.value);
+    } else {
+      errors.push((streakResult.reason as ApiError)?.message || 'Không thể tải chuỗi ngày học');
+    }
+    if (heatmapResult.status === 'fulfilled') {
+      setHeatmapDays(heatmapResult.value?.records || []);
+    } else {
+      errors.push((heatmapResult.reason as ApiError)?.message || 'Không thể tải biểu đồ nhiệt');
+    }
+    setLoadErrors(errors);
+    setIsLoading(false);
   };
 
   useEffect(() => {
@@ -49,152 +89,162 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
 
   const handleGoalsUpdated = (newGoals: StudyGoals) => {
     if (profile) {
-      setProfile({
-        ...profile,
-        studyGoals: newGoals
-      });
+      setProfile({ ...profile, studyGoals: newGoals });
     }
   };
 
   if (isLoading) {
     return (
-      <div className="w-full flex items-center justify-center p-12">
-        <div className="w-6 h-6 rounded-full border-2 border-slate-900 border-t-transparent animate-spin" />
+      <div className="w-full flex flex-col gap-6" aria-busy="true">
+        <Skeleton className="h-36 w-full" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+          <Skeleton className="h-24" />
+        </div>
+        <Skeleton className="h-56 w-full" />
       </div>
     );
   }
 
-  const username = profile?.username || authUser?.username || 'Learner';
+  const username = profile?.username || authUser?.username || '';
   const email = profile?.email || authUser?.email || '';
-  const currentBand = profile?.studyGoals?.target_band || 'B1';
+  const goals = profile?.studyGoals;
   const isPro = !!profile?.activeSubscription;
+  const roleText = profile?.role ? roleLabels[profile.role.toUpperCase()] || profile.role : '—';
+  const statusText = profile?.status ? statusLabels[profile.status.toUpperCase()] || profile.status : '—';
 
   return (
-    <div className="w-full max-w-4xl mx-auto flex flex-col gap-6 pb-24 px-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center text-xl font-bold">
+    <div className="w-full flex flex-col gap-6">
+      {loadErrors.length > 0 && (
+        <ErrorAlert title="Một phần hồ sơ chưa tải được" message={loadErrors.join(' · ')} onRetry={loadProfileData} />
+      )}
+
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-20 h-20 shrink-0 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center text-[32px] font-extrabold">
             {username.charAt(0).toUpperCase()}
           </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-                {username}
-              </h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink truncate">{username}</h1>
               {isPro && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-700/60">
-                  <Crown className="w-3 h-3" /> PRO
+                <Badge variant="accent">
+                  <Crown className="w-3.5 h-3.5" strokeWidth={2.5} /> PRO
+                </Badge>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ink-soft">
+              {email && (
+                <span className="inline-flex items-center gap-1.5 min-w-0">
+                  <Mail className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                  <span className="truncate">{email}</span>
+                </span>
+              )}
+              {profile?.createdAt && (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                  Tham gia {new Date(profile.createdAt).toLocaleDateString('vi-VN')}
                 </span>
               )}
             </div>
-
-            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
-              <span className="flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5" />
-                {email}
-              </span>
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5" />
-                Tham gia {new Date(profile?.createdAt || Date.now()).toLocaleDateString('vi-VN')}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 mt-2.5">
-              <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                Mục tiêu: {currentBand}
-              </span>
-              <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                {profile?.studyGoals?.daily_target_minutes || 15} phút/ngày
-              </span>
-              <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                {profile?.studyGoals?.daily_words_target || 10} từ/ngày
-              </span>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {goals ? (
+                <>
+                  <Badge variant="brand">Mục tiêu {goals.target_band}</Badge>
+                  <Badge variant="neutral">{goals.daily_target_minutes} phút/ngày</Badge>
+                  <Badge variant="neutral">{goals.daily_words_target} từ/ngày</Badge>
+                </>
+              ) : (
+                <Badge variant="neutral">Chưa đặt mục tiêu học tập</Badge>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setIsGoalsModalOpen(true)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-slate-400 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition shadow-2xs"
-          >
-            <Target className="w-3.5 h-3.5 text-slate-500" />
-            <span>Cài Đặt Mục Tiêu</span>
-          </button>
-
+        <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+          <Button variant="secondary" onClick={() => setIsGoalsModalOpen(true)}>
+            <Target className="w-5 h-5" strokeWidth={2.25} />
+            <span>Cài đặt mục tiêu</span>
+          </Button>
           {onOpenPayment && (
-            <button
-              onClick={onOpenPayment}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold flex items-center gap-1.5 transition shadow-xs"
-            >
-              <Crown className="w-3.5 h-3.5 text-amber-400" />
-              <span>{isPro ? 'Quản Lý Thuê Bao' : 'Nâng Cấp PRO'}</span>
-            </button>
+            <Button variant="accent" onClick={onOpenPayment}>
+              <Crown className="w-5 h-5" strokeWidth={2.25} />
+              <span>{isPro ? 'Quản lý thuê bao' : 'Nâng cấp PRO'}</span>
+            </Button>
           )}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2 min-w-0">
-          <StreakHeatmap
-            streakInfo={streakInfo}
-            records={heatmapDays}
-            year={currentYear}
+      <section aria-labelledby="stats-title" className="flex flex-col gap-3">
+        <h2 id="stats-title" className="text-lg font-extrabold text-ink">Thống kê</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <StatTile
+            testId="stat-current-streak"
+            label="Chuỗi hiện tại"
+            value={streakInfo ? streakInfo.currentStreak : null}
+            unit="ngày"
+            icon={<Flame className="w-7 h-7 text-accent fill-accent" strokeWidth={2} />}
+          />
+          <StatTile
+            label="Kỷ lục chuỗi"
+            value={streakInfo ? streakInfo.longestStreak : null}
+            unit="ngày"
+            icon={<Trophy className="w-7 h-7 text-accent" strokeWidth={2.25} />}
+          />
+          <StatTile
+            label="Ngày đã học"
+            value={streakInfo ? streakInfo.totalActiveDays : null}
+            unit="ngày"
+            icon={<CalendarCheck className="w-7 h-7 text-brand" strokeWidth={2.25} />}
+          />
+          <StatTile
+            label="Từ vựng đã nạp"
+            value={streakInfo ? streakInfo.totalWords : null}
+            unit="từ"
+            icon={<BookOpen className="w-7 h-7 text-brand" strokeWidth={2.25} />}
           />
         </div>
+      </section>
 
-        <div className="flex flex-col gap-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Gói Tài Khoản
-              </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                isPro
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-              }`}>
-                {isPro ? 'PRO PLAN' : 'FREE TIER'}
-              </span>
-            </div>
+      <StreakHeatmap records={heatmapDays} year={currentYear} />
 
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-normal">
-              {isPro
-                ? `Hạn dùng đến ngày ${new Date(profile?.activeSubscription?.end_date || '').toLocaleDateString('vi-VN')}`
-                : 'Mở khóa toàn bộ kho đề thi TOEIC, video tương tác không giới hạn cùng trợ lý gia sư AI.'}
-            </p>
-
-            {onOpenPayment && (
-              <button
-                onClick={onOpenPayment}
-                className="mt-1 w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700/60 text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 transition"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>{isPro ? 'Chi Tiết Gói Đang Dùng' : 'Khám Phá Các Gói PRO'}</span>
-              </button>
-            )}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section aria-labelledby="plan-title" className="rounded-2xl border-2 border-line p-5 sm:p-6 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="plan-title" className="text-lg font-extrabold text-ink">Gói tài khoản</h2>
+            <Badge variant={isPro ? 'accent' : 'neutral'}>{isPro ? 'PRO' : 'Miễn phí'}</Badge>
           </div>
+          <p className="text-[15px] text-ink-soft leading-relaxed">
+            {isPro && profile?.activeSubscription?.end_date
+              ? `Hạn dùng đến ngày ${new Date(profile.activeSubscription.end_date).toLocaleDateString('vi-VN')}`
+              : 'Nâng cấp để mở khóa toàn bộ bài kiểm tra và trợ lý gia sư AI.'}
+          </p>
+          {onOpenPayment && (
+            <Button variant="secondary" size="sm" className="self-start mt-1" onClick={onOpenPayment}>
+              {isPro ? 'Chi tiết gói đang dùng' : 'Xem các gói PRO'}
+            </Button>
+          )}
+        </section>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col gap-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Thông Tin Tài Khoản
-            </span>
-            <div className="flex flex-col gap-2 text-xs">
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Trạng thái:</span>
-                <span className="font-semibold text-emerald-600">Đang hoạt động</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-slate-100 dark:border-slate-800">
-                <span className="text-slate-500">Vai trò:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{profile?.role || 'Học viên'}</span>
-              </div>
-              <div className="flex justify-between py-1">
-                <span className="text-slate-500">Khung tham chiếu:</span>
-                <span className="font-semibold text-emerald-600">CEFR Framework</span>
-              </div>
+        <section aria-labelledby="account-title" className="rounded-2xl border-2 border-line p-5 sm:p-6 flex flex-col gap-3">
+          <h2 id="account-title" className="text-lg font-extrabold text-ink">Thông tin tài khoản</h2>
+          <dl className="flex flex-col gap-2.5 text-[15px]">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Trạng thái</dt>
+              <dd className="font-bold text-ink">{statusText}</dd>
             </div>
-          </div>
-        </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Vai trò</dt>
+              <dd className="font-bold text-ink">{roleText}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Khung tham chiếu</dt>
+              <dd className="font-bold text-brand-ink">CEFR</dd>
+            </div>
+          </dl>
+        </section>
       </div>
 
       <StudyGoalsModal

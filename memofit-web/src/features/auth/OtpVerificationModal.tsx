@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/Button';
+import { FormError } from '../../components/ui/FormError';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../stores/authStore';
 import { type ApiError } from '../../services/apiClient';
@@ -134,8 +135,8 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       }
       maxWidth="sm"
     >
-      <form onSubmit={handleVerify} className="flex flex-col gap-4 mt-2">
-        <div className="flex justify-between gap-2 my-2">
+      <form onSubmit={handleVerify} className="flex flex-col gap-4">
+        <div className="grid grid-cols-6 gap-2 my-1">
           {digits.map((digit, idx) => (
             <input
               key={idx}
@@ -145,27 +146,24 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
               type="text"
               inputMode="numeric"
               maxLength={1}
+              aria-label={`Chữ số ${idx + 1}`}
               value={digit}
               onChange={(e) => handleChange(idx, e.target.value)}
               onKeyDown={(e) => handleKeyDown(idx, e)}
-              className="w-11 h-13 text-center text-xl font-bold rounded-xl border border-[#e1e5e8] dark:border-[#1c3b4a] bg-white dark:bg-[#0a2533] text-[#001e2b] dark:text-[#f9fbfa] focus:border-[#00ed64] focus:ring-2 focus:ring-[#00ed64]/20 outline-none transition-all shadow-xs"
+              className="w-full min-w-0 h-14 text-center text-2xl font-extrabold rounded-2xl border-2 border-line bg-sunken text-ink focus:border-brand focus:bg-surface outline-none transition-colors"
             />
           ))}
         </div>
 
-        {error && (
-          <div className="text-xs text-[#ea2b2b] bg-[#fee2e2]/60 dark:bg-[#3d1414]/60 p-2.5 rounded-lg border border-[#ea2b2b]/30 text-center">
-            {error}
-          </div>
-        )}
+        {error && <FormError message={error} />}
 
-        <div className="flex items-center justify-between text-xs text-[#5c6c7a] dark:text-[#a8b3bc] px-1">
-          <span>Thời gian còn lại: <strong>{formatCountdown(countdown)}</strong></span>
+        <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
+          <span>Thời gian còn lại: <strong className="text-ink tabular-nums">{formatCountdown(countdown)}</strong></span>
           <button
             type="button"
             onClick={handleResend}
             disabled={resendCooldown > 0}
-            className="font-semibold text-[#00684a] dark:text-[#00ed64] hover:underline disabled:opacity-50 disabled:hover:no-underline cursor-pointer disabled:cursor-not-allowed"
+            className="font-bold text-brand-ink hover:underline underline-offset-2 disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed"
           >
             {resendCooldown > 0 ? `Gửi lại mã (${resendCooldown}s)` : 'Gửi lại mã'}
           </button>
@@ -174,9 +172,9 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
         <Button
           type="submit"
           variant="primary"
-          size="md"
+          size="lg"
           isLoading={isLoading}
-          className="w-full mt-2"
+          className="w-full mt-1"
         >
           Xác nhận kích hoạt
         </Button>

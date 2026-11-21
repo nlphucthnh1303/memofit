@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { FormError } from '../../components/ui/FormError';
+import { type ApiError } from '../../services/apiClient';
 import { authService } from '../../services/authService';
 
 export interface ForgotPasswordModalProps {
@@ -45,8 +47,9 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     try {
       await authService.sendOtp(email, 'RESET_PASSWORD');
       setStep('RESET');
-    } catch (err: any) {
-      setError(err?.message || 'Không thể gửi mã xác nhận. Vui lòng thử lại');
+    } catch (err) {
+      const apiError = err as ApiError;
+      setError(apiError?.message || 'Không thể gửi mã xác nhận. Vui lòng thử lại');
     } finally {
       setIsLoading(false);
     }
@@ -69,8 +72,9 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     try {
       await authService.resetPassword({ email, password: newPassword, otp });
       onSuccess();
-    } catch (err: any) {
-      setError(err?.message || 'Đặt lại mật khẩu thất bại');
+    } catch (err) {
+      const apiError = err as ApiError;
+      setError(apiError?.message || 'Đặt lại mật khẩu thất bại');
     } finally {
       setIsLoading(false);
     }
@@ -89,7 +93,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
       maxWidth="sm"
     >
       {step === 'EMAIL' ? (
-        <form onSubmit={handleSendOtp} className="flex flex-col gap-4 mt-2">
+        <form onSubmit={handleSendOtp} className="flex flex-col gap-4">
           <Input
             label="Địa chỉ email đã đăng ký"
             type="email"
@@ -99,40 +103,38 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             required
           />
 
-          {error && (
-            <div className="text-xs text-[#ea2b2b] bg-[#fee2e2]/60 dark:bg-[#3d1414]/60 p-2.5 rounded-lg border border-[#ea2b2b]/30">
-              {error}
-            </div>
-          )}
+          {error && <FormError message={error} />}
 
           <Button
             type="submit"
             variant="primary"
-            size="md"
+            size="lg"
             isLoading={isLoading}
-            className="w-full mt-2"
+            className="w-full mt-1"
           >
             Gửi mã xác nhận
           </Button>
 
-          <div className="text-center mt-2">
+          <div className="text-center">
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] hover:underline"
+              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
             >
               Quay lại đăng nhập
             </button>
           </div>
         </form>
       ) : (
-        <form onSubmit={handleResetPassword} className="flex flex-col gap-4 mt-2">
+        <form onSubmit={handleResetPassword} className="flex flex-col gap-4">
           <Input
             label="Mã OTP 6 chữ số"
             placeholder="123456"
             value={otp}
             onChange={(e) => setOtp(e.target.value)}
             maxLength={6}
+            inputMode="numeric"
+            autoComplete="one-time-code"
             required
           />
 
@@ -145,27 +147,23 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             required
           />
 
-          {error && (
-            <div className="text-xs text-[#ea2b2b] bg-[#fee2e2]/60 dark:bg-[#3d1414]/60 p-2.5 rounded-lg border border-[#ea2b2b]/30">
-              {error}
-            </div>
-          )}
+          {error && <FormError message={error} />}
 
           <Button
             type="submit"
             variant="primary"
-            size="md"
+            size="lg"
             isLoading={isLoading}
-            className="w-full mt-2"
+            className="w-full mt-1"
           >
             Đổi mật khẩu & Đăng nhập
           </Button>
 
-          <div className="text-center mt-2">
+          <div className="text-center">
             <button
               type="button"
               onClick={() => setStep('EMAIL')}
-              className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] hover:underline"
+              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
             >
               Gửi lại tới email khác
             </button>

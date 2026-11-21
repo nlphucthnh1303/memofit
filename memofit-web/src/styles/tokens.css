@@ -1,84 +1,100 @@
 :root {
-  --color-primary: #00ed64;
-  --color-primary-deep: #00b545;
-  --color-primary-pressed: #008c34;
-  --color-on-primary: #001e2b;
+  --mf-ground: #ffffff;
+  --mf-surface: #ffffff;
+  --mf-sunken: #f4f7f7;
+  --mf-line: #e3e8e8;
+  --mf-line-strong: #cfd7d7;
 
-  --color-brand-green: #00ed64;
-  --color-brand-green-dark: #00684a;
-  --color-brand-green-mid: #00a35c;
-  --color-brand-green-soft: #c3f0d2;
-  --color-brand-teal-deep: #001e2b;
-  --color-brand-teal: #003d4f;
-  --color-brand-teal-mid: #00684a;
+  --mf-ink: #132221;
+  --mf-ink-soft: #46595a;
+  --mf-ink-muted: #6e8182;
 
-  --color-accent-purple: #7b3ff2;
-  --color-accent-orange: #fa6e39;
-  --color-accent-pink: #f06bb8;
-  --color-accent-blue: #3d4f9f;
+  --mf-brand: #0f766e;
+  --mf-brand-hover: #0d6b64;
+  --mf-brand-edge: #0a514c;
+  --mf-brand-soft: #e3f3f1;
+  --mf-brand-line: #9fd6cf;
+  --mf-brand-ink: #0a5c56;
+  --mf-on-brand: #ffffff;
 
-  --color-canvas: #ffffff;
-  --color-canvas-subtle: #f9fbfa;
-  --color-surface: #ffffff;
-  --color-surface-soft: #f4f7f6;
-  --color-surface-feature: #e3fcef;
+  --mf-accent: #f5a524;
+  --mf-accent-edge: #c47f0e;
+  --mf-accent-soft: #fef4e2;
+  --mf-accent-ink: #8a4b05;
+  --mf-on-accent: #3b2302;
 
-  --color-hairline: #e1e5e8;
-  --color-hairline-soft: #eceff1;
-  --color-hairline-strong: #c1ccd6;
+  --mf-success: #15803d;
+  --mf-success-soft: #e7f6ec;
+  --mf-success-line: #a7dcb9;
+  --mf-success-ink: #126b33;
 
-  --color-ink: #001e2b;
-  --color-charcoal: #1c2d38;
-  --color-slate: #3d4f5b;
-  --color-steel: #5c6c7a;
-  --color-stone: #7c8c9a;
-  --color-muted: #a8b3bc;
+  --mf-danger: #dc2626;
+  --mf-danger-edge: #a51c1c;
+  --mf-danger-soft: #fdeeee;
+  --mf-danger-line: #f5b9b9;
+  --mf-danger-ink: #b42020;
 
-  --color-success: #00b545;
-  --color-warning: #fa6e39;
-  --color-danger: #ea2b2b;
-  --color-info: #1cb0f6;
+  --mf-heat-0: #eef2f2;
+  --mf-heat-1: #c6e9e4;
+  --mf-heat-2: #7ccbc0;
+  --mf-heat-3: #2d9c90;
+  --mf-heat-4: #0a5c56;
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-full: 9999px;
+  --mf-scrim: rgba(10, 22, 21, 0.55);
+  --mf-float-shadow: 0 12px 32px rgba(10, 22, 21, 0.14);
 
-  --shadow-xs: 0 1px 2px rgba(0, 30, 43, 0.05);
-  --shadow-sm: 0 2px 4px rgba(0, 30, 43, 0.06);
-  --shadow-md: 0 4px 12px rgba(0, 30, 43, 0.08);
-  --shadow-lg: 0 8px 24px rgba(0, 30, 43, 0.12);
-  --shadow-xl: 0 16px 36px rgba(0, 30, 43, 0.16);
+  --mf-font: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --font-family-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --mf-bottom-nav-h: 68px;
+
+  color-scheme: light;
 }
 
 [data-theme="dark"],
 .dark {
-  --color-canvas: #001e2b;
-  --color-canvas-subtle: #082736;
-  --color-surface: #0a2533;
-  --color-surface-soft: #103242;
-  --color-surface-feature: #003d4f;
+  --mf-ground: #0d1716;
+  --mf-surface: #132120;
+  --mf-sunken: #182827;
+  --mf-line: #233533;
+  --mf-line-strong: #314644;
 
-  --color-hairline: #1c3b4a;
-  --color-hairline-soft: #16323f;
-  --color-hairline-strong: #2a4f61;
+  --mf-ink: #e9f2f1;
+  --mf-ink-soft: #a7b9b7;
+  --mf-ink-muted: #7f9492;
 
-  --color-ink: #f9fbfa;
-  --color-charcoal: #e1e5e8;
-  --color-slate: #c1ccd6;
-  --color-steel: #a8b3bc;
-  --color-stone: #7c8c9a;
-  --color-muted: #5c6c7a;
+  --mf-brand: #2bb3a5;
+  --mf-brand-hover: #35c1b3;
+  --mf-brand-edge: #1a7d73;
+  --mf-brand-soft: #123532;
+  --mf-brand-line: #1f5c56;
+  --mf-brand-ink: #7fdcd1;
+  --mf-on-brand: #04201d;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 16px 36px rgba(0, 0, 0, 0.6);
+  --mf-accent: #f7b544;
+  --mf-accent-edge: #b07815;
+  --mf-accent-soft: #33280f;
+  --mf-accent-ink: #fbd38a;
+  --mf-on-accent: #2a1802;
+
+  --mf-success: #4ade80;
+  --mf-success-soft: #11301d;
+  --mf-success-line: #1e5a35;
+  --mf-success-ink: #86efac;
+
+  --mf-danger: #f87171;
+  --mf-danger-edge: #b33f3f;
+  --mf-danger-soft: #361718;
+  --mf-danger-line: #6b2a2a;
+  --mf-danger-ink: #fca5a5;
+
+  --mf-heat-0: #1b2c2b;
+  --mf-heat-1: #154b45;
+  --mf-heat-2: #1d7a70;
+  --mf-heat-3: #2bb3a5;
+  --mf-heat-4: #7fdcd1;
+
+  --mf-scrim: rgba(0, 0, 0, 0.6);
+  --mf-float-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
 }

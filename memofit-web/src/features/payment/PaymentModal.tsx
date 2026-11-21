@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Check, QrCode, Sparkles, Clock, Receipt, ExternalLink, RefreshCw, AlertCircle } from "lucide-react";
+import { Check, QrCode, Clock, ExternalLink, RefreshCw } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useGameStore } from "../../stores/gameStore";
 import {
@@ -10,6 +10,10 @@ import {
 } from "../../services/subscriptionService";
 import { useToast } from "../../components/feedback/ToastContainer";
 import { type ApiError } from "../../services/apiClient";
+import { Modal } from "../../components/ui/Modal";
+import { Button, Spinner } from "../../components/ui/Button";
+import { Badge } from "../../components/ui/Badge";
+import { FormError } from "../../components/ui/FormError";
 
 interface PaymentModalProps {
   onClose: () => void;
@@ -115,74 +119,56 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0a2533] border border-[#e1e5e8] dark:border-[#1c3b4a] rounded-3xl max-w-xl w-full p-6 relative shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-[#7c8c9a] hover:text-[#001e2b] dark:hover:text-white rounded-xl hover:bg-[#f4f7f6] dark:hover:bg-[#103242] transition"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center gap-2 mb-4 border-b border-[#e1e5e8] dark:border-[#1c3b4a] pb-3">
-          <button
-            onClick={() => handleTabChange("pricing")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-              activeTab === "pricing"
-                ? "bg-[#00ed64]/10 text-[#00684a] dark:text-[#00ed64]"
-                : "text-[#5c6c7a] dark:text-[#a8b3bc] hover:text-[#001e2b] dark:hover:text-white"
-            }`}
-          >
-            <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>Gói Cước PRO</span>
-          </button>
-          <button
-            onClick={() => handleTabChange("history")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-              activeTab === "history"
-                ? "bg-[#00ed64]/10 text-[#00684a] dark:text-[#00ed64]"
-                : "text-[#5c6c7a] dark:text-[#a8b3bc] hover:text-[#001e2b] dark:hover:text-white"
-            }`}
-          >
-            <Receipt className="w-4 h-4 text-emerald-600" />
-            <span>Lịch Sử Đơn Hàng</span>
-          </button>
+    <Modal isOpen onClose={onClose} title="Memofit PRO" maxWidth="lg">
+      <div className="flex flex-col gap-5">
+        <div role="tablist" aria-label="Thanh toán" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-sunken">
+          {([
+            { id: "pricing", label: "Gói cước PRO" },
+            { id: "history", label: "Lịch sử đơn hàng" }
+          ] as const).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => handleTabChange(tab.id)}
+              className={`h-10 rounded-xl text-sm font-bold transition-colors ${
+                activeTab === tab.id ? "bg-surface text-ink border-2 border-line" : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {activeTab === "pricing" && !checkoutSession && (
-          <div className="flex-1 overflow-y-auto pr-1 flex flex-col items-center">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2 shadow-xs">
-              <Sparkles className="w-6 h-6 fill-amber-500" />
-            </div>
-
-            <h2 className="text-xl font-black text-[#001e2b] dark:text-[#f9fbfa] text-center">
-              NÂNG CẤP MEMOFIT PRO
-            </h2>
-            <p className="text-[#5c6c7a] dark:text-[#a8b3bc] text-xs text-center mt-0.5 mb-5">
-              Mở khóa toàn bộ kho đề thi, phòng luyện phát âm và trợ lý gia sư AI 24/7
+          <div className="flex flex-col gap-4">
+            <p className="text-[15px] text-ink-soft leading-relaxed">
+              Mở khóa toàn bộ kho đề kiểm tra và trợ lý gia sư AI.
             </p>
 
             {checkoutError && (
-              <div className="w-full bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-4 text-center space-y-2 mb-4">
-                <AlertCircle className="w-5 h-5 text-rose-500 mx-auto" />
-                <p className="text-xs font-semibold text-rose-700 dark:text-rose-400">{checkoutError}</p>
+              <FormError message={checkoutError}>
                 <button
+                  type="button"
                   onClick={handleStartCheckout}
                   disabled={isProcessing}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition disabled:opacity-50"
+                  className="self-start inline-flex items-center gap-1.5 font-bold underline underline-offset-2 disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 ${isProcessing ? "animate-spin" : ""}`} strokeWidth={2.5} />
                   <span>Thử lại</span>
                 </button>
-              </div>
+              </FormError>
             )}
 
             {isLoading ? (
-              <div className="p-8">
-                <div className="w-8 h-8 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
+              <div className="py-10 flex justify-center">
+                <Spinner className="w-8 h-8 text-brand" />
               </div>
+            ) : plans.length === 0 ? (
+              <p className="rounded-2xl bg-sunken px-4 py-6 text-center text-[15px] text-ink-soft">Hiện chưa có gói cước nào.</p>
             ) : (
-              <div className="w-full flex flex-col gap-3 mb-6">
+              <div role="radiogroup" aria-label="Chọn gói cước" className="flex flex-col gap-3">
                 {plans.map((p) => {
                   const isSelected = selectedPlanId === p.id;
                   const finalPrice = p.discount_price || p.price;
@@ -190,38 +176,29 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                     <button
                       key={p.id}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       onClick={() => setSelectedPlanId(p.id)}
-                      className={`p-4 rounded-2xl border text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all ${
+                      className={`press press-sm p-4 rounded-2xl border-2 text-left flex items-start justify-between gap-3 ${
                         isSelected
-                          ? "border-[#00ed64] bg-[#00ed64]/5 shadow-xs ring-1 ring-[#00ed64]"
-                          : "border-[#e1e5e8] dark:border-[#1c3b4a] bg-white dark:bg-[#0a2533] hover:border-slate-300 dark:hover:border-slate-600"
+                          ? "bg-brand-soft border-brand [--press-edge:var(--mf-brand)]"
+                          : "bg-surface border-line hover:bg-sunken"
                       }`}
                     >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-[#001e2b] dark:text-[#f9fbfa] text-sm">
-                            {p.name}
-                          </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className={`text-base font-extrabold ${isSelected ? "text-brand-ink" : "text-ink"}`}>{p.name}</span>
                           {p.discount_price && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400">
+                            <Badge variant="accent" size="sm">
                               Tiết kiệm {Math.round(((p.price - p.discount_price) / p.price) * 100)}%
-                            </span>
+                            </Badge>
                           )}
                         </div>
-                        <p className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] mt-0.5">
-                          {p.description}
-                        </p>
+                        {p.description && <p className="text-sm text-ink-soft mt-1 leading-relaxed">{p.description}</p>}
                       </div>
-
-                      <div className="text-right">
-                        <div className="font-black text-base text-[#001e2b] dark:text-[#f9fbfa]">
-                          {formatVnd(finalPrice)}
-                        </div>
-                        {p.discount_price && (
-                          <div className="text-xs line-through text-[#7c8c9a]">
-                            {formatVnd(p.price)}
-                          </div>
-                        )}
+                      <div className="text-right shrink-0">
+                        <div className="text-base font-extrabold text-ink">{formatVnd(finalPrice)}</div>
+                        {p.discount_price && <div className="text-sm line-through text-ink-muted">{formatVnd(p.price)}</div>}
                       </div>
                     </button>
                   );
@@ -229,88 +206,73 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
               </div>
             )}
 
-            <button
-              onClick={handleStartCheckout}
-              disabled={isProcessing || !selectedPlanId}
-              className="w-full py-3.5 bg-[#00ed64] hover:bg-[#00b545] text-[#001e2b] font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-50"
-            >
-              <QrCode className="w-5 h-5" />
-              <span>{isProcessing ? "Đang Khởi Tạo..." : "THANH TOÁN VIETQR PAYOS"}</span>
-            </button>
+            <Button size="lg" fullWidth onClick={handleStartCheckout} disabled={isProcessing || !selectedPlanId} isLoading={isProcessing}>
+              {!isProcessing && <QrCode className="w-5 h-5" strokeWidth={2.25} />}
+              <span>{isProcessing ? "Đang khởi tạo..." : "Thanh toán VietQR PayOS"}</span>
+            </Button>
           </div>
         )}
 
         {activeTab === "pricing" && checkoutSession && (
-          <div className="flex-1 overflow-y-auto pr-1 flex flex-col items-center text-center">
-            <h3 className="text-lg font-black text-[#001e2b] dark:text-[#f9fbfa] mb-1">
-              QUÉT MÃ VIETQR THANH TOÁN
-            </h3>
-            <p className="text-xs text-[#5c6c7a] dark:text-[#a8b3bc] mb-4">
-              Mở app ngân hàng quét mã QR để hệ thống tự động kích hoạt tài khoản PRO
-            </p>
-
-            <div className="p-4 bg-white dark:bg-[#103242] border border-[#e1e5e8] dark:border-[#1c3b4a] rounded-2xl shadow-sm mb-4 flex flex-col items-center max-w-xs w-full">
-              {checkoutSession.qrCode &&
-                (checkoutSession.qrCode.startsWith('https://') || checkoutSession.qrCode.startsWith('data:image/')) && (
-                  <div className="w-48 h-48 bg-white rounded-xl p-2 flex items-center justify-center border border-slate-200">
-                    <img
-                      src={checkoutSession.qrCode}
-                      alt="VietQR PayOS"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                )}
-
-              <div className="w-full flex flex-col gap-1.5 mt-3 text-xs">
-                <div className="flex justify-between py-1 border-b border-[#e1e5e8] dark:border-[#1c3b4a]">
-                  <span className="text-[#7c8c9a]">Mã đơn hàng:</span>
-                  <span className="font-bold text-[#001e2b] dark:text-[#f9fbfa]">
-                    #{checkoutSession.orderCode}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-[#e1e5e8] dark:border-[#1c3b4a]">
-                  <span className="text-[#7c8c9a]">Số tiền:</span>
-                  <span className="font-black text-emerald-600 dark:text-emerald-400">
-                    {formatVnd(checkoutSession.amount)}
-                  </span>
-                </div>
-                <div className="flex justify-between py-1">
-                  <span className="text-[#7c8c9a]">Nội dung:</span>
-                  <span className="font-bold text-[#001e2b] dark:text-[#f9fbfa]">
-                    MEMOFIT{checkoutSession.orderCode}
-                  </span>
-                </div>
-              </div>
+          <div className="flex flex-col items-center text-center gap-4">
+            <div>
+              <h3 className="text-lg font-extrabold text-ink">Quét mã VietQR để thanh toán</h3>
+              <p className="text-[15px] text-ink-soft mt-1">Mở ứng dụng ngân hàng và quét mã để kích hoạt tài khoản PRO</p>
             </div>
 
-            <div className="flex flex-col gap-2 w-full max-w-xs">
-              <button
-                onClick={handleConfirmPaid}
-                disabled={isProcessing}
-                className="w-full py-3 bg-[#00ed64] hover:bg-[#00b545] text-[#001e2b] font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition disabled:opacity-50"
-              >
-                <Check className="w-4 h-4" />
-                <span>{isProcessing ? "Đang xác thực..." : "Tôi Đã Chuyển Khoản"}</span>
-              </button>
+            <div className="w-full max-w-xs rounded-2xl border-2 border-line p-4 flex flex-col items-center gap-3">
+              {checkoutSession.qrCode &&
+              (checkoutSession.qrCode.startsWith("https://") || checkoutSession.qrCode.startsWith("data:image/")) ? (
+                <div className="w-48 h-48 bg-white rounded-xl p-2 flex items-center justify-center">
+                  <img src={checkoutSession.qrCode} alt="Mã VietQR PayOS" className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <p className="rounded-xl bg-sunken px-3 py-3 text-sm text-ink-soft">
+                  Không có mã QR hợp lệ cho đơn hàng này. Vui lòng dùng cổng thanh toán PayOS.
+                </p>
+              )}
+              <dl className="w-full flex flex-col gap-2 text-sm">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">Mã đơn hàng</dt>
+                  <dd className="font-bold text-ink">#{checkoutSession.orderCode}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">Số tiền</dt>
+                  <dd className="font-extrabold text-brand-ink">{formatVnd(checkoutSession.amount)}</dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-muted">Nội dung</dt>
+                  <dd className="font-bold text-ink">MEMOFIT{checkoutSession.orderCode}</dd>
+                </div>
+              </dl>
+            </div>
 
-              <div className="flex items-center gap-2">
+            <div className="w-full max-w-xs flex flex-col gap-2.5">
+              <Button fullWidth onClick={handleConfirmPaid} isLoading={isProcessing}>
+                {!isProcessing && <Check className="w-5 h-5" strokeWidth={2.5} />}
+                <span>{isProcessing ? "Đang xác thực..." : "Tôi đã chuyển khoản"}</span>
+              </Button>
+              <div className="grid grid-cols-2 gap-2">
                 {checkoutSession.checkoutUrl && (
                   <a
                     href={checkoutSession.checkoutUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex-1 py-2 px-3 border border-[#e1e5e8] dark:border-[#1c3b4a] rounded-xl text-xs font-semibold text-[#5c6c7a] dark:text-[#a8b3bc] hover:text-[#001e2b] dark:hover:text-white flex items-center justify-center gap-1.5"
+                    className="h-10 px-3 rounded-xl border-2 border-line text-sm font-bold text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-4 h-4" strokeWidth={2.25} />
                     <span>Cổng PayOS</span>
                   </a>
                 )}
                 <button
+                  type="button"
                   onClick={() => setCheckoutSession(null)}
-                  className="flex-1 py-2 px-3 border border-[#e1e5e8] dark:border-[#1c3b4a] rounded-xl text-xs font-semibold text-[#5c6c7a] dark:text-[#a8b3bc] hover:text-[#001e2b] dark:hover:text-white flex items-center justify-center gap-1.5"
+                  className={`h-10 px-3 rounded-xl border-2 border-line text-sm font-bold text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5 ${
+                    checkoutSession.checkoutUrl ? "" : "col-span-2"
+                  }`}
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Chọn Gói Khác</span>
+                  <RefreshCw className="w-4 h-4" strokeWidth={2.25} />
+                  <span>Chọn gói khác</span>
                 </button>
               </div>
             </div>
@@ -318,62 +280,38 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
         )}
 
         {activeTab === "history" && (
-          <div className="flex-1 overflow-y-auto pr-1 flex flex-col">
-            <h3 className="text-base font-bold text-[#001e2b] dark:text-[#f9fbfa] mb-3">
-              Lịch Sử Giao Dịch
-            </h3>
-
+          <div className="flex flex-col gap-3">
             {isLoading ? (
-              <div className="p-8 flex justify-center">
-                <div className="w-8 h-8 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
+              <div className="py-10 flex justify-center">
+                <Spinner className="w-8 h-8 text-brand" />
               </div>
             ) : orders.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#7c8c9a]">
-                Bạn chưa có giao dịch nào.
-              </div>
+              <p className="rounded-2xl bg-sunken px-4 py-8 text-center text-[15px] text-ink-soft">Bạn chưa có giao dịch nào.</p>
             ) : (
-              <div className="flex flex-col gap-2">
-                {orders.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="p-3.5 rounded-xl border border-[#e1e5e8] dark:border-[#1c3b4a] bg-[#f4f7f6] dark:bg-[#103242] flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-[#001e2b] dark:text-[#f9fbfa]">
-                          #{ord.orderCode}
-                        </span>
-                        <span className="text-xs font-medium text-[#5c6c7a] dark:text-[#a8b3bc]">
-                          ({ord.plan?.name || ord.planType})
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1 text-[11px] text-[#7c8c9a] mt-0.5">
-                        <Clock className="w-3 h-3" />
-                        <span>{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</span>
-                      </div>
+              orders.map((ord) => (
+                <div key={ord.id} className="rounded-2xl border-2 border-line p-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[15px] font-bold text-ink">#{ord.orderCode}</span>
+                      <span className="text-sm text-ink-soft truncate">{ord.plan?.name || ord.planType}</span>
                     </div>
-
-                    <div className="text-right">
-                      <div className="font-bold text-xs text-[#001e2b] dark:text-[#f9fbfa]">
-                        {formatVnd(ord.amount)}
-                      </div>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md inline-block mt-0.5 ${
-                          ord.status === "PAID"
-                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400"
-                            : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
-                        }`}
-                      >
-                        {ord.status === "PAID" ? "ĐÃ THANH TOÁN" : "CHỜ THANH TOÁN"}
-                      </span>
+                    <div className="flex items-center gap-1.5 text-sm text-ink-muted mt-0.5">
+                      <Clock className="w-3.5 h-3.5" strokeWidth={2.25} />
+                      <span>{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</span>
                     </div>
                   </div>
-                ))}
-              </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[15px] font-extrabold text-ink">{formatVnd(ord.amount)}</div>
+                    <Badge variant={ord.status === "PAID" ? "success" : "accent"} size="sm" className="mt-1">
+                      {ord.status === "PAID" ? "Đã thanh toán" : "Chờ thanh toán"}
+                    </Badge>
+                  </div>
+                </div>
+              ))
             )}
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 };
