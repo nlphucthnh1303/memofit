@@ -6,21 +6,25 @@ import { CollectionsService } from '../../services/collections.service';
 import { UploadService } from '../../services/upload.service';
 import { DialogService } from '../../shared/ui/dialog/dialog.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { ConfirmDialogComponent } from '../demo-ui/demo-ui';
+import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
 import { Collections } from '../../models/collections.model';
 import { concatMap, finalize, of, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { Router } from '@angular/router';
 
+import { MatIconModule } from '@angular/material/icon';
+import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, MatIconModule, ErrorStateComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './collection.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Collection implements OnInit {
   collectionsList = signal<Collections[]>([]);
+  errorMessage = signal<string | null>(null);
   showCollectionModal = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
   currentCollectionId = signal<number | null>(null);
@@ -30,7 +34,7 @@ export class Collection implements OnInit {
   private searchSubject = new Subject<string>();
 
   imagePreview: string | SafeUrl | null = null;
-  imageUrl: string = '';
+  imageUrl = '';
   collectionForm!: FormGroup;
 
   private cdr = inject(ChangeDetectorRef);
@@ -68,8 +72,16 @@ export class Collection implements OnInit {
     this.router.navigate(['/dashboard/vocabulary', collectionId]);
   }
 
-  onSearchChange(event: any) {
-    this.searchSubject.next(event.target.value);
+  onCardKeydown(event: KeyboardEvent | Event, collectionId: number): void {
+    if (event.target === event.currentTarget) {
+      event.preventDefault();
+      this.openCollection(collectionId);
+    }
+  }
+
+  onSearchChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    this.searchSubject.next(target?.value || '');
   }
 
   toggleSortCollection() {
@@ -79,6 +91,7 @@ export class Collection implements OnInit {
 
   getCollectionsList(): void {
     this.spinner.show();
+    this.errorMessage.set(null);
     this.collectionsService.getCollections(this.searchCollection(), this.sortCollection()).subscribe({
       next: (res) => {
         this.collectionsList.set(res.data || []);
@@ -87,7 +100,8 @@ export class Collection implements OnInit {
       },
       error: (err) => {
         this.spinner.hide();
-        this.toastService.show('Không thể tải danh sách bộ sưu tập', 'error');
+        this.errorMessage.set(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách bộ sưu tập');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -112,7 +126,7 @@ export class Collection implements OnInit {
             this.toastService.show('Đã xóa bộ sưu tập', 'success');
             this.getCollectionsList();
           },
-          error: (err) => {
+          error: () => {
             this.spinner.hide();
             this.toastService.show('Lỗi khi xóa bộ sưu tập', 'error');
           }
@@ -175,8 +189,8 @@ export class Collection implements OnInit {
     if (userLoginStr) {
       try {
         return JSON.parse(userLoginStr);
-      } catch (e) {
-        console.error('Lỗi parse user_login:', e);
+      } catch {
+        return null;
       }
     }
     return null;
@@ -190,7 +204,7 @@ export class Collection implements OnInit {
 
     this.spinner.show();
     const imageFile = this.collectionForm.get('collectionImage')?.value;
-    let user_login = this.getUserLogin();
+    const user_login = this.getUserLogin();
 
     if (!user_login) {
       this.toastService.show('Vui lòng đăng nhập để thực hiện!', 'error');
@@ -221,7 +235,6 @@ export class Collection implements OnInit {
         this.getCollectionsList();
       },
       error: (err) => {
-        console.error(err);
         this.toastService.show(err?.error?.message || 'Có lỗi xảy ra!', 'error');
       }
     });

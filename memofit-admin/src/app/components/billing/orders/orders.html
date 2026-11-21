@@ -1,0 +1,158 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">Quản Lý Đơn Hàng & Đối Soát PayOS</h1>
+      <p class="text-xs text-slate-500 mt-1">
+        Báo cáo chi tiết các giao dịch thanh toán VietQR PayOS và trạng thái dòng tiền
+      </p>
+    </div>
+    <button
+      (click)="loadOrders()"
+      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition"
+    >
+      <mat-icon class="text-base w-4 h-4">refresh</mat-icon>
+      <span>Làm Mới Dữ Liệu</span>
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Doanh Thu Đã Thu</span>
+      <div class="text-2xl font-black text-emerald-600 mt-1">
+        {{ formatPrice(totalRevenue) }}
+      </div>
+      <span class="text-[11px] text-slate-400 mt-0.5 block">Khớp lệnh thành công qua PayOS</span>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Đơn Hàng Thành Công</span>
+      <div class="text-2xl font-black text-slate-900 mt-1">
+        {{ paidCount }} <span class="text-xs font-normal text-slate-500">đơn</span>
+      </div>
+      <span class="text-[11px] text-slate-400 mt-0.5 block">Đã cấp quyền PRO cho học viên</span>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+      <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Đang Chờ Xử Lý</span>
+      <div class="text-2xl font-black text-amber-600 mt-1">
+        {{ pendingCount }} <span class="text-xs font-normal text-slate-500">đơn</span>
+      </div>
+      <span class="text-[11px] text-slate-400 mt-0.5 block">Chờ quét mã VietQR ngân hàng</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <button
+      (click)="onFilterStatus('')"
+      class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition"
+      [class.bg-blue-600]="selectedStatus === ''"
+      [class.text-white]="selectedStatus === ''"
+      [class.bg-white]="selectedStatus !== ''"
+      [class.text-slate-600]="selectedStatus !== ''"
+      [class.border]="selectedStatus !== ''"
+      [class.border-slate-200]="selectedStatus !== ''"
+    >
+      Tất Cả Đơn
+    </button>
+    <button
+      (click)="onFilterStatus('PAID')"
+      class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition"
+      [class.bg-blue-600]="selectedStatus === 'PAID'"
+      [class.text-white]="selectedStatus === 'PAID'"
+      [class.bg-white]="selectedStatus !== 'PAID'"
+      [class.text-slate-600]="selectedStatus !== 'PAID'"
+      [class.border]="selectedStatus !== 'PAID'"
+      [class.border-slate-200]="selectedStatus !== 'PAID'"
+    >
+      Đã Thanh Toán
+    </button>
+    <button
+      (click)="onFilterStatus('PENDING')"
+      class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition"
+      [class.bg-blue-600]="selectedStatus === 'PENDING'"
+      [class.text-white]="selectedStatus === 'PENDING'"
+      [class.bg-white]="selectedStatus !== 'PENDING'"
+      [class.text-slate-600]="selectedStatus !== 'PENDING'"
+      [class.border]="selectedStatus !== 'PENDING'"
+      [class.border-slate-200]="selectedStatus !== 'PENDING'"
+    >
+      Chờ Thanh Toán
+    </button>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+          <tr>
+            <th class="py-3.5 px-4">Mã Đơn PayOS</th>
+            <th class="py-3.5 px-4">Khách Hàng</th>
+            <th class="py-3.5 px-4">Gói Đăng Ký</th>
+            <th class="py-3.5 px-4">Số Tiền</th>
+            <th class="py-3.5 px-4">Trạng Thái</th>
+            <th class="py-3.5 px-4">Thời Gian Tạo</th>
+            <th class="py-3.5 px-4">Thời Gian Khớp</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @if (isLoading) {
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400">
+                Đang tải dữ liệu đơn hàng...
+              </td>
+            </tr>
+          } @else if (errorMessage) {
+            <tr>
+              <td colspan="7">
+                <app-error-state [message]="errorMessage" (retry)="loadOrders()"></app-error-state>
+              </td>
+            </tr>
+          } @else if (orders.length === 0) {
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400">
+                Không tìm thấy đơn hàng nào.
+              </td>
+            </tr>
+          } @else {
+            @for (ord of orders; track ord.id) {
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3 px-4 font-mono font-bold text-blue-700">
+                  #{{ ord.orderCode }}
+                </td>
+                <td class="py-3 px-4">
+                  <div class="font-bold text-slate-900">{{ ord.user?.username || 'Khách' }}</div>
+                  <div class="text-[11px] text-slate-500">{{ ord.user?.email }}</div>
+                </td>
+                <td class="py-3 px-4 font-medium text-slate-700">
+                  {{ ord.plan?.name || ord.planType }}
+                </td>
+                <td class="py-3 px-4 font-bold text-slate-900">
+                  {{ formatPrice(ord.amount) }}
+                </td>
+                <td class="py-3 px-4">
+                  <span
+                    class="px-2.5 py-1 rounded-full text-[10px] font-bold"
+                    [class.bg-emerald-100]="ord.status === 'PAID'"
+                    [class.text-emerald-700]="ord.status === 'PAID'"
+                    [class.bg-amber-100]="ord.status === 'PENDING'"
+                    [class.text-amber-700]="ord.status === 'PENDING'"
+                    [class.bg-rose-100]="ord.status === 'CANCELLED'"
+                    [class.text-rose-700]="ord.status === 'CANCELLED'"
+                  >
+                    {{ ord.status === 'PAID' ? 'Đã Thanh Toán' : (ord.status === 'PENDING' ? 'Chờ Khớp Lệnh' : 'Đã Hủy') }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-slate-500">
+                  {{ formatDate(ord.createdAt) }}
+                </td>
+                <td class="py-3 px-4 text-slate-700 font-medium">
+                  {{ formatDate(ord.paidAt) }}
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

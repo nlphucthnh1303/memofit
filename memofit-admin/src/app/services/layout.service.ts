@@ -27,7 +27,7 @@ export class LayoutService {
   }
   
   toggle() {
-    if (this.isForceCollapsed()) return; // Don't allow manual toggle if forced
+    if (this.isForceCollapsed()) return;
     const newVal = !this.isCollapsed();
     this.isCollapsed.set(newVal);
     if (isPlatformBrowser(this.platformId)) {

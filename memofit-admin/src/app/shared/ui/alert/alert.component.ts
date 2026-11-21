@@ -43,7 +43,7 @@ export class AlertComponent {
   @Input() type: AlertType = 'info';
   @Input() title = '';
   @Input() dismissible = true;
-  @Output() close = new EventEmitter<void>();
+  @Output() closeAlert = new EventEmitter<void>();
 
   closed = false;
 
@@ -77,6 +77,6 @@ export class AlertComponent {
 
   onClose() {
     this.closed = true;
-    this.close.emit();
+    this.closeAlert.emit();
   }
 }

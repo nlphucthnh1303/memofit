@@ -1,0 +1,249 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <div class="flex items-center gap-2">
+    <a routerLink="/dashboard/exams/list" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition">
+      <span>←</span>
+      <span>Quay lại danh sách đề thi</span>
+    </a>
+  </div>
+
+  <app-page-header
+    [title]="exam() ? 'Quản Lý Câu Hỏi: ' + exam()?.title : 'Chi Tiết Đề Thi'"
+    subtitle="Quản lý thứ tự, thêm câu hỏi từ ngân hàng hoặc loại bỏ câu hỏi khỏi đề thi"
+    actionLabel="Thêm câu hỏi"
+    actionIcon="post_add"
+    (actionClick)="openAddModal()">
+  </app-page-header>
+
+  @if (exam()) {
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-slate-500">Số câu hỏi hiện tại</span>
+          <div class="text-xl font-bold text-slate-900 mt-1">
+            {{ examQuestions().length }} / {{ exam()?.total_questions }} câu
+          </div>
+        </div>
+        <span
+          [class.bg-emerald-50]="examQuestions().length >= (exam()?.total_questions || 0)"
+          [class.text-emerald-700]="examQuestions().length >= (exam()?.total_questions || 0)"
+          [class.border-emerald-200]="examQuestions().length >= (exam()?.total_questions || 0)"
+          [class.bg-amber-50]="examQuestions().length < (exam()?.total_questions || 0)"
+          [class.text-amber-700]="examQuestions().length < (exam()?.total_questions || 0)"
+          [class.border-amber-200]="examQuestions().length < (exam()?.total_questions || 0)"
+          class="text-[11px] font-semibold px-2.5 py-1 rounded-full border">
+          {{ examQuestions().length >= (exam()?.total_questions || 0) ? 'Đã đủ số lượng' : 'Chưa đủ số lượng' }}
+        </span>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <span class="text-xs font-semibold text-slate-500">Thời gian làm bài</span>
+        <div class="text-xl font-bold text-slate-900 mt-1">
+          {{ exam()?.time_limit_minutes }} phút
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
+        <span class="text-xs font-semibold text-slate-500">Mã đề thi</span>
+        <div class="text-xl font-mono font-bold text-slate-900 mt-1">
+          #{{ exam()?.id }}
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+    <div class="py-3 px-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">
+        Danh Sách Câu Hỏi Trong Đề Thi ({{ examQuestions().length }} câu)
+      </h3>
+    </div>
+
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+          <th class="py-3 px-4 w-20 text-center">Thứ tự</th>
+          <th class="py-3 px-4 w-32">Loại câu hỏi</th>
+          <th class="py-3 px-4">Nội dung câu hỏi</th>
+          <th class="py-3 px-4 w-48">Đáp án đúng</th>
+          <th class="py-3 px-4 w-44 text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+        @if (isLoading()) {
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400">Đang tải danh sách câu hỏi...</td>
+          </tr>
+        }
+        @if (!isLoading() && errorMessage()) {
+          <tr>
+            <td colspan="5">
+              <app-error-state [message]="errorMessage()" (retry)="loadExam()"></app-error-state>
+            </td>
+          </tr>
+        }
+        @if (!isLoading() && !errorMessage() && examQuestions().length === 0) {
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400">
+              Chưa có câu hỏi nào trong đề thi này. Nhấn "Thêm câu hỏi" để chọn từ ngân hàng.
+            </td>
+          </tr>
+        }
+        @for (eq of examQuestions(); track eq.id; let i = $index) {
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-center">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-mono font-bold text-xs">
+                {{ eq.order_index }}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold font-mono bg-slate-100 text-slate-700 border border-slate-200">
+                {{ eq.questions?.question_type || 'CHƯA RÕ' }}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-900 leading-snug line-clamp-2">
+                {{ eq.questions?.question_text }}
+              </div>
+              @if (eq.questions?.options && eq.questions?.options?.length) {
+                <div class="mt-1 flex flex-wrap gap-1">
+                  @for (opt of eq.questions?.options; track opt) {
+                    <span class="text-[10px] bg-slate-50 text-slate-500 px-1.5 py-0.5 rounded border border-slate-100">
+                      {{ opt }}
+                    </span>
+                  }
+                </div>
+              }
+            </td>
+            <td class="py-3 px-4">
+              <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">
+                {{ eq.questions?.correct_answer || '—' }}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  [disabled]="i === 0"
+                  (click)="moveUp(i)"
+                  title="Di chuyển lên"
+                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition">
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  [disabled]="i === examQuestions().length - 1"
+                  (click)="moveDown(i)"
+                  title="Di chuyển xuống"
+                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition">
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  (click)="removeQuestion(eq.id)"
+                  title="Xóa khỏi đề thi"
+                  class="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition ml-1">
+                  ✕
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (isAddModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <button type="button" (click)="closeAddModal()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default" aria-label="Đóng cửa sổ"></button>
+    <div class="relative w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Chọn Câu Hỏi Từ Ngân Hàng</h3>
+          <p class="text-xs text-slate-500">Chỉ các câu hỏi đã được phê duyệt mới có thể đưa vào đề thi</p>
+        </div>
+        <button (click)="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <input
+            type="text"
+            [ngModel]="bankSearchQuery()"
+            (ngModelChange)="bankSearchQuery.set($event)"
+            placeholder="Tìm kiếm nội dung hoặc đáp án..."
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-emerald-500"
+          />
+        </div>
+        <div>
+          <select
+            [ngModel]="bankTypeFilter()"
+            (ngModelChange)="bankTypeFilter.set($event)"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-emerald-500">
+            <option value="ALL">Tất cả loại câu</option>
+            <option value="MULTIPLE_CHOICE">Trắc nghiệm (MULTIPLE_CHOICE)</option>
+            <option value="CLOZE_TEST">Điền từ (CLOZE_TEST)</option>
+            <option value="SEE_WORD_TYPE_MEANING">SEE_WORD_TYPE_MEANING</option>
+            <option value="SEE_MEANING_TYPE_WORD">SEE_MEANING_TYPE_WORD</option>
+            <option value="LISTEN_TYPE_WORD">LISTEN_TYPE_WORD</option>
+            <option value="LISTEN_TYPE_MEANING">LISTEN_TYPE_MEANING</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2 p-1 min-h-[300px]">
+        @if (isBankLoading()) {
+          <div class="text-center py-12 text-xs text-slate-400">
+            Đang tải danh sách câu hỏi từ ngân hàng...
+          </div>
+        }
+
+        @if (!isBankLoading() && filteredBankQuestions.length === 0) {
+          <div class="text-center py-12 text-xs text-slate-400">
+            Không tìm thấy câu hỏi khả dụng phù hợp bộ lọc.
+          </div>
+        }
+
+        @for (q of filteredBankQuestions; track q.id) {
+          <div class="p-3 bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition text-xs flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold font-mono bg-slate-100 text-slate-600 border border-slate-200">
+                  {{ q.question_type }}
+                </span>
+                <span class="text-[11px] text-slate-400 font-mono">#{{ q.id }}</span>
+              </div>
+              <p class="font-semibold text-slate-900 leading-snug truncate">{{ q.question_text }}</p>
+              <div class="mt-1 flex items-center gap-2">
+                <span class="text-[11px] text-slate-500">Đáp án:</span>
+                <span class="text-[11px] font-mono font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                  {{ q.correct_answer }}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              [disabled]="addingQuestionId() === q.id"
+              (click)="addQuestionToExam(q)"
+              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs transition disabled:opacity-50 shrink-0">
+              {{ addingQuestionId() === q.id ? 'Đang thêm...' : 'Thêm vào đề' }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="flex justify-between items-center pt-3 border-t border-slate-100 text-xs">
+        <span class="text-slate-500">
+          Hiển thị {{ filteredBankQuestions.length }} câu hỏi khả dụng
+        </span>
+        <button
+          type="button"
+          (click)="closeAddModal()"
+          class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+}

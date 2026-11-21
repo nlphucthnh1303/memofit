@@ -1,70 +1,71 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Vocabularies } from '../models/vocabularies.model';
+import { ApiResponse } from '../models/api-response.model';
+import { VocabularyImportRow } from '../models/vocabulary-import.model';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class VocabulariesService {
-    private baseApi = `${environment.apiUrl}/vocabularies`;
+  private http = inject(HttpClient);
+  private baseApi = `${environment.apiUrl}/vocabularies`;
 
-    constructor(private http: HttpClient) { }
+  getVocabularies(): Observable<ApiResponse<Vocabularies[]>> {
+    return this.http.get<ApiResponse<Vocabularies[]>>(this.baseApi);
+  }
 
-    getVocabularies(): Observable<any> {
-        return this.http.get<any>(this.baseApi);
-    }
+  getVocabulariesByCollectionId(collectionId: number): Observable<ApiResponse<Vocabularies[]>> {
+    return this.http.get<ApiResponse<Vocabularies[]>>(`${this.baseApi}/collection/${collectionId}`);
+  }
 
-    getVocabulariesByCollectionId(collectionId: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/collection/${collectionId}`);
-    }
+  getVocabulary(id: number): Observable<ApiResponse<Vocabularies>> {
+    return this.http.get<ApiResponse<Vocabularies>>(`${this.baseApi}/${id}`);
+  }
 
-    getVocabulary(id: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/${id}`);
-    }
+  createVocabulary(data: Vocabularies | Vocabularies[]): Observable<ApiResponse<Vocabularies | Vocabularies[]>> {
+    return this.http.post<ApiResponse<Vocabularies | Vocabularies[]>>(this.baseApi, data);
+  }
 
-    createVocabulary(data: Vocabularies | Vocabularies[]): Observable<any> {
-        return this.http.post<any>(this.baseApi, data);
-    }
+  updateVocabulary(id: number, data: Partial<Vocabularies>): Observable<ApiResponse<Vocabularies>> {
+    return this.http.put<ApiResponse<Vocabularies>>(`${this.baseApi}/${id}`, data);
+  }
 
-    updateVocabulary(id: number, data: Partial<Vocabularies>): Observable<any> {
-        return this.http.put<any>(`${this.baseApi}/${id}`, data);
-    }
+  deleteVocabulary(id: number): Observable<ApiResponse<{ message?: string }>> {
+    return this.http.delete<ApiResponse<{ message?: string }>>(`${this.baseApi}/${id}`);
+  }
 
-    deleteVocabulary(id: number): Observable<any> {
-        return this.http.delete<any>(`${this.baseApi}/${id}`);
-    }
+  getVocabulariesDetailByCollectionId(collectionId: number): Observable<ApiResponse<Vocabularies[]>> {
+    return this.http.get<ApiResponse<Vocabularies[]>>(`${this.baseApi}/detail/collection/${collectionId}`);
+  }
 
-    getVocabulariesDetailByCollectionId(collectionId: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/detail/collection/${collectionId}}`);
-    }
+  getVocabularyDetail(vocabularyId: number): Observable<ApiResponse<Vocabularies>> {
+    return this.http.get<ApiResponse<Vocabularies>>(`${this.baseApi}/detail/${vocabularyId}`);
+  }
 
-    getVocabularyDetail(vocabularyId: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/detail/${vocabularyId}`);
-    }
+  downloadImportTemplate(): Observable<Blob> {
+    return this.http.get(`${this.baseApi}/import/template`, {
+      responseType: 'blob'
+    });
+  }
 
-    downloadImportTemplate(): Observable<Blob> {
-        return this.http.get(`${this.baseApi}/import/template`, {
-            responseType: 'blob'
-        });
-    }
+  previewImportTemplate(file: File): Observable<ApiResponse<VocabularyImportRow[]>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<VocabularyImportRow[]>>(`${this.baseApi}/import/preview`, formData);
+  }
 
-    previewImportTemplate(file: File): Observable<any> {
-        const formData = new FormData();
-        formData.append('file', file);
-        return this.http.post<any>(`${this.baseApi}/import/preview`, formData);
-    }
+  confirmImportTemplate(collectionId: number, userId: number, vocabularies: VocabularyImportRow['data'][] | Partial<Vocabularies>[]): Observable<ApiResponse<{ count?: number; message?: string }>> {
+    return this.http.post<ApiResponse<{ count?: number; message?: string }>>(`${this.baseApi}/import/confirm`, {
+      collection_id: collectionId,
+      user_id: userId,
+      vocabularies: vocabularies
+    });
+  }
 
-    confirmImportTemplate(collectionId: number, userId: number, vocabularies: any[]): Observable<any> {
-        return this.http.post<any>(`${this.baseApi}/import/confirm`, {
-            collection_id: collectionId,
-            user_id: userId,
-            vocabularies: vocabularies
-        });
-    }
-
-    getVocabulariesSearch(keyword: string = " ", limit: number = 10): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/search/${keyword}/${limit}`);
-    }
+  getVocabulariesSearch(keyword = ' ', limit = 10): Observable<ApiResponse<Vocabularies[]>> {
+    return this.http.get<ApiResponse<Vocabularies[]>>(`${this.baseApi}/search/${keyword}/${limit}`);
+  }
 }

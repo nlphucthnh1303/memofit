@@ -11,14 +11,9 @@ export class UploadService {
     private http = inject(HttpClient);
     private readonly API_URL = `${environment.apiUrl}/media/upload`;
 
-    /**
-     * Hàm upload file ảnh
-     * @param file File cần upload
-     * @returns Observable chứa URL ảnh từ server trả về
-     */
     uploadImage(file: File): Observable<{ success: boolean; url: string }> {
         const formData = new FormData();
-        formData.append('image', file); // 'image' phải trùng với key trong multer.single('image') ở Backend
+        formData.append('image', file);
 
         return this.http.post<{ success: boolean; url: string }>(this.API_URL, formData)
             .pipe(

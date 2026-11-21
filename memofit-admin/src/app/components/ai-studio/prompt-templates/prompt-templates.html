@@ -1,0 +1,78 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <app-page-header
+    title="Quản Lý Mẫu Prompt Gemini AI"
+    subtitle="Tuỳ chỉnh system instructions, lựa chọn mô hình và tham số nhiệt độ cho các tác vụ AI"
+    actionLabel="Lưu cấu hình prompt"
+    actionIcon="save"
+    (actionClick)="saveAllTemplates()">
+  </app-page-header>
+
+  @if (saveSuccessMessage()) {
+    <div class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl font-medium">
+      {{ saveSuccessMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="py-12 text-center text-slate-400 text-xs">
+      Đang tải danh sách mẫu prompt...
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadTemplates()"></app-error-state>
+  } @else if (templates().length === 0) {
+    <div class="py-12 text-center text-slate-400 text-xs">
+      Chưa có mẫu prompt nào được cấu hình.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      @for (t of templates(); track t.id) {
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="font-bold text-xs text-slate-900">{{ t.title }}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-bold">
+                {{ t.id }}
+              </span>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 text-xs mb-1" [attr.for]="'model-' + t.id">Mô hình AI</label>
+              <select
+                [id]="'model-' + t.id"
+                [(ngModel)]="t.model"
+                class="w-full px-3 py-1.5 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-emerald-500 font-mono">
+                @for (m of models; track m) {
+                  <option [value]="m">{{ m }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <label class="font-semibold text-slate-700" [attr.for]="'temp-' + t.id">Độ ngẫu nhiên (Temperature)</label>
+                <span class="font-mono font-bold text-emerald-600">{{ t.temperature }}</span>
+              </div>
+              <input
+                [id]="'temp-' + t.id"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                [(ngModel)]="t.temperature"
+                class="w-full accent-emerald-600" />
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 text-xs mb-1" [attr.for]="'system-prompt-' + t.id">System Instructions</label>
+              <textarea
+                [id]="'system-prompt-' + t.id"
+                [(ngModel)]="t.system_prompt"
+                rows="6"
+                class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-emerald-500 leading-relaxed font-mono"></textarea>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

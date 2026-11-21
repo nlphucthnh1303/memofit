@@ -1,7 +1,5 @@
 <div class="flex items-center justify-center min-h-screen bg-slate-100/50 p-4">
-  <div
-    class="w-full max-w-sm bg-white p-8 rounded-3xl shadow-sm border border-slate-200"
-  >
+  <div class="w-full max-w-sm bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
     <h1 class="font-sans text-2xl font-bold text-blue-700 text-center mb-8">
       Memofit
     </h1>
@@ -13,78 +11,81 @@
       Mã xác minh đã được gửi đến email: {{emailSend}}
     </p>
 
-    <form
-      [formGroup]="otpForm"
-      (ngSubmit)="onSubmit()"
-      class="flex flex-col gap-6 items-center"
-    >
-      <div class="flex gap-4">
+    <form [formGroup]="otpForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-6 items-center">
+      <div class="flex gap-2">
         <input
           type="text"
           maxlength="1"
           id="otp1"
           formControlName="otp1"
-          class="w-14 h-16 text-center text-xl font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
         />
         <input
           type="text"
           maxlength="1"
           id="otp2"
           formControlName="otp2"
-          class="w-14 h-16 text-center text-xl font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
         />
         <input
           type="text"
           maxlength="1"
           id="otp3"
           formControlName="otp3"
-          class="w-14 h-16 text-center text-xl font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
         />
         <input
           type="text"
           maxlength="1"
           id="otp4"
           formControlName="otp4"
-          class="w-14 h-16 text-center text-xl font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+        />
+        <input
+          type="text"
+          maxlength="1"
+          id="otp5"
+          formControlName="otp5"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
+        />
+        <input
+          type="text"
+          maxlength="1"
+          id="otp6"
+          formControlName="otp6"
+          class="w-10 h-12 text-center text-lg font-mono border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
-        class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-sans font-semibold hover:bg-blue-800 flex items-center justify-center gap-2 transition duration-200"
+        [disabled]="otpForm.invalid"
+        class="w-full bg-blue-700 text-white py-3.5 rounded-xl font-sans font-semibold hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition duration-200"
       >
         Xác thực
       </button>
     </form>
-    <br />
-    <p class="font-sans text-sm text-slate-600">
-      Bạn chưa nhận được mã?
-      <button
-        type="button"
-        class="resend-btn"
-        (click)="onResendOtp()"
-        [disabled]="!canReset()"
-      >
-        Gửi lại mã sau {{ formatTime(countdown()) }}
-      </button>
-    </p>
+    <div class="mt-4 text-center">
+      <p class="font-sans text-sm text-slate-600">
+        Bạn chưa nhận được mã?
+        <button
+          type="button"
+          class="text-blue-700 font-semibold underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed ml-1"
+          (click)="onResendOtp()"
+          [disabled]="!canReset()"
+        >
+          Gửi lại mã sau {{ formatTime(countdown()) }}
+        </button>
+      </p>
+    </div>
   </div>
 </div>
-<style>
-  .resend-btn {
-    background: none;
-    border: none;
-    color: #007bff; /* Màu xanh giống thẻ a */
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 0;
-    font: inherit;
-  }
-
-  /* Khi nút bị disabled, tự động đổi màu xám và cấm click */
-  .resend-btn:disabled {
-    color: #6c757d;
-    cursor: not-allowed;
-    text-decoration: none;
-  }
-</style>
+<ngx-spinner
+  bdColor="rgba(0, 0, 0, 0.7)"
+  size="medium"
+  color="#fff"
+  type="ball-scale-multiple"
+  [fullScreen]="true"
+>
+  <p style="color: white; font-size: 18px">Vui lòng đợi trong giây lát...</p>
+</ngx-spinner>

@@ -1,47 +1,42 @@
-<main class="flex-1 w-full overflow-y-auto">
-  <div class="p-4 md:p-10 max-w-300 mx-auto">
-    <div
-      class="flex items-center justify-between gap-4 mb-2 md:mb-8 pb-6 md:pb-"
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <div>
+    <button
+      type="button"
+      class="text-slate-500 hover:text-blue-700 transition-colors text-xs font-semibold flex items-center gap-1 cursor-pointer"
+      (click)="goBackToCollections()"
     >
-      <button
-        class="text-slate-400 hover:text-blue-700 transition-colors text-sm font-medium flex items-center gap-1 min-h-11 shrink-0"
-        (click)="goBackToCollections()"
-      >
-        <i class="fi fi-rr-arrow-left"></i>
-        <span class="hidden sm:inline">Quay lại</span>
-      </button>
+      <mat-icon class="text-base w-4 h-4">arrow_back</mat-icon>
+      <span>Quay lại</span>
+    </button>
+  </div>
 
-      <div class="flex items-center gap-3">
-        <div class="relative w-32 md:w-64">
-          <i
-            class="fi fi-rr-search absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm"
-          ></i>
-          <input
-            type="search"
-            (input)="searchVocabularies($event.target.value)"
-            placeholder="Tìm kiếm..."
-            class="w-full bg-white border border-slate-200 pl-9 pr-3 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-sm"
-          />
-        </div>
+  <app-page-header
+    [title]="currentCollectionTitle()"
+    subtitle="Quản lý và cập nhật danh sách từ vựng trong bộ sưu tập"
+    actionLabel="Thêm mới"
+    actionIcon="add"
+    (actionClick)="openVocabularyModal()"
+    secondaryActionLabel="Nhập"
+    secondaryActionIcon="upload"
+    (secondaryActionClick)="openImportModal()"
+  />
 
-        <button
-          class="bg-white border border-slate-200 text-slate-700 px-3 md:px-5 py-2.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-colors shadow-sm flex items-center justify-center gap-2"
-          (click)="openImportModal()"
-        >
-          <i class="fi fi-rr-upload text-slate-500"></i>
-          <span class="hidden sm:inline">Nhập</span>
-        </button>
-
-        <button
-          class="bg-blue-700 text-white px-3 md:px-5 py-2.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2"
-          (click)="openVocabularyModal()"
-        >
-          <i class="fi fi-rr-plus"></i>
-          <span class="hidden sm:inline">Thêm mới</span>
-        </button>
-      </div>
+  <div class="flex items-center justify-between gap-4">
+    <div class="relative w-full max-w-xs">
+      <mat-icon class="absolute left-3 top-2.5 text-slate-400 text-base w-4 h-4">search</mat-icon>
+      <input
+        type="search"
+        [value]="searchKeyword()"
+        (input)="onSearchInput($event)"
+        placeholder="Tìm kiếm..."
+        class="w-full bg-white border border-slate-200 pl-9 pr-3 py-2 rounded-xl text-xs focus:outline-hidden focus:border-blue-500 shadow-xs"
+      />
     </div>
+  </div>
 
+  @if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="onRetry()"></app-error-state>
+  } @else {
     <div
       class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto text-sm"
     >
@@ -54,7 +49,7 @@
               Từ vựng
             </th>
             <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[30%]"
+              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[35%]"
             >
               Nghĩa
             </th>
@@ -64,12 +59,7 @@
               Ví dụ
             </th>
             <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[15%]"
-            >
-              Trạng thái SM-2
-            </th>
-            <th
-              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[15%]"
+              class="px-6 py-4 font-mono text-xs font-bold text-slate-500 uppercase tracking-widest w-[10%] text-right"
             >
               Thao tác
             </th>
@@ -98,51 +88,30 @@
                 {{ word.example_sentence }}
               </div>
             </td>
-            <td class="px-6 py-3 align-center">
-              <div class="mb-3">
-                <span
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-medium text-xs font-mono"
-                  [ngClass]="{
-                    'bg-blue-100 text-blue-800': word.user_vocabulary_progress[0]?.status === 'learning',
-                    'bg-green-100 text-green-800': word.user_vocabulary_progress[0]?.status === 'mastered',
-                    'bg-yellow-100 text-yellow-800': word.user_vocabulary_progress[0]?.status === 'warning',
-                    'bg-red-100 text-red-800': word.user_vocabulary_progress[0]?.status === 'expired'
-                  }"
-                >
-                  <div
-                    class="w-1.5 h-1.5 rounded-full"
-                    [ngClass]="{
-                        'bg-blue-500': word.user_vocabulary_progress[0]?.status === 'learning',
-                        'bg-green-500': word.user_vocabulary_progress[0]?.status === 'mastered',
-                        'bg-yellow-500': word.user_vocabulary_progress[0]?.status === 'warning',
-                        'bg-red-500': word.user_vocabulary_progress[0]?.status === 'expired'
-                      }"
-                  ></div>
-
-                  {{ word.user_vocabulary_progress[0]?.status }}
-                </span>
-              </div>
-            </td>
-            <td class="px-6 py-3 align-center">
-              <div class="flex gap-2">
+            <td class="px-6 py-3 align-center text-right">
+              <div class="flex justify-end gap-2">
                 <button
-                  class="text-slate-400 hover:text-blue-600 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-blue-50"
+                  type="button"
+                  class="text-slate-400 hover:text-blue-600 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-blue-50 cursor-pointer"
                   (click)="onEditWord(word)"
+                  title="Sửa"
                 >
-                  <i class="fi fi-rr-pencil"></i>
+                  <mat-icon class="text-base w-4 h-4">edit</mat-icon>
                 </button>
                 <button
-                  class="text-slate-400 hover:text-red-500 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-red-50"
+                  type="button"
+                  class="text-slate-400 hover:text-red-500 transition-colors min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-red-50 cursor-pointer"
                   (click)="onDeleteWord(word?.id!)"
+                  title="Xóa"
                 >
-                  <i class="fi fi-rr-trash"></i>
+                  <mat-icon class="text-base w-4 h-4">delete</mat-icon>
                 </button>
               </div>
             </td>
           </tr>
           } @empty {
           <tr>
-            <td colspan="5" class="py-16 text-center">
+            <td colspan="4" class="py-16 text-center">
               <div class="flex flex-col items-center max-w-md mx-auto">
                 <h3 class="text-xl font-bold text-slate-800 my-2">
                   Không tìm thấy dữ liệu
@@ -164,20 +133,22 @@
         class="px-6 py-6 border-t border-slate-200 flex justify-center items-center gap-2"
       >
         <button
+          type="button"
           class="w-8 h-8 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors min-h-11 min-w-11"
           (click)="prevPage()"
           [disabled]="currentPage() === 1"
           [class.opacity-50]="currentPage() === 1"
           [class.cursor-not-allowed]="currentPage() === 1"
         >
-          <i class="fi fi-rr-angle-small-left mt-1"></i>
+          <mat-icon class="text-base w-4 h-4">chevron_left</mat-icon>
         </button>
 
         @for (page of visiblePages(); track $index) { @if (page === '...') {
         <span class="text-slate-400 px-1">...</span>
         } @else {
         <button
-          class="w-8 h-8 flex justify-center items-center rounded font-semibold min-h-11 min-w-11 transition-colors"
+          type="button"
+          class="w-8 h-8 flex justify-center items-center rounded font-semibold min-h-11 min-w-11 transition-colors cursor-pointer"
           [class.bg-blue-700]="currentPage() === page"
           [class.text-white]="currentPage() === page"
           [class.text-slate-600]="currentPage() !== page"
@@ -189,13 +160,14 @@
         } }
 
         <button
+          type="button"
           class="w-8 h-8 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors min-h-11 min-w-11"
           (click)="nextPage()"
           [disabled]="currentPage() === totalPages()"
           [class.opacity-50]="currentPage() === totalPages()"
           [class.cursor-not-allowed]="currentPage() === totalPages()"
         >
-          <i class="fi fi-rr-angle-small-right mt-1"></i>
+          <mat-icon class="text-base w-4 h-4">chevron_right</mat-icon>
         </button>
       </div>
     </div>
@@ -223,17 +195,19 @@
             </div>
             <div class="flex items-center gap-1">
               <button
+                type="button"
                 class="text-slate-400 hover:text-blue-600 transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-slate-50"
                 (click)="onEditWord(word)"
               >
-                <i class="fi fi-rr-pencil"></i>
+                <mat-icon class="text-base w-4 h-4">edit</mat-icon>
               </button>
               @if (word.id !== undefined) {
               <button
+                type="button"
                 class="text-slate-400 hover:text-red-600 transition-colors w-8 h-8 flex items-center justify-center rounded hover:bg-red-50"
                 (click)="onDeleteWord(word.id!)"
               >
-                <i class="fi fi-rr-trash"></i>
+                <mat-icon class="text-base w-4 h-4">delete</mat-icon>
               </button>
               }
             </div>
@@ -267,20 +241,22 @@
 
       <div class="py-4 flex justify-center items-center gap-1 w-full mt-2">
         <button
+          type="button"
           class="w-10 h-10 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors"
           (click)="prevPage()"
           [disabled]="currentPage() === 1"
           [class.opacity-50]="currentPage() === 1"
           [class.cursor-not-allowed]="currentPage() === 1"
         >
-          <i class="fi fi-rr-angle-small-left mt-1"></i>
+          <mat-icon class="text-base w-4 h-4">chevron_left</mat-icon>
         </button>
 
         @for (page of visiblePages(); track $index) { @if (page === '...') {
         <span class="text-slate-400 px-1">...</span>
         } @else {
         <button
-          class="w-10 h-10 flex justify-center items-center rounded font-semibold transition-colors"
+          type="button"
+          class="w-10 h-10 flex justify-center items-center rounded font-semibold transition-colors cursor-pointer"
           [class.bg-blue-700]="currentPage() === page"
           [class.text-white]="currentPage() === page"
           [class.text-slate-600]="currentPage() !== page"
@@ -292,18 +268,19 @@
         } }
 
         <button
+          type="button"
           class="w-10 h-10 flex justify-center items-center rounded text-slate-400 hover:bg-slate-100 transition-colors"
           (click)="nextPage()"
           [disabled]="currentPage() === totalPages()"
           [class.opacity-50]="currentPage() === totalPages()"
           [class.cursor-not-allowed]="currentPage() === totalPages()"
         >
-          <i class="fi fi-rr-angle-small-right mt-1"></i>
+          <mat-icon class="text-base w-4 h-4">chevron_right</mat-icon>
         </button>
       </div>
     </div>
-  </div>
-</main>
+  }
+</div>
 
 @if (showImportModal()) {
 <div
@@ -326,10 +303,11 @@
         </p>
       </div>
       <button
-        class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11"
+        type="button"
+        class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11 cursor-pointer"
         (click)="closeImportModal()"
       >
-        <i class="fi fi-rr-cross text-lg md:text-xl"></i>
+        <mat-icon class="text-xl w-5 h-5">close</mat-icon>
       </button>
     </div>
 
@@ -405,14 +383,15 @@
       @if (importStep() === 1) {
       <div class="flex flex-col items-center justify-center py-10 space-y-8">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-          <div
+          <button
+            type="button"
             (click)="downloadTemplate()"
             class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center hover:border-blue-500 hover:bg-blue-50/30 transition-all cursor-pointer group"
           >
             <div
               class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
             >
-              <i class="fi fi-rr-download text-2xl"></i>
+              <mat-icon class="text-3xl w-8 h-8">download</mat-icon>
             </div>
             <h4 class="font-bold text-slate-800 mb-1">Tải file mẫu</h4>
             <p class="text-xs text-slate-500 mb-4">
@@ -420,9 +399,9 @@
             </p>
             <span
               class="text-blue-700 text-sm font-bold flex items-center gap-2"
-              >Tải về máy <i class="fi fi-rr-arrow-right"></i
+              >Tải về máy <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon
             ></span>
-          </div>
+          </button>
 
           <div
             class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-6 flex flex-col items-center text-center hover:border-blue-500 hover:bg-blue-50/30 transition-all cursor-pointer group relative"
@@ -436,7 +415,7 @@
             <div
               class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
             >
-              <i class="fi fi-rr-upload text-2xl"></i>
+              <mat-icon class="text-3xl w-8 h-8">upload</mat-icon>
             </div>
             <h4 class="font-bold text-slate-800 mb-1">Tải file dữ liệu</h4>
             <p class="text-xs text-slate-500 mb-4">
@@ -444,7 +423,7 @@
             </p>
             <span
               class="text-blue-700 text-sm font-bold flex items-center gap-2"
-              >Chọn file từ máy <i class="fi fi-rr-arrow-right"></i
+              >Chọn file từ máy <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon
             ></span>
           </div>
         </div>
@@ -455,7 +434,7 @@
       >
         <div class="flex items-center gap-4">
           <div class="bg-blue-600 text-white p-3 rounded-lg">
-            <i class="fi fi-rr-document text-xl"></i>
+            <mat-icon class="text-2xl w-6 h-6">description</mat-icon>
           </div>
           <div>
             <div class="font-bold text-slate-900 font-mono text-sm mb-1">
@@ -475,9 +454,10 @@
             class="absolute inset-0 opacity-0 cursor-pointer z-10"
           />
           <button
-            class="text-blue-700 text-sm font-mono font-bold flex items-center gap-2 hover:bg-blue-100 px-4 py-2 rounded-lg transition-colors"
+            type="button"
+            class="text-blue-700 text-sm font-mono font-bold flex items-center gap-2 hover:bg-blue-100 px-4 py-2 rounded-lg transition-colors cursor-pointer"
           >
-            <i class="fi fi-rr-refresh"></i> Chọn file khác
+            <mat-icon class="text-base w-4 h-4">refresh</mat-icon> Chọn file khác
           </button>
         </div>
       </div>
@@ -508,14 +488,16 @@
           >
             {{ stats().valid }}
           </div>
-          <i
-            class="fi fi-rr-check-circle absolute -bottom-4 -right-4 text-emerald-100 text-7xl opacity-50"
-          ></i>
+          <mat-icon
+            class="absolute -bottom-4 -right-4 text-emerald-100 text-7xl opacity-50"
+          >check_circle</mat-icon>
         </div>
         <div
           class="bg-red-50/50 border border-red-200 rounded-xl p-4 md:p-6 flex flex-col justify-between md:h-32 relative overflow-hidden shadow-sm"
         >
-          <div class="text-xs md:text-sm font-medium text-red-700 mb-2 md:mb-0">
+          <div
+            class="text-xs md:text-sm font-medium text-red-700 mb-2 md:mb-0"
+          >
             Dòng lỗi
           </div>
           <div
@@ -523,9 +505,9 @@
           >
             {{ stats().invalid }}
           </div>
-          <i
-            class="fi fi-rr-triangle-warning absolute -bottom-4 -right-4 text-red-100 text-7xl opacity-50"
-          ></i>
+          <mat-icon
+            class="absolute -bottom-4 -right-4 text-red-100 text-7xl opacity-50"
+          >warning</mat-icon>
         </div>
       </div>
 
@@ -539,14 +521,15 @@
             Chi tiết dữ liệu
           </div>
           <button
+            type="button"
             (click)="toggleErrorFilter()"
             [class.bg-blue-700]="onlyShowErrors()"
             [class.text-white]="onlyShowErrors()"
             [class.bg-red-50]="!onlyShowErrors()"
             [class.text-red-700]="!onlyShowErrors()"
-            class="px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-2 hover:opacity-80 transition-colors"
+            class="px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-2 hover:opacity-80 transition-colors cursor-pointer"
           >
-            <i class="fi fi-rr-filter"></i> Chỉ hiện lỗi
+            <mat-icon class="text-base w-4 h-4">filter_list</mat-icon> Chỉ hiện lỗi
           </button>
         </div>
 
@@ -614,7 +597,7 @@
                     >Từ vựng</span
                   >
                   <div
-                    [class.text-red-600]="!row.isValid && row.errors.some(e => e.includes('Từ vựng'))"
+                    [class.text-red-600]="hasFieldError(row, 'Từ vựng')"
                   >
                     {{ row.data.word || '(Trống)' }}
                   </div>
@@ -631,7 +614,7 @@
                   >
                   <span
                     class="wrap-break-word"
-                    [class.text-red-600]="!row.isValid && row.errors.some(e => e.includes('Nghĩa'))"
+                    [class.text-red-600]="hasFieldError(row, 'Nghĩa')"
                   >
                     {{ row.data.meaning || '(Trống)' }}
                   </span>
@@ -659,14 +642,14 @@
                   <div
                     class="flex items-center gap-1.5 text-emerald-600 font-medium text-[13px]"
                   >
-                    <i class="fi fi-rr-check-circle"></i> Hợp lệ
+                    <mat-icon class="text-base w-4 h-4">check_circle</mat-icon> Hợp lệ
                   </div>
                   } @else {
                   <div
                     class="flex flex-col gap-1 text-red-600 font-medium text-[13px]"
                   >
                     <div class="flex items-center gap-1.5">
-                      <i class="fi fi-rr-triangle-warning"></i> Lỗi
+                      <mat-icon class="text-base w-4 h-4">warning</mat-icon> Lỗi
                     </div>
                     @for (err of row.errors; track err) {
                     <div class="text-[11px] font-normal italic">
@@ -678,10 +661,11 @@
                 </td>
                 <td class="md:px-6 md:py-4 md:table-cell text-center">
                   <button
+                    type="button"
                     (click)="removePreviewRow($index)"
-                    class="text-slate-400 hover:text-red-600 p-2 md:p-0"
+                    class="text-slate-400 hover:text-red-600 p-2 md:p-0 cursor-pointer"
                   >
-                    <i class="fi fi-rr-trash"></i>
+                    <mat-icon class="text-base w-4 h-4">delete</mat-icon>
                   </button>
                 </td>
               </tr>
@@ -702,7 +686,8 @@
       class="px-4 md:px-8 py-4 md:py-5 border-t border-slate-200 bg-white md:rounded-b-3xl flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 md:gap-0 shrink-0"
     >
       <button
-        class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 hidden md:block"
+        type="button"
+        class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 hidden md:block cursor-pointer"
         (click)="closeImportModal()"
       >
         HỦY BỎ
@@ -711,7 +696,8 @@
         class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 w-full md:w-auto"
       >
         <button
-          class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 md:hidden w-full text-center py-2"
+          type="button"
+          class="font-mono text-sm font-bold text-slate-500 hover:text-slate-900 transition-colors tracking-wide min-h-11 md:hidden w-full text-center py-2 cursor-pointer"
           (click)="closeImportModal()"
         >
           HỦY BỎ
@@ -719,26 +705,30 @@
 
         @if (importStep() === 2) {
         <button
+          type="button"
           (click)="resetImport()"
-          class="border border-slate-200 text-slate-600 px-6 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-slate-50 transition-colors justify-center flex items-center"
+          class="border border-slate-200 text-slate-600 px-6 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-slate-50 transition-colors justify-center flex items-center cursor-pointer"
         >
           Làm lại
         </button>
         <button
+          type="button"
           (click)="confirmImport()"
           [disabled]="stats().valid === 0"
           [class.opacity-50]="stats().valid === 0"
-          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2"
+          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold text-[15px] hover:bg-blue-800 transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
         >
-          Nhập {{ stats().valid }} từ hợp lệ
-          <i class="fi fi-rr-arrow-right"></i>
+          <span>Nhập {{ stats().valid }} từ hợp lệ</span>
+          <mat-icon class="text-base w-4 h-4">arrow_forward</mat-icon>
         </button>
         }
       </div>
     </div>
   </div>
 </div>
-} @if (showVocabularyModal()) {
+}
+
+@if (showVocabularyModal()) {
 <div
   class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex flex-col items-center justify-end md:justify-center p-0 md:p-4"
 >
@@ -754,14 +744,14 @@
         class="px-6 md:px-8 py-4 md:py-6 border-b border-slate-100 flex justify-between items-center relative shrink-0"
       >
         <h2 class="text-xl md:text-2xl font-bold text-slate-900">
-          Thêm Từ vựng mới
+          {{ isEditMode() ? 'Cập Nhật Từ Vựng' : 'Thêm Từ Vựng Mới' }}
         </h2>
         <button
           type="button"
-          class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11 -mr-2"
+          class="text-slate-400 hover:text-slate-800 transition-colors p-2 min-h-11 min-w-11 -mr-2 cursor-pointer"
           (click)="closeVocabularyModal()"
         >
-          <i class="fi fi-rr-cross text-lg md:text-xl"></i>
+          <mat-icon class="text-xl w-5 h-5">close</mat-icon>
         </button>
       </div>
 
@@ -771,11 +761,14 @@
       >
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocWord"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Từ vựng (Word) <span class="text-red-500">*</span></label
             >
             <input
               type="text"
+              id="vocWord"
               formControlName="word"
               class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400"
               [class.border-red-500]="isFieldInvalid('word')"
@@ -787,11 +780,14 @@
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocIpa"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Phiên âm (ipa)</label
             >
             <input
               type="text"
+              id="vocIpa"
               formControlName="ipa"
               class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400"
               placeholder="/həˈləʊ/"
@@ -799,11 +795,14 @@
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocPos"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Từ loại (Part of speech)</label
             >
             <div class="relative">
               <select
+                id="vocPos"
                 formControlName="pos"
                 class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all appearance-none cursor-pointer"
               >
@@ -812,19 +811,22 @@
                 <option value="Adjectives">Adjectives (Tính từ)</option>
                 <option value="Adverbs">Adverbs (Trạng từ)</option>
               </select>
-              <i
-                class="fi fi-rr-angle-small-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              ></i>
+              <mat-icon
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base w-4 h-4"
+              >arrow_drop_down</mat-icon>
             </div>
           </div>
 
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocCollectionId"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Bộ sưu tập (Collection)
               <span class="text-red-500">*</span></label
             >
             <div class="relative">
               <select
+                id="vocCollectionId"
                 formControlName="collection_id"
                 class="w-full bg-white border border-slate-200 px-4 py-3 min-h-11 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all appearance-none cursor-pointer"
                 [class.border-red-500]="isFieldInvalid('collection_id')"
@@ -836,9 +838,9 @@
                 <option [value]="col.id">{{ col.title }}</option>
                 }
               </select>
-              <i
-                class="fi fi-rr-angle-small-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              ></i>
+              <mat-icon
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-base w-4 h-4"
+              >arrow_drop_down</mat-icon>
             </div>
             @if (isFieldInvalid('collection_id')) {
             <p class="text-red-500 text-xs mt-1">
@@ -848,10 +850,13 @@
           </div>
 
           <div class="md:col-span-2">
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocMeaning"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Định nghĩa (Meaning) <span class="text-red-500">*</span></label
             >
             <textarea
+              id="vocMeaning"
               formControlName="meaning"
               class="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none min-h-25"
               [class.border-red-500]="isFieldInvalid('meaning')"
@@ -865,10 +870,13 @@
           </div>
 
           <div class="md:col-span-2">
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
+            <label
+              for="vocExample"
+              class="block text-sm font-semibold text-slate-700 mb-2"
               >Câu ví dụ (Example)</label
             >
             <textarea
+              id="vocExample"
               formControlName="example_sentence"
               class="w-full bg-white border border-slate-200 px-4 py-3 rounded-xl text-sm font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-400 resize-none min-h-25"
               placeholder="Hello world..."
@@ -882,14 +890,14 @@
       >
         <button
           type="button"
-          class="px-6 py-2.5 min-h-11 rounded-xl font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors text-[15px]"
+          class="px-6 py-2.5 min-h-11 rounded-xl font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors text-[15px] cursor-pointer"
           (click)="closeVocabularyModal()"
         >
           Hủy bỏ
         </button>
         <button
           type="submit"
-          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm text-[15px]"
+          class="bg-blue-700 text-white px-8 py-2.5 min-h-11 rounded-xl font-semibold hover:bg-blue-800 transition-colors shadow-sm text-[15px] cursor-pointer"
         >
           Lưu
         </button>
@@ -898,6 +906,7 @@
   </div>
 </div>
 }
+
 <ngx-spinner
   bdColor="rgba(0, 0, 0, 0.7)"
   size="medium"

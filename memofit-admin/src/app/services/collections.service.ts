@@ -1,37 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Collections } from '../models/collections.model';
+import { ApiResponse } from '../models/api-response.model';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class CollectionsService {
-    private baseApi = `${environment.apiUrl}/collections`;
+  private http = inject(HttpClient);
+  private baseApi = `${environment.apiUrl}/collections`;
 
-    constructor(private http: HttpClient) { }
+  getCollections(search?: string, sort?: string): Observable<ApiResponse<Collections[]>> {
+    const params: Record<string, string> = {};
+    if (search) params['search'] = search;
+    if (sort) params['sort'] = sort;
+    return this.http.get<ApiResponse<Collections[]>>(this.baseApi, { params });
+  }
 
-    getCollections(search?: string, sort?: string): Observable<any> {
-        let params: any = {};
-        if (search) params.search = search;
-        if (sort) params.sort = sort;
-        return this.http.get<any>(this.baseApi, { params });
-    }
+  getCollection(id: number): Observable<ApiResponse<Collections>> {
+    return this.http.get<ApiResponse<Collections>>(`${this.baseApi}/${id}`);
+  }
 
-    getCollection(id: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/${id}`);
-    }
+  createCollection(data: Collections): Observable<ApiResponse<Collections>> {
+    return this.http.post<ApiResponse<Collections>>(this.baseApi, data);
+  }
 
-    createCollection(data: Collections): Observable<any> {
-        return this.http.post<any>(this.baseApi, data);
-    }
+  updateCollection(id: number, data: Partial<Collections>): Observable<ApiResponse<Collections>> {
+    return this.http.put<ApiResponse<Collections>>(`${this.baseApi}/${id}`, data);
+  }
 
-    updateCollection(id: number, data: Partial<Collections>): Observable<any> {
-        return this.http.put<any>(`${this.baseApi}/${id}`, data);
-    }
-
-    deleteCollection(id: number): Observable<any> {
-        return this.http.delete<any>(`${this.baseApi}/${id}`);
-    }
+  deleteCollection(id: number): Observable<ApiResponse<{ message?: string }>> {
+    return this.http.delete<ApiResponse<{ message?: string }>>(`${this.baseApi}/${id}`);
+  }
 }

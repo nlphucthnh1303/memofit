@@ -1,642 +1,179 @@
-<main class="flex-1 p-4 md:p-8 lg:p-10 w-full overflow-y-auto">
-  <div class="max-w-7xl mx-auto">
-    <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8 w-full"
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">Tổng Quan Báo Cáo Điều Hành</h1>
+      <p class="text-xs text-slate-500 mt-1">
+        Chỉ số tổng hợp kinh doanh, quy mô học viên và tài nguyên học liệu trên toàn hệ sinh thái
+      </p>
+    </div>
+    <button
+      (click)="loadOverview()"
+      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer"
     >
-      <div
-        class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow w-full"
-      >
-        <div class="flex flex-row justify-between items-start mb-2 sm:mb-4">
-          <span
-            class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight"
-            >Chuỗi {{stats()?.currentStreak}} ngày</span
-          >
-        </div>
-        <div class="relative flex justify-content-between">
-          <div class="flex items-baseline gap-1">
-            <h3
-              class="font-mono text-3xl md:text-4xl font-bold text-slate-900 tracking-tight"
-            >
-              {{stats()?.currentStreak}}
-            </h3>
-            <span
-              class="font-mono text-xs md:text-sm text-emerald-600 font-bold ml-1"
-              >ngày</span
-            >
-          </div>
-          <app-streak class="absolute top-[-35px] right-4" />
-        </div>
-      </div>
+      <mat-icon class="text-base w-4 h-4">refresh</mat-icon>
+      <span>Làm Mới Số Liệu</span>
+    </button>
+  </div>
 
-      <div
-        class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow w-full"
-      >
-        <div
-          class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 sm:mb-6 leading-tight"
-        >
-          Từ đã học
-        </div>
-        <div>
-          <div class="flex items-baseline gap-2">
-            <h3
-              class="font-mono text-3xl md:text-4xl font-bold text-slate-900 tracking-tight"
-            >
-              {{stats()?.totalLearnedVocab}}
-            </h3>
-            <i class="fi fi-rr-arrow-trend-up text-blue-600 text-sm"></i>
+  @if (isLoading()) {
+    <div class="p-12 text-center text-slate-400 text-sm">
+      Đang cập nhật số liệu phân tích điều hành...
+    </div>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()" (retry)="loadOverview()"></app-error-state>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
+            Doanh Thu PayOS
+          </span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <mat-icon class="text-base w-4 h-4">payments</mat-icon>
           </div>
-          <div
-            class="font-mono text-[10px] md:text-xs text-emerald-600 font-bold mt-2 sm:mt-3"
-          >
-            +{{stats()?.todayLearnedVocab}} hôm nay
+        </div>
+        <div class="mt-4">
+          <h3 class="font-mono text-2xl md:text-3xl font-black text-emerald-600 tracking-tight">
+            {{ formatPrice(overview()?.totalRevenueVnd) }}
+          </h3>
+          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
+            {{ overview()?.totalOrders || 0 }} đơn hàng ghi nhận
           </div>
         </div>
       </div>
 
-      <div
-        class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow w-full"
-      >
-        <div
-          class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 sm:mb-6 leading-tight"
-        >
-          Câu đã làm
-        </div>
-        <div>
-          <div class="flex items-baseline gap-2">
-            <h3
-              class="font-mono text-3xl md:text-4xl font-bold text-slate-900 tracking-tight"
-            >
-              {{stats()?.totalQuestionsCompleted}}
-            </h3>
+      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
+            Tổng Học Viên
+          </span>
+          <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+            <mat-icon class="text-base w-4 h-4">group</mat-icon>
           </div>
-          <div
-            class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2 sm:mt-3"
-          >
-            Top 5% tháng này
+        </div>
+        <div class="mt-4">
+          <h3 class="font-mono text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+            {{ overview()?.totalUsers || 0 }}
+          </h3>
+          <div class="font-mono text-[10px] md:text-xs text-emerald-600 font-medium mt-2">
+            {{ overview()?.totalActiveLearners || 0 }} tài khoản hoạt động
           </div>
         </div>
       </div>
 
-      <div
-        class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow w-full"
-      >
-        <div
-          class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 sm:mb-6 leading-tight"
-        >
-          Tỷ lệ chính xác
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h3
-              class="font-mono text-3xl md:text-4xl font-bold text-slate-900 tracking-tight"
-            >
-              {{stats()?.accuracyPercentage}}%
-            </h3>
-            <i class="fi fi-rr-check-circle text-emerald-500 text-lg"></i>
+      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
+            Thuê Bao PRO Đang Chạy
+          </span>
+          <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+            <mat-icon class="text-base w-4 h-4">workspace_premium</mat-icon>
           </div>
-          <div
-            class="font-mono text-[10px] md:text-xs text-blue-600 font-bold mt-2 sm:mt-3"
-          >
-            Tiến triển ổn định
+        </div>
+        <div class="mt-4">
+          <h3 class="font-mono text-2xl md:text-3xl font-black text-amber-600 tracking-tight">
+            {{ overview()?.activeSubscriptions || 0 }}
+          </h3>
+          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
+            {{ overview()?.totalSubscriptions || 0 }} lượt đăng ký tích lũy
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 md:p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest leading-tight">
+            Tài Nguyên Học Liệu
+          </span>
+          <div class="w-8 h-8 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center">
+            <mat-icon class="text-base w-4 h-4">auto_stories</mat-icon>
+          </div>
+        </div>
+        <div class="mt-4">
+          <h3 class="font-mono text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
+            {{ overview()?.totalVocabularies || 0 }} <span class="text-xs font-normal text-slate-500">từ</span>
+          </h3>
+          <div class="font-mono text-[10px] md:text-xs text-slate-500 font-medium mt-2">
+            {{ overview()?.totalExams || 0 }} đề thi kiểm tra
           </div>
         </div>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 mb-8">
-      <div
-        class="lg:col-span-2 bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow"
-      >
-        <div
-          class="flex flex-col sm:flex-row justify-between sm:items-start mb-4 md:mb-4 gap-4"
-        >
-          <div>
-            <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-1.5">
-              Tiến độ học tập
-            </h3>
-            <p class="font-sans text-xs md:text-sm text-slate-500">
-              Từ vựng đã ôn trong 7 ngày qua
-            </p>
-          </div>
-          <span
-            class="bg-blue-50 text-blue-700 font-mono text-[9px] md:text-[11px] uppercase font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full tracking-widest self-start"
-            >Đang hoạt động</span
-          >
-        </div>
-
-        <div
-          class="flex flex-1 items-end justify-between gap-1 overflow-x-auto min-h-56 sm:min-h-0 sm:mt-12 h-48 md:h-56 border-b border-slate-100/70 pb-3"
-        >
-          @for (item of dailyProgressData; track item.day) {
-          <div
-            class="flex flex-col items-center h-full justify-end shrink-0 w-8 md:flex-1 md:w-auto group"
-          >
-            <div
-              class="w-full flex-1 flex items-end justify-center mb-2 md:mb-3"
-            >
-              <div
-                class="w-full max-w-4 md:max-w-7 rounded-t-md transition-all duration-300 min-w-2"
-                [class.bg-blue-600]="item.isCurrent"
-                [class.bg-indigo-100]="!item.isCurrent"
-                [class.group-hover:bg-blue-600]="true"
-                [style.height]="item.height + '%'"
-                [style.min-height]="item.height > 0 ? '4px' : '0'"
-              ></div>
-            </div>
-
-            <span
-              class="font-mono text-[8px] md:text-[10px] sm:text-xs uppercase whitespace-nowrap overflow-hidden text-ellipsis"
-              [class.text-blue-700]="item.isCurrent"
-              [class.font-bold]="item.isCurrent"
-              [class.text-slate-400]="!item.isCurrent"
-              >{{ item.day }}</span
-            >
-          </div>
-          }
-        </div>
-      </div>
-
-      <div
-        class="lg:col-span-1 bg-blue-700 p-6 md:p-8 rounded-3xl text-white flex flex-col justify-between shadow-lg relative overflow-hidden hidden sm:flex"
-      >
-        <div
-          class="absolute top-0 right-0 -mr-16 -mt-16 w-56 h-56 bg-blue-500 rounded-full blur-3xl opacity-60"
-        ></div>
-        <div class="relative z-10">
-          <i
-            class="fi fi-rr-stopwatch text-2xl md:text-3xl text-white/80 mb-4 md:mb-8 block"
-          ></i>
-          <h3 class="text-2xl md:text-3xl font-bold leading-[1.3] mb-3 md:mb-4">
-            Bạn cần ôn {{stats()?.wordsToReviewToday}} từ<br />hôm nay
+    <div class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <mat-icon class="text-blue-600 text-base w-4 h-4">person_add</mat-icon>
+            <span>Học Viên Đăng Ký Gần Nhất</span>
           </h3>
-          <p
-            class="text-blue-100 text-xs md:text-sm leading-relaxed mb-6 md:mb-8"
-          >
-            Thuật toán SM-2 dự đoán những từ này sắp thoát khỏi trí nhớ chủ động
-            của bạn.
-          </p>
+          <p class="text-xs text-slate-500 mt-0.5">Danh sách học viên vừa tạo tài khoản trên hệ thống</p>
         </div>
         <a
-          routerLink="/dashboard/practice"
-          class="relative z-10 w-full min-h-11 bg-white text-blue-700 shadow flex items-center justify-center py-3 md:py-4 rounded-xl font-sans font-bold hover:bg-slate-50 transition-colors gap-2"
+          routerLink="/dashboard/crm/users"
+          class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 transition"
         >
-          Luyện tập ngay <i class="fi fi-rr-arrow-right text-sm"></i>
+          <span>Xem tất cả học viên</span>
+          <mat-icon class="text-sm w-3.5 h-3.5">arrow_forward</mat-icon>
         </a>
       </div>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mb-8">
-      <div
-        class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow group"
-      >
-        <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-6 md:mb-8">
-          Sức khỏe Từ vựng
-        </h3>
-
-        <div class="flex flex-col items-center justify-center flex-1">
-          <div
-            class="relative w-36 h-36 md:w-48 md:h-48 flex items-center justify-center mb-6 md:mb-8"
-          >
-            <svg
-              class="w-full h-full transform -rotate-90"
-              viewBox="0 0 100 100"
-            >
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                fill="none"
-                stroke="#f1f5f9"
-                stroke-width="12"
-              />
-
-              @for (seg of vocabDonutSegments; track seg.colorClass) {
-              <circle
-                cx="50"
-                cy="50"
-                r="42"
-                fill="none"
-                [class]="seg.colorClass + ' transition-all hover:stroke-[14px] cursor-pointer'"
-                stroke-width="12"
-                [attr.stroke-dasharray]="seg.dasharray"
-                [attr.stroke-dashoffset]="seg.dashoffset"
-                stroke-linecap="round"
-              />
-              }
-            </svg>
-
-            <div
-              class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none"
-            >
-              <span
-                class="font-mono text-2xl md:text-3xl font-bold text-slate-900"
-                >{{vocabHealth()?.total || 0}}</span
-              >
-              <span
-                class="font-mono text-[8px] md:text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1"
-                >Tổng từ</span
-              >
-            </div>
-          </div>
-
-          <div class="w-full space-y-2.5 md:space-y-3.5 px-0 md:px-4 mt-auto">
-            <div
-              class="flex justify-between items-center hover:bg-slate-50 p-1 rounded transition-colors"
-            >
-              <div class="flex items-center gap-2 md:gap-3">
-                <div class="w-2.5 h-2.5 rounded-full bg-blue-700"></div>
-                <span
-                  class="font-mono text-[10px] md:text-xs font-bold text-slate-700 uppercase"
-                  >Learning</span
-                >
-              </div>
-              <span class="font-mono text-xs md:text-sm text-slate-500"
-                >{{vocabHealth()?.learningPercent || 0}}%</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center hover:bg-slate-50 p-1 rounded transition-colors"
-            >
-              <div class="flex items-center gap-2 md:gap-3">
-                <div class="w-2.5 h-2.5 rounded-full bg-emerald-700"></div>
-                <span
-                  class="font-mono text-[10px] md:text-xs font-bold text-slate-700 uppercase"
-                  >Mastered</span
-                >
-              </div>
-              <span class="font-mono text-xs md:text-sm text-slate-500"
-                >{{vocabHealth()?.masteredPercent || 0}}%</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center hover:bg-slate-50 p-1 rounded transition-colors"
-            >
-              <div class="flex items-center gap-2 md:gap-3">
-                <div class="w-2.5 h-2.5 rounded-full bg-orange-700"></div>
-                <span
-                  class="font-mono text-[10px] md:text-xs font-bold text-slate-700 uppercase"
-                  >Warning</span
-                >
-              </div>
-              <span class="font-mono text-xs md:text-sm text-slate-500"
-                >{{vocabHealth()?.warningPercent || 0}}%</span
-              >
-            </div>
-            <div
-              class="flex justify-between items-center hover:bg-slate-50 p-1 rounded transition-colors"
-            >
-              <div class="flex items-center gap-2 md:gap-3">
-                <div class="w-2.5 h-2.5 rounded-full bg-red-700"></div>
-                <span
-                  class="font-mono text-[10px] md:text-xs font-bold text-slate-700 uppercase"
-                  >Expired</span
-                >
-              </div>
-              <span class="font-mono text-xs md:text-sm text-slate-500"
-                >{{vocabHealth()?.expiredPercent || 0}}%</span
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow"
-      >
-        <h3 class="text-lg md:text-xl font-bold text-slate-900 mb-6 md:mb-8">
-          Đúng so với Sai
-        </h3>
-        <div class="flex-1 flex flex-col">
-          <div
-            class="flex justify-around items-end h-36 md:h-48 flex-1 mb-6 md:mb-8"
-          >
-            @for (item of correctVsIncorrectData; track item.day) {
-            <div
-              class="flex flex-col items-center h-full justify-end w-8 md:w-12 group"
-            >
-              <div
-                class="w-5 md:w-8 flex-1 flex flex-col justify-end relative mb-2 md:mb-3"
-              >
-                <div
-                  class="bg-red-200 w-full rounded-t-sm transition-all"
-                  [style.height]="item.incorrect + '%'"
-                ></div>
-                <div
-                  class="bg-emerald-700 w-full rounded-b-sm transition-all"
-                  [style.height]="item.correct + '%'"
-                ></div>
-                @if (item.isToday) {
-                <div
-                  class="absolute -top-1 left-1/2 -translate-x-1/2 w-full h-0.5 bg-blue-600 rounded-full"
-                ></div>
-                }
-              </div>
-              <span
-                class="font-mono text-[8px] md:text-[10px] text-center"
-                [class.font-bold]="item.isToday"
-                [class.text-blue-700]="item.isToday"
-                [class.text-slate-400]="!item.isToday"
-              >
-                {{ item.day }}
-              </span>
-            </div>
-            }
-          </div>
-          <div class="flex justify-center items-center gap-4 md:gap-6 mt-auto">
-            <div class="flex items-center gap-2">
-              <div class="w-2.5 h-2.5 rounded-full bg-emerald-700"></div>
-              <span
-                class="font-mono text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest"
-                >Đúng</span
-              >
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="w-2.5 h-2.5 rounded-full bg-red-200/80"></div>
-              <span
-                class="font-mono text-[9px] md:text-[11px] font-bold text-slate-500 uppercase tracking-widest"
-                >Sai</span
-              >
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- <div
-        class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col hover:shadow-md transition-shadow col-span-1 sm:col-span-2 lg:col-span-1"
-      >
-        <div>
-          <h3
-            class="text-lg md:text-xl font-bold text-slate-900 mb-1 md:mb-1.5"
-          >
-            Khả năng ghi nhớ
-          </h3>
-          <p class="font-sans text-xs md:text-sm text-slate-500">
-            Mô hình Lặp lại Ngắt quãng SM-2
-          </p>
-        </div>
-
-        <div
-          class="flex-1 relative min-h-24 md:h-36 w-full mb-6 mt-6 md:mb-8 md:mt-8"
-        >
-          <svg
-            class="w-full h-full max-w-[300px] mx-auto"
-            viewBox="-10 -10 220 120"
-            preserveAspectRatio="xMidYMid meet"
-          >
-            <path
-              d="M 0 20 L 200 20"
-              stroke="#0f172a"
-              stroke-width="2"
-              stroke-dasharray="6,6"
-              fill="none"
-              class="opacity-90"
-            />
-
-            <path
-              d="M 0 30 Q 100 50, 150 90 T 200 95"
-              stroke="#0284c7"
-              stroke-width="3"
-              fill="none"
-              stroke-linecap="round"
-            />
-
-            <circle
-              cx="120"
-              cy="70"
-              r="5"
-              fill="#0284c7"
-              stroke="white"
-              stroke-width="2"
-            />
-          </svg>
-          <div
-            class="absolute top-[40%] left-[60%] transform -translate-x-1/2 -translate-y-full bg-white border border-slate-200 shadow p-2 rounded-xl z-10 min-w-fit md:w-35"
-          >
-            <div
-              class="font-bold text-[8px] md:text-[10px] text-slate-800 uppercase tracking-widest md:mb-1 whitespace-nowrap"
-            >
-              Điểm tới hạn
-            </div>
-            <div
-              class="text-[8px] md:text-[10px] text-slate-500 font-mono whitespace-nowrap"
-            >
-              Gợi ý ôn sau 4h
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 md:gap-4 mt-auto">
-          <div
-            class="bg-slate-50/50 p-3 md:p-4 rounded-2xl border border-slate-100 transition-colors hover:bg-slate-50"
-          >
-            <div
-              class="font-mono text-[8px] md:text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 md:mb-2"
-            >
-              Tỷ lệ quên
-            </div>
-            <div
-              class="font-mono text-base md:text-xl font-bold text-slate-900"
-            >
-              -4.2%
-            </div>
-          </div>
-          <div
-            class="bg-blue-50/50 p-3 md:p-4 rounded-2xl border border-blue-100/50 transition-colors hover:bg-blue-50"
-          >
-            <div
-              class="font-mono text-[8px] md:text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1 md:mb-2"
-            >
-              Chu kỳ bán rã
-            </div>
-            <div
-              class="font-mono text-base md:text-xl font-bold text-slate-900"
-            >
-              14.5 Ngày
-            </div>
-          </div>
-        </div>
-      </div> -->
-    </div>
-
-    <div
-      class="bg-white p-5 md:p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow mb-4 md:mb-0"
-    >
-      <div
-        class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 md:mb-6 gap-2"
-      >
-        <h3 class="text-lg md:text-xl font-bold text-slate-900">
-          Đã học gần đây
-        </h3>
-        <a
-          routerLink="/dashboard/vocabulary"
-          class="text-xs md:text-sm font-semibold text-blue-700 hover:text-blue-800 flex items-center gap-1 md:gap-1.5 transition-colors min-h-11"
-          >Xem Kho Từ vựng
-          <i
-            class="fi fi-rr-arrow-up-right-from-square text-[10px] md:text-xs"
-          ></i
-        ></a>
-      </div>
-
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left border-collapse min-w-150">
-          <thead>
-            <tr class="border-b border-slate-200">
-              <th
-                class="py-4 px-2 font-mono text-[11px] font-bold text-slate-500 uppercase tracking-widest w-1/3"
-              >
-                Từ vựng
-              </th>
-              <th
-                class="py-4 px-2 font-mono text-[11px] font-bold text-slate-500 uppercase tracking-widest text-center w-1/4"
-              >
-                Độ thông thạo
-              </th>
-              <th
-                class="py-4 px-2 font-mono text-[11px] font-bold text-slate-500 uppercase tracking-widest text-left"
-              >
-                Lần ôn tới
-              </th>
-              <th
-                class="py-4 px-2 font-mono text-[11px] font-bold text-slate-500 uppercase tracking-widest text-center"
-              >
-                Trạng thái
-              </th>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Tên Học Viên</th>
+              <th class="py-3 px-4">Email</th>
+              <th class="py-3 px-4">Vai Trò</th>
+              <th class="py-3 px-4">Trạng Thái</th>
+              <th class="py-3 px-4 text-right">Ngày Tạo</th>
             </tr>
           </thead>
-          <tbody>
-            @for (item of recentlyReviewed(); track item.id) {
-            <tr
-              class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors group"
-            >
-              <td class="py-5 px-2">
-                <div class="font-bold text-slate-900 text-base mb-1">
-                  {{ item.word }}
-                </div>
-                <div
-                  class="font-sans text-sm text-slate-500 italic max-w-sm truncate text-wrap"
-                >
-                  {{ item.meaning }}
-                </div>
-              </td>
-              <td class="py-5 px-2">
-                <div class="flex gap-1.5 justify-center">
-                  @for (filled of getProficiencyBars(item); track $index) {
-                  <div
-                    class="w-5 lg:w-7 h-1.5 rounded-full"
-                    [class]="filled ? getProficiencyColor(item) + ' rounded-full' : 'bg-slate-200 rounded-full'"
-                  ></div>
-                  }
-                </div>
-              </td>
-              <td class="py-5 px-2">
-                <span
-                  class="font-mono text-xs whitespace-nowrap"
-                  [class]="getNextReviewColorClass(item)"
-                  >{{ getNextReviewText(item) }}</span
-                >
-              </td>
-              <td class="py-5 px-2 text-center">
-                <span
-                  class="font-mono text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-full"
-                  [class.bg-blue-50]="item.status === 'learning'"
-                  [class.text-blue-700]="item.status === 'learning'"
-                  [class.bg-emerald-50]="item.status === 'mastered'"
-                  [class.text-emerald-700]="item.status === 'mastered'"
-                  [class.bg-amber-50]="item.status === 'warning'"
-                  [class.text-amber-700]="item.status === 'warning'"
-                  [class.bg-red-50]="item.status === 'expired'"
-                  [class.text-red-700]="item.status === 'expired'"
-                >
-                  @if (item.status === 'learning') {Đang học} @else if
-                  (item.status === 'mastered') {Thành thạo} @else if
-                  (item.status === 'warning') {Cảnh báo} @else {Hết hạn}
-                </span>
-              </td>
-            </tr>
-            } @empty {
-            <tr>
-              <td colspan="4" class="py-12 text-center">
-                <div class="flex flex-col items-center gap-2">
-                  <i
-                    class="fi fi-rr-book-open-reader text-3xl text-slate-300"
-                  ></i>
-                  <span class="font-mono text-sm text-slate-400"
-                    >Chưa có từ vựng nào được ôn tập</span
-                  >
-                </div>
-              </td>
-            </tr>
+          <tbody class="divide-y divide-slate-100">
+            @if (recentUsers().length === 0) {
+              <tr>
+                <td colspan="6" class="py-8 text-center text-slate-400">
+                  Chưa có học viên nào trong hệ thống.
+                </td>
+              </tr>
+            } @else {
+              @for (user of recentUsers(); track user.id) {
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="py-3 px-4 font-mono font-medium text-slate-400">#{{ user.id }}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900">{{ user.username }}</td>
+                  <td class="py-3 px-4 text-slate-600">{{ user.email }}</td>
+                  <td class="py-3 px-4">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-bold"
+                      [class.bg-purple-100]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
+                      [class.text-purple-800]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
+                      [class.bg-blue-100]="user.role === 'PRO_USER'"
+                      [class.text-blue-800]="user.role === 'PRO_USER'"
+                      [class.bg-slate-100]="user.role === 'USER'"
+                      [class.text-slate-700]="user.role === 'USER'"
+                    >
+                      {{ user.role }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-semibold"
+                      [class.bg-emerald-100]="user.status === 'ACTIVE'"
+                      [class.text-emerald-800]="user.status === 'ACTIVE'"
+                      [class.bg-red-100]="user.status !== 'ACTIVE'"
+                      [class.text-red-800]="user.status !== 'ACTIVE'"
+                    >
+                      {{ user.status }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 text-right text-slate-500 font-mono">{{ formatDate(user.created_at) }}</td>
+                </tr>
+              }
             }
           </tbody>
         </table>
       </div>
-
-      <div class="md:hidden flex flex-col gap-4">
-        @for (item of recentlyReviewed(); track item.id) {
-        <div class="border border-slate-100 rounded-xl p-4 bg-slate-50/50">
-          <div class="flex justify-between items-start mb-2">
-            <div>
-              <div class="font-bold text-slate-900 text-base">
-                {{ item.word }}
-              </div>
-              <span
-                class="font-mono text-[10px] mt-1 inline-block"
-                [class]="getNextReviewColorClass(item)"
-                >Ôn tập: {{ getNextReviewText(item) }}</span
-              >
-            </div>
-            <span
-              class="font-mono text-[9px] uppercase tracking-wider font-bold px-2 py-1 rounded-full shrink-0"
-              [class.bg-blue-50]="item.status === 'learning'"
-              [class.text-blue-700]="item.status === 'learning'"
-              [class.bg-emerald-50]="item.status === 'mastered'"
-              [class.text-emerald-700]="item.status === 'mastered'"
-              [class.bg-amber-50]="item.status === 'warning'"
-              [class.text-amber-700]="item.status === 'warning'"
-              [class.bg-red-50]="item.status === 'expired'"
-              [class.text-red-700]="item.status === 'expired'"
-            >
-              @if (item.status === 'learning') {Đang học} @else if (item.status
-              === 'mastered') {Thành thạo} @else if (item.status === 'warning')
-              {Cảnh báo} @else {Hết hạn}
-            </span>
-          </div>
-          <div class="font-sans text-sm text-slate-500 italic mb-4">
-            {{ item.meaning }}
-          </div>
-          <div
-            class="flex gap-1.5 items-center bg-white p-2 rounded-lg border border-slate-100 w-fit"
-          >
-            <span
-              class="font-mono text-[9px] uppercase tracking-wider text-slate-500 font-bold mr-1"
-              >Thông thạo:</span
-            >
-            @for (filled of getProficiencyBars(item); track $index) {
-            <div
-              class="w-4 h-1.5 rounded-full"
-              [class]="filled ? getProficiencyColor(item) + ' rounded-full' : 'bg-slate-200 rounded-full'"
-            ></div>
-            }
-          </div>
-        </div>
-        } @empty {
-        <div class="flex flex-col items-center gap-2 py-8">
-          <i class="fi fi-rr-book-open-reader text-3xl text-slate-300"></i>
-          <span class="font-mono text-sm text-slate-400"
-            >Chưa có từ vựng nào được ôn tập</span
-          >
-        </div>
-        }
-      </div>
     </div>
-  </div>
-</main>
-<ngx-spinner
-  bdColor="rgba(0, 0, 0, 0.7)"
-  size="medium"
-  color="#fff"
-  type="ball-scale-multiple"
-  [fullScreen]="true"
->
-  <p style="color: white; font-size: 18px">Vui lòng đợi trong giây lát...</p>
-</ngx-spinner>
+  }
+</div>

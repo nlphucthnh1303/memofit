@@ -1,22 +1,25 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, OnInit } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { DialogService } from '../../shared/ui/dialog/dialog.service';
-import { ConfirmDialogComponent } from '../demo-ui/demo-ui';
+import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
 import { VocabulariesService } from '../../services/vocabularies.service';
 import { CollectionsService } from '../../services/collections.service';
 import { Vocabularies } from '../../models/vocabularies.model';
 import { Collections } from '../../models/collections.model';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, concatMap, finalize } from 'rxjs';
-import { UserVocabularyProgress } from '../../models/user-vocabulary-progress.model';
-import { UserVocabularyProgressService } from '../../services/user-vocabulary-progress.service';
-import { DecimalPipe } from '@angular/common';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
+import { DecimalPipe, CommonModule, isPlatformBrowser } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { VocabularyImportRow } from '../../models/vocabulary-import.model';
+
 @Component({
   selector: 'app-vocabulary',
-  imports: [ReactiveFormsModule, NgxSpinnerModule, DecimalPipe, CommonModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, DecimalPipe, CommonModule, MatIconModule, PageHeaderComponent, ErrorStateComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './vocabulary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,10 +30,27 @@ export class Vocabulary implements OnInit {
   wordsList = signal<Vocabularies[]>([]);
   vocabularies = signal<Vocabularies[]>([]);
   collectionsList = signal<Collections[]>([]);
+  currentCollection = signal<Collections | null>(null);
+  errorMessage = signal<string | null>(null);
+  searchKeyword = signal<string>('');
 
-  // Phân trang
   currentPage = signal<number>(1);
   itemsPerPage = signal<number>(10);
+
+  currentCollectionTitle = computed(() => {
+    const col = this.currentCollection();
+    if (col?.title) {
+      return col.title;
+    }
+    const id = this.currentCollectionId();
+    if (id) {
+      const match = this.collectionsList().find(c => c.id === id);
+      if (match?.title) {
+        return match.title;
+      }
+    }
+    return 'Từ Vựng';
+  });
 
   totalPages = computed(() => Math.ceil(this.vocabularies().length / this.itemsPerPage()) || 1);
 
@@ -73,6 +93,7 @@ export class Vocabulary implements OnInit {
       this.currentPage.update(p => p - 1);
     }
   }
+
   isEditMode = signal<boolean>(false);
   currentCollectionId = signal<number | null>(null);
   currentvocabularyId = signal<number | null>(null);
@@ -84,15 +105,15 @@ export class Vocabulary implements OnInit {
   private dialogService = inject(DialogService);
   private vocabulariesService = inject(VocabulariesService);
   private collectionsService = inject(CollectionsService);
-  private userVocabularyProgressService = inject(UserVocabularyProgressService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
   vocabularyForm!: FormGroup;
   activeStatusFilter = signal<string>('ALL');
 
   importStep = signal<1 | 2 | 3>(1);
-  previewData = signal<any[]>([]);
+  previewData = signal<VocabularyImportRow[]>([]);
   selectedFile = signal<File | null>(null);
   onlyShowErrors = signal<boolean>(false);
 
@@ -112,13 +133,19 @@ export class Vocabulary implements OnInit {
     };
   });
 
+  hasFieldError(row: VocabularyImportRow, fieldName: string): boolean {
+    return !row.isValid && (row.errors?.some(e => e.includes(fieldName)) ?? false);
+  }
+
   ngOnInit(): void {
     this.initForm();
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       if (id) {
-        this.currentCollectionId.set(+id);
-        this.getVocabularies(+id);
+        const numericId = +id;
+        this.currentCollectionId.set(numericId);
+        this.getVocabularies(numericId);
+        this.getCollectionInfo(numericId);
       }
     });
     this.getCollectionsList();
@@ -128,7 +155,7 @@ export class Vocabulary implements OnInit {
     this.vocabularyForm = this.fb.group({
       word: ['', [Validators.required, Validators.minLength(2)]],
       ipa: [''],
-      pos: ['Nouns'], // Default
+      pos: ['Nouns'],
       collection_id: ['', [Validators.required]],
       meaning: ['', [Validators.required, Validators.minLength(5)]],
       example_sentence: ['']
@@ -144,18 +171,48 @@ export class Vocabulary implements OnInit {
     this.collectionsService.getCollections().subscribe({
       next: (res) => {
         this.collectionsList.set(res.data || []);
+      },
+      error: (err) => {
+        this.toastService.show(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách bộ sưu tập', 'error');
       }
     });
   }
 
+  getCollectionInfo(collectionId: number): void {
+    this.collectionsService.getCollection(collectionId).subscribe({
+      next: (res) => {
+        if (res?.data) {
+          this.currentCollection.set(res.data);
+          this.cdr.detectChanges();
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        console.error('Lỗi khi tải thông tin bộ sưu tập:', err);
+      }
+    });
+  }
 
+  onRetry(): void {
+    const colId = this.currentCollectionId();
+    if (colId) {
+      this.getVocabularies(colId);
+      this.getCollectionInfo(colId);
+    }
+  }
 
+  onSearchInput(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const value = target?.value || '';
+    this.searchKeyword.set(value);
+    this.searchVocabularies(value);
+  }
 
   searchVocabularies(keysearch: string): void {
     const query = keysearch.trim().toLowerCase();
 
     if (!query) {
       this.vocabularies.set(this.wordsList());
+      this.currentPage.set(1);
       return;
     }
     const filtered = this.wordsList().filter(item =>
@@ -164,49 +221,55 @@ export class Vocabulary implements OnInit {
     );
 
     this.vocabularies.set(filtered);
+    this.currentPage.set(1);
   }
 
   getVocabularies(collectionId: number): void {
     this.spinner.show();
+    this.errorMessage.set(null);
     this.vocabulariesService.getVocabulariesDetailByCollectionId(collectionId).subscribe({
       next: (res) => {
         this.wordsList.set(res.data || []);
-        this.searchVocabularies("");
+        this.searchVocabularies(this.searchKeyword());
         this.currentPage.set(1);
         this.spinner.hide();
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.spinner.hide();
-        this.toastService.show('Không thể tải danh sách từ vựng', 'error');
+        this.errorMessage.set(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách từ vựng');
+        this.cdr.detectChanges();
       }
     });
   }
 
-  goBackToCollections() {
+  goBackToCollections(): void {
     this.router.navigate(['/dashboard/vocabulary']);
   }
 
-  openImportModal() {
+  openImportModal(): void {
     this.resetImport();
     this.showImportModal.set(true);
   }
 
-  closeImportModal() {
+  closeImportModal(): void {
     this.showImportModal.set(false);
     this.resetImport();
   }
 
-  resetImport() {
+  resetImport(): void {
     this.importStep.set(1);
     this.previewData.set([]);
     this.selectedFile.set(null);
     this.onlyShowErrors.set(false);
   }
 
-  downloadTemplate() {
+  downloadTemplate(): void {
     this.vocabulariesService.downloadImportTemplate().subscribe({
       next: (blob) => {
+        if (!isPlatformBrowser(this.platformId)) {
+          return;
+        }
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -218,15 +281,16 @@ export class Vocabulary implements OnInit {
     });
   }
 
-  onFileSelected(event: any) {
-    const file = event.target.files[0];
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
     if (file) {
       this.selectedFile.set(file);
       this.previewImport(file);
     }
   }
 
-  previewImport(file: File) {
+  previewImport(file: File): void {
     this.spinner.show();
     this.vocabulariesService.previewImportTemplate(file).subscribe({
       next: (res) => {
@@ -242,17 +306,17 @@ export class Vocabulary implements OnInit {
     });
   }
 
-  removePreviewRow(index: number) {
+  removePreviewRow(index: number): void {
     const currentData = [...this.previewData()];
     currentData.splice(index, 1);
     this.previewData.set(currentData);
   }
 
-  toggleErrorFilter() {
+  toggleErrorFilter(): void {
     this.onlyShowErrors.update(v => !v);
   }
 
-  confirmImport() {
+  confirmImport(): void {
     const validData = this.previewData()
       .filter(row => row.isValid)
       .map(row => row.data);
@@ -287,7 +351,7 @@ export class Vocabulary implements OnInit {
     });
   }
 
-  openVocabularyModal() {
+  openVocabularyModal(): void {
     this.isEditMode.set(false);
     this.currentvocabularyId.set(null);
     this.vocabularyForm.reset({
@@ -297,11 +361,11 @@ export class Vocabulary implements OnInit {
     this.showVocabularyModal.set(true);
   }
 
-  closeVocabularyModal() {
+  closeVocabularyModal(): void {
     this.showVocabularyModal.set(false);
   }
 
-  onEditWord(vocabulary: Vocabularies) {
+  onEditWord(vocabulary: Vocabularies): void {
     this.isEditMode.set(true);
     this.currentvocabularyId.set(vocabulary.id!);
     this.vocabularyForm.patchValue({
@@ -315,7 +379,7 @@ export class Vocabulary implements OnInit {
     this.showVocabularyModal.set(true);
   }
 
-  onDeleteWord(id: number) {
+  onDeleteWord(id: number): void {
     const dialogRef = this.dialogService.open(ConfirmDialogComponent, {
       width: '450px',
       data: {
@@ -336,7 +400,7 @@ export class Vocabulary implements OnInit {
               this.getVocabularies(this.currentCollectionId()!);
             }
           },
-          error: (err) => {
+          error: () => {
             this.spinner.hide();
             this.toastService.show('Lỗi khi xóa từ vựng', 'error');
           }
@@ -346,14 +410,17 @@ export class Vocabulary implements OnInit {
   }
 
   private getUserLogin() {
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
+    }
     const storageType = localStorage.getItem('storage_type');
     const storage = storageType === 'session' ? sessionStorage : localStorage;
     const userLoginStr = storage.getItem('user_login');
     if (userLoginStr) {
       try {
         return JSON.parse(userLoginStr);
-      } catch (e) {
-        console.error('Lỗi parse user_login:', e);
+      } catch {
+        return null;
       }
     }
     return null;
@@ -366,9 +433,9 @@ export class Vocabulary implements OnInit {
     }
 
     this.spinner.show();
-    let user_login = this.getUserLogin();
+    const userLogin = this.getUserLogin();
 
-    if (!user_login) {
+    if (!userLogin) {
       this.toastService.show('Vui lòng đăng nhập để thực hiện!', 'error');
       this.spinner.hide();
       return;
@@ -384,8 +451,7 @@ export class Vocabulary implements OnInit {
       example_sentence: this.vocabularyForm.get('example_sentence')?.value || '',
       example_meaning: undefined,
       created_at: undefined,
-      is_delete: undefined,
-      user_vocabulary_progress: undefined
+      is_delete: undefined
     };
 
     const request$ = this.isEditMode()
@@ -394,28 +460,6 @@ export class Vocabulary implements OnInit {
 
     request$
       .pipe(
-        concatMap((resFromFirstApi) => {
-          if (!this.isEditMode()) {
-            const secondPayload: UserVocabularyProgress = {
-              id: undefined,
-              user_id: user_login.user.id,
-              vocabulary_id: resFromFirstApi?.data?.id,
-              repetitions: undefined,
-              interval_days: undefined,
-              ease_factor: undefined,
-              next_review_date: undefined,
-              status: undefined,
-              last_reviewed_at: undefined,
-              is_delete: undefined
-            };
-
-
-            return this.userVocabularyProgressService.createUserVocabularyProgress(secondPayload);
-          }
-          // Nếu là chế độ CHỈNH SỬA (Edit), không cần gọi API 2, dùng `of(null)` để bỏ qua bước này mượt mà
-          return of(null);
-        }),
-
         finalize(() => {
           this.spinner.hide();
           this.cdr.detectChanges();
@@ -429,7 +473,6 @@ export class Vocabulary implements OnInit {
           this.getVocabularies(this.currentCollectionId()!);
         },
         error: (err) => {
-          console.error('Lỗi khi lưu từ vựng:', err);
           const errorMsg = err?.error?.message || 'Có lỗi xảy ra khi lưu từ vựng!';
           this.toastService.show(errorMsg, 'error');
         }

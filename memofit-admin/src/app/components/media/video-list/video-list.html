@@ -1,0 +1,267 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <app-page-header
+    title="Quản Lý Video Bài Giảng & Phụ Đề"
+    subtitle="Kho video bài học tương tác với phụ đề song ngữ Anh - Việt đồng bộ theo thời gian"
+    actionLabel="Thêm video bài giảng mới"
+    actionIcon="video_call"
+    (actionClick)="openCreateVideoModal()">
+  </app-page-header>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+          <th class="py-3 px-4 w-16">ID</th>
+          <th class="py-3 px-4">Tên Video Bài Giảng</th>
+          <th class="py-3 px-4 w-28">Cấp độ CEFR</th>
+          <th class="py-3 px-4 w-28">Thời lượng</th>
+          <th class="py-3 px-4 w-28">Số phụ đề</th>
+          <th class="py-3 px-4 w-36 text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+        @if (isLoading()) {
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">Đang tải danh sách video bài giảng...</td>
+          </tr>
+        } @else if (errorMessage()) {
+          <tr>
+            <td colspan="6">
+              <app-error-state [message]="errorMessage()" (retry)="loadVideos()"></app-error-state>
+            </td>
+          </tr>
+        } @else if (videos().length === 0) {
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">Chưa có video bài giảng nào</td>
+          </tr>
+        }
+        @for (v of videos(); track v.id) {
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 font-mono font-medium text-slate-400">#{{ v.id }}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">{{ v.title }}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex px-2 py-0.5 rounded-md font-bold text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200">
+                {{ v.level || 'B1' }}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-slate-500 font-mono">{{ v.duration_s || 0 }}s</td>
+            <td class="py-3.5 px-4">
+              <span class="font-semibold text-slate-700">
+                {{ v._count?.subtitles || 0 }} cue
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right space-x-2">
+              <button
+                type="button"
+                (click)="openSubtitleEditor(v)"
+                class="text-emerald-600 hover:text-emerald-700 font-bold">
+                Phụ đề
+              </button>
+              <button
+                type="button"
+                (click)="openEditVideoModal(v)"
+                class="text-slate-600 hover:text-emerald-600 font-medium">
+                Sửa
+              </button>
+              <button
+                type="button"
+                (click)="deleteVideo(v.id)"
+                class="text-rose-500 hover:text-rose-700 font-medium">
+                Xoá
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (isVideoModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <button
+      type="button"
+      (click)="closeVideoModal()"
+      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
+      aria-label="Đóng cửa sổ">
+    </button>
+    <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">
+          {{ isEditingVideo() ? 'Cập Nhật Video Bài Giảng' : 'Thêm Video Bài Giảng Mới' }}
+        </h3>
+        <button
+          type="button"
+          (click)="closeVideoModal()"
+          class="text-slate-400 hover:text-slate-600">
+          ✕
+        </button>
+      </div>
+
+      <form [formGroup]="videoForm" (ngSubmit)="saveVideo()" class="space-y-4 text-xs">
+        <div>
+          <label for="videoTitle" class="block font-semibold text-slate-700 mb-1">Tên video bài giảng</label>
+          <input
+            id="videoTitle"
+            type="text"
+            formControlName="title"
+            placeholder="Ví dụ: Mastering TOEIC Part 3 Conversations"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="videoUrl" class="block font-semibold text-slate-700 mb-1">URL Video (MP4 hoặc Embed)</label>
+          <input
+            id="videoUrl"
+            type="text"
+            formControlName="video_url"
+            placeholder="https://..."
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500 font-mono" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="videoLevel" class="block font-semibold text-slate-700 mb-1">Cấp độ CEFR</label>
+            <select
+              id="videoLevel"
+              formControlName="level"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500">
+              @for (band of bands; track band) {
+                <option [value]="band">{{ band }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label for="videoDuration" class="block font-semibold text-slate-700 mb-1">Thời lượng (giây)</label>
+            <input
+              id="videoDuration"
+              type="number"
+              formControlName="duration_s"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500 font-mono" />
+          </div>
+          <div>
+            <label for="videoCategory" class="block font-semibold text-slate-700 mb-1">Phân loại</label>
+            <input
+              id="videoCategory"
+              type="text"
+              formControlName="category"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            (click)="closeVideoModal()"
+            class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="videoForm.invalid"
+            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold disabled:opacity-50">
+            Lưu video
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (isSubtitleModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <button
+      type="button"
+      (click)="closeSubtitleEditor()"
+      class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
+      aria-label="Đóng cửa sổ">
+    </button>
+    <div class="relative w-full max-w-3xl bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Trình Biên Tập Phụ Đề Song Ngữ</h3>
+          <p class="text-xs text-slate-500">Đồng bộ từng đoạn thoại tiếng Anh và bản dịch tiếng Việt</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            (click)="addSubtitleCue()"
+            class="px-3 py-1.5 bg-emerald-50 border border-emerald-300 text-emerald-700 rounded-xl text-xs font-semibold hover:bg-emerald-100 transition">
+            + Thêm đoạn thoại
+          </button>
+          <button
+            type="button"
+            (click)="closeSubtitleEditor()"
+            class="text-slate-400 hover:text-slate-600">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-3 p-1">
+        @if (subtitleList().length === 0) {
+          <div class="text-center py-8 text-xs text-slate-400">
+            Chưa có phân đoạn phụ đề nào. Bấm nút "+ Thêm đoạn thoại" để bắt đầu.
+          </div>
+        } @else {
+          @for (cue of subtitleList(); track $index; let idx = $index) {
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 font-mono text-[11px] text-slate-600">
+                  <span class="font-bold">#{{ idx + 1 }}</span>
+                  <span>Từ:</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    [(ngModel)]="cue.start_time"
+                    class="w-16 px-1.5 py-0.5 border border-slate-200 rounded-md bg-white font-mono" />
+                  <span>Đến:</span>
+                  <input
+                    type="number"
+                    step="0.5"
+                    [(ngModel)]="cue.end_time"
+                    class="w-16 px-1.5 py-0.5 border border-slate-200 rounded-md bg-white font-mono" />
+                  <span>giây</span>
+                </div>
+                <button
+                  type="button"
+                  (click)="removeSubtitleCue(idx)"
+                  class="text-rose-500 hover:text-rose-700 font-medium">
+                  Xoá
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  [(ngModel)]="cue.text_en"
+                  placeholder="Lời thoại tiếng Anh..."
+                  class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-hidden focus:border-emerald-500" />
+                <input
+                  type="text"
+                  [(ngModel)]="cue.text_vi"
+                  placeholder="Bản dịch tiếng Việt..."
+                  class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-hidden focus:border-emerald-500" />
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button
+          type="button"
+          (click)="closeSubtitleEditor()"
+          class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50 text-xs">
+          Hủy
+        </button>
+        <button
+          type="button"
+          (click)="saveSubtitles()"
+          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs">
+          Lưu phụ đề
+        </button>
+      </div>
+    </div>
+  </div>
+}

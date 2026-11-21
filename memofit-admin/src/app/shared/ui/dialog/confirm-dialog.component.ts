@@ -1,4 +1,4 @@
-import { Component, Inject, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DIALOG_DATA, DialogRef } from './dialog-core';
 
@@ -7,8 +7,8 @@ export type DialogType = 'success' | 'warning' | 'error' | 'info';
 export interface ConfirmDialogData {
   title: string;
   message: string;
-  type?: DialogType; // Mặc định là 'info' nếu không truyền
-  confirmText?: string; // Tùy chỉnh text nút xác nhận
+  type?: DialogType;
+  confirmText?: string;
 }
 
 @Component({

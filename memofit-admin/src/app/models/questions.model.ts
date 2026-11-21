@@ -1,8 +1,4 @@
 export enum QuestionMode {
-    // LISTEN_TYPE_MEANING = 'LISTEN_TYPE_MEANING',
-    // LISTEN_TYPE_WORD = 'LISTEN_TYPE_WORD',
-    // SEE_WORD_TYPE_MEANING = 'SEE_WORD_TYPE_MEANING',
-    // SEE_MEANING_TYPE_WORD = 'SEE_MEANING_TYPE_WORD',
     CLOZE_TEST = 'CLOZE_TEST',
     MULTIPLE_CHOICE = 'MULTIPLE_CHOICE'
 }
@@ -13,7 +9,7 @@ export class Questions {
     question_type: QuestionMode | undefined;
     question_text: string | undefined;
     correct_answer: string | undefined;
-    wrong_answers: any | undefined;
+    wrong_answers: string[] | Record<string, unknown> | null | undefined;
     is_ai_generated: boolean | undefined;
     is_approved: boolean | undefined;
     created_at: Date | undefined;

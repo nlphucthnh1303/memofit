@@ -1,37 +1,37 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Exams } from '../models/exams.model';
+import { ApiResponse } from '../models/api-response.model';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class ExamsService {
-    private baseApi = `${environment.apiUrl}/exams`;
+  private http = inject(HttpClient);
+  private baseApi = `${environment.apiUrl}/exams`;
 
-    constructor(private http: HttpClient) { }
+  getExams(search?: string, sort?: string): Observable<ApiResponse<Exams[]>> {
+    const params: Record<string, string> = {};
+    if (search) params['search'] = search;
+    if (sort) params['sort'] = sort;
+    return this.http.get<ApiResponse<Exams[]>>(this.baseApi, { params });
+  }
 
-    getExams(search?: string, sort?: string): Observable<any> {
-        let params: any = {};
-        if (search) params.search = search;
-        if (sort) params.sort = sort;
-        return this.http.get<any>(this.baseApi, { params });
-    }
+  getExam(id: number): Observable<ApiResponse<Exams>> {
+    return this.http.get<ApiResponse<Exams>>(`${this.baseApi}/${id}`);
+  }
 
-    getExam(id: number): Observable<any> {
-        return this.http.get<any>(`${this.baseApi}/${id}`);
-    }
+  createExam(data: Exams): Observable<ApiResponse<Exams>> {
+    return this.http.post<ApiResponse<Exams>>(this.baseApi, data);
+  }
 
-    createExam(data: Exams): Observable<any> {
-        return this.http.post<any>(this.baseApi, data);
-    }
+  updateExam(id: number, data: Partial<Exams>): Observable<ApiResponse<Exams>> {
+    return this.http.put<ApiResponse<Exams>>(`${this.baseApi}/${id}`, data);
+  }
 
-    updateExam(id: number, data: Partial<Exams>): Observable<any> {
-        return this.http.put<any>(`${this.baseApi}/${id}`, data);
-    }
-
-    deleteExam(id: number): Observable<any> {
-        return this.http.delete<any>(`${this.baseApi}/${id}`);
-    }
+  deleteExam(id: number): Observable<ApiResponse<{ message?: string }>> {
+    return this.http.delete<ApiResponse<{ message?: string }>>(`${this.baseApi}/${id}`);
+  }
 }

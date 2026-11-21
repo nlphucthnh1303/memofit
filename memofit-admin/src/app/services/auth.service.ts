@@ -1,37 +1,90 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginUserData {
+  id?: number;
+  username?: string;
+  email?: string;
+  role?: string;
+  isOtpVerify?: boolean;
+  avatar_url?: string;
+  current_streak?: number;
+}
+
+export interface LoginResponse {
+  data?: {
+    user?: LoginUserData;
+    accessToken: string;
+    refreshToken?: string;
+  };
+  user?: LoginUserData;
+  token: string;
+  accessToken?: string;
+}
+
+export interface SendOtpRequest {
+  email: string;
+  type?: 'REGISTER' | 'RESET_PASSWORD';
+}
+
+export interface VerifyOtpRequest {
+  email: string;
+  otp: string;
+  type?: string;
+}
+
+export interface ResetPasswordRequest {
+  email: string;
+  otp: string;
+  password: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface AuthApiResponse<T = unknown> {
+  success?: boolean;
+  data?: T;
+  message?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+  private http = inject(HttpClient);
   private baseApi = `${environment.apiUrl}/auth`;
 
-  constructor(private http: HttpClient) { }
-
-  register(data: { username: string; email: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/register`, data);
+  login(data: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseApi}/login`, data);
   }
 
-  login(data: { email: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/login`, data);
+  sendRegisterAuthOTP(data: { email: string }): Observable<AuthApiResponse> {
+    return this.http.post<AuthApiResponse>(`${this.baseApi}/send-register-otp`, data);
   }
 
-  sendRegisterAuthOTP(data: { email: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/send-register-otp`, data);
+  sendForgotAuthOTP(data: { email: string }): Observable<AuthApiResponse> {
+    return this.http.post<AuthApiResponse>(`${this.baseApi}/send-forgot-otp`, data);
   }
 
-  sendForgotAuthOTP(data: { email: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/send-forgot-otp`, data);
+  verifyOtp(data: VerifyOtpRequest): Observable<AuthApiResponse> {
+    return this.http.post<AuthApiResponse>(`${this.baseApi}/verify-otp`, data);
   }
 
-  verifyOtp(data: { email: string; otp: string, type: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/verify-otp`, data);
+  resetPassword(data: ResetPasswordRequest): Observable<AuthApiResponse> {
+    return this.http.post<AuthApiResponse>(`${this.baseApi}/reset-password`, data);
   }
 
-  resetPassword(data: { email: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseApi}/reset-password`, data);
+  changePassword(data: ChangePasswordRequest): Observable<AuthApiResponse<null>> {
+    return this.http.put<AuthApiResponse<null>>(`${environment.apiUrl}/users/me/password`, data);
   }
-
 }

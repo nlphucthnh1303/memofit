@@ -1,4 +1,4 @@
-import { Component, HostListener, Injector, OnInit, inject } from '@angular/core';
+import { Component, HostListener, Injector, inject } from '@angular/core';
 import { CommonModule, NgComponentOutlet } from '@angular/common';
 import { DialogService } from './dialog.service';
 import { DialogRef, DialogItem, DIALOG_DATA } from './dialog-core';
@@ -10,15 +10,19 @@ import { DialogRef, DialogItem, DIALOG_DATA } from './dialog-core';
   template: `
     @for (dialog of dialogService.dialogs(); track dialog.id) {
       <div 
-        class="fixed inset-0 z-[9990] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm animate-fade-in"
+        class="fixed inset-0 z-[9990] flex items-center justify-center"
         role="dialog"
         aria-modal="true"
-        (click)="onBackdropClick($event, dialog)"
       >
+        <button
+          type="button"
+          class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm animate-fade-in cursor-default"
+          (click)="onBackdropClick($event, dialog)"
+          aria-label="Đóng cửa sổ"
+        ></button>
         <div 
-          class="bg-white rounded-2xl shadow-2xl relative overflow-hidden flex flex-col animate-scale-in"
+          class="bg-white rounded-2xl shadow-2xl relative z-10 overflow-hidden flex flex-col animate-scale-in"
           [style.width]="dialog.config?.width || 'auto'"
-          (click)="$event.stopPropagation()"
         >
            <ng-container *ngComponentOutlet="dialog.component; injector: createInjector(dialog)"></ng-container>
         </div>

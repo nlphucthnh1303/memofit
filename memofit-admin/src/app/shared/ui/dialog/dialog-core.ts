@@ -1,15 +1,15 @@
 import { InjectionToken, Type } from '@angular/core';
 import { Subject, Observable } from 'rxjs';
 
-export interface DialogConfig<D = any> {
+export interface DialogConfig<D = unknown> {
   data?: D;
   width?: string;
   disableClose?: boolean;
 }
 
-export const DIALOG_DATA = new InjectionToken<any>('DialogData');
+export const DIALOG_DATA = new InjectionToken<unknown>('DialogData');
 
-export class DialogRef<R = any> {
+export class DialogRef<R = unknown> {
   private readonly _afterClosed = new Subject<R | undefined>();
   afterClosed$: Observable<R | undefined> = this._afterClosed.asObservable();
   
@@ -26,7 +26,7 @@ export class DialogRef<R = any> {
 
 export interface DialogItem {
   id: string;
-  component: Type<any>;
+  component: Type<unknown>;
   config?: DialogConfig;
   dialogRef: DialogRef;
 }

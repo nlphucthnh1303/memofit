@@ -1,21 +1,17 @@
-// @ts-nocheck
 const eslint = require("@eslint/js");
-const { defineConfig } = require("eslint/config");
-const tseslint = require("@typescript-eslint/eslint-plugin");
-const angular = require("@angular-eslint/eslint-plugin");
-const angularTemplate = require("@angular-eslint/eslint-plugin-template");
+const tseslint = require("typescript-eslint");
+const angular = require("angular-eslint");
 
-module.exports = defineConfig([
+module.exports = tseslint.config(
   {
     files: ["**/*.ts"],
     extends: [
-      eslint.configs && eslint.configs.recommended,
-      tseslint.configs && tseslint.configs.recommended,
-      tseslint.configs && tseslint.configs.stylistic,
-      angular.configs && angular.configs.tsRecommended,
-    ].filter(Boolean),
-    processor:
-      angular.processInlineTemplates || angularTemplate.processInlineTemplates,
+      eslint.configs.recommended,
+      tseslint.configs.recommended,
+      tseslint.configs.stylistic,
+      angular.configs.tsRecommended,
+    ],
+    processor: angular.processInlineTemplates,
     rules: {
       "@angular-eslint/directive-selector": [
         "error",
@@ -38,9 +34,9 @@ module.exports = defineConfig([
   {
     files: ["**/*.html"],
     extends: [
-      angularTemplate.configs && angularTemplate.configs.recommended,
-      angularTemplate.configs && angularTemplate.configs.a11y,
-    ].filter(Boolean),
+      angular.configs.templateRecommended,
+      angular.configs.templateAccessibility,
+    ],
     rules: {},
-  },
-]);
+  }
+);

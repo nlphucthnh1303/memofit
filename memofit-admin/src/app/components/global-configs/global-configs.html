@@ -1,0 +1,175 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <app-page-header
+    title="Cấu Hình Tham Số Hệ Thống Toàn Cục"
+    subtitle="Động hóa 100% tham số vận hành, model Gemini AI và chính sách hệ sinh thái"
+    actionLabel="Thêm tham số mới"
+    actionIcon="tune"
+    (actionClick)="openCreateModal()"
+  />
+
+  <app-data-toolbar
+    searchPlaceholder="Tìm kiếm tham số theo key, giá trị, mô tả..."
+    [searchValue]="searchKeyword()"
+    [columns]="columns()"
+    (searchChange)="onSearch($event)"
+  />
+
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <th class="py-3.5 px-4">Tên tham số (`config_key`)</th>
+            <th class="py-3.5 px-4">Giá trị cấu hình</th>
+            <th class="py-3.5 px-4 text-center">Kiểu</th>
+            <th class="py-3.5 px-4 text-center">Công khai Client</th>
+            <th class="py-3.5 px-4">Mô tả nghiệp vụ</th>
+            <th class="py-3.5 px-4 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @if (isLoading()) {
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                Đang tải cấu hình hệ thống...
+              </td>
+            </tr>
+          } @else if (errorMessage()) {
+            <tr>
+              <td colspan="6">
+                <app-error-state [message]="errorMessage()" (retry)="loadConfigs()"></app-error-state>
+              </td>
+            </tr>
+          } @else {
+            @for (cfg of filteredConfigs(); track cfg.id) {
+              <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white text-xs">
+                  {{ cfg.config_key }}
+                </td>
+                <td class="py-3.5 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-medium text-xs">
+                  {{ cfg.config_value }}
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    {{ cfg.data_type }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-center">
+                  @if (cfg.is_public) {
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#00ed64]/15 text-[#00684a] dark:text-[#00ed64]">
+                      Public
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                      Private
+                    </span>
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-slate-500 text-xs max-w-xs truncate">
+                  {{ cfg.description || 'Không có mô tả' }}
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <button
+                    type="button"
+                    (click)="openEditModal(cfg)"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  >
+                    <i class="material-icons text-sm">edit</i>
+                    <span>Sửa</span>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                  Không tìm thấy tham số cấu hình nào
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">
+          {{ isEditing() ? 'Chỉnh sửa tham số cấu hình' : 'Tạo tham số cấu hình mới' }}
+        </h3>
+        <div class="flex flex-col gap-4">
+          <app-form-field label="Tên tham số (config_key)" [required]="true">
+            <input
+              type="text"
+              [(ngModel)]="editingKey"
+              [disabled]="isEditing()"
+              placeholder="VD: GEMINI_MODEL_DEFAULT"
+              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-mono uppercase disabled:opacity-60"
+            />
+          </app-form-field>
+
+          <app-form-field label="Giá trị cấu hình" [required]="true">
+            <input
+              type="text"
+              [(ngModel)]="editingValue"
+              placeholder="Nhập giá trị cấu hình"
+              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white font-mono"
+            />
+          </app-form-field>
+
+          <app-form-field label="Kiểu dữ liệu">
+            <select
+              [(ngModel)]="editingDataType"
+              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
+            >
+              <option value="STRING">STRING</option>
+              <option value="INTEGER">INTEGER</option>
+              <option value="DECIMAL">DECIMAL</option>
+              <option value="BOOLEAN">BOOLEAN</option>
+              <option value="JSON">JSON</option>
+            </select>
+          </app-form-field>
+
+          <app-form-field label="Mô tả tham số">
+            <textarea
+              [(ngModel)]="editingDescription"
+              rows="2"
+              placeholder="Ý nghĩa nghiệp vụ của tham số"
+              class="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white resize-none"
+            ></textarea>
+          </app-form-field>
+
+          <div class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              id="isPublicConfig"
+              [(ngModel)]="editingIsPublic"
+              class="w-4 h-4 rounded text-[#00ed64] focus:ring-[#00ed64] cursor-pointer"
+            />
+            <label for="isPublicConfig" class="text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+              Cho phép Client truy vấn công khai (không cần đăng nhập)
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button
+            type="button"
+            (click)="isModalOpen.set(false)"
+            class="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800 transition-colors"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="button"
+            (click)="saveConfig()"
+            class="px-4 py-2 text-sm font-semibold rounded-lg bg-[#00ed64] hover:bg-[#00b545] text-slate-950 transition-colors shadow-xs"
+          >
+            Lưu tham số
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

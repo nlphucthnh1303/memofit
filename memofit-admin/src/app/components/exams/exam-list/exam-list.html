@@ -1,0 +1,143 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <app-page-header
+    title="Quản Lý Đề Thi & Kỳ Thi Xếp Lớp"
+    subtitle="Thiết lập các đề thi đánh giá năng lực CEFR và bài thi thử TOEIC chuẩn hóa"
+    actionLabel="Tạo đề thi mới"
+    actionIcon="post_add"
+    (actionClick)="openCreateModal()">
+  </app-page-header>
+
+  <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+          <th class="py-3 px-4 w-16">ID</th>
+          <th class="py-3 px-4">Tên Đề Thi</th>
+          <th class="py-3 px-4 w-28">Thời gian</th>
+          <th class="py-3 px-4 w-28">Số câu hỏi</th>
+          <th class="py-3 px-4">Mô tả</th>
+          <th class="py-3 px-4 w-44 text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+        @if (isLoading()) {
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">Đang tải danh sách đề thi...</td>
+          </tr>
+        }
+        @if (!isLoading() && errorMessage()) {
+          <tr>
+            <td colspan="6">
+              <app-error-state [message]="errorMessage()" (retry)="loadExams()"></app-error-state>
+            </td>
+          </tr>
+        }
+        @if (!isLoading() && !errorMessage() && exams().length === 0) {
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">Chưa có đề thi nào</td>
+          </tr>
+        }
+        @for (ex of exams(); track ex.id) {
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-4 font-mono font-medium text-slate-400">#{{ ex.id }}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">
+              <a [routerLink]="['/dashboard/exams', ex.id]" class="hover:text-emerald-600 transition">
+                {{ ex.title }}
+              </a>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-slate-600">{{ ex.time_limit_minutes }} phút</td>
+            <td class="py-3.5 px-4 font-mono text-slate-600">{{ ex.total_questions }} câu</td>
+            <td class="py-3.5 px-4 text-slate-500 max-w-sm truncate">{{ ex.description || '—' }}</td>
+            <td class="py-3.5 px-4 text-right space-x-2">
+              <a
+                [routerLink]="['/dashboard/exams', ex.id]"
+                class="text-emerald-600 hover:text-emerald-700 font-bold inline-block">
+                Quản lý câu hỏi
+              </a>
+              <button
+                (click)="openEditModal(ex)"
+                class="text-slate-600 hover:text-emerald-600 font-medium">
+                Sửa
+              </button>
+              <button
+                (click)="deleteExam(ex.id)"
+                class="text-rose-500 hover:text-rose-700 font-medium">
+                Xoá
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (isExamModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <button type="button" (click)="closeExamModal()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default" aria-label="Đóng cửa sổ"></button>
+    <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-6 z-10 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">
+          {{ isEditingExam() ? 'Cập Nhật Đề Thi' : 'Tạo Đề Thi Mới' }}
+        </h3>
+        <button (click)="closeExamModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form [formGroup]="examForm" (ngSubmit)="saveExam()" class="space-y-4 text-xs">
+        <div>
+          <label for="examTitle" class="block font-semibold text-slate-700 mb-1">Tên đề thi</label>
+          <input
+            id="examTitle"
+            type="text"
+            formControlName="title"
+            placeholder="Ví dụ: Đề Thi Đánh Giá Xếp Lớp CEFR Toàn Diện"
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="examTimeLimit" class="block font-semibold text-slate-700 mb-1">Thời gian làm bài (phút)</label>
+            <input
+              id="examTimeLimit"
+              type="number"
+              formControlName="time_limit_minutes"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500 font-mono" />
+          </div>
+          <div>
+            <label for="examTotalQuestions" class="block font-semibold text-slate-700 mb-1">Tổng số câu hỏi</label>
+            <input
+              id="examTotalQuestions"
+              type="number"
+              formControlName="total_questions"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500 font-mono" />
+          </div>
+        </div>
+
+        <div>
+          <label for="examDescription" class="block font-semibold text-slate-700 mb-1">Mô tả hướng dẫn thi</label>
+          <textarea
+            id="examDescription"
+            formControlName="description"
+            rows="3"
+            placeholder="Hướng dẫn thí sinh các quy định khi làm bài..."
+            class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-hidden focus:border-emerald-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            (click)="closeExamModal()"
+            class="px-4 py-2 border border-slate-200 rounded-xl font-medium text-slate-600 hover:bg-slate-50">
+            Hủy
+          </button>
+          <button
+            type="submit"
+            [disabled]="examForm.invalid"
+            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold disabled:opacity-50">
+            Lưu đề thi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

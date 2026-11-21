@@ -1,0 +1,138 @@
+<div class="p-6 flex flex-col gap-6 max-w-7xl mx-auto">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900">CRM Quản Trị Học Viên</h1>
+      <p class="text-xs text-slate-500 mt-1">
+        Theo dõi thông tin tổng thể người dùng, trạng thái gói dịch vụ và mức độ chuyên cần
+      </p>
+    </div>
+    <button
+      (click)="loadUsers()"
+      class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition"
+    >
+      <mat-icon class="text-base w-4 h-4">refresh</mat-icon>
+      <span>Làm Mới Danh Sách</span>
+    </button>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-3">
+    <div class="relative flex-1 w-full">
+      <mat-icon class="absolute left-3 top-2.5 text-slate-400 text-base w-4 h-4">search</mat-icon>
+      <input
+        type="text"
+        [(ngModel)]="searchKeyword"
+        (input)="onSearch()"
+        placeholder="Tìm kiếm theo tên đăng nhập hoặc email học viên..."
+        class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-blue-500"
+      />
+    </div>
+
+    <div class="w-full sm:w-48">
+      <select
+        [(ngModel)]="selectedRole"
+        (change)="applyFilter()"
+        class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-hidden focus:border-blue-500 bg-white"
+      >
+        <option value="">Tất cả vai trò</option>
+        <option value="USER">USER (Miễn phí)</option>
+        <option value="PRO_USER">PRO_USER (Trả phí)</option>
+        <option value="ADMIN">ADMIN</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+          <tr>
+            <th class="py-3.5 px-4">Học Viên</th>
+            <th class="py-3.5 px-4">Email</th>
+            <th class="py-3.5 px-4">Gói Tài Khoản</th>
+            <th class="py-3.5 px-4">Chuỗi Streak</th>
+            <th class="py-3.5 px-4">Ngày Tham Gia</th>
+            <th class="py-3.5 px-4">Trạng Thái</th>
+            <th class="py-3.5 px-4 text-right">Hồ Sơ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          @if (isLoading) {
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400">
+                Đang tải danh sách học viên...
+              </td>
+            </tr>
+          } @else if (errorMessage) {
+            <tr>
+              <td colspan="7">
+                <app-error-state [message]="errorMessage" (retry)="loadUsers()"></app-error-state>
+              </td>
+            </tr>
+          } @else if (filteredUsers.length === 0) {
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400">
+                Không tìm thấy học viên nào.
+              </td>
+            </tr>
+          } @else {
+            @for (u of filteredUsers; track u.id) {
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 font-black flex items-center justify-center text-xs">
+                      {{ (u.username || 'U').charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <div class="font-bold text-slate-900">{{ u.username }}</div>
+                      <div class="text-[10px] text-slate-400">ID: #{{ u.id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-4 text-slate-600 font-medium">
+                  {{ u.email }}
+                </td>
+                <td class="py-3 px-4">
+                  @if (u.role === 'PRO_USER' || (u.user_subscriptions && u.user_subscriptions.length > 0)) {
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300">
+                      PRO PLAN
+                    </span>
+                  } @else {
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600">
+                      FREE TIER
+                    </span>
+                  }
+                </td>
+                <td class="py-3 px-4 font-bold text-amber-600">
+                  {{ u.current_streak || 0 }} ngày
+                </td>
+                <td class="py-3 px-4 text-slate-500">
+                  {{ formatDate(u.created_at) }}
+                </td>
+                <td class="py-3 px-4">
+                  <span
+                    class="px-2.5 py-1 rounded-full text-[10px] font-bold"
+                    [class.bg-emerald-100]="u.status === 'ACTIVE'"
+                    [class.text-emerald-700]="u.status === 'ACTIVE'"
+                    [class.bg-slate-100]="u.status !== 'ACTIVE'"
+                    [class.text-slate-600]="u.status !== 'ACTIVE'"
+                  >
+                    {{ u.status || 'ACTIVE' }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <a
+                    [routerLink]="['/dashboard/crm/users', u.id]"
+                    class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-blue-600 font-bold inline-flex items-center gap-1 transition"
+                  >
+                    <span>Hồ Sơ 360°</span>
+                    <mat-icon class="text-sm w-3.5 h-3.5">chevron_right</mat-icon>
+                  </a>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
