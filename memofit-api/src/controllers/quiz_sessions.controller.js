@@ -1,171 +1,131 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require('../lib/prisma');
+const { sendSuccess, notFound } = require('../utils/apiResponse');
+const { parsePagination, buildMeta } = require('../utils/pagination');
 
-exports.getQuizSessions = async (req, res) => {
+exports.getQuizSessions = async (req, res, next) => {
   try {
-    const sessions = await prisma.quiz_sessions.findMany({
-      where: { is_delete: "0" },
-    });
-    res.status(200).json({
-      message: "Lấy danh sách phiên làm bài tập thành công",
-      data: sessions,
-    });
+    const { page, limit, skip, take } = parsePagination(req.query);
+    const where = { is_delete: '0' };
+    const [total, sessions] = await Promise.all([
+      prisma.quiz_sessions.count({ where }),
+      prisma.quiz_sessions.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { id: 'desc' }
+      })
+    ]);
+    return sendSuccess(res, sessions, { meta: buildMeta(page, limit, total) });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
 
-exports.getQuizSession = async (req, res) => {
+exports.getQuizSession = async (req, res, next) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) {
-      return res
-        .status(400)
-        .json({ message: "ID phiên làm bài tập không hợp lệ" });
-    }
-
+    const id = Number(req.params.id);
     const session = await prisma.quiz_sessions.findFirst({
-      where: { id: parseInt(id), is_delete: "0" },
+      where: { id, is_delete: '0' }
     });
 
     if (!session) {
-      return res
-        .status(404)
-        .json({ message: "Không tìm thấy phiên làm bài tập" });
+      throw notFound('Không tìm thấy phiên làm bài tập');
     }
 
-    res.status(200).json({
-      message: "Lấy thông tin phiên làm bài tập thành công",
-      data: session,
-    });
+    return sendSuccess(res, session);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
 
-exports.createQuizSession = async (req, res) => {
+exports.createQuizSession = async (req, res, next) => {
   try {
-    const { user_id, mode, started_at, ended_at, exam_id } = req.body;
+    const userId = req.body.user_id ? Number(req.body.user_id) : Number(req.user.userId || req.user.id);
+    const { mode, started_at, ended_at, exam_id } = req.body;
     const session = await prisma.quiz_sessions.create({
       data: {
-        user_id,
+        user_id: userId,
         mode,
-        started_at,
-        ended_at,
-        exam_id,
-      },
+        started_at: started_at ? new Date(started_at) : new Date(),
+        ended_at: ended_at ? new Date(ended_at) : null,
+        exam_id: exam_id ? Number(exam_id) : null
+      }
     });
-    res.status(201).json({
-      message: "Tạo phiên làm bài tập thành công",
-      data: session,
-    });
+    return sendSuccess(res, session, { status: 201 });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
 
-exports.updateQuizSession = async (req, res) => {
+exports.updateQuizSession = async (req, res, next) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) {
-      return res
-        .status(400)
-        .json({ message: "ID phiên làm bài tập không hợp lệ" });
-    }
-
+    const id = Number(req.params.id);
     const existing = await prisma.quiz_sessions.findFirst({
-      where: { id: parseInt(id), is_delete: "0" },
+      where: { id, is_delete: '0' }
     });
 
     if (!existing) {
-      return res
-        .status(404)
-        .json({ message: "Không tìm thấy phiên làm bài tập" });
+      throw notFound('Không tìm thấy phiên làm bài tập');
     }
 
     const { user_id, mode, started_at, ended_at, exam_id } = req.body;
     const updatedSession = await prisma.quiz_sessions.update({
-      where: { id: parseInt(id) },
+      where: { id },
       data: {
-        user_id,
-        mode,
-        started_at,
-        ended_at,
-        exam_id,
-      },
+        ...(user_id !== undefined && { user_id: Number(user_id) }),
+        ...(mode !== undefined && { mode }),
+        ...(started_at !== undefined && { started_at: new Date(started_at) }),
+        ...(ended_at !== undefined && { ended_at: ended_at ? new Date(ended_at) : null }),
+        ...(exam_id !== undefined && { exam_id: exam_id ? Number(exam_id) : null })
+      }
     });
-    res.status(200).json({
-      message: "Cập nhật thông tin phiên làm bài tập thành công",
-      data: updatedSession,
-    });
+    return sendSuccess(res, updatedSession);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
-exports.updateTimeEndQuizSession = async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) {
-      return res
-        .status(400)
-        .json({ message: "ID phiên làm bài tập không hợp lệ" });
-    }
 
+exports.updateTimeEndQuizSession = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
     const existing = await prisma.quiz_sessions.findFirst({
-      where: { id: parseInt(id), is_delete: "0" },
+      where: { id, is_delete: '0' }
     });
 
     if (!existing) {
-      return res
-        .status(404)
-        .json({ message: "Không tìm thấy phiên làm bài tập" });
+      throw notFound('Không tìm thấy phiên làm bài tập');
     }
 
     const { ended_at } = req.body;
     const updatedSession = await prisma.quiz_sessions.update({
-      where: { id: parseInt(id) },
+      where: { id },
       data: {
-        ended_at,
-      },
+        ended_at: ended_at ? new Date(ended_at) : new Date()
+      }
     });
-    res.status(200).json({
-      message: "Cập nhật thời gian kết phiên thành công",
-      data: updatedSession,
-    });
+    return sendSuccess(res, updatedSession);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };
 
-exports.deleteQuizSession = async (req, res) => {
+exports.deleteQuizSession = async (req, res, next) => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) {
-      return res
-        .status(400)
-        .json({ message: "ID phiên làm bài tập không hợp lệ" });
-    }
-
+    const id = Number(req.params.id);
     const existing = await prisma.quiz_sessions.findFirst({
-      where: { id: parseInt(id), is_delete: "0" },
+      where: { id, is_delete: '0' }
     });
 
     if (!existing) {
-      return res
-        .status(404)
-        .json({ message: "Không tìm thấy phiên làm bài tập" });
+      throw notFound('Không tìm thấy phiên làm bài tập');
     }
 
     const deletedSession = await prisma.quiz_sessions.update({
-      where: { id: parseInt(id) },
-      data: { is_delete: "1" },
+      where: { id },
+      data: { is_delete: '1' }
     });
-
-    res.status(200).json({
-      message: "Xóa phiên làm bài tập thành công",
-      data: deletedSession,
-    });
+    return sendSuccess(res, deletedSession);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return next(error);
   }
 };

@@ -1,5 +1,24 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
+const auth = require("../middleware/auth");
+const { requireRole, STAFF_CONTENT } = require("../middleware/rbac.middleware");
+const validate = require("../middleware/validate");
+const {
+  idParamSchema,
+  vocabIdParamSchema,
+  collectionIdParamSchema,
+  vocabularyIdParamSchema,
+  searchVocabParamSchema,
+  createVocabularySchema,
+  updateVocabularySchema,
+  saveVocabularySchema,
+  updateSavedNoteSchema,
+  confirmImportSchema
+} = require("../validators/content.validators");
+
+const IMPORT_FILE_SIZE_LIMIT = 5 * 1024 * 1024;
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: IMPORT_FILE_SIZE_LIMIT } });
 
 const {
   getVocabularies,
@@ -14,25 +33,39 @@ const {
   previewImportTemplate,
   confirmImportTemplate,
   getVocabulariesSearch,
+  saveVocabulary,
+  getSavedVocabularies,
+  removeSavedVocabulary,
+  updateSavedVocabularyNote
 } = require("../controllers/vocabularies.controller");
-const authcheck = require("../middleware/authcheck");
-const multer = require("multer");
-const upload = multer({ storage: multer.memoryStorage() });
-router.route("/").get(getVocabularies).post(createVocabulary);
-router
-  .route("/detail/collection/:collection_id/")
-  .get(authcheck, getVocabulariesDetailByCollectionId);
-router.route("/detail/:vocabulary_id/").get(authcheck, getVocabularyDetail);
-router
-  .route("/:id")
-  .get(getVocabulary)
-  .put(updateVocabulary)
-  .delete(deleteVocabulary);
-router.route("/collection/:id").get(getVocabulariesByCollectionId);
-router.route("/search/:keyword/:limit").get(getVocabulariesSearch);
-router.route("/import/template").get(downloadImportTemplate);
-router
-  .route("/import/preview")
-  .post(upload.single("file"), previewImportTemplate);
-router.route("/import/confirm").post(confirmImportTemplate);
+
+router.use(auth);
+
+router.route("/saved")
+  .get(getSavedVocabularies)
+  .post(validate({ body: saveVocabularySchema }), saveVocabulary);
+
+router.route("/saved/:vocabId")
+  .put(validate({ params: vocabIdParamSchema, body: updateSavedNoteSchema }), updateSavedVocabularyNote)
+  .delete(validate({ params: vocabIdParamSchema }), removeSavedVocabulary);
+
+router.get("/detail/collection/:collection_id", validate({ params: collectionIdParamSchema }), getVocabulariesDetailByCollectionId);
+router.get("/detail/:vocabulary_id", validate({ params: vocabularyIdParamSchema }), getVocabularyDetail);
+router.get("/search/:keyword/:limit", validate({ params: searchVocabParamSchema }), getVocabulariesSearch);
+
+router.get("/import/template", requireRole(STAFF_CONTENT), downloadImportTemplate);
+router.post("/import/preview", requireRole(STAFF_CONTENT), upload.single("file"), previewImportTemplate);
+router.post("/import/confirm", requireRole(STAFF_CONTENT), validate({ body: confirmImportSchema }), confirmImportTemplate);
+
+router.get("/collection/:id", validate({ params: idParamSchema }), getVocabulariesByCollectionId);
+
+router.route("/")
+  .get(getVocabularies)
+  .post(requireRole(STAFF_CONTENT), validate({ body: createVocabularySchema }), createVocabulary);
+
+router.route("/:id")
+  .get(validate({ params: idParamSchema }), getVocabulary)
+  .put(requireRole(STAFF_CONTENT), validate({ params: idParamSchema, body: updateVocabularySchema }), updateVocabulary)
+  .delete(requireRole(STAFF_CONTENT), validate({ params: idParamSchema }), deleteVocabulary);
+
 module.exports = router;

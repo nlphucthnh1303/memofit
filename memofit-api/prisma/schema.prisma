@@ -7,158 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model collections {
-  id           Int            @id @default(autoincrement())
-  user_id      Int?
-  title        String         @db.VarChar(255)
-  description  String?
-  cover_image  String?        @db.VarChar(255)
-  created_at   DateTime?      @default(now()) @db.Timestamp(6)
-  is_delete    String         @default("0") @db.Bit(1)
-  users        users?         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vocabularies vocabularies[]
-}
-
-model exam_questions {
-  id          Int        @id @default(autoincrement())
-  exam_id     Int?
-  question_id Int?
-  is_delete   String     @default("0") @db.Bit(1)
-  exams       exams?     @relation(fields: [exam_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  questions   questions? @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-}
-
-model exams {
-  id                 Int              @id @default(autoincrement())
-  title              String           @db.VarChar(255)
-  description        String?
-  total_questions    Int?
-  time_limit_minutes Int?
-  created_at         DateTime?        @default(now()) @db.Timestamp(6)
-  is_delete          String           @default("0") @db.Bit(1)
-  exam_questions     exam_questions[]
-  quiz_sessions      quiz_sessions[]
-}
-
-model questions {
-  id              Int              @id @default(autoincrement())
-  vocabulary_id   Int?
-  question_type   question_mode
-  question_text   String?
-  correct_answer  String?
-  wrong_answers   Json?
-  is_ai_generated Boolean?         @default(false)
-  is_approved     Boolean?         @default(true)
-  created_at      DateTime?        @default(now()) @db.Timestamp(6)
-  is_delete       String           @default("0") @db.Bit(1)
-  exam_questions  exam_questions[]
-  vocabularies    vocabularies?    @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  quiz_results    quiz_results[]
-}
-
-model quiz_results {
-  id               Int            @id @default(autoincrement())
-  session_id       Int?
-  vocabulary_id    Int?
-  question_id      Int?
-  user_answer      String?
-  is_correct       Boolean?
-  sm2_score        Int?
-  response_time_ms Int?
-  created_at       DateTime?      @default(now()) @db.Timestamp(6)
-  is_delete        String         @default("0") @db.Bit(1)
-  questions        questions?     @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  quiz_sessions    quiz_sessions? @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vocabularies     vocabularies?  @relation(fields: [vocabulary_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@index([session_id], map: "idx_quiz_results_user")
-}
-
-model quiz_sessions {
-  id           Int            @id @default(autoincrement())
-  user_id      Int?
-  mode         session_mode?  @default(normal)
-  started_at   DateTime?      @default(now()) @db.Timestamp(6)
-  ended_at     DateTime?      @db.Timestamp(6)
-  is_delete    String         @default("0") @db.Bit(1)
-  quiz_results quiz_results[]
-  users        users?         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  exam_id      Int?
-  exams        exams?         @relation(fields: [exam_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
-
-  @@index([exam_id], map: "idx_quiz_sessions_exam")
-}
-
-model user_vocabulary_progress {
-  id               Int           @id @default(autoincrement())
-  user_id          Int?
-  vocabulary_id    Int?
-  repetitions      Int?          @default(0)
-  interval_days    Int?          @default(0)
-  ease_factor      Float?        @default(2.5)
-  next_review_date DateTime?     @db.Timestamp(6)
-  status           status_type?  @default(learning)
-  last_reviewed_at DateTime?     @db.Timestamp(6)
-  is_delete        String        @default("0") @db.Bit(1)
-  users            users?        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vocabularies     vocabularies? @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@index([next_review_date], map: "idx_user_vocab_progress_next_review")
-}
-
-model users {
-  id                       Int                        @id @default(autoincrement())
-  username                 String                     @unique @db.VarChar(255)
-  email                    String                     @unique
-  password_hash            String                     @db.VarChar(255)
-  current_streak           Int?                       @default(0)
-  longest_streak           Int?                       @default(0)
-  last_active_date         DateTime?                  @db.Date
-  created_at               DateTime?                  @default(now()) @db.Timestamp(6)
-  is_delete                String                     @default("0")
-  isOtpVerify              Boolean                    @default(false)
-  role                     user_role                  @default(USER)
-  hearts                   Int?                       @default(5)
-  exp_points               Int?                       @default(0)
-  collections              collections[]
-  password_resets          password_resets[]
-  quiz_sessions            quiz_sessions[]
-  user_vocabulary_progress user_vocabulary_progress[]
-  subscription_orders      subscription_orders[]
-  user_path_progress       user_path_progress[]
-}
-
-model password_resets {
-  id         Int      @id @default(autoincrement())
-  otp        String   @db.VarChar(6)
-  expires_at DateTime
-  created_at DateTime @default(now())
-  user_id    Int?
-  email      String
-  type       String   @default("REGISTER")
-  user       users?   @relation(fields: [user_id], references: [id])
-}
-
-model vocabularies {
-  id                       Int                        @id @default(autoincrement())
-  collection_id            Int?
-  word                     String                     @db.VarChar(255)
-  pos                      String?                    @db.VarChar(50)
-  ipa                      String?                    @db.VarChar(100)
-  meaning                  String?
-  example_sentence         String?
-  example_meaning          String?
-  created_at               DateTime?                  @default(now()) @db.Timestamp(6)
-  is_delete                String                     @default("0") @db.Bit(1)
-  questions                questions[]
-  quiz_results             quiz_results[]
-  user_vocabulary_progress user_vocabulary_progress[]
-  collections              collections?               @relation(fields: [collection_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-
-  @@unique([word, pos, collection_id])
-  @@index([collection_id], map: "idx_vocab_collection")
-}
-
 enum question_mode {
   LISTEN_TYPE_MEANING
   LISTEN_TYPE_WORD
@@ -188,6 +36,169 @@ enum user_role {
   SUPER_ADMIN
 }
 
+model system_configurations {
+  id           Int       @id @default(autoincrement())
+  config_key   String    @unique @db.VarChar(100)
+  config_value String    @db.Text
+  data_type    String    @default("STRING") @db.VarChar(50)
+  description  String?   @db.Text
+  is_public    Boolean   @default(false)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @updatedAt @db.Timestamp(6)
+}
+
+model ai_prompt_templates {
+  id            Int       @id @default(autoincrement())
+  prompt_code   String    @unique @db.VarChar(100)
+  system_prompt String    @db.Text
+  template_body String    @db.Text
+  temperature   Float?    @default(0.7)
+  model_name    String    @default("gemini-2.5-flash") @db.VarChar(100)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  updated_at    DateTime? @updatedAt @db.Timestamp(6)
+}
+
+model admin_roles {
+  id                Int                 @id @default(autoincrement())
+  role_code         String              @unique @db.VarChar(50)
+  name              String              @db.VarChar(100)
+  description       String?             @db.Text
+  is_system         Boolean             @default(false)
+  created_at        DateTime?           @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?           @updatedAt @db.Timestamp(6)
+  admin_permissions admin_permissions[]
+  users             users[]
+}
+
+model admin_permissions {
+  id         Int         @id @default(autoincrement())
+  role_id    Int
+  module     String      @db.VarChar(50)
+  action     String      @db.VarChar(50)
+  created_at DateTime?   @default(now()) @db.Timestamp(6)
+  role       admin_roles @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@unique([role_id, module, action])
+}
+
+model users {
+  id                       Int                        @id @default(autoincrement())
+  role_id                  Int?
+  username                 String                     @unique @db.VarChar(255)
+  email                    String                     @unique @db.VarChar(255)
+  password_hash            String                     @db.VarChar(255)
+  phone_number             String?                    @db.VarChar(20)
+  avatar_url               String?                    @db.VarChar(500)
+  role                     user_role?                 @default(USER)
+  status                   String                     @default("ACTIVE") @db.VarChar(20)
+  current_streak           Int?                       @default(0)
+  longest_streak           Int?                       @default(0)
+  last_login_at            DateTime?                  @db.Timestamp(6)
+  created_at               DateTime?                  @default(now()) @db.Timestamp(6)
+  updated_at               DateTime?                  @updatedAt @db.Timestamp(6)
+  is_delete                String                     @default("0") @db.Bit(1)
+  admin_role               admin_roles?               @relation(fields: [role_id], references: [id])
+  collections              collections[]
+  password_resets          password_resets[]
+  quiz_sessions            quiz_sessions[]
+  user_vocabulary_progress user_vocabulary_progress[]
+  subscription_orders      subscription_orders[]
+  user_subscriptions       user_subscriptions[]
+  user_path_progress       user_path_progress[]
+  user_streak_history      user_streak_history[]
+  user_study_goals         user_study_goals[]
+  user_saved_vocabularies  user_saved_vocabularies[]
+}
+
+model password_resets {
+  id         Int      @id @default(autoincrement())
+  otp        String   @db.VarChar(6)
+  expires_at DateTime
+  created_at DateTime @default(now())
+  user_id    Int?
+  email      String
+  type       String   @default("REGISTER")
+  user       users?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model user_streak_history {
+  id                 Int       @id @default(autoincrement())
+  user_id            Int
+  study_date         DateTime  @db.Date
+  words_learned      Int       @default(0)
+  study_time_seconds Int       @default(0)
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  user               users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, study_date])
+}
+
+model user_study_goals {
+  id                   Int       @id @default(autoincrement())
+  user_id              Int       @unique
+  daily_target_minutes Int       @default(15)
+  daily_words_target   Int       @default(10)
+  target_band          String?   @db.VarChar(50)
+  updated_at           DateTime? @updatedAt @db.Timestamp(6)
+  user                 users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model subscription_plans {
+  id                 Int                   @id @default(autoincrement())
+  plan_code          String                @unique @db.VarChar(50)
+  name               String                @db.VarChar(100)
+  description        String?               @db.Text
+  duration_days      Int
+  price              Int
+  discount_price     Int?
+  features           Json?
+  is_active          Boolean               @default(true)
+  created_at         DateTime?             @default(now()) @db.Timestamp(6)
+  user_subscriptions user_subscriptions[]
+  subscription_orders subscription_orders[]
+}
+
+model user_subscriptions {
+  id            Int                @id @default(autoincrement())
+  user_id       Int
+  plan_id       Int
+  start_date    DateTime           @db.Timestamp(6)
+  end_date      DateTime           @db.Timestamp(6)
+  status        String             @default("ACTIVE") @db.VarChar(50)
+  is_auto_renew Boolean            @default(false)
+  created_at    DateTime?          @default(now()) @db.Timestamp(6)
+  user          users              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  plan          subscription_plans @relation(fields: [plan_id], references: [id])
+}
+
+model subscription_orders {
+  id                    Int                   @id @default(autoincrement())
+  user_id               Int
+  plan_id               Int?
+  order_code            BigInt                @unique
+  plan_type             String                @db.VarChar(50)
+  amount                Int
+  status                String                @default("PENDING") @db.VarChar(50)
+  payos_payment_link_id String?               @db.VarChar(255)
+  created_at            DateTime              @default(now()) @db.Timestamp(6)
+  paid_at               DateTime?             @db.Timestamp(6)
+  users                 users                 @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  plan                  subscription_plans?   @relation(fields: [plan_id], references: [id])
+  payment_transactions  payment_transactions[]
+}
+
+model payment_transactions {
+  id                    Int                 @id @default(autoincrement())
+  order_id              Int
+  transaction_reference String              @unique @db.VarChar(255)
+  amount                Int
+  payment_gateway       String              @default("PayOS") @db.VarChar(50)
+  raw_payload           Json?
+  status                String              @default("SUCCESS") @db.VarChar(50)
+  created_at            DateTime?           @default(now()) @db.Timestamp(6)
+  order                 subscription_orders @relation(fields: [order_id], references: [id], onDelete: Cascade)
+}
+
 model learning_paths {
   id          Int           @id @default(autoincrement())
   title       String        @db.VarChar(255)
@@ -196,12 +207,27 @@ model learning_paths {
   order_index Int           @default(0)
   is_delete   String        @default("0") @db.Bit(1)
   created_at  DateTime?     @default(now()) @db.Timestamp(6)
+  topics      path_topics[]
+  stages      path_stages[]
+}
+
+model path_topics {
+  id          Int           @id @default(autoincrement())
+  path_id     Int
+  title       String        @db.VarChar(255)
+  description String?
+  order_index Int           @default(0)
+  is_delete   String        @default("0") @db.Bit(1)
+  created_at  DateTime?     @default(now()) @db.Timestamp(6)
+  path        learning_paths @relation(fields: [path_id], references: [id], onDelete: Cascade)
   stages      path_stages[]
 }
 
 model path_stages {
   id                 Int                  @id @default(autoincrement())
   path_id            Int
+  topic_id           Int?
+  passage_id         Int?
   title              String               @db.VarChar(255)
   order_index        Int                  @default(0)
   collection_id      Int?
@@ -210,7 +236,141 @@ model path_stages {
   is_delete          String               @default("0") @db.Bit(1)
   created_at         DateTime?            @default(now()) @db.Timestamp(6)
   path               learning_paths       @relation(fields: [path_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  topic              path_topics?         @relation(fields: [topic_id], references: [id], onDelete: SetNull)
+  reading_passage    reading_passages?    @relation(fields: [passage_id], references: [id], onDelete: SetNull)
   user_path_progress user_path_progress[]
+  questions          questions[]
+  writing_prompts    writing_prompts[]
+}
+
+model reading_passages {
+  id         Int           @id @default(autoincrement())
+  title      String        @db.VarChar(255)
+  content    String        @db.Text
+  level      String?       @db.VarChar(50)
+  audio_url  String?       @db.VarChar(500)
+  created_at DateTime?     @default(now()) @db.Timestamp(6)
+  updated_at DateTime?     @updatedAt @db.Timestamp(6)
+  is_delete  String        @default("0") @db.Bit(1)
+  stages     path_stages[]
+  questions  questions[]
+}
+
+model collections {
+  id           Int            @id @default(autoincrement())
+  user_id      Int?
+  title        String         @db.VarChar(255)
+  description  String?
+  cover_image  String?        @db.VarChar(255)
+  is_system    Boolean        @default(true)
+  is_public    Boolean        @default(true)
+  created_at   DateTime?      @default(now()) @db.Timestamp(6)
+  is_delete    String         @default("0") @db.Bit(1)
+  users        users?         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vocabularies vocabularies[]
+}
+
+model vocabularies {
+  id                       Int                        @id @default(autoincrement())
+  collection_id            Int?
+  word                     String                     @db.VarChar(255)
+  pos                      String?                    @db.VarChar(50)
+  ipa                      String?                    @db.VarChar(100)
+  meaning                  String?
+  audio_url                String?                    @db.VarChar(500)
+  example_sentence         String?
+  example_meaning          String?
+  collocations             Json?
+  created_at               DateTime?                  @default(now()) @db.Timestamp(6)
+  is_delete                String                     @default("0") @db.Bit(1)
+  questions                questions[]
+  quiz_results             quiz_results[]
+  user_vocabulary_progress user_vocabulary_progress[]
+  user_saved_vocabularies  user_saved_vocabularies[]
+  vocabulary_tags          vocabulary_tags[]
+  collections              collections?               @relation(fields: [collection_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([word, pos, collection_id])
+  @@index([collection_id], map: "idx_vocab_collection")
+}
+
+model user_saved_vocabularies {
+  id            Int          @id @default(autoincrement())
+  user_id       Int
+  vocabulary_id Int
+  personal_note String?      @db.Text
+  created_at    DateTime?    @default(now()) @db.Timestamp(6)
+  user          users        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  vocabulary    vocabularies @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, vocabulary_id])
+}
+
+model vocabulary_tags {
+  id            Int           @id @default(autoincrement())
+  vocabulary_id Int?
+  tag_name      String        @db.VarChar(50)
+  slug          String        @db.VarChar(50)
+  vocabulary    vocabularies? @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade)
+
+  @@index([slug])
+}
+
+model questions {
+  id              Int              @id @default(autoincrement())
+  stage_id        Int?
+  passage_id      Int?
+  vocabulary_id   Int?
+  step_number     Int?             @default(1)
+  question_type   question_mode
+  question_text   String?
+  options         Json?
+  correct_answer  String?
+  wrong_answers   Json?
+  explanation     String?          @db.Text
+  is_ai_generated Boolean?         @default(false)
+  is_approved     Boolean?         @default(true)
+  created_at      DateTime?        @default(now()) @db.Timestamp(6)
+  is_delete       String           @default("0") @db.Bit(1)
+  exam_questions  exam_questions[]
+  quiz_results    quiz_results[]
+  vocabularies    vocabularies?    @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stage           path_stages?     @relation(fields: [stage_id], references: [id], onDelete: SetNull)
+  passage         reading_passages? @relation(fields: [passage_id], references: [id], onDelete: SetNull)
+}
+
+model exams {
+  id                 Int              @id @default(autoincrement())
+  title              String           @db.VarChar(255)
+  description        String?
+  total_questions    Int?
+  duration_minutes   Int?
+  passing_score      Int?
+  time_limit_minutes Int?
+  created_at         DateTime?        @default(now()) @db.Timestamp(6)
+  is_delete          String           @default("0") @db.Bit(1)
+  exam_questions     exam_questions[]
+  quiz_sessions      quiz_sessions[]
+}
+
+model exam_questions {
+  id          Int        @id @default(autoincrement())
+  exam_id     Int?
+  question_id Int?
+  order_index Int        @default(0)
+  is_delete   String     @default("0") @db.Bit(1)
+  exams       exams?     @relation(fields: [exam_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  questions   questions? @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model writing_prompts {
+  id              Int          @id @default(autoincrement())
+  stage_id        Int?
+  prompt_text     String       @db.Text
+  target_keywords Json?
+  model_answer    String?      @db.Text
+  created_at      DateTime?    @default(now()) @db.Timestamp(6)
+  stage           path_stages? @relation(fields: [stage_id], references: [id], onDelete: SetNull)
 }
 
 model user_path_progress {
@@ -226,39 +386,78 @@ model user_path_progress {
   @@unique([user_id, stage_id])
 }
 
+model user_vocabulary_progress {
+  id               Int           @id @default(autoincrement())
+  user_id          Int?
+  vocabulary_id    Int?
+  repetitions      Int?          @default(0)
+  interval_days    Int?          @default(0)
+  ease_factor      Float?        @default(2.5)
+  next_review_date DateTime?     @db.Timestamp(6)
+  status           status_type?  @default(learning)
+  last_reviewed_at DateTime?     @db.Timestamp(6)
+  is_delete        String        @default("0") @db.Bit(1)
+  users            users?        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vocabularies     vocabularies? @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([next_review_date], map: "idx_user_vocab_progress_next_review")
+}
+
+model quiz_sessions {
+  id           Int            @id @default(autoincrement())
+  user_id      Int?
+  exam_id      Int?
+  mode         session_mode?  @default(normal)
+  session_type String?        @db.VarChar(50)
+  started_at   DateTime?      @default(now()) @db.Timestamp(6)
+  ended_at     DateTime?      @db.Timestamp(6)
+  results_data Json?
+  is_delete    String         @default("0") @db.Bit(1)
+  quiz_results quiz_results[]
+  users        users?         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  exams        exams?         @relation(fields: [exam_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([exam_id], map: "idx_quiz_sessions_exam")
+}
+
+model quiz_results {
+  id               Int            @id @default(autoincrement())
+  session_id       Int?
+  vocabulary_id    Int?
+  question_id      Int?
+  user_answer      String?
+  is_correct       Boolean?
+  sm2_score        Int?
+  response_time_ms Int?
+  created_at       DateTime?      @default(now()) @db.Timestamp(6)
+  is_delete        String         @default("0") @db.Bit(1)
+  questions        questions?     @relation(fields: [question_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  quiz_sessions    quiz_sessions? @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vocabularies     vocabularies?  @relation(fields: [vocabulary_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([session_id], map: "idx_quiz_results_user")
+}
+
 model interactive_videos {
-  id         Int               @id @default(autoincrement())
-  title      String            @db.VarChar(255)
-  video_url  String            @db.VarChar(500)
-  duration_s Int?
-  level      String?           @db.VarChar(50)
-  category   String?           @db.VarChar(100)
-  is_delete  String            @default("0") @db.Bit(1)
-  created_at DateTime?         @default(now()) @db.Timestamp(6)
-  subtitles  video_subtitles[]
+  id             Int               @id @default(autoincrement())
+  title          String            @db.VarChar(255)
+  video_url      String            @db.VarChar(500)
+  duration_s     Int?
+  level          String?           @db.VarChar(50)
+  category       String?           @db.VarChar(100)
+  subtitles_data Json?
+  is_delete      String            @default("0") @db.Bit(1)
+  created_at     DateTime?         @default(now()) @db.Timestamp(6)
+  subtitles      video_subtitles[]
 }
 
 model video_subtitles {
-  id           Int                @id @default(autoincrement())
-  video_id     Int
-  start_time_s Float
-  end_time_s   Float
-  text_en      String
-  text_vi      String?
-  created_at   DateTime?          @default(now()) @db.Timestamp(6)
-  video        interactive_videos @relation(fields: [video_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id         Int                @id @default(autoincrement())
+  video_id   Int
+  start_time Float
+  end_time   Float
+  text_en    String
+  text_vi    String?
+  created_at DateTime?          @default(now()) @db.Timestamp(6)
+  video      interactive_videos @relation(fields: [video_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
-
-model subscription_orders {
-  id                    Int       @id @default(autoincrement())
-  user_id               Int
-  order_code            BigInt    @unique
-  plan_type             String    @db.VarChar(50)
-  amount                Int
-  status                String    @default("PENDING") @db.VarChar(50)
-  payos_payment_link_id String?   @db.VarChar(255)
-  created_at            DateTime  @default(now()) @db.Timestamp(6)
-  paid_at               DateTime? @db.Timestamp(6)
-  users                 users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-}
-

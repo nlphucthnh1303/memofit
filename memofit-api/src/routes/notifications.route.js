@@ -1,8 +1,8 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const authcheck = require("../middleware/authcheck");
-const { getDueReviews } = require("../controllers/notifications.controller");
+const auth = require('../middleware/auth');
+const { getDueReviews } = require('../controllers/notifications.controller');
 
-router.get("/due-reviews", authcheck, getDueReviews);
+router.get('/due-reviews', auth, getDueReviews);
 
 module.exports = router;

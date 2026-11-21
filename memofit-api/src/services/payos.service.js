@@ -1,10 +1,14 @@
 const { PayOS } = require("@payos/node");
 
-const payos = new PayOS(
-  process.env.PAYOS_CLIENT_ID || "sandbox_client_id",
-  process.env.PAYOS_API_KEY || "sandbox_api_key",
-  process.env.PAYOS_CHECKSUM_KEY || "sandbox_checksum_key"
-);
+const clientId = process.env.PAYOS_CLIENT_ID;
+const apiKey = process.env.PAYOS_API_KEY;
+const checksumKey = process.env.PAYOS_CHECKSUM_KEY;
+
+if (!clientId || !apiKey || !checksumKey) {
+  throw new Error("Missing required PayOS environment variables: PAYOS_CLIENT_ID, PAYOS_API_KEY, PAYOS_CHECKSUM_KEY");
+}
+
+const payos = new PayOS({ clientId, apiKey, checksumKey });
 
 const createPaymentLink = async ({ orderCode, amount, description, returnUrl, cancelUrl }) => {
   const paymentData = {
@@ -15,14 +19,15 @@ const createPaymentLink = async ({ orderCode, amount, description, returnUrl, ca
     cancelUrl
   };
 
-  return await payos.createPaymentLink(paymentData);
+  return await payos.paymentRequests.create(paymentData);
 };
 
-const verifyPaymentWebhook = (webhookBody) => {
-  return payos.verifyPaymentWebhookData(webhookBody);
+const verifyPaymentWebhook = async (webhookBody) => {
+  return await payos.webhooks.verify(webhookBody);
 };
 
 module.exports = {
   createPaymentLink,
-  verifyPaymentWebhook
+  verifyPaymentWebhook,
+  payos
 };

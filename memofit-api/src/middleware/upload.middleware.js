@@ -28,7 +28,11 @@ const fileFilter = (req, file, cb) => {
   if (extname && mimetype) {
     return cb(null, true);
   }
-  cb(new Error("Chỉ chấp nhận các file ảnh (.jpg, .jpeg, .png, .webp)"));
+  const invalidFileError = new Error("Chỉ chấp nhận các file ảnh (.jpg, .jpeg, .png, .webp)");
+  invalidFileError.status = 400;
+  invalidFileError.code = "INVALID_FILE_TYPE";
+  invalidFileError.expose = true;
+  cb(invalidFileError);
 };
 
 const uploadMiddleware = multer({

@@ -1,0 +1,147 @@
+const { defaultSecurity, createResponses } = require('./components');
+
+const examsPaths = {
+  '/exams/{id}/submit': {
+    post: {
+      tags: ['exams'],
+      summary: 'Nộp bài thi kiểm tra năng lực',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 1 },
+          description: 'ID bài thi'
+        }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['answers'],
+              properties: {
+                answers: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    required: ['question_id', 'user_answer'],
+                    properties: {
+                      question_id: { type: 'integer', example: 10 },
+                      user_answer: { type: 'string', example: 'sustainable' }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      responses: createResponses(200, 'Nộp bài thi thành công')
+    }
+  },
+  '/exams': {
+    get: {
+      tags: ['exams'],
+      summary: 'Lấy danh sách các bài thi kiểm tra năng lực',
+      security: defaultSecurity,
+      parameters: [
+        { name: 'page', in: 'query', schema: { type: 'integer', default: 1 }, description: 'Số trang' },
+        { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Số lượng bài thi mỗi trang' }
+      ],
+      responses: createResponses(200, 'Lấy danh sách bài thi thành công')
+    },
+    post: {
+      tags: ['exams'],
+      summary: 'Tạo bài thi mới',
+      security: defaultSecurity,
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['title', 'total_questions', 'time_limit_minutes'],
+              properties: {
+                title: { type: 'string', example: 'Bài kiểm tra năng lực B1 - Đề số 1' },
+                description: { type: 'string', example: 'Đánh giá kỹ năng từ vựng và đọc hiểu trình độ B1' },
+                total_questions: { type: 'integer', example: 40 },
+                time_limit_minutes: { type: 'integer', example: 60 },
+                passing_score: { type: 'integer', example: 70 }
+              }
+            }
+          }
+        }
+      },
+      responses: createResponses(201, 'Tạo bài thi thành công')
+    }
+  },
+  '/exams/{id}': {
+    get: {
+      tags: ['exams'],
+      summary: 'Lấy thông tin chi tiết bài thi theo ID',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 1 },
+          description: 'ID bài thi'
+        }
+      ],
+      responses: createResponses(200, 'Lấy chi tiết bài thi thành công')
+    },
+    put: {
+      tags: ['exams'],
+      summary: 'Cập nhật thông tin bài thi theo ID',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 1 },
+          description: 'ID bài thi'
+        }
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                title: { type: 'string', example: 'Bài kiểm tra năng lực B1 - Cập nhật' },
+                description: { type: 'string', example: 'Mô tả bài thi sau cập nhật' },
+                total_questions: { type: 'integer', example: 45 },
+                time_limit_minutes: { type: 'integer', example: 50 },
+                passing_score: { type: 'integer', example: 75 }
+              }
+            }
+          }
+        }
+      },
+      responses: createResponses(200, 'Cập nhật bài thi thành công')
+    },
+    delete: {
+      tags: ['exams'],
+      summary: 'Xóa bài thi theo ID',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 1 },
+          description: 'ID bài thi'
+        }
+      ],
+      responses: createResponses(200, 'Xóa bài thi thành công')
+    }
+  }
+};
+
+module.exports = examsPaths;

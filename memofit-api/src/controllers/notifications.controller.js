@@ -1,18 +1,18 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require('../lib/prisma');
+const { sendSuccess } = require('../utils/apiResponse');
 
-exports.getDueReviews = async (req, res) => {
+exports.getDueReviews = async (req, res, next) => {
   try {
-    const userId = req.user.userId;
+    const userId = Number(req.user.userId || req.user.id);
     const now = new Date();
 
     const dueItems = await prisma.user_vocabulary_progress.findMany({
       where: {
         user_id: userId,
-        is_delete: "0",
+        is_delete: '0',
         next_review_date: {
-          lte: now,
-        },
+          lte: now
+        }
       },
       select: {
         vocabulary_id: true,
@@ -26,38 +26,30 @@ exports.getDueReviews = async (req, res) => {
             meaning: true,
             collections: {
               select: {
-                title: true,
-              },
-            },
-          },
-        },
+                title: true
+              }
+            }
+          }
+        }
       },
       orderBy: {
-        next_review_date: "asc",
-      },
+        next_review_date: 'asc'
+      }
     });
 
     const notifications = dueItems.map((item) => ({
       vocabularyId: item.vocabulary_id,
-      word: item.vocabularies?.word || "",
-      meaning: item.vocabularies?.meaning || "",
-      collectionTitle: item.vocabularies?.collections?.title || "N/A",
+      word: item.vocabularies?.word || '',
+      meaning: item.vocabularies?.meaning || '',
+      collectionTitle: item.vocabularies?.collections?.title || 'N/A',
       intervalDays: item.interval_days,
       easeFactor: item.ease_factor,
       nextReviewDate: item.next_review_date,
-      status: item.status,
+      status: item.status
     }));
 
-    return res.status(200).json({
-      success: true,
-      total: notifications.length,
-      data: notifications,
-    });
+    return sendSuccess(res, notifications, { meta: { total: notifications.length } });
   } catch (error) {
-    console.error("Notification Error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Đã xảy ra lỗi khi lấy danh sách thông báo ôn tập.",
-    });
+    return next(error);
   }
 };
