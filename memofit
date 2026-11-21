@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+set -e
+
+PROJECT_ROOT="/home/thnh/Documents/Projects/memofit"
+cd "$PROJECT_ROOT"
+
+PGDATA_DIR="${MEMOFIT_PGDATA:-$HOME/.local/share/memofit/pgdata}"
+ACTION="${1:-run}"
+
+start_postgres() {
+  if ! pg_isready -h /tmp >/dev/null 2>&1; then
+    echo -e "\033[1;34m[POSTGRES]\033[0m Starting PostgreSQL socket daemon..."
+    if [ ! -d "$PGDATA_DIR" ]; then
+      mkdir -p "$PGDATA_DIR"
+      initdb -D "$PGDATA_DIR" --auth-local=trust --auth-host=trust >/dev/null 2>&1
+    fi
+    postgres -D "$PGDATA_DIR" -k /tmp -c listen_addresses='' >/dev/null 2>&1 &
+    until pg_isready -h /tmp >/dev/null 2>&1; do
+      sleep 0.5
+    done
+  fi
+
+  if ! psql -h /tmp -U postgres -lqt 2>/dev/null | cut -d \| -f 1 | grep -qw memofit_db; then
+    echo -e "\033[1;34m[POSTGRES]\033[0m Initializing memofit_db database and schema..."
+    createuser -h /tmp -s postgres >/dev/null 2>&1 || true
+    createdb -h /tmp -U postgres memofit_db >/dev/null 2>&1 || true
+    (cd memofit-api && npx prisma migrate deploy >/dev/null 2>&1 && node -r dotenv/config prisma/seed_master.js >/dev/null 2>&1)
+  fi
+}
+
+run_project() {
+  start_postgres
+
+  echo -e "\033[1;32m========================================================\033[0m"
+  echo -e "\033[1;32m       🚀 MEMOFIT UNIFIED DEVELOPMENT PLATFORM 🚀      \033[0m"
+  echo -e "\033[1;32m========================================================\033[0m"
+  echo -e "  🌐 Web Client:    \033[1;36mhttp://localhost:5173\033[0m"
+  echo -e "  🛡️  Admin Portal:  \033[1;35mhttp://localhost:4200\033[0m"
+  echo -e "  ⚡ REST API:       \033[1;33mhttp://localhost:3000\033[0m"
+  echo -e "  📖 Swagger Docs:   \033[1;33mhttp://localhost:3000/api-docs\033[0m"
+  echo -e "  🐘 PostgreSQL:     \033[1;34munix:///tmp/.s.PGSQL.5432\033[0m"
+  echo -e "\033[1;32m========================================================\033[0m"
+  echo -e "\033[0;33mPress Ctrl+C to stop all services.\033[0m\n"
+
+  cleanup() {
+    echo -e "\n\033[1;31m[SHUTDOWN]\033[0m Stopping all services..."
+    kill $(jobs -p) 2>/dev/null || true
+    exit 0
+  }
+
+  trap cleanup SIGINT SIGTERM EXIT
+
+  (cd memofit-api && npm start 2>&1 | sed 's/^/\x1b[33m[API]\x1b[0m /') &
+  (cd memofit-web && npm run dev 2>&1 | sed 's/^/\x1b[36m[WEB]\x1b[0m /') &
+  (cd memofit-admin && npm start 2>&1 | sed 's/^/\x1b[35m[ADMIN]\x1b[0m /') &
+
+  wait
+}
+
+stop_project() {
+  echo -e "\033[1;31mStopping Memofit services on ports 3000, 5173, 4200...\033[0m"
+  fuser -k 3000/tcp 2>/dev/null || true
+  fuser -k 5173/tcp 2>/dev/null || true
+  fuser -k 4200/tcp 2>/dev/null || true
+  echo -e "\033[1;32mAll services stopped.\033[0m"
+}
+
+status_project() {
+  echo -e "\033[1;34m=== MEMOFIT SERVICE HEALTH STATUS ===\033[0m"
+  if pg_isready -h /tmp >/dev/null 2>&1; then
+    echo -e "  🐘 PostgreSQL:  \033[1;32mONLINE\033[0m (socket /tmp:5432)"
+  else
+    echo -e "  🐘 PostgreSQL:  \033[1;31mOFFLINE\033[0m"
+  fi
+
+  for port in 3000 5173 4200; do
+    if fuser $port/tcp >/dev/null 2>&1; then
+      echo -e "  🔌 Port $port:    \033[1;32mACTIVE\033[0m"
+    else
+      echo -e "  🔌 Port $port:    \033[1;30mINACTIVE\033[0m"
+    fi
+  done
+}
+
+seed_database() {
+  if [ "${MEMOFIT_ALLOW_RESEED:-0}" != "1" ]; then
+    echo -e "\033[1;31m[SEED ERROR]\033[0m Re-seeding database is blocked because it deletes content tables." >&2
+    echo "To allow re-seeding, rerun with MEMOFIT_ALLOW_RESEED=1:" >&2
+    echo "  MEMOFIT_ALLOW_RESEED=1 ./memofit seed" >&2
+    exit 1
+  fi
+
+  start_postgres
+  echo -e "\033[1;34m[SEED]\033[0m Re-seeding PostgreSQL database with master data..."
+  (cd memofit-api && npx prisma migrate deploy && node -r dotenv/config prisma/seed_master.js)
+  echo -e "\033[1;32m[SEED]\033[0m Database seeded successfully."
+}
+
+migrate_from_tmp() {
+  local backup_path="$(dirname "$PGDATA_DIR")/memofit_db_backup-$(date +%Y%m%d%H%M%S).sql"
+  local old_data_dir="/tmp/pgdata"
+
+  if [ ! -d "$old_data_dir" ]; then
+    echo "Source directory $old_data_dir does not exist. Nothing to migrate."
+    return 0
+  fi
+
+  if [ -d "$PGDATA_DIR" ]; then
+    echo "Target directory $PGDATA_DIR already exists. Migration aborted to prevent overwriting existing data."
+    return 1
+  fi
+
+  echo "Migration steps from $old_data_dir to $PGDATA_DIR:"
+  echo "1. Dump existing database to durable path:"
+  echo "   mkdir -p \"$(dirname "$PGDATA_DIR")\""
+  echo "   pg_dump -h /tmp -U postgres memofit_db > $backup_path"
+  echo "2. Stop temporary Postgres server:"
+  echo "   pg_ctl -D $old_data_dir stop"
+  echo "3. Initialize new data directory:"
+  echo "   mkdir -p \"$PGDATA_DIR\""
+  echo "   initdb -D \"$PGDATA_DIR\" --auth-local=trust --auth-host=trust"
+  echo "4. Start new Postgres server with socket in /tmp:"
+  echo "   postgres -D \"$PGDATA_DIR\" -k /tmp -c listen_addresses='' &"
+  echo "5. Create database and restore dump:"
+  echo "   createdb -h /tmp -U postgres memofit_db"
+  echo "   psql -v ON_ERROR_STOP=1 -h /tmp -U postgres -d memofit_db -f $backup_path"
+
+  if [ "$1" != "--yes" ]; then
+    echo ""
+    echo "Dry run only. To execute the migration steps above, run:"
+    echo "  ./memofit migrate-from-tmp --yes"
+    return 0
+  fi
+
+  echo "Executing migration to durable data directory with backup: $backup_path"
+  mkdir -p "$(dirname "$backup_path")"
+  pg_dump -h /tmp -U postgres memofit_db > "$backup_path"
+  if [ ! -s "$backup_path" ]; then
+    echo "Error: Backup file $backup_path is empty or missing. Migration aborted." >&2
+    exit 1
+  fi
+  pg_ctl -D "$old_data_dir" stop
+  mkdir -p "$PGDATA_DIR"
+  initdb -D "$PGDATA_DIR" --auth-local=trust --auth-host=trust >/dev/null 2>&1
+  postgres -D "$PGDATA_DIR" -k /tmp -c listen_addresses='' >/dev/null 2>&1 &
+  until pg_isready -h /tmp >/dev/null 2>&1; do
+    sleep 0.5
+  done
+  createdb -h /tmp -U postgres memofit_db >/dev/null 2>&1 || true
+  if ! psql -v ON_ERROR_STOP=1 -h /tmp -U postgres -d memofit_db -f "$backup_path"; then
+    echo "Error: Restore failed from backup file $backup_path" >&2
+    exit 1
+  fi
+  echo "Migration completed successfully."
+}
+
+test_project() {
+  echo -e "\033[1;34m[TEST]\033[0m Running Playwright E2E Test Suite..."
+  (cd e2e && E2E_WEB_URL="http://localhost:5173" E2E_ADMIN_URL="http://localhost:4200" E2E_API_URL="http://localhost:3000/api" E2E_DATABASE_URL="postgresql://postgres@localhost/memofit_db?host=/tmp" npx playwright test)
+}
+
+show_help() {
+  echo "Usage: memofit [command]"
+  echo ""
+  echo "Commands:"
+  echo "  run               Start PostgreSQL, Backend API, Web Client, and Admin Portal (default)"
+  echo "  stop              Stop all running services on ports 3000, 5173, and 4200"
+  echo "  status            Show current health status of database and services"
+  echo "  seed              Deploy prisma migrations and run master database seed (requires MEMOFIT_ALLOW_RESEED=1)"
+  echo "  migrate-from-tmp  Migrate database from /tmp/pgdata to durable location"
+  echo "  test              Execute full Playwright E2E test suite with required environment variables"
+  echo "  help              Display this help message"
+}
+
+case "$ACTION" in
+  run)
+    run_project
+    ;;
+  stop)
+    stop_project
+    ;;
+  status)
+    status_project
+    ;;
+  seed)
+    seed_database
+    ;;
+  migrate-from-tmp)
+    migrate_from_tmp "$2"
+    ;;
+  test)
+    test_project
+    ;;
+  help|--help|-h)
+    show_help
+    ;;
+  [a-zA-Z0-9_]*|*)
+    echo "Unknown command: $ACTION"
+    show_help
+    exit 1
+    ;;
+esac

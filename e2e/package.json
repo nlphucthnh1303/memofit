@@ -1,0 +1,26 @@
+{
+  "name": "memofit-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:core": "playwright test specs/01-auth-flow.spec.ts specs/02-curriculum-learning-loop.spec.ts specs/03-srs-spaced-repetition.spec.ts specs/06-profile-and-streak-heatmap.spec.ts",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:auth": "playwright test specs/01-auth-flow.spec.ts",
+    "test:curriculum": "playwright test specs/02-curriculum-learning-loop.spec.ts",
+    "test:srs": "playwright test specs/03-srs-spaced-repetition.spec.ts",
+    "test:video": "playwright test specs/04-video-bilingual-subtitles.spec.ts",
+    "test:exam": "playwright test specs/05-exam-placement-test.spec.ts",
+    "test:profile": "playwright test specs/06-profile-and-streak-heatmap.spec.ts",
+    "test:payment": "playwright test specs/07-subscription-payos-checkout.spec.ts",
+    "test:admin": "playwright test specs/08-admin-crm-and-cms.spec.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "bcryptjs": "^2.4.3",
+    "pg": "^8.13.1",
+    "typescript": "^5.6.3"
+  }
+}
