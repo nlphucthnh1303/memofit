@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-003", "TASK-UIADM-03", "memofit-admin", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/paths/:id..", "/api/v1/curriculum/levels", "/api/v1/dashboard/admin-summary", "man", "hinh", "bien", "tap", "chi", "tiet", "cap", "cefr", "level", "editor", "modal"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts", "memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html"]
 ai_links: []
 ---
 
@@ -17,3 +17,8 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] - Hoàn thành triển khai Sprint 2 · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
+- Hoàn thiện module FEAT-UIADM-003: triển khai và kiểm thử đồng bộ giữa API, Web Client và Admin CMS.
+- Tuân thủ Zero-Comment Policy, Strict UI Guardrails và chuẩn Art Direction design-taste-frontend.

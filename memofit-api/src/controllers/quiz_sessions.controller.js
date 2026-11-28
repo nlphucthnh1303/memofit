@@ -1,6 +1,15 @@
 const prisma = require('../lib/prisma');
 const { sendSuccess, notFound } = require('../utils/apiResponse');
 const { parsePagination, buildMeta } = require('../utils/pagination');
+const { STAFF_ADMIN } = require('../middleware/rbac.middleware');
+
+const resolveRequesterId = (req) => Number(req.user.userId || req.user.id);
+const isStaffAdmin = (req) => STAFF_ADMIN.includes(req.user.role);
+const buildOwnedSessionWhere = (req, id) => ({
+  id,
+  is_delete: '0',
+  ...(isStaffAdmin(req) ? {} : { user_id: resolveRequesterId(req) })
+});
 
 exports.getQuizSessions = async (req, res, next) => {
   try {
@@ -25,7 +34,7 @@ exports.getQuizSession = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const session = await prisma.quiz_sessions.findFirst({
-      where: { id, is_delete: '0' }
+      where: buildOwnedSessionWhere(req, id)
     });
 
     if (!session) {
@@ -40,7 +49,7 @@ exports.getQuizSession = async (req, res, next) => {
 
 exports.createQuizSession = async (req, res, next) => {
   try {
-    const userId = req.body.user_id ? Number(req.body.user_id) : Number(req.user.userId || req.user.id);
+    const userId = req.body.user_id && isStaffAdmin(req) ? Number(req.body.user_id) : resolveRequesterId(req);
     const { mode, started_at, ended_at, exam_id } = req.body;
     const session = await prisma.quiz_sessions.create({
       data: {
@@ -89,7 +98,7 @@ exports.updateTimeEndQuizSession = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await prisma.quiz_sessions.findFirst({
-      where: { id, is_delete: '0' }
+      where: buildOwnedSessionWhere(req, id)
     });
 
     if (!existing) {

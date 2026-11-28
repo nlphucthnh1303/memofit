@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-EXAM-001", "TASK-P4-10", "memofit-api", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement", "/api/v1/exams/:id/submit.", "/api/v1/exams/start", "/api/v1/exams/submit", "api", "quan", "thi", "danh", "gia", "nang", "luc", "cham", "diem", "dong"]
-related_code: ["memofit-api/src/services/exam.service.js", "memofit-api/src/controllers/exam.controller.js", "memofit-api/src/routes/exam.routes.js"]
+related_code: ["memofit-api/src/controllers/exams.controller.js", "memofit-api/src/routes/exams.route.js", "memofit-api/src/controllers/exam_questions.controller.js", "memofit-api/src/routes/exam_questions.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Adaptive Placement Test Engine, Assessment Grading Strategy.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/exams/start, POST /api/v1/exams/submit, exams, exam_submissions tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/exams/:id`, `POST /api/v1/exams/:id/submit`; bảng `exams`, `exam_questions`, `quiz_sessions`, `quiz_results` (không có `/exams/start`, `/exams/submit`, bảng `exam_submissions`).
 
 ---
 
@@ -33,8 +33,11 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-EXAM-001` |
-| `GET` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/exams` | Đã đăng nhập | Danh sách đề (phân trang, `search`) |
+| `GET` | `/api/v1/exams/:id` | Đã đăng nhập | Đề kèm câu hỏi; học viên không nhận `correct_answer`, `wrong_answers`, `explanation` |
+| `POST` | `/api/v1/exams/:id/submit` | Đã đăng nhập | Chấm so khớp đáp án, lưu `quiz_sessions` và `quiz_results`, trả `score_percent`, `cefr_level`, `estimated_toeic` |
+| `POST`, `PUT`, `DELETE` | `/api/v1/exams`, `/api/v1/exams/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Tạo, sửa, xóa mềm đề |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/v1/exam-questions`, `/api/v1/exam-questions/multiple`, `/api/v1/exam-questions/:id` | Đọc: đã đăng nhập; ghi: `STAFF_CONTENT` | Gắn câu hỏi vào đề |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-EXAM-001 API Quan ly De thi Danh gia Nang
 
@@ -87,10 +90,10 @@ Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `400` với �
 sequenceDiagram
     autonumber
     actor Actor as Học Viên
-    participant UI as Presentation (Placement Test Runner (memofit-web))
+    participant UI as Presentation (ExamView, ExamRunnerView (memofit-web))
     participant Guard as Middleware & Security Guards
-    participant Service as PlacementExamService
-    participant DB as PostgreSQL (exams, exam_questions, exam_submissions)
+    participant Service as exams.controller.js
+    participant DB as PostgreSQL (exams, exam_questions, quiz_sessions, quiz_results)
 
     Actor->>UI: Thao tác giao diện [API Quan ly De thi Danh gia Nang luc va Cham diem Tu dong]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -119,14 +122,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PLACEMENT_EXAM_DURATION_MINUTES` | `Integer` | `20` | Thời lượng làm bài kiểm tra đầu vào |
+| Không có | - | - | Code không đọc khóa `PLACEMENT_EXAM_DURATION_MINUTES`; thời lượng lấy từ cột `exams.time_limit_minutes`, chỉ đếm ngược trên trình duyệt (mặc định 30 phút khi trống, `memofit-web/src/features/exam/ExamRunnerView.tsx:20`) |
 
 ---
 
 ## Smart Links · FEAT-EXAM-001 API Quan ly De thi Danh gia Nang
 
 - Kiểm thử FEAT-EXAM-001: 10 test case `TC-FEAT-EXAM-001-01`…`TC-FEAT-EXAM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/test-spec|FEAT-EXAM-001 · test-spec]]).
-- Lịch sử FEAT-EXAM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/changelog|FEAT-EXAM-001 · changelog]]).
-- Bảng dữ liệu FEAT-EXAM-001: `exam_questions`, `exams`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-EXAM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/changelog|FEAT-EXAM-001 · changelog]]).
+- Bảng dữ liệu FEAT-EXAM-001: `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

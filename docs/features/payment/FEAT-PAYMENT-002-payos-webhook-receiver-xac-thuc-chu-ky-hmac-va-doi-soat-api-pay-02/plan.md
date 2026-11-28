@@ -2,7 +2,7 @@
 id: features-payment-feat-payment-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02-plan
 layer: 2-spoke
 keywords: ["FEAT-PAYMENT-002", "TASK-P5-04", "memofit-api", "system_configurations", "users", "/api/v1/webhooks/payos", "/api/v1/payment/payos/webhook", "/api/v1/payment/payos/create", "payos", "webhook", "receiver", "xac", "thuc", "chu", "hmac", "doi", "soat", "api", "pay"]
-related_code: ["memofit-api/src/services/webhook.service.js", "memofit-api/src/controllers/webhook.controller.js", "memofit-api/src/routes/webhook.routes.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/services/payos.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links:
   - target: "[[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-LIM-04, BR-PAY-08, BR-ADM-12
+> - Chênh lệch với đặc tả: Cổng PayOS thật (OQ-19). Giao dịch thất bại không đổi trạng thái đơn (chỉ trả `success: false`, `memofit-api/src/services/subscription.service.js:164-166`), không có trạng thái lệch tiền; gia hạn tạo thuê bao mới từ thời điểm thanh toán, không cộng ngày còn lại (BR-LIM-04).
+> - Sai lệch với code: Không có `webhook.service.js`, `webhook.controller.js`, `webhook.routes.js`, `/api/v1/webhooks/payos`, `/api/v1/payment/payos/webhook`. Code thật: `POST /api/v1/subscriptions/webhook` công khai, không JWT (`src/routes/subscription.route.js:28`), chữ ký kiểm bằng SDK `payos.webhooks.verify` (`src/services/payos.service.js:25-27`); sai chữ ký hoặc lệch số tiền trả 400 `VALIDATION_ERROR` (`subscription.service.js:155-179`), không phải 401/422. Chống kích hoạt lặp bằng `updateMany` với `status != PAID` trong transaction (`subscription.service.js:189-217`). Không ghi `payment_transactions`. Đặt `role = PRO_USER` cả với tài khoản staff (`subscription.service.js:212-215`). Thời hạn lấy từ `subscription_plans.duration_days`, không cố định 365 ngày. DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`).
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -71,14 +78,14 @@ Triển khai chức năng `PayOS Webhook Receiver Xac thuc Chu ky HMAC va Doi so
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/webhook.service.js` | Tạo mới | Xác thực chữ ký HMAC PayOS, kiểm tra mã đối soát ngân hàng |
-| `memofit-api/src/controllers/webhook.controller.js` | Tạo mới | Handler nhận webhook POST /api/v1/webhooks/payos |
-| `memofit-api/src/routes/webhook.routes.js` | Tạo mới | Routes webhook bảo mật |
+| `memofit-api/src/services/subscription.service.js` | Hiện có | `handlePayOSWebhook`: kiểm chữ ký, khớp số tiền, chuyển đơn `PAID`, tạo `user_subscriptions`, đặt `role = PRO_USER` trong `$transaction` |
+| `memofit-api/src/services/payos.service.js` | Hiện có | `verifyPaymentWebhook` gọi `payos.webhooks.verify` |
+| `memofit-api/src/routes/subscription.route.js` | Hiện có | `POST /api/v1/subscriptions/webhook` (không auth) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-PAYMENT-002 PayOS Webhook Receiver Xac thuc Chu ky HMAC
-- **Tầng Dữ Liệu**: POST /api/v1/webhooks/payos (nhận payload từ PayOS Server). Có Swagger specs.
+- **Tầng Dữ Liệu**: POST /api/v1/subscriptions/webhook (nhận payload PayOS, không JWT). Có trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +93,7 @@ Triển khai chức năng `PayOS Webhook Receiver Xac thuc Chu ky HMAC va Doi so
 
 ## Smart Links · FEAT-PAYMENT-002 PayOS Webhook Receiver Xac thuc Chu ky HMAC
 
-- Đặc tả kỹ thuật FEAT-PAYMENT-002: endpoint `POST /api/v1/webhooks/payos`, `POST /api/v1/payment/payos/webhook`; bảng `system_configurations`, `users`; file chính `memofit-api/src/services/webhook.service.js`, `memofit-api/src/controllers/webhook.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-002] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/technical-spec|FEAT-PAYMENT-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-PAYMENT-002: endpoint `POST /api/v1/subscriptions/webhook`; bảng `subscription_orders`, `user_subscriptions`, `users`; file chính `memofit-api/src/services/subscription.service.js`, `memofit-api/src/services/payos.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-002] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/technical-spec|FEAT-PAYMENT-002 · technical-spec]]).
 - Kiểm thử FEAT-PAYMENT-002: 10 test case `TC-FEAT-PAYMENT-002-01`…`TC-FEAT-PAYMENT-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-PAYMENT-002] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/test-spec|FEAT-PAYMENT-002 · test-spec]]).
 - Lịch sử FEAT-PAYMENT-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/changelog|FEAT-PAYMENT-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

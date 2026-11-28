@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-025", "TASK-UIADM-25", "memofit-admin", "system_configurations", "/api/v1/admin/analytics/revenue", "/api/v1/admin/analytics/learning..", "/api/v1/dashboard/admin-summary", "dashboard", "bao", "cao", "doanh", "thu", "chi", "van", "hanh", "executive", "analytics", "view"]
-related_code: ["memofit-admin/src/app/components/dashboard/executive-dashboard.component.ts", "memofit-admin/src/app/components/dashboard/executive-dashboard.component.html", "memofit-admin/src/app/components/dashboard/kpi-card.component.ts"]
+related_code: ["memofit-admin/src/app/components/analytics/executive-analytics.ts", "memofit-admin/src/app/components/analytics/executive-analytics.html"]
 ai_links: []
 ---
 
@@ -18,7 +18,7 @@ ai_links: []
 ## 1. THIẾT LẬP TIỀN ĐIỀU KIỆN & TIỀN GIÁ TRỊ (PRE-CONDITIONS & DB FIXTURES) · FEAT-UIADM-025 Dashboard Bao Cao Doanh Thu va Chi So
 
 ### 1.1. Trạng Thái Xác Thực & Phân Quyền (Auth & RBAC State) · FEAT-UIADM-025 Dashboard Bao Cao Doanh Thu va Chi So
-- **Vai trò bắt buộc (Required Role)**: `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)`
+- **Vai trò bắt buộc (Required Role)**: `ADMIN`, `SUPER_ADMIN` (`memofit-api/src/routes/analytics.route.js:17`); `MODERATOR` không thấy menu này (`memofit-admin/src/app/guards/role-routes.ts:37-47`)
 - **Yêu cầu JWT Token**: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
 - **Ngữ cảnh phiên làm việc**: Không được phép sử dụng token giả mạo, token phải được ký bằng `JWT_SECRET` hợp lệ của môi trường kiểm thử.
 
@@ -66,7 +66,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 | Test Case ID | Tên Kịch Bản | Tiền Giá Trị (Fixture State) | Dữ Liệu Đầu Vào (Input Data) | Kết Quả Kỳ Vọng (Expected Output) | Trạng Thái Sau Test (Post-condition DB/UI) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TC-FEAT-UIADM-025-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)` | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
+| `TC-FEAT-UIADM-025-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền theo mục 1.1 | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
 | `TC-FEAT-UIADM-025-02` | Truy vấn và render danh sách phân trang | CSDL có sẵn ít nhất 20 bản ghi hoạt động | Query params: `page=1&limit=10&sortBy=created_at&order=desc` | Trả về đúng 10 bản ghi đầu tiên, kèm metadata `total_items`, `total_pages` | Bảng dữ liệu hiển thị đúng 10 dòng, thanh phân trang sáng số trang hiện tại |
 
 ### 4.2. Nhóm Kịch Bản Cận Biên & Dữ Liệu Bất Thường (Boundary & Edge Cases) · FEAT-UIADM-025 Dashboard Bao Cao Doanh Thu va Chi So
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-025 Dashboard Bao Cao Doanh Thu va Chi So
 - **Kịch bản tích hợp**: `Hiển thị biểu đồ doanh thu theo tuần/tháng, tổng số học viên active và báo cáo tài chính`
-- **Hợp đồng kế thừa**: `ExecutiveAnalyticsDTO, Revenue Chart, Conversion Funnel Card`
+- **Hợp đồng kế thừa**: `GET /api/v1/analytics/executive` (chỉ số đếm tổng; chưa có biểu đồ doanh thu, phễu chuyển đổi)
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-025 Dashboard Bao Cao Doanh Thu va Chi So

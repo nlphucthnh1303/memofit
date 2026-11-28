@@ -13,7 +13,14 @@ ai_links:
 - Loại bỏ hoàn toàn game hóa áp lực (Không tim, không cày EXP, không đua top ảo).
 - Thiết kế UI hiện đại, tối giản (Linear / Apple style) với chuyển động mượt mà bằng **Framer Motion**.
 - Hoàn thiện đầy đủ phân hệ Vận hành Doanh nghiệp: **CRM Khách hàng, Quản lý Thuê bao (Subscriptions), Phân quyền nhân sự (RBAC), Đối soát PayOS, và Gemini AI**.
-- Kiến trúc Cơ sở dữ liệu: **28 Bảng chuẩn hóa**, 100% không hardcode tham số.
+- Kiến trúc Cơ sở dữ liệu: **28 Bảng chuẩn hóa** (thiết kế; `schema.prisma` hiện có 36 model), 100% không hardcode tham số.
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả (danh mục thời bản đồ ải học; chức năng học viên đã được thay thế bởi FEAT-TOEIC-002..010)
+> - Quy tắc liên quan: BR-SYS-01..03, BR-FND-02, BR-PAY-08, BR-ADM-10..13, BR-LIM-04
+> - Chênh lệch với đặc tả: WEB-PATH-01, WEB-UNIT-01..06, API-UNIT-01 (Unit 3 bước) không có trong đặc tả; WEB-VID-01, WEB-TEST-01, ADM-USER-02, ADM-DASH-01, ADM-PATH-01/02, ADM-VID-01, WEB-PAY-01 (PayOS thật) Ngoài phạm vi (OQ-19); thiếu Dashboard, 4 kỹ năng theo Part, sổ lỗi, trợ giảng có hạn mức, mã kích hoạt (BR-ADM-12)
+> - Sai lệch với code: WEB-PATH-01, WEB-UNIT-01..06 đã gỡ khỏi web (API `POST /api/v1/curriculum/stages/:id/session/start|complete` còn nhưng không được gọi); API-RBAC-01 không đọc `admin_permissions`, mọi route dùng `requireRole` (`memofit-api/src/middleware/rbac.middleware.js:20-33`); API-CRON-01 không chạy hằng ngày, chỉ khi Admin gọi `POST /api/v1/subscriptions/admin/cron-expire`; API-GEM-01 không có Retry/Exponential Backoff (`memofit-api/src/services/ai.service.js`); WEB-PAY-01 không "kích hoạt tức thì": nút xác nhận gửi webhook không chữ ký và bị từ chối 400; WEB-PROF-02 không có giờ nhắc (`user_study_goals` không có cột này)
+> - Điểm chờ chốt: OQ-02, OQ-05, OQ-19
 
 ---
 
@@ -93,5 +100,5 @@ ai_links:
 
 ## Smart Links · Feature Catalog
 
-- Ma trận 28 bảng × chức năng: 19 chức năng web, 20 chức năng admin, 11 dịch vụ API ([READ-IF: cần ánh xạ chức năng ↔ bảng dữ liệu] [[features/system-database-and-feature-matrix|system-database-and-feature-matrix]]).
-- Schema chuẩn: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Ma trận 28 bảng thiết kế × chức năng: 19 chức năng web, 20 chức năng admin, 11 dịch vụ API ([READ-IF: cần ánh xạ chức năng ↔ bảng dữ liệu] [[features/system-database-and-feature-matrix|system-database-and-feature-matrix]]).
+- Thiết kế cũ 28 bảng chia 7 phân hệ; `schema.prisma` hiện có 36 model (30 đã commit + 6 bảng TOEIC chưa commit) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).

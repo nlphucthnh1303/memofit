@@ -262,31 +262,36 @@ exports.resetUserData = async (req, res, next) => {
   }
 };
 
+const subscriptionGuard = require('../services/subscriptionGuard.service');
+
 exports.getProfile = async (req, res, next) => {
   try {
     const userId = Number(req.user.userId || req.user.id);
-    const user = await prisma.users.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        phone_number: true,
-        avatar_url: true,
-        role: true,
-        status: true,
-        current_streak: true,
-        longest_streak: true,
-        created_at: true,
-        user_study_goals: true,
-        user_subscriptions: {
-          where: { status: 'ACTIVE' },
-          include: { plan: true },
-          take: 1,
-          orderBy: { end_date: 'desc' }
+    const [user, accessContext] = await Promise.all([
+      prisma.users.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          phone_number: true,
+          avatar_url: true,
+          role: true,
+          status: true,
+          current_streak: true,
+          longest_streak: true,
+          created_at: true,
+          user_study_goals: true,
+          user_subscriptions: {
+            where: { status: 'ACTIVE' },
+            include: { plan: true },
+            take: 1,
+            orderBy: { end_date: 'desc' }
+          }
         }
-      }
-    });
+      }),
+      subscriptionGuard.getUserAccessContext(userId)
+    ]);
 
     if (!user) {
       throw notFound('Không tìm thấy người dùng');
@@ -302,6 +307,8 @@ exports.getProfile = async (req, res, next) => {
       avatarUrl: user.avatar_url,
       role: user.role,
       status: user.status,
+      isPro: accessContext.isPro,
+      aiCreditsRemaining: accessContext.aiCreditsRemaining,
       currentStreak: user.current_streak ?? 0,
       longestStreak: user.longest_streak ?? 0,
       createdAt: user.created_at,

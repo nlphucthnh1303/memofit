@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-007", "TASK-UIADM-07", "memofit-admin", "system_configurations", "/api/v1/admin/vocabularies", "/api/v1/admin/vocabularies/:id..", "/api/v1/vocabularies", "/api/v1/dashboard/admin-summary", "modal", "them", "chinh", "sua", "vung", "vocabulary", "form", "dialog"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/models/vocabularies.model.ts"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-007"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-02, BR-FND-01
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: không có `vocabulary-dialog.component.ts`; form là modal trong `components/vocabulary/vocabulary.html`, chỉ gồm từ, IPA, loại từ (4 giá trị), bộ sưu tập, ảnh, nghĩa, câu ví dụ (vocabulary.ts:155-165); KHÔNG có audio phát âm, nút nghe thử, collocations, nghĩa câu ví dụ dù bảng có cột `audio_url`, `collocations`, `example_meaning` (memofit-api/prisma/schema.prisma:340-352), nên chưa đạt BR-ADM-02/BR-FND-01; API thật `POST /api/vocabularies`, `PUT /api/vocabularies/:id` (STAFF_CONTENT, memofit-api/src/routes/vocabularies.route.js:68, 72); vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: Không (nguồn audio phát âm chưa chốt, xem báo cáo rà soát)
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Modal Them Chinh Sua Tu V
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form
-- Tương tác với State Management: POST /api/v1/admin/vocabularies và PUT /api/v1/admin/vocabularies/:id..
+- Tương tác với State Management: `POST /api/vocabularies` và `PUT /api/vocabularies/:id` (word, ipa, pos, collection_id, image_url, meaning, example_sentence).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Modal Them Chinh Sua Tu V
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.ts` | Tạo mới | Dialog thêm/sửa từ vựng |
-| `memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.html` | Tạo mới | Template form sạch sẽ, No helperText |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.ts` | Hiện có | `vocabularyForm`, `onSubmitVocabularyForm` (thêm/sửa từ) |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.html` | Hiện có | Modal thêm/sửa từ vựng |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form
 - **Tầng Trình Diễn**: Không ghi chú (Bắt buộc) trên label, icon nghe thử audio nằm cạnh trường Audio URL..
-- **Tầng Logic & State**: POST /api/v1/admin/vocabularies và PUT /api/v1/admin/vocabularies/:id..
+- **Tầng Logic & State**: `POST /api/vocabularies` và `PUT /api/vocabularies/:id` (word, ipa, pos, collection_id, image_url, meaning, example_sentence).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form
 
-- Đặc tả kỹ thuật FEAT-UIADM-007: endpoint `POST /api/v1/admin/vocabularies`, `PUT /api/v1/admin/vocabularies/:id..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-007] [[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/technical-spec|FEAT-UIADM-007 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-007: endpoint `POST /api/vocabularies`, `PUT /api/vocabularies/:id`; bảng `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-007] [[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/technical-spec|FEAT-UIADM-007 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-007: 10 test case `TC-FEAT-UIADM-007-01`…`TC-FEAT-UIADM-007-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-007] [[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/test-spec|FEAT-UIADM-007 · test-spec]]).
-- Lịch sử FEAT-UIADM-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/changelog|FEAT-UIADM-007 · changelog]]).
+- Lịch sử FEAT-UIADM-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/changelog|FEAT-UIADM-007 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

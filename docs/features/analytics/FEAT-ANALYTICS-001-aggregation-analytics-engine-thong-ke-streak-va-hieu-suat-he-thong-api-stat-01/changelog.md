@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01-changelog
 layer: 3-leaf
 keywords: ["FEAT-ANALYTICS-001", "TASK-P4-04", "memofit-api", "system_configurations", "user_streak_history", "/api/v1/client/analytics/streak.", "/api/v1/analytics/streak", "/api/v1/analytics/heatmap", "aggregation", "analytics", "engine", "thong", "streak", "hieu", "suat", "api", "stat"]
-related_code: ["memofit-api/src/services/streak.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.routes.js"]
+related_code: ["memofit-api/src/services/analytics.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.route.js"]
 ai_links: []
 ---
 

@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01-plan
 layer: 2-spoke
 keywords: ["FEAT-EXAM-002", "TASK-P4-11", "memofit-admin", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement/submit", "giao", "dien", "quan", "tri", "ngan", "hang", "thi", "placement", "test", "adm", "exam"]
-related_code: ["memofit-admin/src/app/components/exams/exam-list.component.ts", "memofit-admin/src/app/components/exams/exam-builder.component.ts"]
+related_code: ["memofit-admin/src/app/components/exams/exam-list/exam-list.ts", "memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts", "memofit-admin/src/app/services/exams.service.ts", "memofit-admin/src/app/services/exam-questions.service.ts"]
 ai_links:
   - target: "[[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02, BR-ADM-03, BR-ADM-09
+> - Chênh lệch với đặc tả: Đề thi xếp lớp không có trong đặc tả. Đề chỉ lấy câu đã duyệt (`exam-detail.ts:122`) nhưng bản thân đề không có trạng thái xuất bản và cờ Free/Pro (BR-ADM-09 nếu giữ tính năng); nhãn CEFR (OQ-05).
+> - Sai lệch với code: Không có `exam-list.component.ts`, `exam-builder.component.ts`, `/api/v1/admin/exams`. Code thật: `memofit-admin/src/app/components/exams/exam-list/exam-list.ts`, `exam-detail/exam-detail.ts` (thêm, gỡ, đổi thứ tự câu `exam-detail.ts:159-245`), route `/dashboard/exams/list`, `/dashboard/exams/:id` (`src/app/app.routes.ts:55-56`), gọi `/api/v1/exams` (`src/app/services/exams.service.ts:13`) và `/api/v1/exam-questions` (`src/app/services/exam-questions.service.ts:19`); quyền ghi `STAFF_CONTENT` (`memofit-api/src/routes/exams.route.js:27-32`). Technical-spec cũ ghi endpoint nộp bài học viên và vai trò LEARNER; test-spec dùng vai trò `CONTENT_EDITOR` và bảng `exam_submissions` không tồn tại. DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`).
+> - Điểm chờ chốt: OQ-19, OQ-05, OQ-18
 
 ---
 
@@ -71,13 +78,14 @@ Triển khai chức năng `Giao dien Quan tri Ngan hang De thi Placement Test va
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/exams/exam-list.component.ts` | Tạo mới | Danh sách các đề thi đánh giá |
-| `memofit-admin/src/app/components/exams/exam-builder.component.ts` | Tạo mới | Trình dựng đề thi và chọn câu hỏi từ ngân hàng |
+| `memofit-admin/src/app/components/exams/exam-list/exam-list.ts` (+ `.html`) | Hiện có | Danh sách đề, form tạo/sửa đề (route `/dashboard/exams/list`) |
+| `memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts` (+ `.html`) | Hiện có | Chi tiết đề, chọn câu đã duyệt từ ngân hàng, sắp thứ tự (route `/dashboard/exams/:id`) |
+| `memofit-admin/src/app/services/exams.service.ts`, `memofit-admin/src/app/services/exam-questions.service.ts` | Hiện có | Gọi `/api/v1/exams`, `/api/v1/exam-questions` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-EXAM-002 Giao dien Quan tri Ngan hang De thi
-- **Tầng Dữ Liệu**: Kết nối API /api/v1/admin/exams. Zero Mock Data.
+- **Tầng Dữ Liệu**: Kết nối API /api/v1/exams và /api/v1/exam-questions (không có /api/v1/admin/exams). Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +93,7 @@ Triển khai chức năng `Giao dien Quan tri Ngan hang De thi Placement Test va
 
 ## Smart Links · FEAT-EXAM-002 Giao dien Quan tri Ngan hang De thi
 
-- Đặc tả kỹ thuật FEAT-EXAM-002: endpoint `POST /api/v1/exams/placement/submit`; bảng `exam_questions`, `exams`, `system_configurations`; file chính `memofit-admin/src/app/components/exams/exam-list.component.ts`, `memofit-admin/src/app/components/exams/exam-builder.component.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-002] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/technical-spec|FEAT-EXAM-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-EXAM-002: endpoint `/api/v1/exams`, `/api/v1/exam-questions`; bảng `exams`, `exam_questions`, `questions`; file chính `memofit-admin/src/app/components/exams/exam-list/exam-list.ts`, `memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-002] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/technical-spec|FEAT-EXAM-002 · technical-spec]]).
 - Kiểm thử FEAT-EXAM-002: 10 test case `TC-FEAT-EXAM-002-01`…`TC-FEAT-EXAM-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-EXAM-002] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/test-spec|FEAT-EXAM-002 · test-spec]]).
 - Lịch sử FEAT-EXAM-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/changelog|FEAT-EXAM-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-VOCABULARY-002", "TASK-P2-05", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies", "giao", "dien", "quan", "suu", "tap", "vung", "chi", "tiet", "adm", "col", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.component.html", "memofit-admin/src/app/components/collection/collection.component.ts"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/components/collection/collection.ts"]
 ai_links: []
 ---
 

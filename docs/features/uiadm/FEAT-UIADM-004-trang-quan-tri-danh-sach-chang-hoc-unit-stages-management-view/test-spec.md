@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-004", "TASK-UIADM-04", "memofit-admin", "system_configurations", "/api/v1/admin/paths/:pathId/stages", "/api/v1/admin/stages/reorder..", "/api/v1/curriculum/levels/:id/units", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "chang", "hoc", "unit", "stages", "management", "view"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-list.component.ts", "memofit-admin/src/app/components/curriculum/stage-list.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
 - **Kịch bản tích hợp**: `Sắp xếp thứ tự các Unit (drag-drop sort_order) và click chọn Unit mở trình soạn thảo FEAT-UIADM-005`
-- **Hợp đồng kế thừa**: `UnitStagesTableDTO, GET /api/v1/curriculum/levels/:id/units`
+- **Hợp đồng kế thừa**: `createStageSchema`/`updateStageSchema` (memofit-api/src/validators/admin.validators.js), `POST/PUT /api/curriculum/stages`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit

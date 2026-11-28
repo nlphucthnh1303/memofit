@@ -2,7 +2,7 @@
 id: features-srs-feat-srs-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02-plan
 layer: 2-spoke
 keywords: ["FEAT-SRS-002", "TASK-P4-02", "memofit-web", "system_configurations", "user_vocabulary_progress", "/api/v1/client/srs/review.", "/api/v1/srs/review", "phien", "tap", "ngat", "quang", "srs", "due", "words", "danh", "gia", "nho", "web"]
-related_code: ["memofit-web/src/features/srs/SRSReviewSession.tsx", "memofit-web/src/features/srs/RecallRatingBar.tsx"]
+related_code: ["memofit-web/src/features/srs/SrsReviewView.tsx", "memofit-web/src/features/srs/SrsFlashcardSession.tsx"]
 ai_links:
   - target: "[[features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-SRS-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-FND-02, BR-ADP-01
+> - Chênh lệch với đặc tả: web có 4 nút "Học lại / Khó / Tốt / Dễ" gửi rating 1 / 2 / 3 / 5 (`memofit-web/src/features/srs/SrsFlashcardSession.tsx:26-31`), trái 3 mức của BR-FND-02; "Khó" = rating 2 bị SM-2 coi là quên và đưa về 1 ngày; thẻ "Học lại" không quay lại trong phiên (`SrsFlashcardSession.tsx:53-85`). Tab tên "Ôn tập SM-2" (`navItems.ts:30`). Thay thế dự kiến: FEAT-TOEIC-014 (Planned).
+> - Sai lệch với code: không có `SRSReviewSession.tsx`, `RecallRatingBar.tsx`; thật là `features/srs/SrsReviewView.tsx`, `SrsFlashcardSession.tsx` (đã sửa). Plan ghi 3 nút "Quên / Nhớ mang máng / Nhớ rõ", phím 1–3; code có 4 nút, phím 1–4 (changelog FEAT-SRS-001 cũng ghi "4 nút"). Endpoint thật như FEAT-SRS-001 (đã sửa). e2e `e2e/specs/03-srs-spaced-repetition.spec.ts` có nhưng chưa có bằng chứng đã chạy. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-02
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Phien On tap Ngat quang SRS Due Words va Danh gia Do 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/srs/SRSReviewSession.tsx` | Tạo mới | Màn hình phiên ôn tập từ vựng hàng ngày |
-| `memofit-web/src/features/srs/RecallRatingBar.tsx` | Tạo mới | 3 nút đánh giá mức độ nhớ phong cách tối giản |
+| `memofit-web/src/features/srs/SrsReviewView.tsx` | Tạo mới | Màn hình phiên ôn tập từ vựng hàng ngày |
+| `memofit-web/src/features/srs/SrsFlashcardSession.tsx` | Sửa đổi | Phiên lật thẻ và 4 nút đánh giá Học lại / Khó / Tốt / Dễ (rating 1 / 2 / 3 / 5), phím 1–4 |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-SRS-002 Phien On tap Ngat quang SRS Due Words
-- **Tầng Dữ Liệu**: Gọi API /api/v1/client/srs/due-words và POST /api/v1/client/srs/review. Zero Mock Data.
+- **Tầng Dữ Liệu**: Gọi API GET /api/v1/user-vocabulary-progress/due và POST /api/v1/user-vocabulary-progress/review. Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Phien On tap Ngat quang SRS Due Words va Danh gia Do 
 
 ## Smart Links · FEAT-SRS-002 Phien On tap Ngat quang SRS Due Words
 
-- Đặc tả kỹ thuật FEAT-SRS-002: endpoint `POST /api/v1/client/srs/review.`, `POST /api/v1/srs/review`; bảng `system_configurations`, `user_vocabulary_progress`; file chính `memofit-web/src/features/srs/SRSReviewSession.tsx`, `memofit-web/src/features/srs/RecallRatingBar.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-SRS-002] [[features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/technical-spec|FEAT-SRS-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-SRS-002: endpoint `GET /api/v1/user-vocabulary-progress/due`, `POST /api/v1/user-vocabulary-progress/review`; bảng `system_configurations`, `user_vocabulary_progress`; file chính `memofit-web/src/features/srs/SrsReviewView.tsx`, `memofit-web/src/features/srs/SrsFlashcardSession.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-SRS-002] [[features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/technical-spec|FEAT-SRS-002 · technical-spec]]).
 - Kiểm thử FEAT-SRS-002: 10 test case `TC-FEAT-SRS-002-01`…`TC-FEAT-SRS-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-SRS-002] [[features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/test-spec|FEAT-SRS-002 · test-spec]]).
 - Lịch sử FEAT-SRS-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/changelog|FEAT-SRS-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

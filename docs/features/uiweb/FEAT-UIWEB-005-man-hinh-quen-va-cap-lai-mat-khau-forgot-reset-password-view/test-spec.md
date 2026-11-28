@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/password/reset", "/api/v1/user-profiles/dashboard", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
-related_code: ["memofit-web/src/features/auth/ForgotPasswordView.tsx", "memofit-web/src/features/auth/SendResetOtpStep.tsx", "memofit-web/src/features/auth/ResetPasswordStep.tsx"]
+keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/reset-password", "/api/v1/auth/otp/send", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
+related_code: ["memofit-web/src/features/auth/ForgotPasswordModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
 - **Kịch bản tích hợp**: `Yêu cầu đặt lại mật khẩu qua OTP email và đăng nhập lại bằng mật khẩu mới`
-- **Hợp đồng kế thừa**: `ForgotPasswordDTO, POST /api/v1/auth/password/reset`
+- **Hợp đồng kế thừa**: `ForgotPasswordDTO, POST /api/v1/auth/reset-password`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau

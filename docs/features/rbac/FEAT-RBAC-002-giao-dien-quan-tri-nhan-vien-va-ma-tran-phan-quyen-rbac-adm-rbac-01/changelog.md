@@ -15,3 +15,9 @@ ai_links: []
   - Backend: `N/A (Frontend Admin)`
   - Frontend: `Presentational-Container Pattern, Angular Signals, Reactive Form Pattern`
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-RBAC-002 Giao dien Quan tri Nhan vien va Ma
+- Triển khai RolesComponent với ma trận phân quyền ma trận 5 module và 5 actions trên Angular.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

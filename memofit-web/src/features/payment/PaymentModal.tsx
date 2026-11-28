@@ -11,8 +11,8 @@ import {
 import { useToast } from "../../components/feedback/ToastContainer";
 import { type ApiError } from "../../services/apiClient";
 import { Modal } from "../../components/ui/Modal";
-import { Button, Spinner } from "../../components/ui/Button";
-import { Badge } from "../../components/ui/Badge";
+import { Button, Spinner } from "../../components/ui/button";
+import { Badge } from "../../components/ui/badge";
 import { FormError } from "../../components/ui/FormError";
 
 interface PaymentModalProps {
@@ -121,7 +121,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
   return (
     <Modal isOpen onClose={onClose} title="Memofit PRO" maxWidth="lg">
       <div className="flex flex-col gap-5">
-        <div role="tablist" aria-label="Thanh toán" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-sunken">
+        <div role="tablist" aria-label="Thanh toán" className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-sunken border border-line">
           {([
             { id: "pricing", label: "Gói cước PRO" },
             { id: "history", label: "Lịch sử đơn hàng" }
@@ -132,8 +132,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => handleTabChange(tab.id)}
-              className={`h-10 rounded-xl text-sm font-bold transition-colors ${
-                activeTab === tab.id ? "bg-surface text-ink border-2 border-line" : "text-ink-soft hover:text-ink"
+              className={`h-9 rounded-lg text-sm font-medium transition-colors ${
+                activeTab === tab.id ? "bg-surface text-ink border border-line font-semibold" : "text-ink-soft hover:text-ink"
               }`}
             >
               {tab.label}
@@ -179,10 +179,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setSelectedPlanId(p.id)}
-                      className={`press press-sm p-4 rounded-2xl border-2 text-left flex items-start justify-between gap-3 ${
+                      className={`p-4 rounded-xl border text-left flex items-start justify-between gap-3 transition-colors ${
                         isSelected
-                          ? "bg-brand-soft border-brand [--press-edge:var(--mf-brand)]"
-                          : "bg-surface border-line hover:bg-sunken"
+                          ? "bg-brand-soft border-brand-line"
+                          : "bg-surface border-line-strong hover:bg-sunken"
                       }`}
                     >
                       <div className="min-w-0">
@@ -220,7 +220,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
               <p className="text-[15px] text-ink-soft mt-1">Mở ứng dụng ngân hàng và quét mã để kích hoạt tài khoản PRO</p>
             </div>
 
-            <div className="w-full max-w-xs rounded-2xl border-2 border-line p-4 flex flex-col items-center gap-3">
+            <div className="w-full max-w-xs rounded-xl border border-line p-4 flex flex-col items-center gap-3">
               {checkoutSession.qrCode &&
               (checkoutSession.qrCode.startsWith("https://") || checkoutSession.qrCode.startsWith("data:image/")) ? (
                 <div className="w-48 h-48 bg-white rounded-xl p-2 flex items-center justify-center">
@@ -258,20 +258,20 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                     href={checkoutSession.checkoutUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="h-10 px-3 rounded-xl border-2 border-line text-sm font-bold text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5"
+                    className="h-9 px-3 rounded-lg border border-line-strong text-sm font-medium text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5"
                   >
-                    <ExternalLink className="w-4 h-4" strokeWidth={2.25} />
+                    <ExternalLink className="w-4 h-4" strokeWidth={2} />
                     <span>Cổng PayOS</span>
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => setCheckoutSession(null)}
-                  className={`h-10 px-3 rounded-xl border-2 border-line text-sm font-bold text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5 ${
+                  className={`h-9 px-3 rounded-lg border border-line-strong text-sm font-medium text-ink-soft hover:text-ink hover:bg-sunken flex items-center justify-center gap-1.5 ${
                     checkoutSession.checkoutUrl ? "" : "col-span-2"
                   }`}
                 >
-                  <RefreshCw className="w-4 h-4" strokeWidth={2.25} />
+                  <RefreshCw className="w-4 h-4" strokeWidth={2} />
                   <span>Chọn gói khác</span>
                 </button>
               </div>
@@ -289,7 +289,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
               <p className="rounded-2xl bg-sunken px-4 py-8 text-center text-[15px] text-ink-soft">Bạn chưa có giao dịch nào.</p>
             ) : (
               orders.map((ord) => (
-                <div key={ord.id} className="rounded-2xl border-2 border-line p-4 flex items-center justify-between gap-3">
+                <div key={ord.id} className="rounded-xl border border-line p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[15px] font-bold text-ink">#{ord.orderCode}</span>

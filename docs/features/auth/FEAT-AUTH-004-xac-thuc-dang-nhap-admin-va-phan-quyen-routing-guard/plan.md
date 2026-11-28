@@ -2,7 +2,7 @@
 id: features-auth-feat-auth-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard-plan
 layer: 2-spoke
 keywords: ["FEAT-AUTH-004", "TASK-P1-06", "memofit-admin", "system_configurations", "users", "/api/v1/auth/login", "/api/v1/auth/otp/verify", "/api/v1/auth/otp", "xac", "thuc", "dang", "nhap", "admin", "phan", "quyen", "routing", "guard"]
-related_code: ["memofit-admin/src/app/guards/auth.guard.ts", "memofit-admin/src/app/interceptor/auth.interceptor.ts", "memofit-admin/src/app/components/login/login.component.ts"]
+related_code: ["memofit-admin/src/app/guards/auth.guard.ts", "memofit-admin/src/app/interceptor/auth.interceptor.ts", "memofit-admin/src/app/components/login/login.ts"]
 ai_links:
   - target: "[[features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-SYS-02, BR-PAY-01
+> - Chênh lệch với đặc tả: Đặc tả chưa định nghĩa quyền của biên tập viên và quản trị viên. Code: `MODERATOR` chỉ vào nhóm màn nội dung, `ADMIN`/`SUPER_ADMIN` vào cả người dùng, gói cước, cấu hình (`memofit-admin/src/app/guards/role-routes.ts:1-48`), khớp đề xuất mặc định của OQ-18.
+> - Sai lệch với code: Trạng thái `Planned` trong khi code đã có. File đăng nhập là `components/login/login.ts`; dùng chung `POST /api/v1/auth/login` và chỉ kiểm tra vai trò nhân viên ở client (`login.ts:44`); token lưu `localStorage`/`sessionStorage` (`login.ts:58-63`); interceptor không xử lý 401 hay token hết hạn (`interceptor/auth.interceptor.ts:10-22`); route `/change-password` không có guard (`app.routes.ts:37`). Sơ đồ technical-spec vẫn ghi "React (memofit-web)". Đã sửa tên file, cách lưu token, bảng endpoint.
+> - Điểm chờ chốt: OQ-18
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Xac thuc Dang nhap Admin va Phan quyen Routing Guard`
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-AUTH-004 Xac thuc Dang nhap Admin va Phan quyen
 1. **Phân hệ trực tiếp**: `memofit-admin`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -73,12 +80,12 @@ Triển khai chức năng `Xac thuc Dang nhap Admin va Phan quyen Routing Guard`
 |---|---|---|
 | `memofit-admin/src/app/guards/auth.guard.ts` | Sửa đổi | Chặn route khi chưa có token hợp lệ, redirect về /login |
 | `memofit-admin/src/app/interceptor/auth.interceptor.ts` | Sửa đổi | Tự động đính kèm Authorization: Bearer token vào mọi request API |
-| `memofit-admin/src/app/components/login/login.component.ts` | Sửa đổi | Form đăng nhập Admin với Signals và validation |
+| `memofit-admin/src/app/components/login/login.ts` | Sửa đổi | Form đăng nhập Admin với Signals và validation |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-AUTH-004 Xac thuc Dang nhap Admin va Phan quyen
-- **Tầng Dữ Liệu**: Gửi request đăng nhập tới POST /api/v1/auth/login, lưu token vào Secure Storage.
+- **Tầng Dữ Liệu**: Gửi request đăng nhập tới POST /api/v1/auth/login, lưu token vào localStorage/sessionStorage (`login.ts`).
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -88,5 +95,5 @@ Triển khai chức năng `Xac thuc Dang nhap Admin va Phan quyen Routing Guard`
 
 - Đặc tả kỹ thuật FEAT-AUTH-004: endpoint `POST /api/v1/auth/login`, `POST /api/v1/auth/otp/verify`; bảng `system_configurations`, `users`; file chính `memofit-admin/src/app/guards/auth.guard.ts`, `memofit-admin/src/app/interceptor/auth.interceptor.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-004] [[features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/technical-spec|FEAT-AUTH-004 · technical-spec]]).
 - Kiểm thử FEAT-AUTH-004: 10 test case `TC-FEAT-AUTH-004-01`…`TC-FEAT-AUTH-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AUTH-004] [[features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/test-spec|FEAT-AUTH-004 · test-spec]]).
-- Lịch sử FEAT-AUTH-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/changelog|FEAT-AUTH-004 · changelog]]).
+- Lịch sử FEAT-AUTH-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/changelog|FEAT-AUTH-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

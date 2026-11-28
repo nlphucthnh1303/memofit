@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-010-khong-gian-ai-studio-soan-bai-doc-tu-dong-ai-passage-generator-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-010", "TASK-UIADM-10", "memofit-admin", "system_configurations", "/api/v1/admin/ai/generate-passage", "/api/v1/ai/generate-passage", "/api/v1/dashboard/admin-summary", "khong", "gian", "studio", "soan", "bai", "doc", "dong", "passage", "generator", "view"]
-related_code: ["memofit-admin/src/app/components/ai-studio/passage-generator-studio.component.ts", "memofit-admin/src/app/components/ai-studio/passage-generator-studio.component.html"]
+related_code: ["memofit-admin/src/app/components/ai-studio/reading-studio/reading-studio.ts", "memofit-admin/src/app/components/ai-studio/reading-studio/reading-studio.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-010 Khong Gian AI Studio Soan Bai Doc Tu
 - **Kịch bản tích hợp**: `Chọn từ vựng từ kho, bấm sinh bài đọc trên UI, hiển thị kết quả sinh và nút gán vào Unit`
-- **Hợp đồng kế thừa**: `GeneratePassageDTO, POST /api/v1/ai/generate-passage`
+- **Hợp đồng kế thừa**: `{ topic, targetBand, targetWords[] }`, `POST /api/ai/generate-passage`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-010 Khong Gian AI Studio Soan Bai Doc Tu

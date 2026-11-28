@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01-plan
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-004", "TASK-P4-03", "memofit-web", "system_configurations", "vocabularies", "/api/v1/client/notebook/words", "/api/v1/client/notebook/bookmark.", "/api/v1/vocabularies", "tay", "vung", "nhan", "bookmark", "ghi", "chu", "rieng", "web", "note"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebook.tsx", "memofit-web/src/features/notebook/SavedWordCard.tsx"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links:
   - target: "[[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-RDG-06, BR-FND-05
+> - Chênh lệch với đặc tả: Không trái BR. Thiếu luồng BR-RDG-06 (nhấn từ trên bài đọc để lưu về sổ từ Nền tảng). "Lọc theo nhãn tags" không có trong đặc tả lẫn code.
+> - Sai lệch với code: không có `PersonalNotebook.tsx`, `SavedWordCard.tsx`; màn sổ tay thật là `memofit-web/src/features/notebook/VocabularyNotebookModal.tsx` nhưng không component nào render nó (kể cả ở HEAD). Endpoint thật `GET/POST /api/v1/vocabularies/saved`, `PUT/DELETE /api/v1/vocabularies/saved/:vocabId`, `POST /api/v1/vocabularies/personal-save` (`memofit-api/src/routes/vocabularies.route.js:46-54`), bảng `user_saved_vocabularies` (cột `personal_note`, không có `is_bookmarked`) (đã sửa). Nút lưu từ chỉ có ở `FoundationView.tsx:141` và `WritingFeedbackPane.tsx:67`. `POST /vocabularies/saved` không kiểm tra gói (FEAT-TOEIC-004, rủi ro 2). DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `So tay Tu vung Ca nhan Bookmark va Ghi chu Rieng WEB-
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/notebook/PersonalNotebook.tsx` | Tạo mới | Trang sổ tay từ vựng của học viên |
-| `memofit-web/src/features/notebook/SavedWordCard.tsx` | Tạo mới | Thẻ từ đã bookmark kèm ô sửa ghi chú nhanh |
+| `memofit-web/src/features/notebook/VocabularyNotebookModal.tsx` | Sửa đổi | Modal sổ tay từ vựng (hiện chưa được component nào render) |
+| `memofit-web/src/services/vocabularyService.ts` | Sửa đổi | Gọi `/vocabularies/saved`, `/vocabularies/personal-save`; thẻ từ và ô sửa ghi chú nằm trong `VocabularyNotebookModal.tsx` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-VOCABULARY-004 So tay Tu vung Ca nhan Bookmark va
-- **Tầng Dữ Liệu**: GET /api/v1/client/notebook/words, POST /api/v1/client/notebook/bookmark. Zero Mock Data.
+- **Tầng Dữ Liệu**: GET /api/v1/vocabularies/saved, POST /api/v1/vocabularies/saved, PUT/DELETE /api/v1/vocabularies/saved/:vocabId, POST /api/v1/vocabularies/personal-save. Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `So tay Tu vung Ca nhan Bookmark va Ghi chu Rieng WEB-
 
 ## Smart Links · FEAT-VOCABULARY-004 So tay Tu vung Ca nhan Bookmark va
 
-- Đặc tả kỹ thuật FEAT-VOCABULARY-004: endpoint `GET /api/v1/client/notebook/words`, `POST /api/v1/client/notebook/bookmark.`; bảng `system_configurations`, `vocabularies`; file chính `memofit-web/src/features/notebook/PersonalNotebook.tsx`, `memofit-web/src/features/notebook/SavedWordCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-004] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/technical-spec|FEAT-VOCABULARY-004 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-VOCABULARY-004: endpoint `GET /api/v1/vocabularies/saved`, `POST /api/v1/vocabularies/saved`; bảng `user_saved_vocabularies`, `vocabularies`; file chính `memofit-web/src/features/notebook/VocabularyNotebookModal.tsx`, `memofit-web/src/services/vocabularyService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-004] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/technical-spec|FEAT-VOCABULARY-004 · technical-spec]]).
 - Kiểm thử FEAT-VOCABULARY-004: 10 test case `TC-FEAT-VOCABULARY-004-01`…`TC-FEAT-VOCABULARY-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-VOCABULARY-004] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/test-spec|FEAT-VOCABULARY-004 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/changelog|FEAT-VOCABULARY-004 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/changelog|FEAT-VOCABULARY-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

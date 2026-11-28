@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-015", "TASK-UIADM-15", "memofit-admin", "system_configurations", "/api/v1/admin/videos/:id/subtitles", "/api/v1/admin/videos/:id/subtitles..", "/api/v1/media/videos/:id/subtitles", "/api/v1/dashboard/admin-summary", "trinh", "bien", "tap", "phu", "song", "ngu", "video", "timeline", "subtitle", "editor", "view"]
-related_code: ["memofit-admin/src/app/components/media/video-subtitle-editor.component.ts", "memofit-admin/src/app/components/media/video-subtitle-editor.component.html", "memofit-admin/src/app/components/media/subtitle-cue-row.component.ts"]
+related_code: ["memofit-admin/src/app/components/media/video-list/video-list.ts", "memofit-admin/src/app/components/media/video-list/video-list.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-015"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02 (đặc tả không có BR nào cho phụ đề video)
+> - Chênh lệch với đặc tả: phụ đề song ngữ cho video không có trong đặc tả; video không còn hiển thị cho học viên (xem FEAT-UIADM-014).
+> - Sai lệch với code: không có component riêng (`video-subtitle-editor`, `subtitle-cue-row` không tồn tại); trình sửa phụ đề là modal trong `memofit-admin/src/app/components/media/video-list/video-list.ts:120-168` và `video-list.html:138-193`, chỉ là danh sách cue (start, end, EN, VI) nhập số tay: không có video preview, không nhảy theo mốc thời gian, không tự cuộn. API thật: nạp bằng `GET /api/media/videos/:id`, lưu bằng `POST /api/media/videos/:id/subtitles` (`memofit-api/src/routes/media.route.js:23`); không có `GET/PUT /api/v1/admin/videos/:id/subtitles`. Changelog ghi "Hoàn thành" bằng câu chung của Sprint 6 (đã đính chính).
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Bien Tap Phu De Son
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
-- Tương tác với State Management: GET /api/v1/admin/videos/:id/subtitles, PUT /api/v1/admin/videos/:id/subtitles..
+- Tương tác với State Management: `GET /api/media/videos/:id` (nạp cue), `POST /api/media/videos/:id/subtitles` (ghi đè toàn bộ cue).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
@@ -70,22 +77,22 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Bien Tap Phu De Son
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/media/video-subtitle-editor.component.ts` | Tạo mới | Trình biên tập timeline phụ đề video |
-| `memofit-admin/src/app/components/media/video-subtitle-editor.component.html` | Tạo mới | Giao diện 2 cột: Video Player và Danh sách Cues phụ đề |
-| `memofit-admin/src/app/components/media/subtitle-cue-row.component.ts` | Tạo mới | Dòng biên tập mốc thời gian (start, end, enText, viText) |
+| `memofit-admin/src/app/components/media/video-list/video-list.ts` | Đã có (modal phụ đề nằm trong trang danh sách video) | Trình biên tập timeline phụ đề video |
+| `memofit-admin/src/app/components/media/video-list/video-list.html` | Đã có (chưa có cột Video Player) | Giao diện 2 cột: Video Player và Danh sách Cues phụ đề |
+| `memofit-admin/src/app/components/media/subtitle-cue-row.component.ts` | Chưa có trong code (dòng cue viết trực tiếp trong `video-list.html`) | Dòng biên tập mốc thời gian (start, end, enText, viText) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
 - **Tầng Trình Diễn**: Dòng phụ đề đang chạy được làm nổi viền sáng tự động cuộn theo video..
-- **Tầng Logic & State**: GET /api/v1/admin/videos/:id/subtitles, PUT /api/v1/admin/videos/:id/subtitles..
+- **Tầng Logic & State**: `GET /api/media/videos/:id` (nạp cue), `POST /api/media/videos/:id/subtitles` (ghi đè toàn bộ cue).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
 
-- Đặc tả kỹ thuật FEAT-UIADM-015: endpoint `GET /api/v1/admin/videos/:id/subtitles`, `PUT /api/v1/admin/videos/:id/subtitles..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/media/video-subtitle-editor.component.ts`, `memofit-admin/src/app/components/media/video-subtitle-editor.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-015] [[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/technical-spec|FEAT-UIADM-015 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-015: endpoint `GET /api/media/videos/:id` (nạp cue), `POST /api/media/videos/:id/subtitles` (ghi đè toàn bộ cue); bảng `video_subtitles`, `interactive_videos`; file chính `memofit-admin/src/app/components/media/video-list/video-list.ts`, `memofit-admin/src/app/components/media/video-list/video-list.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-015] [[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/technical-spec|FEAT-UIADM-015 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-015: 10 test case `TC-FEAT-UIADM-015-01`…`TC-FEAT-UIADM-015-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-015] [[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/test-spec|FEAT-UIADM-015 · test-spec]]).
-- Lịch sử FEAT-UIADM-015: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/changelog|FEAT-UIADM-015 · changelog]]).
+- Lịch sử FEAT-UIADM-015: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/changelog|FEAT-UIADM-015 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

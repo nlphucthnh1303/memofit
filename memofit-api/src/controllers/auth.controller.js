@@ -79,6 +79,8 @@ const login = async (req, res, next) => {
     });
 
     const role = user.role;
+    const subscriptionGuard = require('../services/subscriptionGuard.service');
+    const accessContext = await subscriptionGuard.getUserAccessContext(user.id);
     const tokens = jwtService.generateTokens({
       userId: user.id,
       email: user.email,
@@ -91,6 +93,8 @@ const login = async (req, res, next) => {
         username: user.username,
         email: user.email,
         role,
+        isPro: accessContext.isPro,
+        aiCreditsRemaining: accessContext.aiCreditsRemaining,
         avatar_url: user.avatar_url,
         current_streak: user.current_streak
       },

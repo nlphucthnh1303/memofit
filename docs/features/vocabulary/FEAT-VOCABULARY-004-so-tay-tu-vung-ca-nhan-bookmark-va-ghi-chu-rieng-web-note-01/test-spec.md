@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-VOCABULARY-004", "TASK-P4-03", "memofit-web", "system_configurations", "vocabularies", "/api/v1/client/notebook/words", "/api/v1/client/notebook/bookmark.", "/api/v1/vocabularies", "tay", "vung", "nhan", "bookmark", "ghi", "chu", "rieng", "web", "note"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebook.tsx", "memofit-web/src/features/notebook/SavedWordCard.tsx"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links: []
 ---
 

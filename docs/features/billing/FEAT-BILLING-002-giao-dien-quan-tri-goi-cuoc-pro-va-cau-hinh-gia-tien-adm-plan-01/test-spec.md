@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-BILLING-002", "TASK-P5-02", "memofit-admin", "subscription_plans", "system_configurations", "users", "/api/v1/billing/subscriptions/my", "giao", "dien", "quan", "tri", "goi", "cuoc", "pro", "cau", "hinh", "gia", "tien", "adm", "plan"]
-related_code: ["memofit-admin/src/app/components/billing/plan-list.component.ts", "memofit-admin/src/app/components/billing/plan-form.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/plans/plans.ts", "memofit-admin/src/app/services/billing.service.ts"]
 ai_links: []
 ---
 

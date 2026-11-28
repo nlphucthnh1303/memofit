@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-025", "TASK-UIADM-25", "memofit-admin", "system_configurations", "/api/v1/admin/analytics/revenue", "/api/v1/admin/analytics/learning..", "/api/v1/dashboard/admin-summary", "dashboard", "bao", "cao", "doanh", "thu", "chi", "van", "hanh", "executive", "analytics", "view"]
-related_code: ["memofit-admin/src/app/components/dashboard/executive-dashboard.component.ts", "memofit-admin/src/app/components/dashboard/executive-dashboard.component.html", "memofit-admin/src/app/components/dashboard/kpi-card.component.ts"]
+related_code: ["memofit-admin/src/app/components/analytics/executive-analytics.ts", "memofit-admin/src/app/components/analytics/executive-analytics.html"]
 ai_links: []
 ---
 

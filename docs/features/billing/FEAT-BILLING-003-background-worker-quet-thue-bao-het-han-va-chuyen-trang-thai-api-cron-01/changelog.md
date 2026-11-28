@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01-changelog
 layer: 3-leaf
 keywords: ["FEAT-BILLING-003", "TASK-P5-05", "memofit-api", "subscription_plans", "system_configurations", "user_subscriptions", "users", "/api/v1/billing/subscriptions/my", "background", "worker", "quet", "thue", "bao", "het", "han", "chuyen", "trang", "thai", "api", "cron"]
-related_code: ["memofit-api/src/workers/subscription-expiry.worker.js", "memofit-api/src/workers/index.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/routes/subscription.route.js", "memofit-api/src/services/subscriptionGuard.service.js"]
 ai_links: []
 ---
 

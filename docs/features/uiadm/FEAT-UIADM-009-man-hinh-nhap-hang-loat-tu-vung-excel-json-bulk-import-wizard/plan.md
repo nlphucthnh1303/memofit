@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-009", "TASK-UIADM-09", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/admin/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/dashboard/admin-summary", "man", "hinh", "nhap", "hang", "loat", "vung", "excel", "json", "bulk", "import", "wizard"]
-related_code: ["memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.ts", "memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts", "memofit-admin/src/app/models/vocabulary-import.model.ts"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-009"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-02
+> - Chênh lệch với đặc tả: Không (mẫu nhập chưa có cột audio phát âm, collocation)
+> - Sai lệch với code: không có `bulk-import-wizard.component.ts`; wizard là modal 3 bước trong `components/vocabulary/vocabulary.html:104-255` (vocabulary.ts:252-354); chỉ nhận `.xlsx/.xls`, không nhận JSON (vocabulary.html:142); đọc và kiểm lỗi từng dòng ở server, không ở trình duyệt: `GET /api/vocabularies/import/template`, `POST /api/vocabularies/import/preview` (multipart, tối đa 5 MB), `POST /api/vocabularies/import/confirm` (memofit-api/src/routes/vocabularies.route.js:21-22, 60-62); không có `/api/v1/admin/vocabularies/batch`, `/bulk-import`; dòng nhập không có audio/collocation (memofit-admin/src/app/models/vocabulary-import.model.ts); vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man Hinh Nhap Hang Loat T
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
-- Tương tác với State Management: POST /api/v1/admin/vocabularies/batch (body: validated vocabularies array)..
+- Tương tác với State Management: `GET /api/vocabularies/import/template` -> `POST /api/vocabularies/import/preview` (file Excel) -> `POST /api/vocabularies/import/confirm` (collection_id, user_id, các dòng hợp lệ).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man Hinh Nhap Hang Loat T
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.ts` | Tạo mới | Wizard 3 bước nhập từ vựng hàng loạt |
-| `memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.html` | Tạo mới | Dropzone kéo thả file và bảng xem trước dữ liệu |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.ts` | Hiện có | Các bước tải mẫu, xem trước, bỏ dòng lỗi, xác nhận nhập |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.html` | Hiện có | Modal nhập file Excel (dòng 104-255) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
 - **Tầng Trình Diễn**: Dòng lỗi được tô màu đỏ nhẹ kèm thông báo cụ thể (ví dụ: 'Dòng 14 thiếu IPA')..
-- **Tầng Logic & State**: POST /api/v1/admin/vocabularies/batch (body: validated vocabularies array)..
+- **Tầng Logic & State**: `GET /api/vocabularies/import/template` -> `POST /api/vocabularies/import/preview` (file Excel) -> `POST /api/vocabularies/import/confirm` (collection_id, user_id, các dòng hợp lệ).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
 
-- Đặc tả kỹ thuật FEAT-UIADM-009: endpoint `POST /api/v1/admin/vocabularies/batch`, `POST /api/v1/vocabularies/bulk-import`; bảng `system_configurations`, `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.ts`, `memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-009] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/technical-spec|FEAT-UIADM-009 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-009: endpoint `GET /api/vocabularies/import/template`, `POST /api/vocabularies/import/preview`, `POST /api/vocabularies/import/confirm`; bảng `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-009] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/technical-spec|FEAT-UIADM-009 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-009: 10 test case `TC-FEAT-UIADM-009-01`…`TC-FEAT-UIADM-009-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-009] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/test-spec|FEAT-UIADM-009 · test-spec]]).
-- Lịch sử FEAT-UIADM-009: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/changelog|FEAT-UIADM-009 · changelog]]).
+- Lịch sử FEAT-UIADM-009: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/changelog|FEAT-UIADM-009 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

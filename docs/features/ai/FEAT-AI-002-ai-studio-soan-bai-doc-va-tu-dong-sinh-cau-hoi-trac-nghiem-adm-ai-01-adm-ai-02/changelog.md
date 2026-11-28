@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02-changelog
 layer: 3-leaf
 keywords: ["FEAT-AI-002", "TASK-P2-08", "memofit-admin", "questions", "system_configurations", "/api/v1/ai/generate-distractors", "studio", "soan", "bai", "doc", "dong", "sinh", "cau", "hoi", "trac", "nghiem", "adm"]
-related_code: ["memofit-admin/src/app/components/generate-questions/generate-questions.component.ts", "memofit-admin/src/app/components/generate-questions/generate-questions.component.html", "memofit-admin/src/app/services/ai.service.ts"]
+related_code: ["memofit-admin/src/app/components/ai-studio/question-generator/question-generator.ts", "memofit-admin/src/app/components/ai-studio/question-generator/question-generator.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 

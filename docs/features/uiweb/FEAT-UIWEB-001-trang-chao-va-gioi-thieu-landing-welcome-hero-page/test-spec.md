@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-001", "TASK-UIWEB-01", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "trang", "chao", "gioi", "thieu", "landing", "welcome", "hero", "page"]
-related_code: ["memofit-web/src/features/landing/LandingView.tsx", "memofit-web/src/features/landing/HeroSection.tsx", "memofit-web/src/features/landing/FeatureHighlights.tsx"]
+keywords: ["FEAT-UIWEB-001", "TASK-UIWEB-01", "memofit-web", "system_configurations", "trang", "chao", "gioi", "thieu", "landing", "welcome", "hero", "page"]
+related_code: ["memofit-web/src/features/landing/LandingHeroView.tsx", "memofit-web/src/components/brand/BrandMark.tsx"]
 ai_links: []
 ---
 

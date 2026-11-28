@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/health` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-SYSTEM-001` |
-| `GET` | `GET /api/v1/health` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| — | Không có `GET /api/v1/health`; API chỉ có `GET /`, `/api-docs`, `/api-docs.json` (`memofit-api/src/app.js`) | — | — |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-SYSTEM-001 Tái Cấu Trúc Hệ Sinh Thái 3 Projects
 
@@ -89,7 +88,7 @@ sequenceDiagram
     participant UI as Presentation (Root Workspace Scripts)
     participant Guard as Middleware & Security Guards
     participant Service as SystemBootstrapService
-    participant DB as PostgreSQL (All 28 PostgreSQL Tables)
+    participant DB as PostgreSQL (36 bảng)
 
     Actor->>UI: Thao tác giao diện [Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -119,7 +118,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `SYSTEM_MAINTENANCE_MODE` | `Boolean` | `false` | Cờ kích hoạt chế độ bảo trì toàn hệ thống |
+| `SYSTEM_MAINTENANCE_MODE` | `Boolean` | `false` | Cờ kích hoạt chế độ bảo trì toàn hệ thống (chưa có trong seed; code không đọc) |
 
 ---
 
@@ -127,6 +126,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-SYSTEM-001: 10 test case `TC-FEAT-SYSTEM-001-01`…`TC-FEAT-SYSTEM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/test-spec|FEAT-SYSTEM-001 · test-spec]]).
 - Lịch sử FEAT-SYSTEM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-02 ([AUTO-SKIP] [[features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/changelog|FEAT-SYSTEM-001 · changelog]]).
-- Bảng dữ liệu FEAT-SYSTEM-001: `interactive_videos`, `learning_paths`, `path_stages`, `questions`, `subscription_orders`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-SYSTEM-001: `interactive_videos`, `learning_paths`, `path_stages`, `questions`, `subscription_orders`, `system_configurations` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -2,7 +2,7 @@
 id: features-rbac-feat-rbac-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01-plan
 layer: 2-spoke
 keywords: ["FEAT-RBAC-001", "TASK-P1-04", "memofit-api", "admin_permissions", "admin_roles", "system_configurations", "users", "/api/v1/admin/roles", "/api/v1/admin/roles/:id/permissions.", "/api/v1/rbac/roles/:roleId/permissions", "dynamic", "rbac", "guard", "middleware", "tran", "phan", "quyen", "api"]
-related_code: ["memofit-api/src/middleware/rbac.middleware.js", "memofit-api/src/services/rbac.service.js", "memofit-api/src/controllers/rbac.controller.js", "memofit-api/src/routes/rbac.routes.js"]
+related_code: ["memofit-api/src/middleware/rbac.middleware.js", "memofit-api/src/services/rbac.service.js", "memofit-api/src/controllers/rbac.controller.js", "memofit-api/src/routes/rbac.route.js"]
 ai_links:
   - target: "[[features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-RBAC-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-SYS-02, BR-SYS-03, BR-PAY-01
+> - Chênh lệch với đặc tả: Không trái BR. Đặc tả chỉ có 2 vai trò (biên tập viên, quản trị viên); seed tạo 5 vai trò động `SUPER_ADMIN`, `ADMIN`, `CONTENT_CREATOR`, `FINANCE_ADMIN`, `CUSTOMER_SUPPORT` (`memofit-api/prisma/seed_master.js:10-16`) không khớp enum `users.role`.
+> - Sai lệch với code: Trạng thái `Planned` trong khi code đã có. `requirePermission` (`src/middleware/rbac.middleware.js:35`) không được route nào dùng; mọi route dùng `requireRole` theo enum `users.role` (`STAFF_ADMIN`, `STAFF_CONTENT` · `rbac.middleware.js:11-12`), nên ma trận `admin_permissions` không có hiệu lực; seed không tạo `admin_permissions` và không gán `role_id`. `users.role` còn gộp quyền lợi Pro (`PRO_USER`): thanh toán đặt `PRO_USER` và hết hạn đặt `USER` bất kể vai trò nhân viên (`services/subscription.service.js:214,360`). Không có cache, `RBAC_CACHE_TTL_SECONDS`, bảng `roles`/`user_roles`. Đã sửa tên file, bảng endpoint, DTO, bảng.
+> - Điểm chờ chốt: OQ-18; đề xuất OQ mới: chọn một cơ chế phân quyền (enum `users.role` hay ma trận `admin_roles`) và tách quyền lợi Pro khỏi vai trò
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Dynamic RBAC Guard Middleware va Ma Tran Phan Quyen A
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-RBAC-001 Dynamic RBAC Guard Middleware va Ma Tran Phan
 1. **Phân hệ trực tiếp**: `memofit-api`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,10 +78,10 @@ Triển khai chức năng `Dynamic RBAC Guard Middleware va Ma Tran Phan Quyen A
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/middleware/rbac.middleware.js` | Tạo mới | Middleware requirePermission(resource, action) kiểm tra DB |
+| `memofit-api/src/middleware/rbac.middleware.js` | Tạo mới | Middleware requirePermission(module, action) kiểm tra DB (đã định nghĩa nhưng chưa route nào dùng; route đang dùng `requireRole` theo `users.role`) |
 | `memofit-api/src/services/rbac.service.js` | Tạo mới | CRUD Roles, Permissions, gán ma trận quyền cho nhân viên |
 | `memofit-api/src/controllers/rbac.controller.js` | Tạo mới | Endpoints quản lý Roles và Permissions |
-| `memofit-api/src/routes/rbac.routes.js` | Tạo mới | Routes /api/v1/admin/roles và /permissions |
+| `memofit-api/src/routes/rbac.route.js` | Tạo mới | Routes /api/v1/rbac/roles và /api/v1/admin/roles (cùng một router), PUT /roles/:id/permissions |
 
 ---
 
@@ -89,5 +96,5 @@ Triển khai chức năng `Dynamic RBAC Guard Middleware va Ma Tran Phan Quyen A
 
 - Đặc tả kỹ thuật FEAT-RBAC-001: endpoint `GET /api/v1/admin/roles`, `POST /api/v1/admin/roles`; bảng `admin_permissions`, `admin_roles`, `system_configurations`; file chính `memofit-api/src/middleware/rbac.middleware.js`, `memofit-api/src/services/rbac.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-RBAC-001] [[features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/technical-spec|FEAT-RBAC-001 · technical-spec]]).
 - Kiểm thử FEAT-RBAC-001: 10 test case `TC-FEAT-RBAC-001-01`…`TC-FEAT-RBAC-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-RBAC-001] [[features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/test-spec|FEAT-RBAC-001 · test-spec]]).
-- Lịch sử FEAT-RBAC-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/changelog|FEAT-RBAC-001 · changelog]]).
+- Lịch sử FEAT-RBAC-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/changelog|FEAT-RBAC-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

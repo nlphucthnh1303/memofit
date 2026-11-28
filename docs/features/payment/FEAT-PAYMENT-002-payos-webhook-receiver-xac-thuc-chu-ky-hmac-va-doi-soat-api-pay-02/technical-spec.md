@@ -2,7 +2,7 @@
 id: features-payment-feat-payment-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-PAYMENT-002", "TASK-P5-04", "memofit-api", "system_configurations", "users", "/api/v1/webhooks/payos", "/api/v1/payment/payos/webhook", "/api/v1/payment/payos/create", "payos", "webhook", "receiver", "xac", "thuc", "chu", "hmac", "doi", "soat", "api", "pay"]
-related_code: ["memofit-api/src/services/webhook.service.js", "memofit-api/src/controllers/webhook.controller.js", "memofit-api/src/routes/webhook.routes.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/services/payos.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: PayOS VietQR Payment Gateway, HMAC SHA256 Signature Verification, Webhook Idempotency Guard.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/payment/payos/webhook, HMAC SHA256 Signature Verification, orders, subscriptions tables`.
+- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/subscriptions/webhook`, SDK `payos.webhooks.verify`; bảng `subscription_orders`, `user_subscriptions`, `users` (bảng `payment_transactions` có trong schema nhưng không được ghi).
 
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/payment/payos/create` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-PAYMENT-002` |
-| `GET` | `POST /api/v1/payment/payos/create` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/subscriptions/webhook` | Công khai, không JWT; xác thực chữ ký PayOS bằng SDK | Đơn khớp số tiền: `PAID`, tạo thuê bao `ACTIVE`, `role = PRO_USER`; sai chữ ký hoặc lệch tiền: 400 `VALIDATION_ERROR` |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-PAYMENT-002 PayOS Webhook Receiver Xac thuc Chu ky HMAC
 
@@ -90,13 +89,13 @@ sequenceDiagram
     actor Actor as Học Viên / PayOS Webhook
     participant UI as Presentation (VietQR Checkout Modal (memofit-web))
     participant Guard as Middleware & Security Guards
-    participant Service as PayOSPaymentService
-    participant DB as PostgreSQL (orders, subscriptions, users)
+    participant Service as subscription.service.js, payos.service.js
+    participant DB as PostgreSQL (subscription_orders, user_subscriptions, users)
 
     Actor->>UI: Thao tác giao diện [PayOS Webhook Receiver Xac thuc Chu ky HMAC va Doi soat API-PAY-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
-    Note over Guard: Xác thực JWT & Kiểm tra RBAC Matrix Guard
-    Guard->>Guard: Kiểm định schema DTO với Zod Validator
+    Note over Guard: Webhook không qua JWT, RBAC hay Zod
+    Guard->>Guard: Service kiểm chữ ký bằng payos.webhooks.verify
     Guard->>Service: Chuyển tiếp DTO hợp lệ vào Service Layer
     Service->>DB: Thực thi truy vấn dữ liệu ($transaction)
     Note over DB: Ghi nhận bản ghi thực tế, kiểm tra tính toàn vẹn khóa ngoại
@@ -114,16 +113,17 @@ sequenceDiagram
 
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| `PAYOS_CLIENT_ID` | `memofit-api` | `String` | Có (Secret) | `c94e82aa-XXXX-XXXX-XXXX-XXXXXXXXXXXX` | Mã định danh ứng dụng PayOS |
+| `PAYOS_CLIENT_ID` | `memofit-api` | `String` | Có (Secret) | `c94e82aa-XXXX-XXXX-XXXX-XXXXXXXXXXXX` | Mã định danh ứng dụng PayOS; thiếu thì API dừng khi khởi động (`memofit-api/src/services/payos.service.js:7-9`) |
 | `PAYOS_API_KEY` | `memofit-api` | `String` | Có (Secret) | `b214a123-XXXX-XXXX-XXXX-XXXXXXXXXXXX` | Khóa API tích hợp VietQR PayOS |
-| `PAYOS_CHECKSUM_KEY` | `memofit-api` | `String` | Có (Secret) | `e439bb613511...` | Khóa bí mật đối soát chữ ký số HMAC-SHA256 |
-| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Lưu đơn hàng và cập nhật quyền lợi thuê bao PRO trong $transaction |
+| `PAYOS_CHECKSUM_KEY` | `memofit-api` | `String` | Có (Secret) | `e439bb613511...` | Khóa kiểm chữ ký webhook (SDK `payos.webhooks.verify`) |
+| `CLIENT_URL` | `memofit-api` | `URI` | Có | `http://localhost:5173` | Gốc `returnUrl`/`cancelUrl` cho PayOS; thiếu thì API dừng khi khởi động (`memofit-api/src/services/subscription.service.js:7-10`) |
+| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Lưu đơn hàng và kích hoạt thuê bao trong `$transaction` |
 
 ### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-PAYMENT-002 PayOS Webhook Receiver Xac thuc Chu ky HMAC
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PRO_SUBSCRIPTION_DAYS` | `Integer` | `365` | Số ngày hiệu lực của gói PRO sau khi thanh toán thành công |
+| Không có | - | - | Code không đọc khóa `PRO_SUBSCRIPTION_DAYS`; thời hạn kích hoạt lấy từ `subscription_plans.duration_days` của gói trong đơn (`memofit-api/src/services/subscription.service.js:185-187`) |
 
 ---
 
@@ -131,6 +131,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-PAYMENT-002: 10 test case `TC-FEAT-PAYMENT-002-01`…`TC-FEAT-PAYMENT-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/test-spec|FEAT-PAYMENT-002 · test-spec]]).
 - Lịch sử FEAT-PAYMENT-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/changelog|FEAT-PAYMENT-002 · changelog]]).
-- Bảng dữ liệu FEAT-PAYMENT-002: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-PAYMENT-002: `subscription_orders`, `subscription_plans`, `user_subscriptions`, `users` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

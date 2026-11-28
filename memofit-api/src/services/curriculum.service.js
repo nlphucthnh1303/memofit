@@ -3,11 +3,25 @@ const analyticsService = require('./analytics.service');
 const { notFound } = require('../utils/apiResponse');
 const { parsePagination, buildMeta } = require('../utils/pagination');
 
-exports.getPaths = async (targetBand) => {
+exports.getPaths = async (targetBand, userId = null) => {
   const where = { is_delete: '0' };
   if (targetBand) {
     where.target_band = targetBand;
   }
+
+  const stageInclude = {
+    reading_passage: true,
+    writing_prompts: {
+      where: { is_delete: '0' },
+      select: {
+        id: true,
+        title: true,
+        level: true,
+        target_keywords: true
+      }
+    },
+    ...(userId ? { user_path_progress: { where: { user_id: Number(userId) } } } : {})
+  };
 
   return await prisma.learning_paths.findMany({
     where,
@@ -19,18 +33,14 @@ exports.getPaths = async (targetBand) => {
           stages: {
             where: { is_delete: '0' },
             orderBy: { order_index: 'asc' },
-            include: {
-              reading_passage: true
-            }
+            include: stageInclude
           }
         }
       },
       stages: {
         where: { is_delete: '0' },
         orderBy: { order_index: 'asc' },
-        include: {
-          reading_passage: true
-        }
+        include: stageInclude
       }
     },
     orderBy: { order_index: 'asc' }
@@ -352,6 +362,14 @@ exports.startStageSession = async (stageId, userId) => {
       reading_passage: true,
       questions: {
         where: { is_delete: '0', is_approved: true }
+      },
+      writing_prompts: {
+        where: { is_delete: '0' },
+        select: {
+          id: true,
+          title: true,
+          level: true
+        }
       }
     }
   });
@@ -372,11 +390,13 @@ exports.startStageSession = async (stageId, userId) => {
     stage: {
       id: stage.id,
       title: stage.title,
-      order_index: stage.order_index
+      order_index: stage.order_index,
+      collection_id: stage.collection_id
     },
     reading_passage: stage.reading_passage,
     vocabularies,
-    questions: stage.questions
+    questions: stage.questions,
+    writing_prompt: stage.writing_prompts?.[0] || null
   };
 };
 

@@ -2,7 +2,7 @@
 id: features-payment-feat-payment-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01-plan
 layer: 2-spoke
 keywords: ["FEAT-PAYMENT-001", "TASK-P5-03", "memofit-api", "subscription_orders", "system_configurations", "users", "/api/v1/client/payments/create-order", "/api/v1/payment/payos/create", "tich", "hop", "khoi", "tao", "cong", "thanh", "toan", "vietqr", "payos", "api", "pay"]
-related_code: ["memofit-api/src/services/payos.service.js", "memofit-api/src/services/order.service.js", "memofit-api/src/controllers/payment.controller.js", "memofit-api/src/routes/payment.routes.js"]
+related_code: ["memofit-api/src/services/payos.service.js", "memofit-api/src/services/subscription.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links:
   - target: "[[features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-LIM-04, BR-ADM-12, BR-PAY-01, BR-PAY-08
+> - Chênh lệch với đặc tả: Đặc tả chỉ yêu cầu Sandbox hoặc mô phỏng xác nhận thanh toán / mã kích hoạt từ Admin; tài liệu và code tích hợp cổng PayOS thật, không có đường mô phỏng hay mã kích hoạt (BR-LIM-04, BR-ADM-12). DTO cũ nêu `PRO_LIFETIME` (gói vĩnh viễn), trái mô hình hết hạn BR-PAY-08 (OQ-17).
+> - Sai lệch với code: Không có `order.service.js`, `payment.controller.js`, `payment.routes.js`, `/api/v1/client/payments/create-order`, `/api/v1/payment/payos/create`, bảng `orders`, khóa `PRO_SUBSCRIPTION_DAYS`. Code thật: `POST /api/v1/subscriptions/checkout` body `{ planId: number, clientUrl? }` (`memofit-api/src/routes/subscription.route.js:35`), `src/services/subscription.service.js:92-151`, `src/services/payos.service.js:13-23`, bảng `subscription_orders`. Response không có `qrCode`, `status`, `expiresAt` (`subscription.service.js:139-150`). Không chặn mua gói đã tắt (`subscription.service.js:96-102`). Thiếu `PAYOS_*` hoặc `CLIENT_URL` thì API không khởi động (`payos.service.js:7-9`, `subscription.service.js:7-10`). DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`).
+> - Điểm chờ chốt: OQ-19, OQ-17; mã kích hoạt và thanh toán mô phỏng thuộc FEAT-TOEIC-012
 
 ---
 
@@ -71,15 +78,15 @@ Triển khai chức năng `Tich hop Khoi tao Cong Thanh toan VietQR PayOS API-PA
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/payos.service.js` | Tạo mới/Sửa | Tích hợp SDK @payos/node tạo link thanh toán VietQR |
-| `memofit-api/src/services/order.service.js` | Tạo mới | Tạo đơn hàng subscription_orders với trạng thái PENDING |
-| `memofit-api/src/controllers/payment.controller.js` | Tạo mới | Handler tạo link thanh toán VietQR |
-| `memofit-api/src/routes/payment.routes.js` | Tạo mới | Routes /api/v1/client/payments/create-order kèm Swagger specs |
+| `memofit-api/src/services/payos.service.js` | Hiện có | SDK `@payos/node` 2.x: `createPaymentLink`, `verifyPaymentWebhook` |
+| `memofit-api/src/services/subscription.service.js` | Hiện có | `createCheckoutSession`: tạo `order_code`, gọi PayOS rồi ghi `subscription_orders` trạng thái `PENDING` |
+| `memofit-api/src/controllers/subscription.controller.js` | Hiện có | Handler `checkout` |
+| `memofit-api/src/routes/subscription.route.js` | Hiện có | `POST /api/v1/subscriptions/checkout` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-PAYMENT-001 Tich hop Khoi tao Cong Thanh toan VietQR
-- **Tầng Dữ Liệu**: POST /api/v1/client/payments/create-order (body: plan_id). Đầy đủ trên Swagger UI.
+- **Tầng Dữ Liệu**: POST /api/v1/subscriptions/checkout (body: planId, clientUrl tùy chọn). Có trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -87,7 +94,7 @@ Triển khai chức năng `Tich hop Khoi tao Cong Thanh toan VietQR PayOS API-PA
 
 ## Smart Links · FEAT-PAYMENT-001 Tich hop Khoi tao Cong Thanh toan VietQR
 
-- Đặc tả kỹ thuật FEAT-PAYMENT-001: endpoint `POST /api/v1/client/payments/create-order`, `POST /api/v1/payment/payos/create`; bảng `subscription_orders`, `system_configurations`, `users`; file chính `memofit-api/src/services/payos.service.js`, `memofit-api/src/services/order.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-001] [[features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/technical-spec|FEAT-PAYMENT-001 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-PAYMENT-001: endpoint `POST /api/v1/subscriptions/checkout`; bảng `subscription_orders`, `subscription_plans`; file chính `memofit-api/src/services/payos.service.js`, `memofit-api/src/services/subscription.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PAYMENT-001] [[features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/technical-spec|FEAT-PAYMENT-001 · technical-spec]]).
 - Kiểm thử FEAT-PAYMENT-001: 10 test case `TC-FEAT-PAYMENT-001-01`…`TC-FEAT-PAYMENT-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-PAYMENT-001] [[features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/test-spec|FEAT-PAYMENT-001 · test-spec]]).
 - Lịch sử FEAT-PAYMENT-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/changelog|FEAT-PAYMENT-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

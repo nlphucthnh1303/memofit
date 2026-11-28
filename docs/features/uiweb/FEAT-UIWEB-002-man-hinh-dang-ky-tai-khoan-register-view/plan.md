@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-002-man-hinh-dang-ky-tai-khoan-register-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-002", "TASK-UIWEB-02", "memofit-web", "system_configurations", "/api/v1/auth/register", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "tai", "khoan", "register", "view"]
-related_code: ["memofit-web/src/features/auth/RegisterView.tsx", "memofit-web/src/features/auth/RegisterForm.tsx", "memofit-web/src/hooks/useRegisterValidation.ts"]
+keywords: ["FEAT-UIWEB-002", "TASK-UIWEB-02", "memofit-web", "system_configurations", "/api/v1/auth/register", "/api/v1/auth/otp/send", "man", "hinh", "dang", "tai", "khoan", "register", "view"]
+related_code: ["memofit-web/src/features/auth/RegisterModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ONB-01, BR-SYS-01
+> - Chênh lệch với đặc tả: Không. Đặc tả không quy định trường của form đăng ký.
+> - Sai lệch với code: Không có RegisterView / RegisterForm / useRegisterValidation; màn thật là `features/auth/RegisterModal.tsx`. Form có Tên hiển thị, Email, Mật khẩu (≥ 6 ký tự), không có ô Xác nhận mật khẩu như File Matrix cũ ghi (RegisterModal.tsx:22-40). Sau `POST /api/v1/auth/register` web gọi tiếp `POST /api/v1/auth/otp/send` (RegisterModal.tsx:44-54). technical-spec chỉ liệt kê `GET /api/v1/user-profiles/dashboard` (không tồn tại). Changelog ghi "build thành công 100%" chưa có bằng chứng chạy. Đã sửa đường dẫn file và endpoint.
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Dang ky Tai khoa
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-002 Man hinh Dang ky Tai khoan Register View
-- Tương tác với State Management: RegisterForm: onSubmit(credentials) -> gọi authService.register -> redirect sang OTP step..
+- Tương tác với State Management: RegisterModal: handleSubmit -> authService.register -> authService.sendOtp(REGISTER) -> mở OtpVerificationModal.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-002 Man hinh Dang ky Tai khoan Register View
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Dang ky Tai khoa
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/auth/RegisterView.tsx` | Tạo mới | Trang đăng ký tài khoản với card căn giữa màn hình |
-| `memofit-web/src/features/auth/RegisterForm.tsx` | Tạo mới | Form nhập Email, Mật khẩu, Xác nhận mật khẩu |
-| `memofit-web/src/hooks/useRegisterValidation.ts` | Tạo mới | Hook kiểm tra định dạng email và độ mạnh mật khẩu |
+| `memofit-web/src/features/auth/RegisterModal.tsx` | Đã có | Modal đăng ký: Tên hiển thị, Email, Mật khẩu (tối thiểu 6 ký tự); gọi register rồi gửi OTP |
+| `memofit-web/src/services/authService.ts` | Đã có | register, sendOtp |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-002 Man hinh Dang ky Tai khoan Register View
 - **Tầng Trình Diễn**: Tuyệt đối không có helperText dưới các ô input. Nhãn chỉ ghi 'Email', 'Mật khẩu', không có chú thích dạng (Bắt buộc)..
-- **Tầng Logic & State**: RegisterForm: onSubmit(credentials) -> gọi authService.register -> redirect sang OTP step..
+- **Tầng Logic & State**: RegisterModal: handleSubmit -> authService.register -> authService.sendOtp(REGISTER) -> mở OtpVerificationModal.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-002 Man hinh Dang ky Tai khoan Register View
 
-- Đặc tả kỹ thuật FEAT-UIWEB-002: endpoint `POST /api/v1/auth/register`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/auth/RegisterView.tsx`, `memofit-web/src/features/auth/RegisterForm.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-002] [[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/technical-spec|FEAT-UIWEB-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-002: endpoint `POST /api/v1/auth/register`, `POST /api/v1/auth/otp/send`; bảng `users`, `password_resets`; file chính `memofit-web/src/features/auth/RegisterModal.tsx`, `memofit-web/src/services/authService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-002] [[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/technical-spec|FEAT-UIWEB-002 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-002: 10 test case `TC-FEAT-UIWEB-002-01`…`TC-FEAT-UIWEB-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-002] [[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/test-spec|FEAT-UIWEB-002 · test-spec]]).
-- Lịch sử FEAT-UIWEB-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/changelog|FEAT-UIWEB-002 · changelog]]).
+- Lịch sử FEAT-UIWEB-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/changelog|FEAT-UIWEB-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

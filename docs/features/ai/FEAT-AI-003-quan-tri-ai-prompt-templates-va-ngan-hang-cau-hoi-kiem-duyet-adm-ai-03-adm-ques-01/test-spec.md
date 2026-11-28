@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-AI-003", "TASK-P2-09", "memofit-admin", "ai_prompt_templates", "questions", "system_configurations", "/api/v1/admin/questions/pending", "/api/v1/admin/questions/:id/approve.", "/api/v1/ai/generate-distractors", "quan", "tri", "prompt", "templates", "ngan", "hang", "cau", "hoi", "kiem", "duyet", "adm"]
-related_code: ["memofit-admin/src/app/components/ai-templates/ai-template-list.component.ts", "memofit-admin/src/app/components/questions/question-bank.component.ts"]
+related_code: ["memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.ts", "memofit-admin/src/app/components/question-bank/question-bank.ts"]
 ai_links: []
 ---
 
@@ -43,7 +43,7 @@ Bảng ma trận phối hợp đa chiều giữa các biến cố đầu vào, t
 | :---: | :--- | :--- | :---: | :--- | :---: |
 | `R-01` | Gửi danh sách 5 từ vựng hợp lệ | `Gemini API phản hồi 200 JSON` | `CONTENT_EDITOR` | **Sinh bài đọc + 3 câu hỏi trắc nghiệm nháp** | `200 OK (is_approved=false)` |
 | `R-02` | Gemini API timeout quá 15 giây | `Mạng chập chờn / Quota limit` | `CONTENT_EDITOR` | **Báo lỗi kết nối AI trung thực, không bịa text** | `504 Gateway Timeout (Retry button)` |
-| `R-03` | Học viên nhập câu sai ở bước 3 | `quiz_sessions đang active` | `LEARNER` | **Gemini phân tích lỗi ngữ pháp tiếng Việt** | `200 OK (Grammar Diff Shown)` |
+| `R-03` | Học viên trả lời sai câu Reading rồi mở Gia sư AI (luồng học 3 bước cũ đã bị gỡ) | `questions` có bản ghi theo `questionId` | `USER` | **Gemini phân tích lỗi sai bằng tiếng Việt qua `POST /api/v1/ai/analyze-error`** | `200 OK` |
 | `R-04` | Biên tập viên bấm Duyệt câu hỏi AI | `questions.is_approved=false` | `CONTENT_EDITOR` | **Chuyển is_approved=true, đưa vào ngân hàng** | `200 OK (Question Approved)` |
 
 ---

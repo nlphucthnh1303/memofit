@@ -16,6 +16,13 @@ ai_links:
 > **Mô hình kiến trúc**: Multi-Project Monorepo (Shared Workspace Root)  
 > **Tài liệu tham chiếu**: WORKSPACE.md, system-flow-overview.md
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19) (bản phác thảo lịch sử: 5 Rank Duolingo, video Dictation/Shadowing, thi thử Full Test, Stripe; mô hình học đã được thay thế bởi FEAT-TOEIC-002..010)
+> - Quy tắc liên quan: BR-SYS-01..03, BR-PAY-01..08, BR-LIM-01, BR-LIM-04
+> - Chênh lệch với đặc tả: gói Free "3 bài học/ngày" và Pro "AI tự tạo đề thi không giới hạn" trái BR-PAY-02..07 (OQ-06); chấm "tương đồng phát âm (%)" khi Shadowing trái BR-LIM-01; Stripe và cổng thật trái BR-LIM-04 (Sandbox/mô phỏng); game hóa (Rank, cúp, Mascot) không có trong đặc tả
+> - Sai lệch với code: cây thư mục mục 2 không khớp: API chỉ có `src/config/swagger.js`, không có `src/workers/`, `controllers/client|admin/`, `routes/client|admin/`, không có tiền tố `/api/v1/client/*` (`/api/v1/admin` chỉ là bí danh của router RBAC, `memofit-api/src/app.js:67`); web không có `features/roadmap`, `components/roadmap`, `public/sfx`; admin không có `roadmap-manager/`, `transaction-logs/`. Enum `user_role` thực tế có thêm `PRO_USER`; không có cron/worker tự động (hạ gói chỉ qua `POST /api/v1/subscriptions/admin/cron-expire`); Piper TTS chỉ có ở admin (`memofit-admin/src/app/services/piper-tts.service.ts`), web dùng `speechSynthesis`; response envelope là `{ success, data, message?, meta?, timestamp }`. Mục 5 (lộ trình triển khai, admin "React") là kế hoạch cũ, admin thực tế là Angular 21
+> - Điểm chờ chốt: OQ-06, OQ-19
+
 ---
 
 ## 1. TỔNG QUAN TẦM NHÌN NỀN TẢNG (PLATFORM VISION) · Ecosystem Spec
@@ -380,5 +387,5 @@ gantt
 
 ## Smart Links · Ecosystem Spec
 
-- Schema chuẩn: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([READ-IF: thay đổi cột, quan hệ hoặc migration Prisma] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Thiết kế cũ 28 bảng chia 7 phân hệ; `schema.prisma` hiện có 36 model (30 đã commit + 6 bảng TOEIC chưa commit) ([READ-IF: thay đổi cột, quan hệ hoặc migration Prisma] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

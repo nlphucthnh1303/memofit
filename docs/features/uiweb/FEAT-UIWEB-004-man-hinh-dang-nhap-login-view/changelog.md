@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-004-man-hinh-dang-nhap-login-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "nhap", "login", "view"]
-related_code: ["memofit-web/src/features/auth/LoginView.tsx", "memofit-web/src/features/auth/LoginForm.tsx", "memofit-web/src/features/auth/AuthLayout.tsx"]
+keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/auth/login", "man", "hinh", "dang", "nhap", "login", "view"]
+related_code: ["memofit-web/src/features/auth/LoginModal.tsx", "memofit-web/src/stores/authStore.ts"]
 ai_links: []
 ---
 
@@ -17,3 +17,9 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
+- Triển khai LoginModal với clean labels, xử lý đăng nhập và liên kết quên mật khẩu.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

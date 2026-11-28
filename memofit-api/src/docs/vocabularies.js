@@ -1,6 +1,33 @@
 const { defaultSecurity, createResponses } = require('./components');
 
 const vocabulariesPaths = {
+  '/vocabularies/personal-save': {
+    post: {
+      tags: ['vocabularies'],
+      summary: 'Lưu từ vựng gợi ý từ bài viết vào sổ tay cá nhân và hàng đợi SM-2',
+      security: defaultSecurity,
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['word', 'meaning'],
+              properties: {
+                word: { type: 'string', example: 'resilience' },
+                meaning: { type: 'string', example: 'khả năng phục hồi' },
+                pos: { type: 'string', example: 'noun' },
+                ipa: { type: 'string', example: '/rɪˈzɪl.jəns/' },
+                exampleSentence: { type: 'string', example: 'Organizational resilience helps teams adapt.' },
+                personalNote: { type: 'string', example: 'Lưu từ bài viết B2' }
+              }
+            }
+          }
+        }
+      },
+      responses: createResponses(201, 'Lưu từ vựng vào sổ tay và SM-2 thành công')
+    }
+  },
   '/vocabularies/saved': {
     get: {
       tags: ['vocabularies'],

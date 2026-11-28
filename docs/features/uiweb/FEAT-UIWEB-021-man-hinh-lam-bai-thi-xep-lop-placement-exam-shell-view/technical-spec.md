@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementExamShellView.tsx", "memofit-web/src/features/exam/QuestionPalette.tsx", "memofit-web/src/features/exam/MultipleChoiceCard.tsx"]
+keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
+related_code: ["memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-021` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/exams/:id` | JWT học viên | Chi tiết đề; học viên không nhận `correct_answer`, `wrong_answers`, `explanation` (exams.controller.js:58-66) |
+| `POST` | `/api/v1/exams/:id/submit` | JWT học viên | Body `answers[{question_id,user_answer}]`; chấm so khớp chuỗi, lưu `quiz_sessions` / `quiz_results`, trả `score_percent`, `correct_count`, `total_questions`, `cefr_level`, `estimated_toeic` (exams.controller.js:145-275) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-021 Man hinh Lam Bai Thi Xep Lop Placement
 
@@ -121,14 +121,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-021 Man hinh Lam Bai Thi Xep Lop Placement
 
 - Kiểm thử FEAT-UIWEB-021: 10 test case `TC-FEAT-UIWEB-021-01`…`TC-FEAT-UIWEB-021-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/test-spec|FEAT-UIWEB-021 · test-spec]]).
-- Lịch sử FEAT-UIWEB-021: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/changelog|FEAT-UIWEB-021 · changelog]]).
+- Lịch sử FEAT-UIWEB-021: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/changelog|FEAT-UIWEB-021 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-021: `questions`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

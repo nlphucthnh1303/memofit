@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-AI-003", "TASK-P2-09", "memofit-admin", "ai_prompt_templates", "questions", "system_configurations", "/api/v1/admin/questions/pending", "/api/v1/admin/questions/:id/approve.", "/api/v1/ai/generate-distractors", "quan", "tri", "prompt", "templates", "ngan", "hang", "cau", "hoi", "kiem", "duyet", "adm"]
-related_code: ["memofit-admin/src/app/components/ai-templates/ai-template-list.component.ts", "memofit-admin/src/app/components/questions/question-bank.component.ts"]
+related_code: ["memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.ts", "memofit-admin/src/app/components/question-bank/question-bank.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-003` |
-| `GET` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `PUT` | `PUT /api/v1/questions/:id/moderate` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-003` |
+| `GET` | `GET /api/v1/ai/prompt-templates` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR); `PUT` cần `STAFF_ADMIN` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-AI-003 Quan tri AI Prompt Templates va Ngan hang
 
@@ -94,7 +94,7 @@ sequenceDiagram
     participant UI as Presentation (AI Tutor Assistant Drawer (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as AIService & GeminiAdapter
-    participant DB as PostgreSQL (questions, ai_generation_logs)
+    participant DB as PostgreSQL (questions, system_configurations)
 
     Actor->>UI: Thao tác giao diện [Quan tri AI Prompt Templates va Ngan hang Cau hoi Kiem duyet ADM-AI-03 ADM-QUES-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -124,7 +124,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `AI_REQUEST_TIMEOUT_MS` | `Integer` | `8000` | Thời gian tối đa chờ phản hồi từ Gemini trước khi fallback |
+| Không có | | | Code không đặt thời gian chờ và không có fallback; lỗi Gemini trả 503 `AI_UNAVAILABLE` (`memofit-api/src/services/ai.service.js`); khóa `AI_REQUEST_TIMEOUT_MS` không tồn tại |
 
 ---
 

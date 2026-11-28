@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/user-profiles/dashboard", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
-related_code: ["memofit-web/src/features/auth/OtpVerificationView.tsx", "memofit-web/src/components/ui/OtpInput.tsx", "memofit-web/src/hooks/useCountdown.ts"]
+keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/auth/otp/send", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
+related_code: ["memofit-web/src/features/auth/OtpVerificationModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ONB-01
+> - Chênh lệch với đặc tả: Không.
+> - Sai lệch với code: Không có OtpVerificationView / OtpInput / useCountdown; màn thật là `features/auth/OtpVerificationModal.tsx`. Không hỗ trợ dán chuỗi 6 số (mỗi ô chỉ giữ ký tự cuối, OtpVerificationModal.tsx:62-73) và không tự nộp khi đủ 6 số. Nút "Gửi lại mã" khóa 60 giây chứ không suốt 5 phút (OtpVerificationModal.tsx:105-117,165). Xác thực REGISTER thành công thì API trả token, web đăng nhập ngay và mở khảo sát (OtpVerificationModal.tsx:92-96, App.tsx:70-73), không chuyển sang Đăng nhập như test-spec cũ ghi. Đã sửa đường dẫn file, endpoint, kịch bản test-spec mục 5.2.
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Nhap OTP 6 So Ki
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
-- Tương tác với State Management: OtpInput: length=6, onComplete=(code) => submitApi(code)..
+- Tương tác với State Management: OtpVerificationModal: 6 ô input, bấm "Xác nhận kích hoạt" -> authService.verifyOtp; REGISTER thành công -> authStore.setAuth -> mở khảo sát FEAT-UIWEB-006.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Nhap OTP 6 So Ki
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/auth/OtpVerificationView.tsx` | Tạo mới | Màn hình/Modal nhập mã OTP 6 số xác thực email |
-| `memofit-web/src/components/ui/OtpInput.tsx` | Tạo mới | Component 6 ô input số có auto-focus và paste handling |
-| `memofit-web/src/hooks/useCountdown.ts` | Tạo mới | Custom hook quản lý bộ đếm ngược 300s (5 phút) |
+| `memofit-web/src/features/auth/OtpVerificationModal.tsx` | Đã có | 6 ô nhập số tự nhảy ô, đếm ngược 5 phút, nút gửi lại khóa 60 giây |
+| `memofit-web/src/services/authService.ts` | Đã có | verifyOtp, sendOtp |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
 - **Tầng Trình Diễn**: Ô input số dạng hộp vuông bo góc 8px, hiệu ứng focus ring thanh lịch, nút 'Gửi lại mã' bị disabled khi timer đang chạy..
-- **Tầng Logic & State**: OtpInput: length=6, onComplete=(code) => submitApi(code)..
+- **Tầng Logic & State**: OtpVerificationModal: 6 ô input, bấm "Xác nhận kích hoạt" -> authService.verifyOtp; REGISTER thành công -> authStore.setAuth -> mở khảo sát FEAT-UIWEB-006.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
 
-- Đặc tả kỹ thuật FEAT-UIWEB-003: endpoint `POST /api/v1/auth/otp/verify`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/auth/OtpVerificationView.tsx`, `memofit-web/src/components/ui/OtpInput.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-003] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/technical-spec|FEAT-UIWEB-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-003: endpoint `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/otp/send`; bảng `users`, `password_resets`; file chính `memofit-web/src/features/auth/OtpVerificationModal.tsx`, `memofit-web/src/services/authService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-003] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/technical-spec|FEAT-UIWEB-003 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-003: 10 test case `TC-FEAT-UIWEB-003-01`…`TC-FEAT-UIWEB-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-003] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/test-spec|FEAT-UIWEB-003 · test-spec]]).
-- Lịch sử FEAT-UIWEB-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/changelog|FEAT-UIWEB-003 · changelog]]).
+- Lịch sử FEAT-UIWEB-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/changelog|FEAT-UIWEB-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

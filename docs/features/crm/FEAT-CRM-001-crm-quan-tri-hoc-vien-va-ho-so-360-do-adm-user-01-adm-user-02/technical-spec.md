@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Customer Support Ledger, Audit Logging Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/crm/learners, GET /api/v1/crm/learners/:id/360, users, user_progress, subscriptions tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/users, GET /api/v1/users/:id, users, user_subscriptions, user_study_goals, user_streak_history, quiz_sessions tables`.
 
 ---
 
@@ -33,15 +33,17 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/crm/learners` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-CRM-001` |
-| `GET` | `GET /api/v1/crm/learners` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/users` | `ADMIN`, `SUPER_ADMIN` | Danh sách tài khoản (phân trang, tối đa 100/trang), kèm gói `ACTIVE` |
+| `GET` | `/api/v1/users/:id` | `ADMIN`, `SUPER_ADMIN` | Hồ sơ: mục tiêu học, lịch sử gói, 10 ngày streak, 5 phiên gần nhất |
+| `PUT` | `/api/v1/users/:id` | `ADMIN`, `SUPER_ADMIN` | Sửa tài khoản, gồm `status` = `ACTIVE` / `BANNED` (khóa/mở khóa) |
+| `DELETE` | `/api/v1/users/:id` | `ADMIN`, `SUPER_ADMIN` | Xóa mềm (`is_delete = '1'`) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-CRM-001 CRM Quan tri Hoc vien va Ho so
 
 ```typescript
 export interface GetLearnersFilterDTO {
   // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  page: number;\n  limit: number;\n  search: string (email/name);\n  role: 'LEARNER' | 'PRO_LEARNER'
+  page: number;\n  limit: number;\n  search: string (email/name; API chưa hỗ trợ, chỉ lọc ở client);\n  role: 'USER' | 'PRO_USER'
 }
 ```
 
@@ -94,7 +96,7 @@ sequenceDiagram
     participant UI as Presentation (Learner CRM Support View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as CRMService
-    participant DB as PostgreSQL (users, crm_support_tickets, audit_logs)
+    participant DB as PostgreSQL (users, user_subscriptions, user_study_goals, user_streak_history, quiz_sessions)
 
     Actor->>UI: Thao tác giao diện [CRM Quan tri Hoc vien va Ho so 360 Do ADM-USER-01 ADM-USER-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -123,7 +125,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `CRM_EXPORT_MAX_ROWS` | `Integer` | `5000` | Giới hạn số dòng xuất báo cáo CRM tối đa |
+| `CRM_EXPORT_MAX_ROWS` | `Integer` | `5000` | Giới hạn số dòng xuất báo cáo CRM tối đa (chưa có trong seed; chưa có chức năng xuất) |
 
 ---
 
@@ -131,6 +133,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-CRM-001: 10 test case `TC-FEAT-CRM-001-01`…`TC-FEAT-CRM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/test-spec|FEAT-CRM-001 · test-spec]]).
 - Lịch sử FEAT-CRM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/changelog|FEAT-CRM-001 · changelog]]).
-- Bảng dữ liệu FEAT-CRM-001: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-CRM-001: `system_configurations`, `users` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-011", "TASK-UIADM-11", "memofit-admin", "questions", "system_configurations", "/api/v1/admin/ai/generate-questions", "/api/v1/ai/generate-questions", "/api/v1/dashboard/admin-summary", "khong", "gian", "studio", "sinh", "cau", "hoi", "trac", "nghiem", "question", "generator", "view"]
-related_code: ["memofit-admin/src/app/components/ai-studio/question-generator-studio.component.ts", "memofit-admin/src/app/components/ai-studio/question-generator-studio.component.html"]
+related_code: ["memofit-admin/src/app/components/ai-studio/question-generator/question-generator.ts", "memofit-admin/src/app/components/ai-studio/question-generator/question-generator.html", "memofit-admin/src/app/services/toeic-admin.service.ts", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-011 Khong Gian AI Studio Sinh Cau Hoi Trac
 - **Kịch bản tích hợp**: `Sinh hàng loạt 10 câu hỏi trắc nghiệm qua Gemini, hiển thị danh sách nháp gửi sang bàn kiểm duyệt`
-- **Hợp đồng kế thừa**: `GenerateQuestionsDTO, POST /api/v1/ai/generate-questions`
+- **Hợp đồng kế thừa**: `POST /api/toeic/templates/:id/generate-isomorphic`, `POST /api/ai/generate-questions`, bảng `questions`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-011 Khong Gian AI Studio Sinh Cau Hoi Trac

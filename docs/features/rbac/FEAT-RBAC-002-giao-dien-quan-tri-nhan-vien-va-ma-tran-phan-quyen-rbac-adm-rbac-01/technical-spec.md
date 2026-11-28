@@ -33,15 +33,17 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `PUT /api/v1/rbac/roles/:roleId/permissions` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-RBAC-002` |
-| `GET` | `PUT /api/v1/rbac/roles/:roleId/permissions` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/rbac/roles` (cùng router với `/api/v1/admin/roles`) | `ADMIN`, `SUPER_ADMIN` | Danh sách vai trò kèm quyền |
+| `GET` | `/api/v1/rbac/roles/:id` | `ADMIN`, `SUPER_ADMIN` | Chi tiết vai trò |
+| `POST` | `/api/v1/rbac/roles` | `SUPER_ADMIN` | Tạo vai trò |
+| `PUT` | `/api/v1/rbac/roles/:id/permissions` | `SUPER_ADMIN` | Thay toàn bộ quyền của vai trò |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-RBAC-002 Giao dien Quan tri Nhan vien va Ma
 
 ```typescript
 export interface UpdateRolePermissionsDTO {
   // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  roleId: string (UUID, required);\n  permissionIds: Array<string> (list of permission UUIDs, required)
+  id: number (tham số đường dẫn);\n  permissions: Array<{ module: string; action: string }> (required)
 }
 ```
 
@@ -89,7 +91,7 @@ sequenceDiagram
     participant UI as Presentation (Roles Permission Matrix View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as RBACService & PolicyGuard
-    participant DB as PostgreSQL (roles, permissions, role_permissions, staff_users)
+    participant DB as PostgreSQL (admin_roles, admin_permissions, users)
 
     Actor->>UI: Thao tác giao diện [Giao dien Quan tri Nhan vien va Ma tran Phan quyen RBAC ADM-RBAC-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -113,20 +115,20 @@ sequenceDiagram
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Lưu trữ ma trận phân quyền động 40+ quyền hạn |
-| `JWT_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_ultra_secret_key_32chars` | Giải mã Role và Permissions nhúng trong JWT Bearer Token |
+| `JWT_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_ultra_secret_key_32chars` | Ký và giải mã JWT; payload chỉ có `userId`, `email`, `role`, không nhúng permissions |
 
 ### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-RBAC-002 Giao dien Quan tri Nhan vien va Ma
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `RBAC_CACHE_TTL_SECONDS` | `Integer` | `300` | Thời gian lưu bộ nhớ đệm ma trận quyền hạn trước khi đọc lại DB |
+| `RBAC_CACHE_TTL_SECONDS` | `Integer` | `300` | Thời gian lưu bộ nhớ đệm ma trận quyền hạn trước khi đọc lại DB (chưa có trong seed; code không có cache) |
 
 ---
 
 ## Smart Links · FEAT-RBAC-002 Giao dien Quan tri Nhan vien va Ma
 
 - Kiểm thử FEAT-RBAC-002: 10 test case `TC-FEAT-RBAC-002-01`…`TC-FEAT-RBAC-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/test-spec|FEAT-RBAC-002 · test-spec]]).
-- Lịch sử FEAT-RBAC-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/changelog|FEAT-RBAC-002 · changelog]]).
-- Bảng dữ liệu FEAT-RBAC-002: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-RBAC-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/changelog|FEAT-RBAC-002 · changelog]]).
+- Bảng dữ liệu FEAT-RBAC-002: `system_configurations` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

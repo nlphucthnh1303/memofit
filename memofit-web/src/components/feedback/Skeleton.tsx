@@ -9,13 +9,13 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 const variantStyles = {
   rectangular: 'rounded-none',
   circular: 'rounded-full',
-  rounded: 'rounded-2xl'
+  rounded: 'rounded-xl'
 };
 
 export const Skeleton: React.FC<SkeletonProps> = ({ variant = 'rounded', width, height, className = '', style, ...props }) => (
   <div
     aria-hidden="true"
-    className={`animate-pulse bg-sunken ${variantStyles[variant]} ${className}`}
+    className={`bg-active ${variantStyles[variant]} ${className}`}
     style={{
       width: typeof width === 'number' ? `${width}px` : width,
       height: typeof height === 'number' ? `${height}px` : height,

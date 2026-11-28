@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/password/reset", "/api/v1/user-profiles/dashboard", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
-related_code: ["memofit-web/src/features/auth/ForgotPasswordView.tsx", "memofit-web/src/features/auth/SendResetOtpStep.tsx", "memofit-web/src/features/auth/ResetPasswordStep.tsx"]
+keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/reset-password", "/api/v1/auth/otp/send", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
+related_code: ["memofit-web/src/features/auth/ForgotPasswordModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `ForgotPasswordDTO, POST /api/v1/auth/password/reset`.
+- **Hợp đồng dữ liệu kế thừa**: `ForgotPasswordDTO, POST /api/v1/auth/reset-password`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-005` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/auth/otp/send` | Công khai | Bước 1: gửi OTP `type=RESET_PASSWORD` (ForgotPasswordModal.tsx:48) |
+| `POST` | `/api/v1/auth/reset-password` | Công khai | Bước 2: body `email`, `otp`, `password` (authService.ts:36-38) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
 
@@ -121,14 +121,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
 
 - Kiểm thử FEAT-UIWEB-005: 10 test case `TC-FEAT-UIWEB-005-01`…`TC-FEAT-UIWEB-005-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/test-spec|FEAT-UIWEB-005 · test-spec]]).
-- Lịch sử FEAT-UIWEB-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/changelog|FEAT-UIWEB-005 · changelog]]).
+- Lịch sử FEAT-UIWEB-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/changelog|FEAT-UIWEB-005 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-005: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

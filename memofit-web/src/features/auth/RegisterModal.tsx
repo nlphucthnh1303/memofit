@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/input';
+import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
 import { authService } from '../../services/authService';
 import { type ApiError } from '../../services/apiClient';

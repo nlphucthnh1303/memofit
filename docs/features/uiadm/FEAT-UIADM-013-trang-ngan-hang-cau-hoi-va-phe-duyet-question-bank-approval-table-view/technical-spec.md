@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-013", "TASK-UIADM-13", "memofit-admin", "questions", "system_configurations", "/api/v1/admin/questions/pending", "/api/v1/admin/questions/:id/approve..", "/api/v1/ai/questions/:id/approve", "/api/v1/dashboard/admin-summary", "trang", "ngan", "hang", "cau", "hoi", "phe", "duyet", "question", "bank", "approval", "table"]
-related_code: ["memofit-admin/src/app/components/questions/question-approval-table.component.ts", "memofit-admin/src/app/components/questions/question-approval-table.component.html"]
+related_code: ["memofit-admin/src/app/components/question-bank/question-bank.ts", "memofit-admin/src/app/components/question-bank/question-bank.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `ApproveQuestionDTO, PUT /api/v1/ai/questions/:id/approve, questions table`.
+- **Hợp đồng dữ liệu kế thừa**: `moderateQuestionSchema` (memofit-api/src/validators/content.validators.js:216-221), `PUT /api/questions/:id/moderate`, bảng `questions`.
 
 ---
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-013` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/questions` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Danh sách câu hỏi có lọc |
+| `PUT` | `/api/questions/:id/moderate` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Đổi `is_approved` (API nhận thêm question_text, correct_answer, wrong_answers) |
+| `PUT` | `/api/questions/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Gắn/gỡ `is_reference`, đổi `access_tier` |
+| `DELETE` | `/api/questions/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Xóa mềm câu hỏi |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-013 Trang Ngan Hang Cau Hoi va Phe Duyet
 
@@ -126,7 +128,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-013 Trang Ngan Hang Cau Hoi va Phe Duyet
 
 - Kiểm thử FEAT-UIADM-013: 10 test case `TC-FEAT-UIADM-013-01`…`TC-FEAT-UIADM-013-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/test-spec|FEAT-UIADM-013 · test-spec]]).
-- Lịch sử FEAT-UIADM-013: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/changelog|FEAT-UIADM-013 · changelog]]).
+- Lịch sử FEAT-UIADM-013: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/changelog|FEAT-UIADM-013 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-013: `questions`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

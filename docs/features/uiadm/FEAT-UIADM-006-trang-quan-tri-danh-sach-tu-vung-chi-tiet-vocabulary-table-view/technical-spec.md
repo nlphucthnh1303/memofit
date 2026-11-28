@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-006", "TASK-UIADM-06", "memofit-admin", "system_configurations", "/api/v1/admin/vocabularies", "/api/v1/vocabularies", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "vung", "chi", "tiet", "vocabulary", "table", "view"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-table.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-table.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `VocabularyTableDTO, GET /api/v1/vocabularies`.
+- **Hợp đồng dữ liệu kế thừa**: `Vocabularies` (memofit-admin/src/app/models/vocabularies.model.ts), `GET /api/vocabularies/detail/collection/:collection_id`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-006` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/vocabularies/detail/collection/:collection_id` | Đã đăng nhập | Từ vựng của một bộ sưu tập |
+| `DELETE` | `/api/vocabularies/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Xóa mềm từ vựng |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
 
@@ -126,7 +126,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
 
 - Kiểm thử FEAT-UIADM-006: 10 test case `TC-FEAT-UIADM-006-01`…`TC-FEAT-UIADM-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/test-spec|FEAT-UIADM-006 · test-spec]]).
-- Lịch sử FEAT-UIADM-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/changelog|FEAT-UIADM-006 · changelog]]).
+- Lịch sử FEAT-UIADM-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/changelog|FEAT-UIADM-006 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-006: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

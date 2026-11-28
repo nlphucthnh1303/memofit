@@ -127,12 +127,55 @@ exports.updatePromptTemplates = async (req, res, next) => {
 
 exports.analyzeError = async (req, res, next) => {
   try {
-    const { questionText, userAnswer, correctAnswer } = req.body;
+    const {
+      questionText,
+      userAnswer,
+      correctAnswer,
+      passageContent = '',
+      mode = 'SOCRATIC',
+      hintLevel = 1,
+      questionId = null
+    } = req.body;
+
+    let resolvedPassage = passageContent ? String(passageContent) : '';
+    let resolvedQuestion = null;
+
+    if (questionId) {
+      resolvedQuestion = await prisma.questions.findFirst({
+        where: { id: Number(questionId), is_delete: '0' },
+        include: { passage: { select: { content: true } } }
+      });
+      if (!resolvedPassage && resolvedQuestion?.passage?.content) {
+        resolvedPassage = resolvedQuestion.passage.content;
+      }
+    }
+
     const feedback = await aiService.analyzeGrammarError(
       questionText.trim(),
       userAnswer.trim(),
-      correctAnswer.trim()
+      correctAnswer.trim(),
+      {
+        passageContent: resolvedPassage,
+        mode,
+        hintLevel
+      }
     );
+
+    const userId = Number(req.user?.userId || req.user?.id || 0);
+    if (userId && feedback?.error_pattern) {
+      const errorAdaptive = require('../services/errorAdaptive.service');
+      await errorAdaptive.logUserError({
+        userId,
+        skill: resolvedQuestion?.skill || 'READING',
+        toeicPart: resolvedQuestion?.toeic_part || null,
+        errorCategory: 'GRAMMAR',
+        errorPattern: feedback.error_pattern,
+        sourceType: 'QUIZ',
+        questionId: resolvedQuestion?.id || null,
+        vocabularyId: resolvedQuestion?.vocabulary_id || null,
+        detail: { userAnswer, correctAnswer }
+      });
+    }
 
     return sendSuccess(res, feedback);
   } catch (error) {

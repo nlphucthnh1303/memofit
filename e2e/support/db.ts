@@ -69,7 +69,6 @@ export async function globalSetup(): Promise<void> {
   await client.connect();
 
   const setupSql = `
-BEGIN;
 WITH u AS (
   INSERT INTO users (username, email, password_hash, role, status, is_delete)
   VALUES ('${username}', '${email}', '${passwordHash}', 'USER', 'ACTIVE', '0')
@@ -138,13 +137,12 @@ SELECT json_build_object(
   'vocabularies', (SELECT json_agg(json_build_object('id', id, 'word', word, 'meaning', meaning, 'pos', pos)) FROM v),
   'questions', (SELECT json_agg(json_build_object('id', id, 'text', question_text, 'options', options, 'correctAnswer', correct_answer, 'wrongAnswers', wrong_answers)) FROM q),
   'progressIds', (SELECT json_agg(id) FROM uvp)
-);
-COMMIT;
+) AS fixtures;
   `;
 
   try {
     const res = await client.query(setupSql);
-    const row = res.rows[0];
+    const row = res.rows[0].fixtures;
 
     const fixtures: RunFixtures = {
       runId,
@@ -210,7 +208,9 @@ export async function globalTeardown(): Promise<void> {
         DELETE FROM user_path_progress WHERE user_id = ${user.id} OR stage_id = ${stageId};
         DELETE FROM user_streak_history WHERE user_id = ${user.id};
         DELETE FROM user_study_goals WHERE user_id = ${user.id};
-        DELETE FROM user_vocabulary_progress WHERE id IN (${progressList}) OR user_id = ${user.id};
+        DELETE FROM user_vocabulary_progress WHERE id IN (${progressList}) OR user_id = ${user.id} OR vocabulary_id IN (${vocabList});
+        DELETE FROM user_saved_vocabularies WHERE vocabulary_id IN (${vocabList});
+        DELETE FROM quiz_results WHERE vocabulary_id IN (${vocabList}) OR question_id IN (${questionList});
         DELETE FROM questions WHERE id IN (${questionList}) OR stage_id = ${stageId};
         DELETE FROM path_stages WHERE id = ${stageId};
         DELETE FROM reading_passages WHERE id = ${passageId};

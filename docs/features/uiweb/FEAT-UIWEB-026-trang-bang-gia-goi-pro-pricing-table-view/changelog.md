@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-026-trang-bang-gia-goi-pro-pricing-table-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/billing/plans/public", "/api/v1/user-profiles/dashboard", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
-related_code: ["memofit-web/src/features/payment/PricingTableView.tsx", "memofit-web/src/features/payment/PricingPlanCard.tsx", "memofit-web/src/features/payment/BillingCycleToggle.tsx"]
+keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/subscriptions/plans", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 

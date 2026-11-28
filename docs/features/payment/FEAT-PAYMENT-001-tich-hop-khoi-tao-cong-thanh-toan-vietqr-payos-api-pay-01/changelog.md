@@ -2,7 +2,7 @@
 id: features-payment-feat-payment-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01-changelog
 layer: 3-leaf
 keywords: ["FEAT-PAYMENT-001", "TASK-P5-03", "memofit-api", "subscription_orders", "system_configurations", "users", "/api/v1/client/payments/create-order", "/api/v1/payment/payos/create", "tich", "hop", "khoi", "tao", "cong", "thanh", "toan", "vietqr", "payos", "api", "pay"]
-related_code: ["memofit-api/src/services/payos.service.js", "memofit-api/src/services/order.service.js", "memofit-api/src/controllers/payment.controller.js", "memofit-api/src/routes/payment.routes.js"]
+related_code: ["memofit-api/src/services/payos.service.js", "memofit-api/src/services/subscription.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links: []
 ---
 

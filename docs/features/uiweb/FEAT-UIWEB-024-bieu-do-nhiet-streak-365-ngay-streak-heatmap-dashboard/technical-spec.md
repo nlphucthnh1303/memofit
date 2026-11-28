@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-024", "TASK-UIWEB-24", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "bieu", "nhiet", "streak", "365", "ngay", "heatmap", "dashboard"]
-related_code: ["memofit-web/src/features/streak/StreakHeatmapDashboard.tsx", "memofit-web/src/features/streak/HeatmapDayCell.tsx", "memofit-web/src/features/streak/StreakStatsSummary.tsx"]
+keywords: ["FEAT-UIWEB-024", "TASK-UIWEB-24", "memofit-web", "system_configurations", "/api/v1/analytics/heatmap", "bieu", "nhiet", "streak", "365", "ngay", "heatmap", "dashboard"]
+related_code: ["memofit-web/src/features/profile/StreakHeatmap.tsx"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-024` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/analytics/heatmap?year=YYYY` | JWT học viên | `records[{date,count,wordsCount,minutes,level}]` theo năm (analyticsService.ts:66-69) |
+| `GET` | `/api/v1/analytics/streak` | JWT học viên | Chuỗi hiện tại, kỷ lục, tổng ngày học |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-024 Bieu Do Nhiet Streak 365 Ngay Streak Heatmap
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

@@ -2,14 +2,14 @@
 id: features-exam-feat-exam-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-EXAM-003", "TASK-P4-12", "memofit-web", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement/submit", "giao", "dien", "lam", "bai", "thi", "xep", "lop", "dau", "vao", "placement", "test", "web"]
-related_code: ["memofit-web/src/features/exam/PlacementTestView.tsx", "memofit-web/src/features/exam/ExamTimer.tsx", "memofit-web/src/features/exam/ExamResultCard.tsx"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx", "memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/features/exam/ExamResultView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links: []
 ---
 
 # Technical Specification: [FEAT-EXAM-003] - Giao dien Lam Bai thi Xep lop Dau vao Placement Test WEB-TEST-01
 
 - **Mã tính năng**: `FEAT-EXAM-003`
-- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 6: Đánh Giá Xếp Lớp & Video Bài Giảng`
+- **Phân hệ**: `memofit-web` | **Sprint**: `Sprint 6: Đánh Giá Xếp Lớp & Video Bài Giảng`
 - **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`LOW`**
 - **Ngày tạo / Cập nhật**: 2026-11-10
 
@@ -33,8 +33,9 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-EXAM-003` |
-| `GET` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/exams` | Đã đăng nhập | Danh sách đề cho tab "Thi thử TOEIC" |
+| `GET` | `/api/v1/exams/:id` | Đã đăng nhập | Đề và câu hỏi, không kèm đáp án |
+| `POST` | `/api/v1/exams/:id/submit` | Đã đăng nhập | Nộp `answers: [{ question_id, user_answer }]`, nhận `score_percent`, `cefr_level` |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-EXAM-003 Giao dien Lam Bai thi Xep lop Dau
 
@@ -87,10 +88,10 @@ Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `400` với �
 sequenceDiagram
     autonumber
     actor Actor as Học Viên
-    participant UI as Presentation (Placement Test Runner (memofit-web))
+    participant UI as Presentation (ExamView, ExamRunnerView (memofit-web))
     participant Guard as Middleware & Security Guards
-    participant Service as PlacementExamService
-    participant DB as PostgreSQL (exams, exam_questions, exam_submissions)
+    participant Service as exams.controller.js
+    participant DB as PostgreSQL (exams, exam_questions, quiz_sessions, quiz_results)
 
     Actor->>UI: Thao tác giao diện [Giao dien Lam Bai thi Xep lop Dau vao Placement Test WEB-TEST-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -119,7 +120,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PLACEMENT_EXAM_DURATION_MINUTES` | `Integer` | `20` | Thời lượng làm bài kiểm tra đầu vào |
+| Không có | - | - | Code không đọc khóa `PLACEMENT_EXAM_DURATION_MINUTES`; thời lượng lấy từ cột `exams.time_limit_minutes`, chỉ đếm ngược trên trình duyệt (mặc định 30 phút khi trống, `memofit-web/src/features/exam/ExamRunnerView.tsx:20`) |
 
 ---
 
@@ -127,6 +128,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-EXAM-003: 10 test case `TC-FEAT-EXAM-003-01`…`TC-FEAT-EXAM-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/test-spec|FEAT-EXAM-003 · test-spec]]).
 - Lịch sử FEAT-EXAM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/changelog|FEAT-EXAM-003 · changelog]]).
-- Bảng dữ liệu FEAT-EXAM-003: `exam_questions`, `exams`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-EXAM-003: `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

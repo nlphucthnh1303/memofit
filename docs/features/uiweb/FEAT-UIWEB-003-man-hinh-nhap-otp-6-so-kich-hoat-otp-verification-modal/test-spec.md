@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/user-profiles/dashboard", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
-related_code: ["memofit-web/src/features/auth/OtpVerificationView.tsx", "memofit-web/src/components/ui/OtpInput.tsx", "memofit-web/src/hooks/useCountdown.ts"]
+keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/auth/otp/send", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
+related_code: ["memofit-web/src/features/auth/OtpVerificationModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -101,7 +101,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 - 📑 **Đặc tả Kỹ thuật**: Technical Spec: FEAT-UIWEB-003
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
-- **Kịch bản tích hợp**: `Nhập OTP 6 số hợp lệ, verify qua API thành công và chuyển học viên sang Đăng nhập FEAT-UIWEB-004`
+- **Kịch bản tích hợp**: `Nhập OTP 6 số hợp lệ, verify qua API thành công; API trả token nên học viên được đăng nhập ngay và mở khảo sát FEAT-UIWEB-006`
 - **Hợp đồng kế thừa**: `VerifyOtpDTO, POST /api/v1/auth/otp/verify, paste 6-digit handler`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 

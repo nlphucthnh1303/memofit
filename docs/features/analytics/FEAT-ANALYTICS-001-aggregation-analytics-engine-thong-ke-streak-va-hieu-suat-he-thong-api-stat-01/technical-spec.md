@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-ANALYTICS-001", "TASK-P4-04", "memofit-api", "system_configurations", "user_streak_history", "/api/v1/client/analytics/streak.", "/api/v1/analytics/streak", "/api/v1/analytics/heatmap", "aggregation", "analytics", "engine", "thong", "streak", "hieu", "suat", "api", "stat"]
-related_code: ["memofit-api/src/services/streak.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.routes.js"]
+related_code: ["memofit-api/src/services/analytics.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Time-Series Aggregation, Real-Time Executive Dashboard Metrics.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/analytics/streak, streaks, daily_study_logs tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/analytics/streak, users (current_streak, longest_streak), user_streak_history tables`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/analytics/heatmap` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-ANALYTICS-001` |
-| `GET` | `GET /api/v1/analytics/heatmap` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/analytics/record` | Mọi tài khoản đăng nhập (`auth`) | Thực thi chức năng cốt lõi của tính năng `FEAT-ANALYTICS-001` |
+| `GET` | `GET /api/v1/analytics/heatmap` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-ANALYTICS-001 Aggregation Analytics Engine Thong ke Streak va Hieu
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Streak Heatmap & Executive Analytics View (memofit-web / memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as AnalyticsService
-    participant DB as PostgreSQL (user_streaks, orders, learning_sessions)
+    participant DB as PostgreSQL (users, user_streak_history, subscription_orders)
 
     Actor->>UI: Thao tác giao diện [Aggregation Analytics Engine Thong ke Streak va Hieu suat He thong API-STAT-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `HEATMAP_CACHE_HOURS` | `Integer` | `1` | Thời gian lưu cache biểu đồ nhiệt trước khi tính toán lại |
+| Không có | | | Code không đọc tham số cấu hình nào cho streak và heatmap; khóa `HEATMAP_CACHE_HOURS` không tồn tại |
 
 ---
 

@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-021", "TASK-UIADM-21", "memofit-admin", "system_configurations", "/api/v1/admin/subscriptions/active", "/api/v1/admin/subscriptions/:id/extend..", "/api/v1/billing/subscriptions", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "thue", "bao", "dang", "chay", "active", "subscriptions", "view"]
-related_code: ["memofit-admin/src/app/components/billing/active-subscription-table.component.ts", "memofit-admin/src/app/components/billing/active-subscription-table.component.html", "memofit-admin/src/app/components/billing/extend-subscription-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts", "memofit-admin/src/app/components/billing/subscriptions/subscriptions.html"]
 ai_links: []
 ---
 

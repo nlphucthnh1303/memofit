@@ -8,6 +8,13 @@ ai_links: []
 
 # BẢN PHÂN TÍCH TỐI ƯU HÓA CƠ SỞ DỮ LIỆU: TỪ 42 BẢNG XUỐNG 26 BẢNG CHUẨN (PRAGMATIC & ZERO-HARDCODE)
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (phân tích lịch sử, vẫn giữ game hóa: Tim, EXP, Gems, nhiệm vụ, giải đấu, kết bạn)
+> - Quy tắc liên quan: BR-SYS-03, BR-PAY-01..08
+> - Chênh lệch với đặc tả: phân hệ 6 (game hóa) và `user_friendships` không có trong đặc tả; đề xuất bỏ `user_subscriptions` mâu thuẫn với mô hình hết hạn gói BR-PAY-08
+> - Sai lệch với code: 7/26 bảng **không tồn tại** (`user_friendships`, `user_bookmarked_vocabs` (thực tế là `user_saved_vocabularies`), `shop_items`, `user_inventory`, `quest_definitions`, `user_active_quests`, `weekly_leagues`); `users` không có Hearts/EXP/Gems/`pro_expires_at`; `user_subscriptions` vẫn tồn tại; `reading_passages` không có `target_vocab_ids`; `questions.step_number` còn nhưng luồng 3 bước đã bị gỡ khỏi web. `schema.prisma` hiện có 36 model
+> - Điểm chờ chốt: OQ-19
+
 Tài liệu này đánh giá phản biện chi tiết 42 bảng đã đề xuất trước đó, chỉ ra các bảng bị **Over-engineering (quá đà/thừa thãi)** và đưa ra phương án tối ưu về **26 bảng cốt lõi**, vừa đảm bảo **100% không hardcode**, vừa giữ hiệu năng truy vấn cao và không làm phức tạp hóa mã nguồn Express/Prisma.
 
 ---

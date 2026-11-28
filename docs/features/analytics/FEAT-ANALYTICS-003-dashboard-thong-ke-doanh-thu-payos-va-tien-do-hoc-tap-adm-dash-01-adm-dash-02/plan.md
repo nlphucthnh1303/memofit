@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02-plan
 layer: 2-spoke
 keywords: ["FEAT-ANALYTICS-003", "TASK-P5-09", "memofit-admin", "system_configurations", "/api/v1/admin/analytics/revenue", "/api/v1/admin/analytics/learning.", "/api/v1/analytics/executive", "/api/v1/analytics/heatmap", "dashboard", "thong", "doanh", "thu", "payos", "tien", "hoc", "tap", "adm", "dash"]
-related_code: ["memofit-admin/src/app/components/dashboard/dashboard.component.ts", "memofit-admin/src/app/components/dashboard/dashboard.component.html", "memofit-admin/src/app/services/dashboard.service.ts"]
+related_code: ["memofit-admin/src/app/components/overview/overview.ts", "memofit-admin/src/app/components/analytics/executive-analytics.ts", "memofit-admin/src/app/services/analytics.service.ts"]
 ai_links:
   - target: "[[features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-ADM-13
+> - Chênh lệch với đặc tả: Báo cáo doanh thu PayOS là "Báo cáo điều hành doanh thu" và "cổng PayOS thật" trong OQ-19. Tài liệu thiếu 2 chỉ số bắt buộc của BR-ADM-13: số câu hỏi theo từng Part và tổng lượt gọi AI theo ngày (code không ghi log lượt gọi AI). Thống kê vận hành theo đặc tả: FEAT-TOEIC-012.
+> - Sai lệch với code: không có `components/dashboard/dashboard.component.*` (`dashboard.ts` là khung layout), không có `dashboard.service.ts`; thật là `components/overview/overview.ts` và `components/analytics/executive-analytics.ts`, cùng gọi `GET /api/v1/analytics/executive` qua `services/analytics.service.ts:16` (đã sửa). API chỉ trả số tổng: học viên, từ vựng, đề, thuê bao, đơn, tổng doanh thu PAID (`memofit-api/src/services/analytics.service.js:169-240`); không có doanh thu theo ngày, tỷ lệ Free → PRO, bộ lọc khoảng ngày; admin không cài thư viện biểu đồ (`memofit-admin/package.json`). Không có `/admin/analytics/revenue`, `/learning`. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -71,14 +78,14 @@ Triển khai chức năng `Dashboard Thong ke Doanh thu PayOS va Tien do Hoc tap
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/dashboard/dashboard.component.ts` | Sửa đổi | Tải số liệu thống kê doanh thu và tiến trình học |
-| `memofit-admin/src/app/components/dashboard/dashboard.component.html` | Sửa đổi | Layout dashboard dạng thẻ chỉ số KPI và biểu đồ cột/đường |
-| `memofit-admin/src/app/services/dashboard.service.ts` | Tạo mới | Service gọi API thống kê tổng hợp |
+| `memofit-admin/src/app/components/overview/overview.ts` | Sửa đổi | Trang Tổng quan: tải số liệu tổng từ `GET /api/v1/analytics/executive` |
+| `memofit-admin/src/app/components/analytics/executive-analytics.ts` | Sửa đổi | Báo Cáo Điều Hành: thẻ chỉ số KPI (chưa có biểu đồ, admin chưa cài thư viện biểu đồ) |
+| `memofit-admin/src/app/services/analytics.service.ts` | Tạo mới | Service gọi API thống kê tổng hợp |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-ANALYTICS-003 Dashboard Thong ke Doanh thu PayOS va Tien
-- **Tầng Dữ Liệu**: GET /api/v1/admin/analytics/revenue, GET /api/v1/admin/analytics/learning. Đầy đủ trên Swagger UI.
+- **Tầng Dữ Liệu**: GET /api/v1/analytics/executive (STAFF_ADMIN). Đầy đủ trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +93,7 @@ Triển khai chức năng `Dashboard Thong ke Doanh thu PayOS va Tien do Hoc tap
 
 ## Smart Links · FEAT-ANALYTICS-003 Dashboard Thong ke Doanh thu PayOS va Tien
 
-- Đặc tả kỹ thuật FEAT-ANALYTICS-003: endpoint `GET /api/v1/admin/analytics/revenue`, `GET /api/v1/admin/analytics/learning.`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/dashboard/dashboard.component.ts`, `memofit-admin/src/app/components/dashboard/dashboard.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-003] [[features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/technical-spec|FEAT-ANALYTICS-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-ANALYTICS-003: endpoint `GET /api/v1/analytics/executive`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/overview/overview.ts`, `memofit-admin/src/app/components/analytics/executive-analytics.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-003] [[features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/technical-spec|FEAT-ANALYTICS-003 · technical-spec]]).
 - Kiểm thử FEAT-ANALYTICS-003: 10 test case `TC-FEAT-ANALYTICS-003-01`…`TC-FEAT-ANALYTICS-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-ANALYTICS-003] [[features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/test-spec|FEAT-ANALYTICS-003 · test-spec]]).
 - Lịch sử FEAT-ANALYTICS-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/changelog|FEAT-ANALYTICS-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

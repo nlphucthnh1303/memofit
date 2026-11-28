@@ -1,0 +1,801 @@
+<div class="mf-page">
+  <app-page-header
+    title="Quản Trị TOEIC 4 Kỹ Năng & Nền Tảng"
+    subtitle="Quản lý Unit & Lesson từ vựng kèm hình ảnh, Template chuẩn Lớp 1, Speaking Part 1–5 và Writing Part 1–3"
+    actionLabel="Làm mới dữ liệu"
+    actionIcon="refresh"
+    [actionDisabled]="isLoading()"
+    (actionClick)="loadAllStudioData()">
+  </app-page-header>
+
+  <div class="mf-stats">
+    <div class="mf-stat is-success">
+      <div class="mf-stat-top">
+        <p class="mf-stat-label">Unit Nền tảng</p>
+        <span class="mf-stat-icon"><mat-icon>menu_book</mat-icon></span>
+      </div>
+      <p class="mf-stat-value">{{ foundationUnits().length }}</p>
+      <div class="mf-stat-sub">Chia theo Lesson & từ vựng chi tiết</div>
+    </div>
+    <div class="mf-stat is-info">
+      <div class="mf-stat-top">
+        <p class="mf-stat-label">Template Chuẩn Lớp 1</p>
+        <span class="mf-stat-icon"><mat-icon>bookmark</mat-icon></span>
+      </div>
+      <p class="mf-stat-value">{{ referenceTemplates().length }}</p>
+      <div class="mf-stat-sub">Mẫu gốc để AI sinh đồng dạng</div>
+    </div>
+    <div class="mf-stat is-accent">
+      <div class="mf-stat-top">
+        <p class="mf-stat-label">Đề Speaking</p>
+        <span class="mf-stat-icon"><mat-icon>mic</mat-icon></span>
+      </div>
+      <p class="mf-stat-value">{{ speakingPrompts().length }}</p>
+      <div class="mf-stat-sub">Part 1 đến Part 5</div>
+    </div>
+    <div class="mf-stat">
+      <div class="mf-stat-top">
+        <p class="mf-stat-label">Đề Writing</p>
+        <span class="mf-stat-icon"><mat-icon>edit_note</mat-icon></span>
+      </div>
+      <p class="mf-stat-value">{{ writingPrompts().length }}</p>
+      <div class="mf-stat-sub">Part 1 đến Part 3</div>
+    </div>
+  </div>
+
+  <section class="mf-card">
+    <div class="mf-tabs">
+      <div class="mf-tabs-list" role="tablist">
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeTab() === 'FOUNDATION'" (click)="setTab('FOUNDATION')">
+          Nền tảng Unit & Lesson
+          <span class="mf-tab-count">{{ foundationUnits().length }}</span>
+        </button>
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeTab() === 'TEMPLATES'" (click)="setTab('TEMPLATES')">
+          Template Chuẩn Lớp 1
+          <span class="mf-tab-count">{{ referenceTemplates().length }}</span>
+        </button>
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeTab() === 'SPEAKING'" (click)="setTab('SPEAKING')">
+          Speaking Prompts
+          <span class="mf-tab-count">{{ speakingPrompts().length }}</span>
+        </button>
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeTab() === 'WRITING'" (click)="setTab('WRITING')">
+          Writing Prompts
+          <span class="mf-tab-count">{{ writingPrompts().length }}</span>
+        </button>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="mf-card-body">
+        <app-error-state [message]="errorMessage()" (retry)="loadAllStudioData()"></app-error-state>
+      </div>
+    } @else if (activeTab() === 'FOUNDATION') {
+      <div class="mf-card-body">
+        <div class="mf-split" style="grid-template-columns: minmax(0, 320px) minmax(0, 1fr)">
+          <div class="flex flex-col gap-2">
+            <button type="button" class="mf-btn mf-btn-outline mf-btn-sm mb-2" (click)="startCreateUnit()">
+              <mat-icon>add</mat-icon>
+              <span>Tạo Unit Nền tảng mới</span>
+            </button>
+
+            @for (unit of foundationUnits(); track unit.id) {
+              <button
+                type="button"
+                class="mf-list-item is-button"
+                [class.is-active]="!isCreatingUnit() && selectedUnitId() === unit.id"
+                (click)="selectUnit(unit)">
+                <div class="flex items-center justify-between gap-2 w-full">
+                  <span class="mf-entity">{{ unit.title }}</span>
+                  <div class="flex items-center gap-1">
+                    <span class="mf-badge mf-badge-info is-square">{{ unit.cefr_level }}</span>
+                    <span class="mf-badge" [class.mf-badge-gold]="unit.access_tier === 'PRO'" [class.mf-badge-muted]="unit.access_tier !== 'PRO'">
+                      {{ unit.access_tier }}
+                    </span>
+                  </div>
+                </div>
+                <span class="mf-sub">{{ unit.totalLessons }} Lesson · {{ unit.totalVocabularies }} từ vựng</span>
+              </button>
+            }
+          </div>
+
+          <div class="flex flex-col gap-5">
+            <div class="mf-card" style="padding: 16px">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h3 class="mf-card-title">
+                  {{ isCreatingUnit() ? 'Thêm Unit Nền tảng mới' : 'Thông tin Unit #' + unitNumber() }}
+                </h3>
+                @if (!isCreatingUnit() && selectedUnitId()) {
+                  <button type="button" class="mf-icon-btn is-danger" (click)="deleteFoundationUnit(selectedUnitId()!)" aria-label="Xoá Unit">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                }
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="mf-field">
+                  <label for="unitNumInput" class="mf-label">Số thứ tự Unit</label>
+                  <input id="unitNumInput" type="number" min="1" class="mf-input" [ngModel]="unitNumber()" (ngModelChange)="unitNumber.set(+$event)" />
+                </div>
+                <div class="mf-field">
+                  <label for="unitCefrSelect" class="mf-label">Trình độ CEFR</label>
+                  <select id="unitCefrSelect" class="mf-select" [ngModel]="unitCefr()" (ngModelChange)="unitCefr.set($event)">
+                    @for (lvl of cefrLevels; track lvl) {
+                      <option [value]="lvl">{{ lvl }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="mf-field">
+                  <label for="unitTierSelect" class="mf-label">Gói truy cập</label>
+                  <select id="unitTierSelect" class="mf-select" [ngModel]="unitTier()" (ngModelChange)="unitTier.set($event)">
+                    <option value="FREE">FREE</option>
+                    <option value="PRO">PRO</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="mf-field">
+                  <label for="unitTitleInput" class="mf-label">Tên Unit</label>
+                  <input id="unitTitleInput" type="text" class="mf-input" [ngModel]="unitTitle()" (ngModelChange)="unitTitle.set($event)" />
+                </div>
+                <div class="mf-field">
+                  <label for="unitImageInput" class="mf-label">Ảnh đại diện Unit</label>
+                  <input id="unitImageInput" type="text" class="mf-input" placeholder="/uploads/vocab/unit-1.svg" [ngModel]="unitImageUrl()" (ngModelChange)="unitImageUrl.set($event)" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                <div class="mf-field">
+                  <label for="unitDescInput" class="mf-label">Mô tả Unit</label>
+                  <textarea id="unitDescInput" rows="2" class="mf-textarea" [ngModel]="unitDescription()" (ngModelChange)="unitDescription.set($event)"></textarea>
+                </div>
+                <div class="mf-field">
+                  <label for="unitColSelect" class="mf-label">Bộ sưu tập Ngữ pháp liên kết</label>
+                  <select id="unitColSelect" class="mf-select" [ngModel]="unitCollectionId()" (ngModelChange)="unitCollectionId.set($event ? +$event : null)">
+                    <option [ngValue]="null">Không gắn bộ sưu tập</option>
+                    @for (topic of foundationTopics(); track topic.id) {
+                      <option [value]="topic.id">{{ topic.title }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex justify-end mt-4">
+                <button type="button" class="mf-btn mf-btn-primary mf-btn-sm" (click)="saveFoundationUnit()" [disabled]="isSaving()">
+                  <mat-icon>save</mat-icon>
+                  <span>{{ isSaving() ? 'Đang lưu...' : (isCreatingUnit() ? 'Tạo Unit mới' : 'Lưu thông tin Unit') }}</span>
+                </button>
+              </div>
+            </div>
+
+            @if (!isCreatingUnit() && selectedUnit(); as activeUnit) {
+              <div class="mf-card" style="padding: 16px">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <h3 class="mf-card-title">Các Lesson trong {{ activeUnit.title }}</h3>
+                  @if (editingLessonId()) {
+                    <button type="button" class="mf-btn mf-btn-ghost mf-btn-sm" (click)="resetLessonForm(activeUnit)">Huỷ sửa Lesson</button>
+                  }
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+                  <div class="mf-field">
+                    <label for="lessonNumInput" class="mf-label">Số Lesson</label>
+                    <input id="lessonNumInput" type="number" min="1" class="mf-input" [ngModel]="lessonNumber()" (ngModelChange)="lessonNumber.set(+$event)" />
+                  </div>
+                  <div class="mf-field md:col-span-2">
+                    <label for="lessonTitleInput" class="mf-label">Tên Lesson chủ đề</label>
+                    <input id="lessonTitleInput" type="text" class="mf-input" [ngModel]="lessonTitle()" (ngModelChange)="lessonTitle.set($event)" />
+                  </div>
+                  <div class="mf-field">
+                    <label for="lessonTierSelect" class="mf-label">Gói Lesson</label>
+                    <select id="lessonTierSelect" class="mf-select" [ngModel]="lessonTier()" (ngModelChange)="lessonTier.set($event)">
+                      <option value="FREE">FREE</option>
+                      <option value="PRO">PRO</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                  <div class="mf-field">
+                    <label for="lessonSummaryInput" class="mf-label">Tóm tắt nội dung Lesson</label>
+                    <input id="lessonSummaryInput" type="text" class="mf-input" [ngModel]="lessonSummary()" (ngModelChange)="lessonSummary.set($event)" />
+                  </div>
+                  <div class="mf-field">
+                    <label for="lessonImgInput" class="mf-label">Ảnh minh họa Lesson</label>
+                    <input id="lessonImgInput" type="text" class="mf-input" placeholder="/uploads/vocab/lesson-1-1.svg" [ngModel]="lessonImageUrl()" (ngModelChange)="lessonImageUrl.set($event)" />
+                  </div>
+                </div>
+
+                <div class="flex justify-end mb-4">
+                  <button type="button" class="mf-btn mf-btn-brand mf-btn-sm" (click)="saveLesson()" [disabled]="isSaving()">
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>{{ editingLessonId() ? 'Cập nhật Lesson' : 'Thêm Lesson vào Unit' }}</span>
+                  </button>
+                </div>
+
+                <div class="mf-table-wrap">
+                  <table class="mf-table">
+                    <thead>
+                      <tr>
+                        <th>Lesson</th>
+                        <th>Chủ đề & Tóm tắt</th>
+                        <th>Từ vựng</th>
+                        <th class="is-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (lesson of activeUnit.lessons; track lesson.id) {
+                        <tr [style.background-color]="selectedLessonId() === lesson.id ? 'var(--mf-primary-soft)' : null">
+                          <td class="mf-code">L{{ activeUnit.unit_number }}.{{ lesson.lesson_number }}</td>
+                          <td>
+                            <button type="button" class="mf-btn-link text-left font-bold" (click)="selectLesson(lesson)">
+                              {{ lesson.title }}
+                            </button>
+                            @if (lesson.topic_summary) {
+                              <div class="mf-sub">{{ lesson.topic_summary }}</div>
+                            }
+                          </td>
+                          <td>
+                            <span class="mf-badge mf-badge-info is-square">{{ lesson.totalVocabularies }} từ</span>
+                          </td>
+                          <td class="is-right">
+                            <div class="mf-row-actions">
+                              <button type="button" class="mf-icon-btn" (click)="selectLesson(lesson)" aria-label="Xem từ vựng">
+                                <mat-icon>visibility</mat-icon>
+                              </button>
+                              <button type="button" class="mf-icon-btn" (click)="editLesson(lesson)" aria-label="Sửa Lesson">
+                                <mat-icon>edit</mat-icon>
+                              </button>
+                              <button type="button" class="mf-icon-btn is-danger" (click)="deleteLesson(lesson.id)" aria-label="Xoá Lesson">
+                                <mat-icon>delete_outline</mat-icon>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              @if (selectedLesson(); as activeLesson) {
+                <div class="mf-card" style="padding: 16px">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <h3 class="mf-card-title">Danh sách từ vựng · {{ activeLesson.title }}</h3>
+                    <span class="mf-badge mf-badge-primary">{{ activeLesson.vocabularies.length }} từ</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
+                    <div class="mf-field">
+                      <label for="newVocWord" class="mf-label">Từ vựng</label>
+                      <input id="newVocWord" type="text" class="mf-input" [ngModel]="vocabWord()" (ngModelChange)="vocabWord.set($event)" />
+                    </div>
+                    <div class="mf-field">
+                      <label for="newVocPos" class="mf-label">Loại từ</label>
+                      <select id="newVocPos" class="mf-select" [ngModel]="vocabPos()" (ngModelChange)="vocabPos.set($event)">
+                        <option value="noun">noun</option>
+                        <option value="verb">verb</option>
+                        <option value="adjective">adjective</option>
+                        <option value="adverb">adverb</option>
+                      </select>
+                    </div>
+                    <div class="mf-field">
+                      <label for="newVocIpa" class="mf-label">Phiên âm IPA</label>
+                      <input id="newVocIpa" type="text" class="mf-input" [ngModel]="vocabIpa()" (ngModelChange)="vocabIpa.set($event)" />
+                    </div>
+                    <div class="mf-field">
+                      <label for="newVocMeaning" class="mf-label">Nghĩa tiếng Việt</label>
+                      <input id="newVocMeaning" type="text" class="mf-input" [ngModel]="vocabMeaning()" (ngModelChange)="vocabMeaning.set($event)" />
+                    </div>
+                    <div class="mf-field">
+                      <label for="newVocImage" class="mf-label">Đường dẫn hình ảnh</label>
+                      <input id="newVocImage" type="text" class="mf-input" placeholder="/uploads/vocab/..." [ngModel]="vocabImageUrl()" (ngModelChange)="vocabImageUrl.set($event)" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4 items-end">
+                    <div class="mf-field md:col-span-3">
+                      <label for="newVocExample" class="mf-label">Câu ví dụ tiếng Anh</label>
+                      <input id="newVocExample" type="text" class="mf-input" [ngModel]="vocabExample()" (ngModelChange)="vocabExample.set($event)" />
+                    </div>
+                    <button type="button" class="mf-btn mf-btn-primary" (click)="addWordToSelectedLesson()" [disabled]="isSaving()">
+                      <mat-icon>add</mat-icon>
+                      <span>Thêm từ vào Lesson</span>
+                    </button>
+                  </div>
+
+                  <div class="mf-table-wrap">
+                    <table class="mf-table">
+                      <thead>
+                        <tr>
+                          <th>Ảnh</th>
+                          <th>Từ vựng & Loại từ</th>
+                          <th>Nghĩa tiếng Việt</th>
+                          <th class="is-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (v of activeLesson.vocabularies; track v.id) {
+                          <tr>
+                            <td style="width: 64px">
+                              @if (resolveAssetUrl(v.image_url); as src) {
+                                <img [src]="src" [alt]="v.word" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--mf-border); object-fit: cover" />
+                              } @else {
+                                <span class="mf-badge mf-badge-muted is-square">No img</span>
+                              }
+                            </td>
+                            <td>
+                              <div class="flex items-center gap-2">
+                                <span class="mf-entity">{{ v.word }}</span>
+                                @if (v.pos) {
+                                  <span class="mf-badge mf-badge-info is-square">{{ v.pos }}</span>
+                                }
+                              </div>
+                              @if (v.ipa) {
+                                <div class="mf-sub">{{ v.ipa }}</div>
+                              }
+                            </td>
+                            <td>{{ v.meaning }}</td>
+                            <td class="is-right">
+                              <button type="button" class="mf-icon-btn is-danger" (click)="deleteVocabFromLesson(v.id)" aria-label="Xoá từ">
+                                <mat-icon>delete_outline</mat-icon>
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+
+              @if (activeUnit.collection_id) {
+                <div class="mf-card" style="padding: 16px">
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="mf-card-title">Công thức ngữ pháp của Unit</h3>
+                    <button type="button" class="mf-btn mf-btn-outline mf-btn-sm" (click)="addGrammarNote()">
+                      <mat-icon>add</mat-icon>
+                      <span>Thêm công thức</span>
+                    </button>
+                  </div>
+                  @for (note of unitGrammarNotes(); track $index; let idx = $index) {
+                    <div class="mf-card mb-3" style="padding: 14px 16px; background: var(--mf-bg-subtle)">
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="mf-badge mf-badge-primary">Công thức #{{ idx + 1 }}</span>
+                        <button type="button" class="mf-icon-btn is-danger" (click)="removeGrammarNote(idx)" aria-label="Xoá công thức">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="mf-field">
+                          <label [for]="'noteTitle-' + idx" class="mf-label">Tên cấu trúc</label>
+                          <input [id]="'noteTitle-' + idx" type="text" class="mf-input" [(ngModel)]="note.title" />
+                        </div>
+                        <div class="mf-field">
+                          <label [for]="'noteFormula-' + idx" class="mf-label">Công thức ngắn</label>
+                          <input [id]="'noteFormula-' + idx" type="text" class="mf-input" [(ngModel)]="note.formula" />
+                        </div>
+                      </div>
+                      <div class="mf-field mt-3">
+                        <label [for]="'noteExplanation-' + idx" class="mf-label">Giải thích quy tắc</label>
+                        <textarea [id]="'noteExplanation-' + idx" rows="2" class="mf-textarea" [(ngModel)]="note.explanation"></textarea>
+                      </div>
+                      <div class="mf-field mt-3">
+                        <label [for]="'noteExamples-' + idx" class="mf-label">Câu ví dụ mỗi dòng một câu</label>
+                        <textarea
+                          [id]="'noteExamples-' + idx"
+                          rows="2"
+                          class="mf-textarea"
+                          [ngModel]="note.examples.join('\n')"
+                          (ngModelChange)="updateGrammarNoteExamples(idx, $event)">
+                        </textarea>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    } @else if (activeTab() === 'TEMPLATES') {
+      <div class="mf-card-body">
+        <div class="mf-split" style="grid-template-columns: minmax(0, 380px) minmax(0, 1fr)">
+          <div class="mf-card" style="padding: 16px">
+            <h3 class="mf-card-title mb-4">Tạo Template chuẩn Lớp 1</h3>
+            <div class="flex flex-col gap-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="tplSkillSelect" class="mf-label">Kỹ năng</label>
+                  <select id="tplSkillSelect" class="mf-select" [ngModel]="tplSkill()" (ngModelChange)="tplSkill.set($event)">
+                    <option value="FOUNDATION">FOUNDATION</option>
+                    <option value="LISTENING">LISTENING</option>
+                    <option value="READING">READING</option>
+                    <option value="WRITING">WRITING</option>
+                    <option value="SPEAKING">SPEAKING</option>
+                  </select>
+                </div>
+                <div class="mf-field">
+                  <label for="tplPartInput" class="mf-label">TOEIC Part</label>
+                  <input id="tplPartInput" type="text" class="mf-input" placeholder="PART_5" [ngModel]="tplPart()" (ngModelChange)="tplPart.set($event)" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="tplModeSelect" class="mf-label">Dạng bài tập</label>
+                  <select id="tplModeSelect" class="mf-select" [ngModel]="tplMode()" (ngModelChange)="tplMode.set($event)">
+                    @for (mode of questionModes; track mode) {
+                      <option [value]="mode">{{ mode }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="mf-field">
+                  <label for="tplCefrSelect" class="mf-label">CEFR & Gói</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select id="tplCefrSelect" class="mf-select" [ngModel]="tplCefr()" (ngModelChange)="tplCefr.set($event)">
+                      @for (lvl of cefrLevels; track lvl) {
+                        <option [value]="lvl">{{ lvl }}</option>
+                      }
+                    </select>
+                    <select aria-label="Gói Template" class="mf-select" [ngModel]="tplTier()" (ngModelChange)="tplTier.set($event)">
+                      <option value="FREE">FREE</option>
+                      <option value="PRO">PRO</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mf-field">
+                <label for="tplCollectionSelect" class="mf-label">Chủ đề Foundation liên kết</label>
+                <select id="tplCollectionSelect" class="mf-select" [ngModel]="tplCollectionId()" (ngModelChange)="tplCollectionId.set($event ? +$event : null)">
+                  <option [ngValue]="null">Không gắn cố định</option>
+                  @for (topic of foundationTopics(); track topic.id) {
+                    <option [value]="topic.id">{{ topic.title }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="mf-field">
+                <label for="tplGrammarInput" class="mf-label">Điểm ngữ pháp mục tiêu</label>
+                <input id="tplGrammarInput" type="text" class="mf-input" [ngModel]="tplGrammarPoint()" (ngModelChange)="tplGrammarPoint.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="tplQuestionInput" class="mf-label">Nội dung câu hỏi mẫu</label>
+                <textarea id="tplQuestionInput" rows="3" class="mf-textarea" [ngModel]="tplQuestionText()" (ngModelChange)="tplQuestionText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="tplOptionsInput" class="mf-label">Các lựa chọn mỗi dòng một phương án</label>
+                <textarea id="tplOptionsInput" rows="3" class="mf-textarea" [ngModel]="tplOptionsText()" (ngModelChange)="tplOptionsText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="tplCorrectInput" class="mf-label">Đáp án chuẩn</label>
+                <input id="tplCorrectInput" type="text" class="mf-input" [ngModel]="tplCorrectAnswer()" (ngModelChange)="tplCorrectAnswer.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="tplExplanationInput" class="mf-label">Giải thích sư phạm</label>
+                <textarea id="tplExplanationInput" rows="2" class="mf-textarea" [ngModel]="tplExplanation()" (ngModelChange)="tplExplanation.set($event)"></textarea>
+              </div>
+
+              <button type="button" class="mf-btn mf-btn-primary mf-btn-block" (click)="createReferenceTemplate()" [disabled]="isSaving()">
+                <mat-icon>bookmark_add</mat-icon>
+                <span>{{ isSaving() ? 'Đang lưu...' : 'Tạo Template Chuẩn' }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Câu hỏi mẫu chuẩn</th>
+                  <th>Kỹ năng & Part</th>
+                  <th>Đáp án & Biến thể</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (tpl of referenceTemplates(); track tpl.id) {
+                  <tr>
+                    <td class="mf-code">#{{ tpl.id }}</td>
+                    <td>
+                      <div class="mf-entity">{{ tpl.question_text }}</div>
+                      @if (tpl.grammar_point) {
+                        <span class="mf-badge mf-badge-muted is-square mt-1">{{ tpl.grammar_point }}</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="flex flex-wrap gap-1">
+                        <span class="mf-badge mf-badge-info is-square">{{ tpl.skill }}</span>
+                        @if (tpl.toeic_part) {
+                          <span class="mf-badge mf-badge-primary is-square">{{ tpl.toeic_part }}</span>
+                        }
+                        <span class="mf-badge" [class.mf-badge-gold]="tpl.access_tier === 'PRO'" [class.mf-badge-muted]="tpl.access_tier !== 'PRO'">
+                          {{ tpl.access_tier }}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="flex flex-col gap-1 items-start">
+                        <span class="mf-badge mf-badge-success is-square">{{ tpl.correct_answer }}</span>
+                        @if (tpl._count) {
+                          <span class="mf-sub">{{ tpl._count.variants }} biến thể AI</span>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    } @else if (activeTab() === 'SPEAKING') {
+      <div class="mf-card-body">
+        <div class="mf-split" style="grid-template-columns: minmax(0, 380px) minmax(0, 1fr)">
+          <div class="mf-card" style="padding: 16px">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="mf-card-title">{{ editingSpeakingId() ? 'Cập nhật đề Speaking #' + editingSpeakingId() : 'Thêm đề Speaking TOEIC' }}</h3>
+              @if (editingSpeakingId()) {
+                <button type="button" class="mf-btn mf-btn-ghost mf-btn-sm" (click)="resetSpeakingForm()">Huỷ sửa</button>
+              }
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="spPartSelect" class="mf-label">Part TOEIC</label>
+                  <select id="spPartSelect" class="mf-select" [ngModel]="spPart()" (ngModelChange)="spPart.set($event)">
+                    @for (p of speakingParts; track p) {
+                      <option [value]="p">{{ p }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="mf-field">
+                  <label for="spTierSelect" class="mf-label">CEFR & Gói</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select aria-label="CEFR Speaking" class="mf-select" [ngModel]="spLevel()" (ngModelChange)="spLevel.set($event)">
+                      @for (lvl of cefrLevels; track lvl) {
+                        <option [value]="lvl">{{ lvl }}</option>
+                      }
+                    </select>
+                    <select id="spTierSelect" class="mf-select" [ngModel]="spTier()" (ngModelChange)="spTier.set($event)">
+                      <option value="FREE">FREE</option>
+                      <option value="PRO">PRO</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mf-field">
+                <label for="spTitleInput" class="mf-label">Tiêu đề đề nói</label>
+                <input id="spTitleInput" type="text" class="mf-input" [ngModel]="spTitle()" (ngModelChange)="spTitle.set($event)" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="spPrepInput" class="mf-label">Giây chuẩn bị</label>
+                  <input id="spPrepInput" type="number" class="mf-input" [ngModel]="spPrepSeconds()" (ngModelChange)="spPrepSeconds.set(+$event)" />
+                </div>
+                <div class="mf-field">
+                  <label for="spSpeakInput" class="mf-label">Giây trả lời</label>
+                  <input id="spSpeakInput" type="number" class="mf-input" [ngModel]="spSpeakSeconds()" (ngModelChange)="spSpeakSeconds.set(+$event)" />
+                </div>
+              </div>
+
+              <div class="mf-field">
+                <label for="spPromptInput" class="mf-label">Đoạn đọc hoặc câu hỏi đề bài</label>
+                <textarea id="spPromptInput" rows="3" class="mf-textarea" [ngModel]="spPromptText()" (ngModelChange)="spPromptText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="spContextInput" class="mf-label">Bối cảnh hoặc bảng thông tin</label>
+                <textarea id="spContextInput" rows="2" class="mf-textarea" [ngModel]="spContextText()" (ngModelChange)="spContextText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="spKeywordsInput" class="mf-label">Từ khóa mục tiêu cách nhau dấu phẩy</label>
+                <input id="spKeywordsInput" type="text" class="mf-input" [ngModel]="spKeywordsText()" (ngModelChange)="spKeywordsText.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="spImageInput" class="mf-label">Đường dẫn hình ảnh</label>
+                <input id="spImageInput" type="text" class="mf-input" [ngModel]="spImageUrl()" (ngModelChange)="spImageUrl.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="spSampleInput" class="mf-label">Bài mẫu gợi ý</label>
+                <textarea id="spSampleInput" rows="2" class="mf-textarea" [ngModel]="spSampleAnswer()" (ngModelChange)="spSampleAnswer.set($event)"></textarea>
+              </div>
+
+              <button type="button" class="mf-btn mf-btn-primary mf-btn-block" (click)="saveSpeakingPrompt()" [disabled]="isSaving()">
+                <mat-icon>save</mat-icon>
+                <span>{{ isSaving() ? 'Đang lưu...' : (editingSpeakingId() ? 'Lưu thay đổi' : 'Tạo đề Speaking') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tiêu đề & Đề bài</th>
+                  <th>Part & Thời lượng</th>
+                  <th>Gói</th>
+                  <th class="is-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (sp of speakingPrompts(); track sp.id) {
+                  <tr>
+                    <td class="mf-code">#{{ sp.id }}</td>
+                    <td>
+                      <div class="mf-entity">{{ sp.title }}</div>
+                      <div class="mf-sub line-clamp-2">{{ sp.prompt_text }}</div>
+                    </td>
+                    <td>
+                      <div class="flex flex-col gap-1 items-start">
+                        <span class="mf-badge mf-badge-info is-square">{{ sp.toeic_part }}</span>
+                        <span class="mf-sub">{{ sp.prep_seconds }}s prep / {{ sp.speak_seconds }}s speak</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="mf-badge" [class.mf-badge-gold]="sp.access_tier === 'PRO'" [class.mf-badge-muted]="sp.access_tier !== 'PRO'">
+                        {{ sp.access_tier }}
+                      </span>
+                    </td>
+                    <td class="is-right">
+                      <div class="mf-row-actions">
+                        <button type="button" class="mf-icon-btn" (click)="editSpeakingPrompt(sp)" aria-label="Sửa">
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                        <button type="button" class="mf-icon-btn is-danger" (click)="deleteSpeakingPrompt(sp.id)" aria-label="Xoá">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="mf-card-body">
+        <div class="mf-split" style="grid-template-columns: minmax(0, 380px) minmax(0, 1fr)">
+          <div class="mf-card" style="padding: 16px">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="mf-card-title">{{ editingWritingId() ? 'Cập nhật đề Writing #' + editingWritingId() : 'Thêm đề Writing TOEIC' }}</h3>
+              @if (editingWritingId()) {
+                <button type="button" class="mf-btn mf-btn-ghost mf-btn-sm" (click)="resetWritingForm()">Huỷ sửa</button>
+              }
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="wrPartSelect" class="mf-label">Part TOEIC</label>
+                  <select id="wrPartSelect" class="mf-select" [ngModel]="wrPart()" (ngModelChange)="wrPart.set($event)">
+                    @for (p of writingParts; track p) {
+                      <option [value]="p">{{ p }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="mf-field">
+                  <label for="wrTierSelect" class="mf-label">CEFR & Gói</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <select aria-label="CEFR Writing" class="mf-select" [ngModel]="wrLevel()" (ngModelChange)="wrLevel.set($event)">
+                      @for (lvl of cefrLevels; track lvl) {
+                        <option [value]="lvl">{{ lvl }}</option>
+                      }
+                    </select>
+                    <select id="wrTierSelect" class="mf-select" [ngModel]="wrTier()" (ngModelChange)="wrTier.set($event)">
+                      <option value="FREE">FREE</option>
+                      <option value="PRO">PRO</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mf-field">
+                <label for="wrTitleInput" class="mf-label">Tiêu đề đề viết</label>
+                <input id="wrTitleInput" type="text" class="mf-input" [ngModel]="wrTitle()" (ngModelChange)="wrTitle.set($event)" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="mf-field">
+                  <label for="wrMinWordsInput" class="mf-label">Số từ tối thiểu</label>
+                  <input id="wrMinWordsInput" type="number" class="mf-input" [ngModel]="wrMinWords()" (ngModelChange)="wrMinWords.set(+$event)" />
+                </div>
+                <div class="mf-field">
+                  <label for="wrMaxWordsInput" class="mf-label">Số từ tối đa</label>
+                  <input id="wrMaxWordsInput" type="number" class="mf-input" [ngModel]="wrMaxWords()" (ngModelChange)="wrMaxWords.set(+$event)" />
+                </div>
+              </div>
+
+              <div class="mf-field">
+                <label for="wrPromptInput" class="mf-label">Yêu cầu đề bài</label>
+                <textarea id="wrPromptInput" rows="3" class="mf-textarea" [ngModel]="wrPromptText()" (ngModelChange)="wrPromptText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="wrKeywordsInput" class="mf-label">Từ vựng bắt buộc cách nhau dấu phẩy</label>
+                <input id="wrKeywordsInput" type="text" class="mf-input" [ngModel]="wrKeywordsText()" (ngModelChange)="wrKeywordsText.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="wrHintsInput" class="mf-label">Gợi ý dàn ý mỗi dòng một ý</label>
+                <textarea id="wrHintsInput" rows="2" class="mf-textarea" [ngModel]="wrHintsText()" (ngModelChange)="wrHintsText.set($event)"></textarea>
+              </div>
+
+              <div class="mf-field">
+                <label for="wrImageInput" class="mf-label">Đường dẫn tranh cho Part 1</label>
+                <input id="wrImageInput" type="text" class="mf-input" [ngModel]="wrImageUrl()" (ngModelChange)="wrImageUrl.set($event)" />
+              </div>
+
+              <div class="mf-field">
+                <label for="wrModelAnswerInput" class="mf-label">Bài viết mẫu chuẩn</label>
+                <textarea id="wrModelAnswerInput" rows="2" class="mf-textarea" [ngModel]="wrModelAnswer()" (ngModelChange)="wrModelAnswer.set($event)"></textarea>
+              </div>
+
+              <button type="button" class="mf-btn mf-btn-primary mf-btn-block" (click)="saveWritingPrompt()" [disabled]="isSaving()">
+                <mat-icon>save</mat-icon>
+                <span>{{ isSaving() ? 'Đang lưu...' : (editingWritingId() ? 'Lưu thay đổi' : 'Tạo đề Writing') }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tiêu đề & Đề bài</th>
+                  <th>Part & Độ dài</th>
+                  <th>Gói</th>
+                  <th class="is-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (wr of writingPrompts(); track wr.id) {
+                  <tr>
+                    <td class="mf-code">#{{ wr.id }}</td>
+                    <td>
+                      <div class="mf-entity">{{ wr.title }}</div>
+                      <div class="mf-sub line-clamp-2">{{ wr.prompt_text }}</div>
+                    </td>
+                    <td>
+                      <div class="flex flex-col gap-1 items-start">
+                        <span class="mf-badge mf-badge-info is-square">{{ wr.toeic_part || 'WRITING_PART_3' }}</span>
+                        <span class="mf-sub">{{ wr.min_words }}–{{ wr.max_words }} từ</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="mf-badge" [class.mf-badge-gold]="wr.access_tier === 'PRO'" [class.mf-badge-muted]="wr.access_tier !== 'PRO'">
+                        {{ wr.access_tier || 'FREE' }}
+                      </span>
+                    </td>
+                    <td class="is-right">
+                      <div class="mf-row-actions">
+                        <button type="button" class="mf-icon-btn" (click)="editWritingPrompt(wr)" aria-label="Sửa">
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                        <button type="button" class="mf-icon-btn is-danger" (click)="deleteWritingPrompt(wr.id)" aria-label="Xoá">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+  </section>
+</div>

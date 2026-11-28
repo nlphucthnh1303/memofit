@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams/placement/intro", "/api/v1/user-profiles/dashboard", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementIntroView.tsx", "memofit-web/src/features/exam/ExamRuleCard.tsx"]
+keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-020"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-GRD-01
+> - Chênh lệch với đặc tả: Thi thử / Kiểm tra xếp lớp không có trong đặc tả; kết quả theo thang CEFR thay vì dải điểm TOEIC (OQ-05).
+> - Sai lệch với code: Không có PlacementIntroView / ExamRuleCard và không có `GET /api/v1/exams/placement/intro`; màn thật `features/exam/ExamView.tsx` (danh sách đề) và `ExamIntroView.tsx`, đọc `GET /api/v1/exams`, `GET /api/v1/exams/:id` (examService.ts:47,52). Số câu và thời gian lấy từ đề, không cố định 20 câu / 15 phút (đề seed: 10 câu, 25 phút, memofit-api/prisma/seed_master.js:1193-1206). Tab tên "Thi thử TOEIC" (navItems.ts:31) nhưng tiêu đề màn là "Kiểm tra xếp lớp CEFR" (ExamView.tsx:95). Dưới 1024px không có lối vào tab `exam` (Sidebar.tsx:39, BottomNav.tsx:8). Changelog nhắc video bài giảng, VideoView.tsx không được render (đã ghi chú sửa). Đã sửa đường dẫn file, endpoint, số liệu đề.
+> - Điểm chờ chốt: OQ-19, OQ-05
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Gioi Thieu De Th
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
-- Tương tác với State Management: Placement exam metadata (totalQuestions=20, timeLimitMinutes=15)..
+- Tương tác với State Management: Metadata đề lấy từ GET /api/v1/exams/:id (`time_limit_minutes`, `total_questions`; đề seed hiện có 10 câu, 25 phút).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Gioi Thieu De Th
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/exam/PlacementIntroView.tsx` | Tạo mới | Trang giới thiệu bài thi xếp lớp |
-| `memofit-web/src/features/exam/ExamRuleCard.tsx` | Tạo mới | Thẻ tóm tắt 3 quy chế thi ngắn gọn |
+| `memofit-web/src/features/exam/ExamView.tsx` | Đã có | Danh sách đề và điều phối LIST → INTRO → RUNNING → RESULT |
+| `memofit-web/src/features/exam/ExamIntroView.tsx` | Đã có | Thời gian, số câu, 3 quy định trước khi thi, nút bắt đầu |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
 - **Tầng Trình Diễn**: Giao diện trang trọng, nút 'Bắt đầu làm bài' nổi bật với viền sáng nhẹ..
-- **Tầng Logic & State**: Placement exam metadata (totalQuestions=20, timeLimitMinutes=15)..
+- **Tầng Logic & State**: Metadata đề lấy từ GET /api/v1/exams/:id (`time_limit_minutes`, `total_questions`; đề seed hiện có 10 câu, 25 phút).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
 
-- Đặc tả kỹ thuật FEAT-UIWEB-020: endpoint `GET /api/v1/exams/placement/intro`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/exam/PlacementIntroView.tsx`, `memofit-web/src/features/exam/ExamRuleCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-020] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/technical-spec|FEAT-UIWEB-020 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-020: endpoint `GET /api/v1/exams`, `GET /api/v1/exams/:id`; bảng `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results`; file chính `memofit-web/src/features/exam/ExamView.tsx`, `memofit-web/src/features/exam/ExamIntroView.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-020] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/technical-spec|FEAT-UIWEB-020 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-020: 10 test case `TC-FEAT-UIWEB-020-01`…`TC-FEAT-UIWEB-020-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-020] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/test-spec|FEAT-UIWEB-020 · test-spec]]).
-- Lịch sử FEAT-UIWEB-020: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/changelog|FEAT-UIWEB-020 · changelog]]).
+- Lịch sử FEAT-UIWEB-020: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/changelog|FEAT-UIWEB-020 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

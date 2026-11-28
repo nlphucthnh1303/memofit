@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01-plan
 layer: 2-spoke
 keywords: ["FEAT-ANALYTICS-002", "TASK-P4-05", "memofit-web", "system_configurations", "/api/v1/analytics/heatmap", "bieu", "nhiet", "heatmap", "streak", "365", "ngay", "phong", "cach", "github", "web", "strk"]
-related_code: ["memofit-web/src/features/streak/StreakHeatmap.tsx", "memofit-web/src/features/streak/StreakBadge.tsx"]
+related_code: ["memofit-web/src/features/profile/StreakHeatmap.tsx", "memofit-web/src/features/profile/UserProfileView.tsx"]
 ai_links:
   - target: "[[features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-ONB-02 (liên quan, xem FEAT-TOEIC-011)
+> - Chênh lệch với đặc tả: Biểu đồ nhiệt streak thuộc OQ-19.
+> - Sai lệch với code: không có `features/streak/StreakHeatmap.tsx`, `StreakBadge.tsx`; thật là `memofit-web/src/features/profile/StreakHeatmap.tsx`, render tại `UserProfileView.tsx:211` (tab Hồ sơ), số ngày streak cũng hiển thị trong `UserProfileView.tsx` (đã sửa). Endpoint thật `GET /api/v1/analytics/heatmap?year=` (`memofit-web/src/services/analyticsService.ts:67`). Lưới vẽ theo năm dương lịch bằng phần tử HTML, không dùng SVG (`StreakHeatmap.tsx:34-40`). e2e `e2e/specs/06-profile-and-streak-heatmap.spec.ts` có nhưng chưa có bằng chứng đã chạy. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Bieu do Nhiet Heatmap Streak 365 Ngay Phong cach GitH
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/streak/StreakHeatmap.tsx` | Tạo mới | Vẽ lưới ô vuông 52 tuần x 7 ngày bằng SVG |
-| `memofit-web/src/features/streak/StreakBadge.tsx` | Tạo mới | Huy hiệu ngọn lửa Streak hiển thị số ngày liên tục |
+| `memofit-web/src/features/profile/StreakHeatmap.tsx` | Tạo mới | Vẽ lưới ô ngày (7 hàng theo tuần) của năm dương lịch bằng phần tử HTML |
+| `memofit-web/src/features/profile/UserProfileView.tsx` | Sửa đổi | Tab Hồ sơ: hiển thị số ngày streak và render `StreakHeatmap` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-ANALYTICS-002 Bieu do Nhiet Heatmap Streak 365 Ngay Phong
-- **Tầng Dữ Liệu**: Gọi API /api/v1/client/analytics/streak. Zero Mock Data.
+- **Tầng Dữ Liệu**: Gọi API GET /api/v1/analytics/heatmap?year= và GET /api/v1/analytics/streak. Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Bieu do Nhiet Heatmap Streak 365 Ngay Phong cach GitH
 
 ## Smart Links · FEAT-ANALYTICS-002 Bieu do Nhiet Heatmap Streak 365 Ngay Phong
 
-- Đặc tả kỹ thuật FEAT-ANALYTICS-002: endpoint `GET /api/v1/analytics/heatmap`; bảng `system_configurations`; file chính `memofit-web/src/features/streak/StreakHeatmap.tsx`, `memofit-web/src/features/streak/StreakBadge.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-002] [[features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/technical-spec|FEAT-ANALYTICS-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-ANALYTICS-002: endpoint `GET /api/v1/analytics/heatmap`; bảng `system_configurations`; file chính `memofit-web/src/features/profile/StreakHeatmap.tsx`, `memofit-web/src/features/profile/UserProfileView.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-ANALYTICS-002] [[features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/technical-spec|FEAT-ANALYTICS-002 · technical-spec]]).
 - Kiểm thử FEAT-ANALYTICS-002: 10 test case `TC-FEAT-ANALYTICS-002-01`…`TC-FEAT-ANALYTICS-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-ANALYTICS-002] [[features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/test-spec|FEAT-ANALYTICS-002 · test-spec]]).
 - Lịch sử FEAT-ANALYTICS-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/changelog|FEAT-ANALYTICS-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

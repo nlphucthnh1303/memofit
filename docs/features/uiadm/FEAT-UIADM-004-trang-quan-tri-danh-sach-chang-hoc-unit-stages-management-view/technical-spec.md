@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-004", "TASK-UIADM-04", "memofit-admin", "system_configurations", "/api/v1/admin/paths/:pathId/stages", "/api/v1/admin/stages/reorder..", "/api/v1/curriculum/levels/:id/units", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "chang", "hoc", "unit", "stages", "management", "view"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-list.component.ts", "memofit-admin/src/app/components/curriculum/stage-list.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `UnitStagesTableDTO, GET /api/v1/curriculum/levels/:id/units`.
+- **Hợp đồng dữ liệu kế thừa**: `createStageSchema`/`updateStageSchema` (memofit-api/src/validators/admin.validators.js), `POST/PUT /api/curriculum/stages`.
 
 ---
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-004` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/curriculum/paths/:id` | optionalAuth | Lộ trình kèm topic và ải |
+| `POST` | `/api/curriculum/stages` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thêm ải |
+| `PUT` | `/api/curriculum/stages/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Sửa ải |
+| `DELETE` | `/api/curriculum/stages/:id` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Xóa mềm ải |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
 
@@ -126,7 +128,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
 
 - Kiểm thử FEAT-UIADM-004: 10 test case `TC-FEAT-UIADM-004-01`…`TC-FEAT-UIADM-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/test-spec|FEAT-UIADM-004 · test-spec]]).
-- Lịch sử FEAT-UIADM-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/changelog|FEAT-UIADM-004 · changelog]]).
+- Lịch sử FEAT-UIADM-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/changelog|FEAT-UIADM-004 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-004: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-004", "TASK-UIADM-04", "memofit-admin", "system_configurations", "/api/v1/admin/paths/:pathId/stages", "/api/v1/admin/stages/reorder..", "/api/v1/curriculum/levels/:id/units", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "chang", "hoc", "unit", "stages", "management", "view"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-list.component.ts", "memofit-admin/src/app/components/curriculum/stage-list.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02
+> - Chênh lệch với đặc tả: Khung lộ trình CEFR và ải học không có trong đặc tả; admin đã gắn nhãn Legacy (memofit-admin/src/app/components/sidebar/sidebar.ts:124-125); web học viên không còn gọi API `/curriculum` (memofit-web/src/services/curriculumService.ts không được import ở đâu); nhãn cấp độ CEFR A1–C2 lệch thang điểm TOEIC (OQ-05)
+> - Sai lệch với code: màn thật là `components/curriculum/stages/stages.ts|html`; bảng chỉ có thứ tự, tên ải, bài đọc liên kết (stages.html:31-91); không có kéo-thả sắp xếp, không có số từ vựng, không có trạng thái xuất bản; không có `PUT /api/v1/admin/stages/reorder`, `/api/v1/admin/paths/:pathId/stages`; API thật `GET /api/curriculum/paths/:id`, `POST/PUT /api/curriculum/stages` (STAFF_CONTENT), `DELETE /api/curriculum/stages/:id` (STAFF_ADMIN) (memofit-api/src/routes/curriculum.route.js:20, 28-30); vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
-- Tương tác với State Management: GET /api/v1/admin/paths/:pathId/stages, PUT /api/v1/admin/stages/reorder..
+- Tương tác với State Management: `GET /api/curriculum/paths/:id` (lấy ải theo lộ trình), `POST /api/curriculum/stages`, `PUT/DELETE /api/curriculum/stages/:id`.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/curriculum/stage-list.component.ts` | Tạo mới | Component danh sách Unit có hỗ trợ drag-and-drop |
-| `memofit-admin/src/app/components/curriculum/stage-list.component.html` | Tạo mới | Template danh sách chặng học kéo thả |
+| `memofit-admin/src/app/components/curriculum/stages/stages.ts` | Hiện có | Chọn lộ trình, gom ải theo topic, modal thêm/sửa ải, xóa |
+| `memofit-admin/src/app/components/curriculum/stages/stages.html` | Hiện có | Bảng ải học (không có kéo-thả) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
 - **Tầng Trình Diễn**: Nút 'Thêm Unit Mới' nằm trên Header điều hướng..
-- **Tầng Logic & State**: GET /api/v1/admin/paths/:pathId/stages, PUT /api/v1/admin/stages/reorder..
+- **Tầng Logic & State**: `GET /api/curriculum/paths/:id` (lấy ải theo lộ trình), `POST /api/curriculum/stages`, `PUT/DELETE /api/curriculum/stages/:id`.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-004 Trang Quan Tri Danh Sach Chang Hoc Unit
 
-- Đặc tả kỹ thuật FEAT-UIADM-004: endpoint `GET /api/v1/admin/paths/:pathId/stages`, `PUT /api/v1/admin/stages/reorder..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/curriculum/stage-list.component.ts`, `memofit-admin/src/app/components/curriculum/stage-list.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-004] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/technical-spec|FEAT-UIADM-004 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-004: endpoint `GET /api/curriculum/paths/:id`, `POST /api/curriculum/stages`, `PUT/DELETE /api/curriculum/stages/:id`; bảng `path_stages`; file chính `memofit-admin/src/app/components/curriculum/stages/stages.ts`, `memofit-admin/src/app/components/curriculum/stages/stages.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-004] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/technical-spec|FEAT-UIADM-004 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-004: 10 test case `TC-FEAT-UIADM-004-01`…`TC-FEAT-UIADM-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-004] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/test-spec|FEAT-UIADM-004 · test-spec]]).
-- Lịch sử FEAT-UIADM-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/changelog|FEAT-UIADM-004 · changelog]]).
+- Lịch sử FEAT-UIADM-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/changelog|FEAT-UIADM-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

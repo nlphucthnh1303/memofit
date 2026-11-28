@@ -2,14 +2,14 @@
 id: features-exam-feat-exam-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-EXAM-002", "TASK-P4-11", "memofit-admin", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement/submit", "giao", "dien", "quan", "tri", "ngan", "hang", "thi", "placement", "test", "adm", "exam"]
-related_code: ["memofit-admin/src/app/components/exams/exam-list.component.ts", "memofit-admin/src/app/components/exams/exam-builder.component.ts"]
+related_code: ["memofit-admin/src/app/components/exams/exam-list/exam-list.ts", "memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts", "memofit-admin/src/app/services/exams.service.ts", "memofit-admin/src/app/services/exam-questions.service.ts"]
 ai_links: []
 ---
 
 # Technical Specification: [FEAT-EXAM-002] - Giao dien Quan tri Ngan hang De thi Placement Test va Ky thi ADM-EXAM-01
 
 - **Mã tính năng**: `FEAT-EXAM-002`
-- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 6: Đánh Giá Xếp Lớp & Video Bài Giảng`
+- **Phân hệ**: `memofit-admin` | **Sprint**: `Sprint 6: Đánh Giá Xếp Lớp & Video Bài Giảng`
 - **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`LOW`**
 - **Ngày tạo / Cập nhật**: 2026-11-10
 
@@ -33,8 +33,9 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-EXAM-002` |
-| `GET` | `POST /api/v1/exams/placement/submit` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/exams`, `/api/v1/exams/:id` | Đã đăng nhập; staff nhận kèm đáp án | Danh sách và chi tiết đề |
+| `POST`, `PUT`, `DELETE` | `/api/v1/exams`, `/api/v1/exams/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Tạo, sửa, xóa mềm đề |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/v1/exam-questions`, `/api/v1/exam-questions/multiple`, `/api/v1/exam-questions/:id` | Ghi: `STAFF_CONTENT` | Thêm, gỡ, đổi thứ tự câu trong đề |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-EXAM-002 Giao dien Quan tri Ngan hang De thi
 
@@ -86,11 +87,11 @@ Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `400` với �
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Actor as Học Viên
-    participant UI as Presentation (Placement Test Runner (memofit-web))
+    actor Actor as Biên tập viên
+    participant UI as Presentation (ExamListComponent, ExamDetailComponent (memofit-admin))
     participant Guard as Middleware & Security Guards
-    participant Service as PlacementExamService
-    participant DB as PostgreSQL (exams, exam_questions, exam_submissions)
+    participant Service as exams.controller.js, exam_questions.controller.js
+    participant DB as PostgreSQL (exams, exam_questions, questions)
 
     Actor->>UI: Thao tác giao diện [Giao dien Quan tri Ngan hang De thi Placement Test va Ky thi ADM-EXAM-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -119,7 +120,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PLACEMENT_EXAM_DURATION_MINUTES` | `Integer` | `20` | Thời lượng làm bài kiểm tra đầu vào |
+| Không có | - | - | Code không đọc khóa `PLACEMENT_EXAM_DURATION_MINUTES`; thời lượng lấy từ cột `exams.time_limit_minutes`, chỉ đếm ngược trên trình duyệt (mặc định 30 phút khi trống, `memofit-web/src/features/exam/ExamRunnerView.tsx:20`) |
 
 ---
 
@@ -127,6 +128,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-EXAM-002: 10 test case `TC-FEAT-EXAM-002-01`…`TC-FEAT-EXAM-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/test-spec|FEAT-EXAM-002 · test-spec]]).
 - Lịch sử FEAT-EXAM-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/changelog|FEAT-EXAM-002 · changelog]]).
-- Bảng dữ liệu FEAT-EXAM-002: `exam_questions`, `exams`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-EXAM-002: `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

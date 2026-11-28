@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong-test-spec
 layer: 3-leaf
 keywords: ["FEAT-EXAM-001", "TASK-P4-10", "memofit-api", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement", "/api/v1/exams/:id/submit.", "/api/v1/exams/start", "/api/v1/exams/submit", "api", "quan", "thi", "danh", "gia", "nang", "luc", "cham", "diem", "dong"]
-related_code: ["memofit-api/src/services/exam.service.js", "memofit-api/src/controllers/exam.controller.js", "memofit-api/src/routes/exam.routes.js"]
+related_code: ["memofit-api/src/controllers/exams.controller.js", "memofit-api/src/routes/exams.route.js", "memofit-api/src/controllers/exam_questions.controller.js", "memofit-api/src/routes/exam_questions.route.js"]
 ai_links: []
 ---
 

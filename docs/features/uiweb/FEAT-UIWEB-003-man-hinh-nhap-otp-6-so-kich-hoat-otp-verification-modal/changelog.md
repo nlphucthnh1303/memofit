@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/user-profiles/dashboard", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
-related_code: ["memofit-web/src/features/auth/OtpVerificationView.tsx", "memofit-web/src/components/ui/OtpInput.tsx", "memofit-web/src/hooks/useCountdown.ts"]
+keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/auth/otp/send", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
+related_code: ["memofit-web/src/features/auth/OtpVerificationModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -17,3 +17,9 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
+- Triển khai OtpVerificationModal với 6 ô nhập số auto-focus, countdown 5 phút và nút gửi lại.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

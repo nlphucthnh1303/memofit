@@ -16,3 +16,9 @@ ai_links: []
   - No Unsolicited helperText & Clean Form Labels.
   - Toolbar & Filter Bar chuẩn hóa, Primary Action nằm trên Header.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UI-008 Chuan Hoa Form Controls Clean Labels No Unsolicited helperText memofit-admin
+- Triển khai `FormFieldComponent` (`form-field.component.ts`, `.html`) chuẩn hóa nhãn trường form: Clean Labels, không icon trang trí trên label, không chú thích dạng `(Nội dung)`.
+- Tuân thủ triệt để nguyên tắc **No Unsolicited helperText**: thông báo lỗi chỉ xuất hiện khi form field dirty/touched hoặc có lỗi xác thực cụ thể.
+- Triển khai `CustomValidators` (`custom-validators.ts`) hỗ trợ validation chuyên sâu (noWhitespace, email, vietnamesePhone).
+- Xác nhận kiểm thử build Angular đạt 100%.

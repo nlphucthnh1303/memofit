@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-003", "TASK-UIADM-03", "memofit-admin", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/paths/:id..", "/api/v1/curriculum/levels", "/api/v1/dashboard/admin-summary", "man", "hinh", "bien", "tap", "chi", "tiet", "cap", "cefr", "level", "editor", "modal"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts", "memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `CreateCefrLevelDTO, POST /api/v1/curriculum/levels`.
+- **Hợp đồng dữ liệu kế thừa**: `createPathSchema`/`updatePathSchema` (memofit-api/src/validators/admin.validators.js), `POST/PUT /api/curriculum/paths`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-003` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/curriculum/paths` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thêm lộ trình |
+| `PUT` | `/api/curriculum/paths/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Sửa lộ trình |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
 
@@ -126,7 +126,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
 
 - Kiểm thử FEAT-UIADM-003: 10 test case `TC-FEAT-UIADM-003-01`…`TC-FEAT-UIADM-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/test-spec|FEAT-UIADM-003 · test-spec]]).
-- Lịch sử FEAT-UIADM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/changelog|FEAT-UIADM-003 · changelog]]).
+- Lịch sử FEAT-UIADM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/changelog|FEAT-UIADM-003 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-003: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

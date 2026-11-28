@@ -10,6 +10,13 @@ ai_links:
 
 # TÀI LIỆU KIẾN TRÚC HỆ THỐNG & ĐẶC TẢ API TOÀN DIỆN (SYSTEM ARCHITECTURE & RESTFUL API SPECIFICATION)
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả (đặc tả API thời bản đồ ải học; phần học viên đã được thay thế bởi FEAT-TOEIC-002..010, danh mục endpoint hiện hành ở `project-tabs-and-features-map.md`)
+> - Quy tắc liên quan: BR-SYS-01..03, BR-PAY-01, BR-PAY-08, BR-LIM-04, BR-TUT-01
+> - Chênh lệch với đặc tả: mô hình Duolingo-style có Tim/EXP và phiên học 3 bước (không có trong đặc tả); PRO "vô hạn Tim"; thiếu toàn bộ API TOEIC 4 kỹ năng, sổ lỗi, hạn mức AI; PayOS thật thuộc OQ-19
+> - Sai lệch với code: route thật có tiền tố `/api/v1` (song song `/api`); không tồn tại `/learning-paths`, `/stages/:id/unit-session`, `/stages/:id/submit`, `/quiz-sessions/:id/summary`, `/user-vocabulary-progress/stats`, `/ai/generate-unit-passage`, `/ai/explain-mistake`, `/ai/smart-distractors`, `/subscriptions/status/:orderCode`, `/vocabularies/bulk` (đã sửa trong bảng sang route thật hoặc ghi "không tồn tại"); phản hồi đăng nhập không có `hearts`/`exp_points`; lỗi trả `{ success: false, error: { code, message }, timestamp }`; không có rate limiting; web không polling/SSE trạng thái đơn mà gửi webhook không chữ ký tới `/subscriptions/webhook` và bị API từ chối 400 (`memofit-web/src/services/subscriptionService.ts:67-71`, `memofit-api/src/services/subscription.service.js:153-162`); webhook không ghi `payment_transactions`; Gemini mặc định `gemini-2.5-flash`. Sơ đồ mermaid giữ nguyên làm lịch sử
+> - Điểm chờ chốt: OQ-05, OQ-19
+
 ---
 
 ## 1. TỔNG QUAN KIẾN TRÚC HỆ THỐNG (SYSTEM ARCHITECTURE) · System API Spec
@@ -86,8 +93,8 @@ graph TD
 | `POST`  | `/api/auth/login`           | Public | Đăng nhập hệ thống (Trả về AccessToken, User Info, Role) |
 | `POST`  | `/api/auth/forgot-password` | Public | Yêu cầu gửi OTP đặt lại mật khẩu                         |
 | `POST`  | `/api/auth/reset-password`  | Public | Xác thực OTP và cập nhật mật khẩu mới                    |
-| `GET`   | `/api/users/me`             | USER+  | Lấy thông tin cá nhân, Streak, Hearts, Level, EXP        |
-| `PATCH` | `/api/users/me`             | USER+  | Cập nhật thông tin profile cá nhân                       |
+| `GET`   | `/api/users/me`             | USER+  | Lấy thông tin cá nhân, Streak, quyền Pro và lượt AI (không còn Hearts/EXP) |
+| `PUT`   | `/api/users/me`             | USER+  | Cập nhật thông tin profile cá nhân                       |
 | `GET`   | `/api/users`                | ADMIN  | Lấy danh sách người dùng kèm bộ lọc phân trang           |
 
 #### Chi tiết Payload Đăng nhập (`POST /api/auth/login`)
@@ -128,7 +135,7 @@ graph TD
 | `DELETE`| `/api/collections/:id` | Owner/ADMIN | Xóa mềm bộ từ vựng |
 | `GET` | `/api/vocabularies` | USER+ | Tra cứu từ vựng theo `collection_id` hoặc từ khóa |
 | `POST` | `/api/vocabularies` | MOD/ADMIN | Thêm từ mới (Từ, POS, IPA, Nghĩa, Ví dụ) |
-| `POST` | `/api/vocabularies/bulk`| MOD/ADMIN | Nhập danh sách từ vựng hàng loạt qua file/JSON |
+| `POST` | `/api/vocabularies/import/preview` & `/import/confirm` | MOD/ADMIN | Nhập danh sách từ vựng hàng loạt qua file Excel (xem trước rồi xác nhận) |
 
 ---
 
@@ -164,10 +171,10 @@ sequenceDiagram
 
 | Method | Endpoint | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/learning-paths` | USER+ | Lấy toàn bộ cây lộ trình và tiến trình mở khóa |
-| `POST` | `/api/learning-paths` | ADMIN | Khởi tạo lộ trình học mới (Target Band, CEFR) |
-| `GET` | `/api/stages/:id/unit-session` | USER+ | Khởi tạo phiên học 3 bước cho Unit cụ thể |
-| `POST` | `/api/stages/:id/submit` | USER+ | Nộp kết quả Unit, tính điểm, cộng EXP, cập nhật SM-2 |
+| `GET` | `/api/v1/curriculum/paths` | USER+ | Lấy toàn bộ cây lộ trình và tiến trình mở khóa (Legacy, web không còn gọi) |
+| `POST` | `/api/v1/curriculum/paths` | ADMIN | Khởi tạo lộ trình học mới (Target Band, CEFR) |
+| `POST` | `/api/v1/curriculum/stages/:id/session/start` | USER+ | Khởi tạo phiên học 3 bước cho Unit cụ thể (API còn, giao diện web đã gỡ) |
+| `POST` | `/api/v1/curriculum/stages/:id/session/complete` | USER+ | Nộp kết quả Unit, cập nhật tiến độ (không còn EXP) |
 
 ---
 
@@ -180,7 +187,7 @@ Hỗ trợ các dạng bài tập tương tác (Flashcard, Cloze Test, Scrambled
 | `POST` | `/api/questions/generate-ai` | MOD/ADMIN | Gọi Gemini sinh tự động câu hỏi MCQ hoặc Cloze Test |
 | `POST` | `/api/quiz-sessions` | USER+ | Bắt đầu phiên kiểm tra hoặc luyện tập tự do |
 | `POST` | `/api/quiz-results` | USER+ | Lưu kết quả từng câu hỏi (Thời gian phản hồi, tính SM-2) |
-| `GET` | `/api/quiz-sessions/:id/summary` | USER+ | Thống kê kết quả sau bài quiz |
+| `GET` | `/api/quiz-sessions/:id` | USER+ | Chi tiết phiên quiz (không có endpoint `/summary`) |
 
 ---
 
@@ -197,8 +204,8 @@ Quản lý chu kỳ ôn tập ngắt quãng dựa trên thuật toán SuperMemo-
 | Method | Endpoint | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/user-vocabulary-progress/due` | USER+ | Lấy danh sách các từ vựng cần ôn tập hôm nay |
-| `POST` | `/api/user-vocabulary-progress/review`| USER+ | Đánh giá độ nhớ từ ($q \in 0..5$) và cập nhật `next_review_date` |
-| `GET` | `/api/user-vocabulary-progress/stats` | USER+ | Biểu đồ từ vựng: Đang học, Cảnh báo, Đã thành thạo |
+| `POST` | `/api/user-vocabulary-progress/review`| USER+ | Đánh giá độ nhớ từ (`rating` $\in 0..5$, kèm `vocabulary_id`) và cập nhật `next_review_date` |
+| `GET` | `/api/user-vocabulary-progress/stats` | — | Không tồn tại trong code |
 
 ---
 
@@ -208,9 +215,9 @@ Tận dụng sức mạnh của Google Gemini API (`gemini-2.5-flash` / `gemini-
 
 | Method | Endpoint | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/ai/generate-unit-passage` | MOD/ADMIN | Nhập 5-7 từ vựng $\rightarrow$ Sinh đoạn văn đọc hiểu B1 + 2 câu hỏi |
-| `POST` | `/api/ai/explain-mistake` | USER+ | Gửi câu làm sai $\rightarrow$ Trả về phân tích ngữ pháp tiếng Việt 1-2 câu |
-| `POST` | `/api/ai/smart-distractors` | MOD/ADMIN | Sinh 3 từ nhiễu cùng từ loại, cùng độ khó theo chuẩn thi |
+| `POST` | `/api/ai/generate-passage` | MOD/ADMIN | Sinh đoạn văn đọc hiểu theo chủ đề, band và từ khóa |
+| `POST` | `/api/ai/analyze-error` | USER+ | Gia sư AI chế độ `SOCRATIC`/`EXPLAIN` cho câu làm sai (không trừ lượt AI) |
+| `POST` | `/api/ai/generate-questions` | MOD/ADMIN | Sinh câu hỏi từ bộ từ vựng (không có endpoint `smart-distractors` riêng) |
 
 ---
 
@@ -248,7 +255,7 @@ sequenceDiagram
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/subscriptions/checkout` | USER+ | Tạo đơn hàng mua gói PRO và nhận VietQR PayOS |
 | `POST` | `/api/subscriptions/webhook` | Public | Webhook PayOS gọi tự động xác nhận thanh toán |
-| `GET` | `/api/subscriptions/status/:orderCode` | USER+ | Kiểm tra trạng thái đơn hàng |
+| `GET` | `/api/subscriptions/orders/my` & `/api/subscriptions/my` | USER+ | Danh sách đơn của tôi và thuê bao đang hiệu lực (không có `/status/:orderCode`) |
 
 ---
 
@@ -256,7 +263,7 @@ sequenceDiagram
 
 1. **Bảo mật Webhook & API**:
    - Sử dụng chữ ký `CHECKSUM_KEY` của PayOS để xác thực mọi webhook đến, chống giả mạo đơn hàng.
-   - Giới hạn tần suất gọi API (Rate Limiting) trên các endpoint nhạy cảm như `/api/auth/login`, `/api/ai/*`.
+   - Giới hạn tần suất gọi API (Rate Limiting) trên `/api/auth/login`, `/api/ai/*`: chưa triển khai (không có thư viện rate-limit trong `memofit-api/package.json`); OTP có giới hạn số lần sai và thời gian chờ gửi lại qua `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS`.
 2. **Quản lý Media & Tải tệp (`/api/media`)**:
    - Lưu trữ tại `/uploads` và phục vụ dưới dạng tĩnh qua Express Static hoặc S3 CDN.
 3. **Cơ chế Xử lý Lỗi Toàn cục (Global Error Handling)**:
@@ -266,6 +273,6 @@ sequenceDiagram
 
 ## Smart Links · System API Spec
 
-- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
-- Schema chuẩn: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([READ-IF: thay đổi cột, quan hệ hoặc migration Prisma] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi `{ success: false, error: { code, message } }` (RFC 7807 mới là chuẩn mục tiêu, code chưa áp dụng) ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Thiết kế cũ 28 bảng chia 7 phân hệ; `schema.prisma` hiện có 36 model (30 đã commit + 6 bảng TOEIC chưa commit) ([READ-IF: thay đổi cột, quan hệ hoặc migration Prisma] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

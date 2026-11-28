@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/goals", "/api/v1/user-profiles/dashboard", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
-related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx", "memofit-web/src/features/profile/GoalSelectorPills.tsx", "memofit-web/src/features/profile/ReminderTimePicker.tsx"]
+keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/me/study-goals", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
+related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
 - **Kịch bản tích hợp**: `Cài đặt mục tiêu 15 phút/ngày và giờ nhắc học, lưu thành công vào CSDL`
-- **Hợp đồng kế thừa**: `UpdateStudyGoalsDTO, PUT /api/v1/users/goals, time picker input`
+- **Hợp đồng kế thừa**: `UpdateStudyGoalsDTO, PUT /api/v1/users/me/study-goals, time picker input`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc

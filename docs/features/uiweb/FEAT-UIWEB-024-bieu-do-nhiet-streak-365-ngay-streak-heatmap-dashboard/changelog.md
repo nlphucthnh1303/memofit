@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-024", "TASK-UIWEB-24", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "bieu", "nhiet", "streak", "365", "ngay", "heatmap", "dashboard"]
-related_code: ["memofit-web/src/features/streak/StreakHeatmapDashboard.tsx", "memofit-web/src/features/streak/HeatmapDayCell.tsx", "memofit-web/src/features/streak/StreakStatsSummary.tsx"]
+keywords: ["FEAT-UIWEB-024", "TASK-UIWEB-24", "memofit-web", "system_configurations", "/api/v1/analytics/heatmap", "bieu", "nhiet", "streak", "365", "ngay", "heatmap", "dashboard"]
+related_code: ["memofit-web/src/features/profile/StreakHeatmap.tsx"]
 ai_links: []
 ---
 

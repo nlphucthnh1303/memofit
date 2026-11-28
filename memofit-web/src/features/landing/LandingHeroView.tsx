@@ -1,18 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Volume2 } from 'lucide-react';
-import { Button } from '../../components/ui/Button';
+import {
+  ArrowRight,
+  Check,
+  BookOpen,
+  Headphones,
+  FileText,
+  Mic,
+  PenLine,
+  Sparkles,
+  Repeat
+} from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { BrandWordmark } from '../../components/brand/BrandMark';
-import { PathNode, pathOffsetAt, type PathNodeState } from '../roadmap/PathNode';
-import { CEFR_LEVELS } from '../../constants/cefrLevels';
 import { calculateSm2Interval } from '../../services/srsService';
 
 export interface LandingHeroViewProps {
   onGetStarted: () => void;
   onLogin: () => void;
 }
-
-const heroPath: PathNodeState[] = ['done', 'done', 'current', 'locked', 'locked'];
 
 const buildReviewLadder = () => {
   const ladder: number[] = [];
@@ -27,228 +35,256 @@ const buildReviewLadder = () => {
 const reviewLadder = buildReviewLadder();
 const longestInterval = Math.max(...reviewLadder);
 
-const scrambleWords = ['habits', 'improve', 'Small', 'English', 'your'];
+const studioKeywords = [
+  { word: 'shipment', pos: 'noun', ipa: '/ˈʃɪp.mənt/', meaning: 'lô hàng vận chuyển' },
+  { word: 'confirm', pos: 'verb', ipa: '/kənˈfɜːrm/', meaning: 'xác nhận' },
+  { word: 'inventory', pos: 'noun', ipa: '/ˈɪn.vən.tɔːr.i/', meaning: 'hàng tồn kho' },
+  { word: 'efficient', pos: 'adj', ipa: '/ɪˈfɪʃ.ənt/', meaning: 'hiệu quả, năng suất' }
+];
+
+const fivePillars = [
+  {
+    icon: BookOpen,
+    badge: 'TAB 1 · FOUNDATION',
+    title: 'Nền tảng Từ vựng & Ngữ pháp',
+    desc: 'Học từ vựng TOEIC theo chủ đề, Flashcard audio, SM-2, Cloze và ghép Collocation trước khi vào đề.'
+  },
+  {
+    icon: Headphones,
+    badge: 'TAB 2 · LISTENING P1–4',
+    title: 'Nghe hiểu & Dictation',
+    desc: 'Luyện nghe Part 1–4 kết hợp chép chính tả từng câu chấm Levenshtein chỉ rõ từ nghe thiếu.'
+  },
+  {
+    icon: FileText,
+    badge: 'TAB 3 · READING P5–7',
+    title: 'Đọc hiểu & Socratic Tutor',
+    desc: 'Part 5–7 chuẩn form thi kèm Gia sư AI khóa ngữ cảnh, gợi mở manh mối trước khi giải đáp.'
+  },
+  {
+    icon: Mic,
+    badge: 'TAB 4 · SPEAKING P1–5',
+    title: 'Luyện Nói STT & AI Rubric',
+    desc: 'Read Aloud, Miêu tả tranh, Trả lời bảng biểu & Đề xuất giải pháp với đánh giá 4 tiêu chí.'
+  },
+  {
+    icon: PenLine,
+    badge: 'TAB 5 · WRITING P1–3',
+    title: 'Viết theo từ khóa & Sửa Diff',
+    desc: 'Ép vận dụng từ vựng Nền tảng vào câu theo tranh, Email công sở và Essay với AI chấm Rubric.'
+  }
+];
 
 export const LandingHeroView: React.FC<LandingHeroViewProps> = ({ onGetStarted, onLogin }) => {
   const reduceMotion = useReducedMotion();
+  const [previewMode, setPreviewMode] = useState<'WRITE' | 'REVIEW'>('WRITE');
+  const [activeKeyword, setActiveKeyword] = useState<string>('shipment');
+
   const rise = (delay: number) =>
     reduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 20 },
+          initial: { opacity: 0, y: 16 },
           whileInView: { opacity: 1, y: 0 },
           viewport: { once: true, margin: '-60px' },
-          transition: { duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] as const }
+          transition: { duration: 0.35, delay, ease: [0.16, 1, 0.3, 1] as const }
         };
+
+  const selectedWordInfo = studioKeywords.find((k) => k.word === activeKeyword) || studioKeywords[0];
 
   return (
     <div className="min-h-dvh bg-ground text-ink">
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
-        <BrandWordmark size={36} />
-        <nav className="flex items-center gap-1 sm:gap-2">
-          <Button variant="ghost" size="sm" onClick={onLogin}>
-            Đăng nhập
-          </Button>
-          <Button size="sm" onClick={onGetStarted}>
-            Bắt đầu học
-          </Button>
-        </nav>
+      <header className="w-full bg-surface border-b-2 border-line sticky top-0 z-30">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <BrandWordmark size={36} subtitle="TOEIC 4 Kỹ Năng" />
+          <nav className="flex items-center gap-2.5">
+            <Button variant="outline" size="sm" onClick={onLogin}>
+              Đăng nhập
+            </Button>
+            <Button variant="primary" size="sm" onClick={onGetStarted}>
+              Bắt đầu miễn phí
+            </Button>
+          </nav>
+        </div>
       </header>
 
       <main>
-        <section className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-8 sm:pt-14 pb-20 lg:pb-28 grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] gap-14 lg:gap-10 items-center">
-          <div className="max-w-xl">
-            <motion.h1
-              {...rise(0)}
-              className="text-[40px] leading-[1.05] sm:text-[56px] lg:text-[64px] font-extrabold tracking-[-0.03em] text-ink"
-            >
-              Nhớ từ vựng lâu, mỗi ngày một chút
-            </motion.h1>
-            <motion.p {...rise(0.08)} className="mt-6 text-lg sm:text-xl text-ink-soft leading-relaxed">
-              Memofit dẫn bạn theo lộ trình CEFR từ A1 đến C2. Mỗi bài có thẻ từ, đọc ngữ cảnh và luyện tập, rồi thuật toán
-              SM-2 nhắc bạn ôn lại đúng lúc sắp quên.
-            </motion.p>
-            <motion.div {...rise(0.16)} className="mt-9 flex flex-col sm:flex-row gap-3">
-              <Button size="lg" onClick={onGetStarted}>
-                <span>Bắt đầu học miễn phí</span>
-                <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+        <section className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-10 sm:pt-16 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6">
+            <Badge variant="brand" size="md" className="mb-4">
+              <Sparkles data-icon="inline-start" />
+              <span>Học chủ động · TOEIC 4 Kỹ Năng & SM-2</span>
+            </Badge>
+            <h1 className="font-heading text-4xl sm:text-5xl font-black tracking-tight text-ink leading-[1.12]">
+              Luyện thi TOEIC thực chiến từ Nền tảng đến Sản xuất đầu ra
+            </h1>
+            <p className="mt-4 text-base sm:text-lg text-ink-soft leading-relaxed max-w-xl">
+              Không còn trắc nghiệm thụ động hay chia ải gò bó. Chọn thẳng kỹ năng và Part bạn cần luyện: Nạp từ vựng
+              Nền tảng, luyện Nghe Dictation, Đọc Socratic AI, Nói STT và Viết Email/Luận chuẩn Rubric.
+            </p>
+            <div className="mt-7 flex flex-col sm:flex-row gap-3">
+              <Button variant="primary" size="lg" onClick={onGetStarted}>
+                <span>Bắt đầu học ngay</span>
+                <ArrowRight data-icon="inline-end" />
               </Button>
               <Button variant="secondary" size="lg" onClick={onLogin}>
                 Tôi đã có tài khoản
               </Button>
-            </motion.div>
+            </div>
           </div>
 
-          <motion.div {...rise(0.12)} aria-hidden="true" data-ui className="w-full max-w-md mx-auto lg:mr-0">
-            <div className="rounded-3xl border-2 border-line p-5 sm:p-6">
-              <div className="rounded-2xl bg-brand text-on-brand border-b-4 border-brand-edge px-5 py-4">
-                <p className="text-sm font-semibold opacity-85">Cấp độ B1 · Độc lập</p>
-                <p className="mt-0.5 text-xl font-extrabold">Lộ trình của bạn</p>
-              </div>
-              <div className="flex flex-col items-center gap-16 pt-16 pb-4 [--path-scale:0.8] sm:[--path-scale:1]">
-                {heroPath.map((state, idx) => (
-                  <PathNode key={idx} state={state} offset={pathOffsetAt(idx)} interactive={false} />
-                ))}
-              </div>
-            </div>
+          <motion.div {...rise(0.08)} className="lg:col-span-6">
+            <Card className="border-2 border-line shadow-float">
+              <CardHeader className="border-b-2 border-line bg-sunken/70 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant="brand" size="sm">Writing Part 2 · Business Email</Badge>
+                  <div className="flex gap-1.5">
+                    <Button
+                      size="xs"
+                      variant={previewMode === 'WRITE' ? 'brand' : 'outline'}
+                      onClick={() => setPreviewMode('WRITE')}
+                    >
+                      Từ khóa bắt buộc
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant={previewMode === 'REVIEW' ? 'primary' : 'outline'}
+                      onClick={() => setPreviewMode('REVIEW')}
+                    >
+                      AI Rubric
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4 flex flex-col gap-4">
+                <div className="flex flex-wrap gap-2">
+                  {studioKeywords.map((item) => (
+                    <button
+                      key={item.word}
+                      type="button"
+                      onClick={() => setActiveKeyword(item.word)}
+                      className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-xl border-2 text-xs font-extrabold transition-colors ${
+                        activeKeyword === item.word
+                          ? 'bg-primary-soft border-success-line text-success-ink'
+                          : 'bg-surface border-line text-ink-soft hover:bg-muted'
+                      }`}
+                    >
+                      <Check className="size-3.5" />
+                      <span>{item.word}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="rounded-xl bg-sunken border-2 border-line px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="font-heading font-extrabold text-sm text-ink">{selectedWordInfo.word}</span>
+                    <span className="ml-2 font-mono text-xs text-ink-muted">{selectedWordInfo.ipa}</span>
+                  </div>
+                  <span className="text-xs font-bold text-brand-ink">{selectedWordInfo.meaning}</span>
+                </div>
+
+                {previewMode === 'WRITE' ? (
+                  <div className="rounded-xl border-2 border-line bg-surface p-4 text-sm leading-relaxed text-ink">
+                    "I would like to <b>confirm</b> that your <b>shipment</b> will arrive tomorrow morning. Our warehouse team has verified backup <b>inventory</b> so operations stay <b>efficient</b>."
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl border-2 border-success-line bg-success-soft p-3">
+                      <span className="block text-[11px] font-bold text-success-ink">Ngữ pháp</span>
+                      <span className="font-heading text-2xl font-black text-success-ink">92</span>
+                    </div>
+                    <div className="rounded-xl border-2 border-brand-line bg-brand-soft p-3">
+                      <span className="block text-[11px] font-bold text-brand-ink">Từ vựng</span>
+                      <span className="font-heading text-2xl font-black text-brand-ink">96</span>
+                    </div>
+                    <div className="rounded-xl border-2 border-accent-edge/40 bg-accent-soft p-3">
+                      <span className="block text-[11px] font-bold text-accent-ink">Mạch lạc</span>
+                      <span className="font-heading text-2xl font-black text-accent-ink">90</span>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </motion.div>
         </section>
 
-        <section aria-labelledby="loop-title" className="bg-sunken">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-20 lg:py-28">
-            <motion.h2 {...rise(0)} id="loop-title" className="text-[32px] sm:text-[40px] font-extrabold tracking-tight leading-tight">
-              Một bài học, ba bước
-            </motion.h2>
-            <motion.p {...rise(0.06)} className="mt-3 text-lg text-ink-soft max-w-xl leading-relaxed">
-              Từ mới được gặp ba lần theo ba cách khác nhau trước khi bạn rời bài học.
-            </motion.p>
-
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
-              <motion.article {...rise(0.08)} className="rounded-3xl bg-surface border-2 border-line p-5 sm:p-6 flex flex-col gap-5">
-                <div data-ui className="rounded-2xl border-2 border-line border-b-[5px] p-5 h-44 flex flex-col justify-between items-center text-center">
-                  <div className="w-full flex items-center justify-between">
-                    <span className="h-6 px-2 rounded-lg bg-sunken text-xs font-semibold text-ink-soft flex items-center">verb</span>
-                    <span className="w-9 h-9 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center">
-                      <Volume2 className="w-4 h-4" strokeWidth={2.5} />
-                    </span>
-                  </div>
-                  <div>
-                    <p className="text-3xl font-extrabold tracking-tight">improve</p>
-                    <p className="text-ink-muted">/ɪmˈpruːv/</p>
-                  </div>
-                  <span />
-                </div>
-                <div>
-                  <h3 className="text-xl font-extrabold">Thẻ từ vựng</h3>
-                  <p className="mt-1.5 text-base text-ink-soft leading-relaxed">Lật thẻ để xem nghĩa, nghe phát âm và đọc câu ví dụ.</p>
-                </div>
-              </motion.article>
-
-              <motion.article {...rise(0.16)} className="rounded-3xl bg-surface border-2 border-line p-5 sm:p-6 flex flex-col gap-5">
-                <div data-ui className="rounded-2xl bg-sunken p-5 h-44 flex flex-col justify-center gap-3">
-                  <p className="text-lg leading-[1.9]">
-                    Small daily habits can{' '}
-                    <span className="px-1.5 py-0.5 rounded-lg bg-brand-soft text-brand-ink font-bold border-b-[3px] border-brand-line">
-                      improve
-                    </span>{' '}
-                    your English.
-                  </p>
-                  <p className="text-sm font-semibold text-brand-ink">improve · cải thiện</p>
-                </div>
-                <div>
-                  <h3 className="text-xl font-extrabold">Đọc trong ngữ cảnh</h3>
-                  <p className="mt-1.5 text-base text-ink-soft leading-relaxed">Gặp lại từ mới trong một đoạn văn ngắn, chạm vào từ để tra nghĩa.</p>
-                </div>
-              </motion.article>
-
-              <motion.article {...rise(0.24)} className="rounded-3xl bg-surface border-2 border-line p-5 sm:p-6 flex flex-col gap-5">
-                <div data-ui className="rounded-2xl border-2 border-dashed border-line-strong p-4 h-44 flex flex-wrap content-center justify-center gap-2">
-                  {scrambleWords.map((word) => (
-                    <span
-                      key={word}
-                      className="press press-sm h-10 px-3.5 rounded-xl border-2 border-line bg-surface text-[15px] font-semibold flex items-center"
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </div>
-                <div>
-                  <h3 className="text-xl font-extrabold">Luyện tập</h3>
-                  <p className="mt-1.5 text-base text-ink-soft leading-relaxed">
-                    Ghép câu và trả lời trắc nghiệm. Sai ở đâu, gia sư AI giải thích ngay ở đó.
-                  </p>
-                </div>
-              </motion.article>
+        <section className="bg-surface border-y-2 border-line py-16">
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-8">
+            <h2 className="font-heading text-3xl font-black text-ink">5 Trụ cột học tập TOEIC chuẩn hóa</h2>
+            <p className="mt-2 text-base text-ink-soft max-w-2xl">
+              Tổ chức trực tiếp theo 5 không gian kỹ năng & Part thi thực tế, kết nối liền mạch với nhật ký lỗi sai cá nhân.
+            </p>
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {fivePillars.map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <Card key={pillar.badge} className="justify-between">
+                    <CardHeader className="pb-2">
+                      <div className="size-10 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center mb-2">
+                        <Icon className="size-5" strokeWidth={2.2} />
+                      </div>
+                      <Badge variant="outline" size="sm">{pillar.badge}</Badge>
+                      <CardTitle className="mt-2 text-base">{pillar.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-xs text-ink-soft leading-relaxed">{pillar.desc}</CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="srs-title" className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="max-w-lg">
-            <motion.h2 {...rise(0)} id="srs-title" className="text-[32px] sm:text-[40px] font-extrabold tracking-tight leading-tight">
-              Ôn lại đúng lúc sắp quên
-            </motion.h2>
-            <motion.p {...rise(0.06)} className="mt-4 text-lg text-ink-soft leading-relaxed">
-              Mỗi lần bạn nhớ đúng, lần ôn kế tiếp được dời xa hơn. Từ nào còn khó sẽ quay lại sớm, nên thời gian ôn tập luôn dành cho
-              những từ cần nhất.
-            </motion.p>
+        <section className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          <div>
+            <Badge variant="default" size="sm" className="mb-3">
+              <Repeat data-icon="inline-start" />
+              <span>SM-2 SPACED REPETITION</span>
+            </Badge>
+            <h2 className="font-heading text-3xl font-black text-ink">
+              Ôn tập đúng thời điểm quên & Khắc phục lỗi sai
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-ink-soft leading-relaxed">
+              Mọi lỗi sai trong Listening Dictation, Reading Part 5–7, Speaking và Writing đều được lưu vào Adaptive Error Loop để AI tạo bài luyện tập nhắm đúng điểm yếu.
+            </p>
           </div>
-
-          <motion.figure {...rise(0.1)} className="rounded-3xl border-2 border-line p-5 sm:p-7">
-            <figcaption className="text-base font-bold">Khoảng cách giữa các lần ôn khi bạn nhớ đúng liên tục</figcaption>
-            <div className="mt-5 flex flex-col gap-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Nhịp nhắc ôn SM-2 khi trả lời chính xác liên tiếp</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
               {reviewLadder.map((days, idx) => (
-                <div key={idx} className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3">
-                  <span className="text-sm font-semibold text-ink-muted">Lần {idx + 1}</span>
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div key={idx} className="grid grid-cols-[56px_minmax(0,1fr)] items-center gap-3">
+                  <span className="text-xs font-bold text-ink-muted tabular-nums">Lần {idx + 1}</span>
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="h-7 rounded-lg bg-brand shrink-0"
-                      style={{ width: `${Math.max(6, (days / longestInterval) * 68)}%` }}
+                      className="h-5 rounded-full bg-primary shrink-0"
+                      style={{ width: `${Math.max(8, (days / longestInterval) * 68)}%` }}
                     />
-                    <span className="text-[15px] font-extrabold whitespace-nowrap">{days} ngày</span>
+                    <span className="text-sm font-extrabold text-ink whitespace-nowrap tabular-nums">{days} ngày</span>
                   </div>
                 </div>
               ))}
-            </div>
-          </motion.figure>
+            </CardContent>
+          </Card>
         </section>
 
-        <section aria-labelledby="levels-title" className="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-20 lg:pb-28">
-          <motion.h2 {...rise(0)} id="levels-title" className="text-[32px] sm:text-[40px] font-extrabold tracking-tight leading-tight">
-            Sáu cấp độ CEFR
-          </motion.h2>
-          <motion.p {...rise(0.06)} className="mt-3 text-lg text-ink-soft max-w-xl leading-relaxed">
-            Chọn cấp độ phù hợp, hoặc làm bài kiểm tra xếp lớp để biết mình đang ở đâu.
-          </motion.p>
-          <ol className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {CEFR_LEVELS.map((level, idx) => (
-              <motion.li
-                key={level.code}
-                {...rise(0.04 * idx)}
-                className="rounded-2xl border-2 border-line p-4 sm:p-5 flex flex-col gap-3"
-              >
-                <span className="w-12 h-12 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center text-lg font-extrabold">
-                  {level.code}
-                </span>
-                <span>
-                  <span className="block text-base font-bold leading-snug">{level.descriptor}</span>
-                  <span className="block text-sm text-ink-muted mt-0.5">{level.stage}</span>
-                </span>
-              </motion.li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="cta-title" className="bg-brand text-on-brand">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-20 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <section className="bg-primary text-primary-foreground">
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 id="cta-title" className="text-[30px] sm:text-[40px] font-extrabold tracking-tight leading-tight">
-                Bài học đầu tiên chỉ mất vài phút
+              <h2 className="font-heading text-2xl sm:text-3xl font-black">
+                Sẵn sàng chinh phục TOEIC 4 kỹ năng?
               </h2>
-              <p className="mt-2 text-lg opacity-90">Tạo tài khoản, chọn mục tiêu và bắt đầu từ ải đầu tiên.</p>
+              <p className="mt-1.5 text-sm sm:text-base opacity-90">
+                Đăng ký miễn phí để trải nghiệm Nền tảng, Listening, Reading và 5 lượt AI chấm chữa mỗi ngày.
+              </p>
             </div>
             <Button variant="accent" size="lg" onClick={onGetStarted} className="shrink-0">
-              <span>Tạo tài khoản miễn phí</span>
-              <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+              <span>Tạo tài khoản ngay</span>
+              <ArrowRight data-icon="inline-end" />
             </Button>
           </div>
         </section>
       </main>
-
-      <footer className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex flex-col gap-2">
-          <BrandWordmark size={32} />
-          <span className="text-sm text-ink-muted">© 2026 Memofit · Học từ vựng tiếng Anh theo chuẩn CEFR</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={onLogin}>
-            Đăng nhập
-          </Button>
-          <Button variant="ghost" size="sm" onClick={onGetStarted}>
-            Bắt đầu học
-          </Button>
-        </div>
-      </footer>
     </div>
   );
 };

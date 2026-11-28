@@ -23,11 +23,25 @@ export interface QuestionItem {
   id: number;
   vocabulary_id?: number;
   stage_id?: number;
+  collection_id?: number | null;
+  passage_id?: number | null;
+  skill?: 'FOUNDATION' | 'LISTENING' | 'READING' | 'SPEAKING' | 'WRITING';
+  toeic_part?: string | null;
+  cefr_level?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  grammar_point?: string | null;
+  vocabulary_tags?: string[] | null;
+  audio_url?: string | null;
+  image_url?: string | null;
+  transcript?: string | null;
   question_type: string;
   question_text: string;
   correct_answer: string;
-  wrong_answers: string[];
-  options: string[];
+  wrong_answers?: string[] | null;
+  options?: string[] | null;
+  explanation?: string | null;
+  access_tier?: 'FREE' | 'PRO';
+  is_reference?: boolean;
+  template_id?: number | null;
   is_ai_generated: boolean;
   is_approved: boolean;
   vocabularies?: {
@@ -37,6 +51,13 @@ export interface QuestionItem {
   };
   stage?: {
     title: string;
+  };
+  collection?: {
+    id: number;
+    title: string;
+  };
+  _count?: {
+    variants: number;
   };
 }
 
@@ -71,6 +92,14 @@ export class AiService {
 
   getQuestions(params?: HttpParams | Record<string, string | number | boolean>): Observable<ApiResponse<QuestionItem[]>> {
     return this.http.get<ApiResponse<QuestionItem[]>>(this.questionsApi, { params });
+  }
+
+  createQuestion(data: Partial<QuestionItem>): Observable<ApiResponse<QuestionItem>> {
+    return this.http.post<ApiResponse<QuestionItem>>(this.questionsApi, data);
+  }
+
+  updateQuestion(id: number, data: Partial<QuestionItem>): Observable<ApiResponse<QuestionItem>> {
+    return this.http.put<ApiResponse<QuestionItem>>(`${this.questionsApi}/${id}`, data);
   }
 
   moderateQuestion(id: number, data: Partial<QuestionItem>): Observable<ApiResponse<QuestionItem>> {

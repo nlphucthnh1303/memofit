@@ -16,3 +16,9 @@ ai_links: []
   - No Unsolicited helperText & Clean Form Labels.
   - Toolbar & Filter Bar chuẩn hóa, Primary Action nằm trên Header.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UI-007 Chuan Hoa DataTable Toolbar Filter Bar va Primary Action Header memofit-admin
+- Triển khai `PageHeaderComponent` (`page-header.component.ts`, `.html`) định vị nút Tạo mới / Thêm mới cố định trên Header điều hướng, hỗ trợ title, subtitle, icon và trạng thái disabled.
+- Triển khai `DataToolbarComponent` (`data-toolbar.component.ts`, `.html`) chuẩn hóa thanh công cụ cho DataTable: ô tìm kiếm từ khóa, nút bộ lọc kèm badge đếm điều kiện lọc, nút Clear Filters và menu tùy biến ẩn/hiện cột.
+- Tuân thủ 100% Core Rules và UI Filter Rules.
+- Xác nhận kiểm thử build Angular đạt 100%.

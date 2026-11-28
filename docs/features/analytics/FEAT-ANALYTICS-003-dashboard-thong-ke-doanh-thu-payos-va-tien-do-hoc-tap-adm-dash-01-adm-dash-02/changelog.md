@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02-changelog
 layer: 3-leaf
 keywords: ["FEAT-ANALYTICS-003", "TASK-P5-09", "memofit-admin", "system_configurations", "/api/v1/admin/analytics/revenue", "/api/v1/admin/analytics/learning.", "/api/v1/analytics/executive", "/api/v1/analytics/heatmap", "dashboard", "thong", "doanh", "thu", "payos", "tien", "hoc", "tap", "adm", "dash"]
-related_code: ["memofit-admin/src/app/components/dashboard/dashboard.component.ts", "memofit-admin/src/app/components/dashboard/dashboard.component.html", "memofit-admin/src/app/services/dashboard.service.ts"]
+related_code: ["memofit-admin/src/app/components/overview/overview.ts", "memofit-admin/src/app/components/analytics/executive-analytics.ts", "memofit-admin/src/app/services/analytics.service.ts"]
 ai_links: []
 ---
 

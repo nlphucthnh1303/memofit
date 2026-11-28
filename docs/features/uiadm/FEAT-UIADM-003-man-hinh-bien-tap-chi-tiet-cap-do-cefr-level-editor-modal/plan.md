@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-003", "TASK-UIADM-03", "memofit-admin", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/paths/:id..", "/api/v1/curriculum/levels", "/api/v1/dashboard/admin-summary", "man", "hinh", "bien", "tap", "chi", "tiet", "cap", "cefr", "level", "editor", "modal"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts", "memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02, BR-ADM-04
+> - Chênh lệch với đặc tả: Khung lộ trình CEFR và ải học không có trong đặc tả; admin đã gắn nhãn Legacy (memofit-admin/src/app/components/sidebar/sidebar.ts:124-125); web học viên không còn gọi API `/curriculum` (memofit-web/src/services/curriculumService.ts không được import ở đâu); nhãn cấp độ CEFR A1–C2 lệch thang điểm TOEIC (OQ-05)
+> - Sai lệch với code: không có dialog riêng `cefr-level-dialog.component.ts`; form là modal trong `components/curriculum/paths/paths.html:86-124` chỉ gồm tên, `target_band`, mô tả, thứ tự (paths.ts:32-37), không có icon và không quản lý Topics con (bảng `path_topics` không có màn quản trị); API là `POST /api/curriculum/paths`, `PUT /api/curriculum/paths/:id` (memofit-api/src/routes/curriculum.route.js:21-22), không có `/api/v1/curriculum/levels`, `/api/v1/admin/paths`; vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: OQ-19, OQ-05
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man Hinh Bien Tap Chi Tie
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
-- Tương tác với State Management: POST /api/v1/admin/paths và PUT /api/v1/admin/paths/:id..
+- Tương tác với State Management: `POST /api/curriculum/paths` và `PUT /api/curriculum/paths/:id` (title, target_band, description, order_index).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man Hinh Bien Tap Chi Tie
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts` | Tạo mới | Dialog component thêm/sửa cấp độ CEFR |
-| `memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html` | Tạo mới | Template form sạch sẽ, label chuẩn |
+| `memofit-admin/src/app/components/curriculum/paths/paths.ts` | Hiện có | `pathForm` và `savePath` (thêm/sửa lộ trình) |
+| `memofit-admin/src/app/components/curriculum/paths/paths.html` | Hiện có | Modal thêm/sửa lộ trình (dòng 86-124) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
 - **Tầng Trình Diễn**: Cấm chú thích dạng (Bắt buộc) trên label. Chỉ hiển thị lỗi khi form control dirty..
-- **Tầng Logic & State**: POST /api/v1/admin/paths và PUT /api/v1/admin/paths/:id..
+- **Tầng Logic & State**: `POST /api/curriculum/paths` và `PUT /api/curriculum/paths/:id` (title, target_band, description, order_index).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
 
-- Đặc tả kỹ thuật FEAT-UIADM-003: endpoint `POST /api/v1/admin/paths`, `PUT /api/v1/admin/paths/:id..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts`, `memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-003] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/technical-spec|FEAT-UIADM-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-003: endpoint `POST /api/curriculum/paths`, `PUT /api/curriculum/paths/:id`; bảng `learning_paths`; file chính `memofit-admin/src/app/components/curriculum/paths/paths.ts`, `memofit-admin/src/app/components/curriculum/paths/paths.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-003] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/technical-spec|FEAT-UIADM-003 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-003: 10 test case `TC-FEAT-UIADM-003-01`…`TC-FEAT-UIADM-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-003] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/test-spec|FEAT-UIADM-003 · test-spec]]).
-- Lịch sử FEAT-UIADM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/changelog|FEAT-UIADM-003 · changelog]]).
+- Lịch sử FEAT-UIADM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/changelog|FEAT-UIADM-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

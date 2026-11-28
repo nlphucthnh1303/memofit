@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-004-man-hinh-dang-nhap-login-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "nhap", "login", "view"]
-related_code: ["memofit-web/src/features/auth/LoginView.tsx", "memofit-web/src/features/auth/LoginForm.tsx", "memofit-web/src/features/auth/AuthLayout.tsx"]
+keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/auth/login", "man", "hinh", "dang", "nhap", "login", "view"]
+related_code: ["memofit-web/src/features/auth/LoginModal.tsx", "memofit-web/src/stores/authStore.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-004` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/auth/login` | Công khai | Đăng nhập, trả JWT; lỗi 403 / `ACCOUNT_NOT_VERIFIED` hiện nút nhập OTP (LoginModal.tsx:51-53) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
 
@@ -121,14 +120,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
 
 - Kiểm thử FEAT-UIWEB-004: 10 test case `TC-FEAT-UIWEB-004-01`…`TC-FEAT-UIWEB-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/test-spec|FEAT-UIWEB-004 · test-spec]]).
-- Lịch sử FEAT-UIWEB-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/changelog|FEAT-UIWEB-004 · changelog]]).
+- Lịch sử FEAT-UIWEB-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/changelog|FEAT-UIWEB-004 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-004: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

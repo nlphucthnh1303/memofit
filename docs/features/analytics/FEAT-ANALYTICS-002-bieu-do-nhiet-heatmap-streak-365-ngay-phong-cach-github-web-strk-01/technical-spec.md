@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-ANALYTICS-002", "TASK-P4-05", "memofit-web", "system_configurations", "/api/v1/analytics/heatmap", "bieu", "nhiet", "heatmap", "streak", "365", "ngay", "phong", "cach", "github", "web", "strk"]
-related_code: ["memofit-web/src/features/streak/StreakHeatmap.tsx", "memofit-web/src/features/streak/StreakBadge.tsx"]
+related_code: ["memofit-web/src/features/profile/StreakHeatmap.tsx", "memofit-web/src/features/profile/UserProfileView.tsx"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/analytics/heatmap` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-ANALYTICS-002` |
-| `GET` | `GET /api/v1/analytics/heatmap` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/analytics/record` | Mọi tài khoản đăng nhập (`auth`) | Thực thi chức năng cốt lõi của tính năng `FEAT-ANALYTICS-002` |
+| `GET` | `GET /api/v1/analytics/heatmap` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-ANALYTICS-002 Bieu do Nhiet Heatmap Streak 365 Ngay Phong
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Streak Heatmap & Executive Analytics View (memofit-web / memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as AnalyticsService
-    participant DB as PostgreSQL (user_streaks, orders, learning_sessions)
+    participant DB as PostgreSQL (users, user_streak_history, subscription_orders)
 
     Actor->>UI: Thao tác giao diện [Bieu do Nhiet Heatmap Streak 365 Ngay Phong cach GitHub WEB-STRK-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `HEATMAP_CACHE_HOURS` | `Integer` | `1` | Thời gian lưu cache biểu đồ nhiệt trước khi tính toán lại |
+| Không có | | | Code không đọc tham số cấu hình nào cho streak và heatmap; khóa `HEATMAP_CACHE_HOURS` không tồn tại |
 
 ---
 

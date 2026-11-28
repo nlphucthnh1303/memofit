@@ -5,6 +5,7 @@ export interface StageSessionData {
     id: number;
     title: string;
     order_index: number;
+    collection_id?: number | null;
   };
   reading_passage?: {
     id?: number;
@@ -29,6 +30,29 @@ export interface StageSessionData {
     wrong_answers: string[];
     options: string[];
   }>;
+  writing_prompt?: {
+    id: number;
+    title?: string | null;
+    level?: string | null;
+  } | null;
+}
+
+export interface AnalyzeErrorPayload {
+  questionText: string;
+  userAnswer: string;
+  correctAnswer: string;
+  passageContent?: string | null;
+  mode?: 'SOCRATIC' | 'EXPLAIN';
+  hintLevel?: number;
+  questionId?: number | null;
+}
+
+export interface AnalyzeErrorFeedback {
+  explanation: string;
+  error_pattern?: string;
+  suggestion?: string;
+  evidence_clue?: string;
+  revealAnswer?: boolean;
 }
 
 export const learningService = {
@@ -45,15 +69,22 @@ export const learningService = {
   },
 
   analyzeError: async (
-    questionText: string,
-    userAnswer: string,
-    correctAnswer: string
-  ): Promise<any> => {
-    const res: any = await apiClient.post('/ai/analyze-error', {
-      questionText,
-      userAnswer,
-      correctAnswer
-    });
+    questionTextOrPayload: string | AnalyzeErrorPayload,
+    userAnswer?: string,
+    correctAnswer?: string
+  ): Promise<AnalyzeErrorFeedback> => {
+    const payload =
+      typeof questionTextOrPayload === 'string'
+        ? {
+            questionText: questionTextOrPayload,
+            userAnswer: userAnswer || '',
+            correctAnswer: correctAnswer || '',
+            mode: 'SOCRATIC' as const,
+            hintLevel: 1
+          }
+        : questionTextOrPayload;
+
+    const res: any = await apiClient.post('/ai/analyze-error', payload);
     return res.data;
   }
 };

@@ -18,6 +18,10 @@ exports.getVocabularies = async (req, res) => {
     where.collections = { is_delete: "0" };
   }
 
+  if (req.query.lesson_id) {
+    where.lesson_id = Number(req.query.lesson_id);
+  }
+
   if (req.query.search) {
     where.AND = [
       {
@@ -130,31 +134,52 @@ exports.createVocabulary = async (req, res) => {
 
   const {
     collection_id,
+    lesson_id,
     word,
     pos,
     ipa,
     meaning,
+    image_url,
     audio_url,
     example_sentence,
     example_meaning,
     collocations
   } = data;
 
-  const coll = await prisma.collections.findFirst({
-    where: { id: Number(collection_id), is_delete: "0" }
-  });
+  let resolvedCollectionId = collection_id ? Number(collection_id) : null;
+  let resolvedLessonId = lesson_id ? Number(lesson_id) : null;
 
-  if (!coll) {
-    throw notFound("Không tìm thấy bộ sưu tập");
+  if (resolvedLessonId) {
+    const lesson = await prisma.foundation_lessons.findFirst({
+      where: { id: resolvedLessonId, is_delete: "0" },
+      include: { unit: true }
+    });
+    if (!lesson) {
+      throw notFound("Không tìm thấy Lesson nền tảng");
+    }
+    if (!resolvedCollectionId && lesson.unit?.collection_id) {
+      resolvedCollectionId = lesson.unit.collection_id;
+    }
+  }
+
+  if (resolvedCollectionId) {
+    const coll = await prisma.collections.findFirst({
+      where: { id: resolvedCollectionId, is_delete: "0" }
+    });
+    if (!coll) {
+      throw notFound("Không tìm thấy bộ sưu tập");
+    }
   }
 
   const vocabulary = await prisma.vocabularies.create({
     data: {
-      collection_id: Number(collection_id),
+      collection_id: resolvedCollectionId,
+      lesson_id: resolvedLessonId,
       word,
       pos: pos || null,
       ipa: ipa || null,
       meaning,
+      image_url: image_url || null,
       audio_url: audio_url || null,
       example_sentence: example_sentence || null,
       example_meaning: example_meaning || null,
@@ -180,10 +205,12 @@ exports.updateVocabulary = async (req, res) => {
 
   const {
     collection_id,
+    lesson_id,
     word,
     pos,
     ipa,
     meaning,
+    image_url,
     audio_url,
     example_sentence,
     example_meaning,
@@ -199,14 +226,25 @@ exports.updateVocabulary = async (req, res) => {
     }
   }
 
+  if (lesson_id !== undefined && lesson_id !== null) {
+    const lesson = await prisma.foundation_lessons.findFirst({
+      where: { id: Number(lesson_id), is_delete: "0" }
+    });
+    if (!lesson) {
+      throw notFound("Không tìm thấy Lesson nền tảng");
+    }
+  }
+
   const vocabulary = await prisma.vocabularies.update({
     where: { id },
     data: {
       collection_id: collection_id !== undefined ? (collection_id ? Number(collection_id) : null) : undefined,
+      lesson_id: lesson_id !== undefined ? (lesson_id ? Number(lesson_id) : null) : undefined,
       word: word !== undefined ? word : undefined,
       pos: pos !== undefined ? pos : undefined,
       ipa: ipa !== undefined ? ipa : undefined,
       meaning: meaning !== undefined ? meaning : undefined,
+      image_url: image_url !== undefined ? image_url : undefined,
       audio_url: audio_url !== undefined ? audio_url : undefined,
       example_sentence: example_sentence !== undefined ? example_sentence : undefined,
       example_meaning: example_meaning !== undefined ? example_meaning : undefined,
@@ -648,4 +686,122 @@ exports.updateSavedVocabularyNote = async (req, res) => {
   });
 
   return sendSuccess(res, updated);
+};
+
+exports.personalSaveVocabulary = async (req, res) => {
+  const userId = Number(req.user.id || req.user.userId);
+  const { word, meaning, pos, ipa, exampleSentence, personalNote } = req.body;
+  const trimmedWord = word.trim();
+  const normalizedPos = pos ? pos.trim() : null;
+
+  let vocab = await prisma.vocabularies.findFirst({
+    where: {
+      word: { equals: trimmedWord, mode: "insensitive" },
+      is_delete: "0",
+      collections: {
+        is_delete: "0",
+        OR: [{ is_public: true }, { user_id: userId }]
+      }
+    }
+  });
+
+  if (!vocab) {
+    let personalCollection = await prisma.collections.findFirst({
+      where: {
+        user_id: userId,
+        title: "Từ vựng từ bài viết",
+        is_delete: "0"
+      }
+    });
+
+    if (!personalCollection) {
+      personalCollection = await prisma.collections.create({
+        data: {
+          user_id: userId,
+          title: "Từ vựng từ bài viết",
+          description: "Kho từ vựng cá nhân lưu từ các bài luyện viết đoạn văn",
+          is_system: false,
+          is_public: false
+        }
+      });
+    }
+
+    vocab = await prisma.vocabularies.findFirst({
+      where: {
+        collection_id: personalCollection.id,
+        word: { equals: trimmedWord, mode: "insensitive" },
+        pos: normalizedPos
+      }
+    });
+
+    if (!vocab) {
+      vocab = await prisma.vocabularies.create({
+        data: {
+          collection_id: personalCollection.id,
+          word: trimmedWord,
+          pos: normalizedPos,
+          ipa: ipa ? ipa.trim() : null,
+          meaning: meaning.trim(),
+          example_sentence: exampleSentence ? exampleSentence.trim() : null
+        }
+      });
+    } else if (vocab.is_delete === "1") {
+      vocab = await prisma.vocabularies.update({
+        where: { id: vocab.id },
+        data: {
+          is_delete: "0",
+          meaning: meaning.trim(),
+          ipa: ipa ? ipa.trim() : vocab.ipa,
+          example_sentence: exampleSentence ? exampleSentence.trim() : vocab.example_sentence
+        }
+      });
+    }
+  }
+
+  const saved = await prisma.user_saved_vocabularies.upsert({
+    where: {
+      user_id_vocabulary_id: {
+        user_id: userId,
+        vocabulary_id: vocab.id
+      }
+    },
+    update: {
+      ...(personalNote !== undefined && { personal_note: personalNote || null })
+    },
+    create: {
+      user_id: userId,
+      vocabulary_id: vocab.id,
+      personal_note: personalNote || null
+    },
+    include: {
+      vocabulary: true
+    }
+  });
+
+  const existingProgress = await prisma.user_vocabulary_progress.findFirst({
+    where: {
+      user_id: userId,
+      vocabulary_id: vocab.id,
+      is_delete: "0"
+    }
+  });
+
+  if (!existingProgress) {
+    await prisma.user_vocabulary_progress.create({
+      data: {
+        user_id: userId,
+        vocabulary_id: vocab.id,
+        repetitions: 0,
+        interval_days: 0,
+        ease_factor: 2.5,
+        next_review_date: new Date(),
+        status: "learning"
+      }
+    });
+  }
+
+  return sendSuccess(res, saved, {
+    status: 201,
+    message: "Đã lưu từ vựng vào sổ tay và hàng đợi ôn tập SM-2"
+  });
 };

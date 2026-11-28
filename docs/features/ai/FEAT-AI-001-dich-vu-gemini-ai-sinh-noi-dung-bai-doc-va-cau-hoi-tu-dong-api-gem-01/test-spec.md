@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-AI-001", "TASK-P2-07", "memofit-api", "questions", "system_configurations", "/api/v1/admin/ai/generate-passage", "/api/v1/admin/ai/generate-questions.", "/api/v1/ai/generate-passage", "/api/v1/ai/generate-questions", "dich", "gemini", "sinh", "noi", "dung", "bai", "doc", "cau", "hoi", "dong", "api"]
-related_code: ["memofit-api/src/services/gemini.service.js", "memofit-api/src/services/ai-generator.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.routes.js"]
+related_code: ["memofit-api/src/services/ai.service.js", "memofit-api/src/services/question.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.route.js"]
 ai_links: []
 ---
 
@@ -43,7 +43,7 @@ Bảng ma trận phối hợp đa chiều giữa các biến cố đầu vào, t
 | :---: | :--- | :--- | :---: | :--- | :---: |
 | `R-01` | Gửi danh sách 5 từ vựng hợp lệ | `Gemini API phản hồi 200 JSON` | `CONTENT_EDITOR` | **Sinh bài đọc + 3 câu hỏi trắc nghiệm nháp** | `200 OK (is_approved=false)` |
 | `R-02` | Gemini API timeout quá 15 giây | `Mạng chập chờn / Quota limit` | `CONTENT_EDITOR` | **Báo lỗi kết nối AI trung thực, không bịa text** | `504 Gateway Timeout (Retry button)` |
-| `R-03` | Học viên nhập câu sai ở bước 3 | `quiz_sessions đang active` | `LEARNER` | **Gemini phân tích lỗi ngữ pháp tiếng Việt** | `200 OK (Grammar Diff Shown)` |
+| `R-03` | Học viên trả lời sai câu Reading rồi mở Gia sư AI (luồng học 3 bước cũ đã bị gỡ) | `questions` có bản ghi theo `questionId` | `USER` | **Gemini phân tích lỗi sai bằng tiếng Việt qua `POST /api/v1/ai/analyze-error`** | `200 OK` |
 | `R-04` | Biên tập viên bấm Duyệt câu hỏi AI | `questions.is_approved=false` | `CONTENT_EDITOR` | **Chuyển is_approved=true, đưa vào ngân hàng** | `200 OK (Question Approved)` |
 
 ---

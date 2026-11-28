@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-006", "TASK-UIADM-06", "memofit-admin", "system_configurations", "/api/v1/admin/vocabularies", "/api/v1/vocabularies", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "vung", "chi", "tiet", "vocabulary", "table", "view"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-table.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-table.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
 - **Kịch bản tích hợp**: `Hiển thị bảng từ vựng chi tiết, tìm kiếm từ theo keyword và mở modal sửa FEAT-UIADM-007`
-- **Hợp đồng kế thừa**: `VocabularyTableDTO, GET /api/v1/vocabularies`
+- **Hợp đồng kế thừa**: `Vocabularies` (memofit-admin/src/app/models/vocabularies.model.ts), `GET /api/vocabularies/detail/collection/:collection_id`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi

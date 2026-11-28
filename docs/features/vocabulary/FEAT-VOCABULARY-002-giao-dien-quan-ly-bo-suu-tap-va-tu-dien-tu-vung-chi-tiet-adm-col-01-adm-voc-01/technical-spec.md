@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-002", "TASK-P2-05", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies", "giao", "dien", "quan", "suu", "tap", "vung", "chi", "tiet", "adm", "col", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.component.html", "memofit-admin/src/app/components/collection/collection.component.ts"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/components/collection/collection.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-002` |
-| `GET` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/vocabularies` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-002` |
+| `GET` | `GET /api/v1/vocabularies` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-VOCABULARY-002 Giao dien Quan ly Bo suu tap va
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Vocabulary Manager View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as VocabularyService & ExcelImportService
-    participant DB as PostgreSQL (vocabularies, vocabulary_definitions, personal_notebooks)
+    participant DB as PostgreSQL (vocabularies, collections, user_saved_vocabularies)
 
     Actor->>UI: Thao tác giao diện [Giao dien Quan ly Bo suu tap va Tu dien Tu vung Chi tiet ADM-COL-01 ADM-VOC-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -130,7 +130,7 @@ sequenceDiagram
 ## Smart Links · FEAT-VOCABULARY-002 Giao dien Quan ly Bo suu tap va
 
 - Kiểm thử FEAT-VOCABULARY-002: 10 test case `TC-FEAT-VOCABULARY-002-01`…`TC-FEAT-VOCABULARY-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/test-spec|FEAT-VOCABULARY-002 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/changelog|FEAT-VOCABULARY-002 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/changelog|FEAT-VOCABULARY-002 · changelog]]).
 - Bảng dữ liệu FEAT-VOCABULARY-002: `system_configurations`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

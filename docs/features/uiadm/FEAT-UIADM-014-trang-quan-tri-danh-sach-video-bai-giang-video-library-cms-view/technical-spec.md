@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-014", "TASK-UIADM-14", "memofit-admin", "system_configurations", "/api/v1/admin/videos", "/api/v1/admin/videos/upload..", "/api/v1/media/videos", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "video", "bai", "giang", "library", "cms", "view"]
-related_code: ["memofit-admin/src/app/components/media/video-cms-list.component.ts", "memofit-admin/src/app/components/media/video-cms-list.component.html"]
+related_code: ["memofit-admin/src/app/components/media/video-list/video-list.ts", "memofit-admin/src/app/components/media/video-list/video-list.html"]
 ai_links: []
 ---
 
@@ -33,47 +33,24 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-014` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/media/videos` | Công khai (`optionalAuth`) | Danh sách video |
+| `POST` | `/api/media/videos` | `STAFF_CONTENT` (MODERATOR, ADMIN, SUPER_ADMIN) | Thêm video bằng URL |
+| `PUT` | `/api/media/videos/:id` | `STAFF_CONTENT` (MODERATOR, ADMIN, SUPER_ADMIN) | Sửa video |
+| `DELETE` | `/api/media/videos/:id` | `STAFF_ADMIN` (ADMIN, SUPER_ADMIN) | Xóa video |
+
+> Nguồn: `memofit-api/src/routes/media.route.js:18-22`. Mọi route được đăng ký cả dưới `/api/v1` và `/api` (`memofit-api/src/app.js:90-91`); Admin Console gọi tiền tố `/api` (`memofit-admin/src/app/environments/environment.ts`). Hai dòng `/api/v1/dashboard/admin-summary` ghi trước đây không tồn tại (rà soát 2026-11-27).
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-014 Trang Quan Tri Danh Sach Video Bai Giang
 
-```typescript
-export interface AdminSummaryQueryDTO {
-  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  None (tự động đính kèm Bearer Token qua AuthInterceptor)
-}
-```
+Schema Zod thật: `createVideoSchema`, `updateVideoSchema` (`memofit-api/src/validators/content.validators.js:272-288`). Khối `AdminSummaryQueryDTO` ghi trước đây không thuộc tính năng này (rà soát 2026-11-27).
 
 ### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-UIADM-014 Trang Quan Tri Danh Sach Video Bai Giang
 
-```json
-{
-    "success": true,
-    "data": {
-      "totalLearners": 1520,
-      "proSubscribers": 218,
-      "monthlyRevenue": 130582000,
-      "activeVocabularyCount": 10450
-    },
-    "timestamp": "2026-11-10T15:00:00.000Z"
-  }
-```
+Envelope thật: `{ "success": true, "data", "meta"?, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:11-25`). `data` là mảng `interactive_videos` kèm `_count.subtitles` (`memofit-api/src/controllers/media.controller.js:15-45`). Mẫu `totalLearners/proSubscribers/...` ghi trước đây thuộc endpoint không tồn tại (rà soát 2026-11-27).
 
-### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-UIADM-014 Trang Quan Tri Danh Sach Video Bai Giang
+### 2.4. Định Dạng Lỗi Thực Tế (chưa theo RFC 7807) · FEAT-UIADM-014 Trang Quan Tri Danh Sach Video Bai Giang
 
-Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `403` với định dạng chuẩn `application/problem+json`:
-
-```json
-{
-  "type": "https://api.memofit.vn/errors/admin-forbidden",
-  "title": "Từ chối truy cập quyền quản trị",
-  "status": 403,
-  "detail": "Yêu cầu quyền hạn Admin hoặc Super Admin để xem báo cáo.",
-  "instance": "GET /api/v1/dashboard/admin-summary",
-  "timestamp": "2026-11-10T15:00:00.000Z"
-}
-```
+Đính chính 2026-11-27: code hiện tại **không** dùng RFC 7807. Lỗi trả về `application/json` dạng `{ "success": false, "error": { "code", "message", "details"? }, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:27-40`, `memofit-api/src/middleware/errorHandler.js:4-57`). Ví dụ thiếu quyền: HTTP `403`, `error.code = "FORBIDDEN"` từ `requireRole` (`memofit-api/src/middleware/rbac.middleware.js:20-33`).
 
 > [!TIP]
 > Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
@@ -119,14 +96,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `ADMIN_PAGE_SIZE_DEFAULT` | `Integer` | `20` | Số dòng mặc định trên bảng dữ liệu quản trị Angular Material |
+| _(không có)_ | — | — | Màn này không đọc tham số nào trong `system_configurations`; khóa `ADMIN_PAGE_SIZE_DEFAULT` ghi trước đây không có trong seed lẫn code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIADM-014 Trang Quan Tri Danh Sach Video Bai Giang
 
 - Kiểm thử FEAT-UIADM-014: 10 test case `TC-FEAT-UIADM-014-01`…`TC-FEAT-UIADM-014-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/test-spec|FEAT-UIADM-014 · test-spec]]).
-- Lịch sử FEAT-UIADM-014: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/changelog|FEAT-UIADM-014 · changelog]]).
-- Bảng dữ liệu FEAT-UIADM-014: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
-- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Lịch sử FEAT-UIADM-014: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/changelog|FEAT-UIADM-014 · changelog]]).
+- Bảng dữ liệu FEAT-UIADM-014: `interactive_videos`, `video_subtitles` thuộc schema Prisma hiện tại (36 model, `memofit-api/prisma/schema.prisma`) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi thực tế dạng `{success:false, error:{code,message,details?}, timestamp}`, chưa theo RFC 7807 ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

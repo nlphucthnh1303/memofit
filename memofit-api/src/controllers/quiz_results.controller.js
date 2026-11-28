@@ -7,6 +7,7 @@ const {
 } = require('../services/sm2.service');
 const { sendSuccess, notFound } = require('../utils/apiResponse');
 const { parsePagination, buildMeta } = require('../utils/pagination');
+const { STAFF_ADMIN } = require('../middleware/rbac.middleware');
 
 exports.getQuizResults = async (req, res, next) => {
   try {
@@ -30,8 +31,13 @@ exports.getQuizResults = async (req, res, next) => {
 exports.getQuizResult = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
+    const isStaffAdmin = STAFF_ADMIN.includes(req.user.role);
     const result = await prisma.quiz_results.findFirst({
-      where: { id, is_delete: '0' }
+      where: {
+        id,
+        is_delete: '0',
+        ...(isStaffAdmin ? {} : { quiz_sessions: { user_id: Number(req.user.userId || req.user.id) } })
+      }
     });
 
     if (!result) {
@@ -56,6 +62,15 @@ exports.createQuizResult = async (req, res, next) => {
     } = req.body;
 
     const userId = Number(req.user.userId || req.user.id);
+
+    const ownedSession = await prisma.quiz_sessions.findFirst({
+      where: { id: Number(session_id), user_id: userId, is_delete: '0' },
+      select: { id: true }
+    });
+
+    if (!ownedSession) {
+      throw notFound('Không tìm thấy phiên làm bài tập');
+    }
 
     let sm2Score = is_correct
       ? response_time_ms < 3000

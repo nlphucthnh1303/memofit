@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/onboarding", "/api/v1/user-profiles/dashboard", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
-related_code: ["memofit-web/src/features/onboarding/OnboardingView.tsx", "memofit-web/src/features/onboarding/GoalOptionCard.tsx", "memofit-web/src/features/onboarding/TimeCommitmentStep.tsx"]
+keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/me/study-goals", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
+related_code: ["memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx", "memofit-web/src/constants/cefrLevels.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `OnboardingSurveyDTO, POST /api/v1/users/onboarding`.
+- **Hợp đồng dữ liệu kế thừa**: `OnboardingSurveyDTO, PUT /api/v1/users/me/study-goals`.
 
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-006` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `PUT` | `/api/v1/users/me/study-goals` | JWT học viên | Lưu `targetBand` (CEFR) và `dailyTargetMinutes` vào `user_study_goals` (OnboardingQuestionnaireModal.tsx:33-36) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire
 
@@ -121,14 +120,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire
 
 - Kiểm thử FEAT-UIWEB-006: 10 test case `TC-FEAT-UIWEB-006-01`…`TC-FEAT-UIWEB-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/test-spec|FEAT-UIWEB-006 · test-spec]]).
-- Lịch sử FEAT-UIWEB-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/changelog|FEAT-UIWEB-006 · changelog]]).
+- Lịch sử FEAT-UIWEB-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/changelog|FEAT-UIWEB-006 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-006: `system_configurations`, `user_study_goals` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

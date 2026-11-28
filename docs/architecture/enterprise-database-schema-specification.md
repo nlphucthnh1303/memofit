@@ -10,6 +10,13 @@ ai_links: []
 **Mục tiêu:** Loại bỏ 100% Hardcode, động hóa toàn bộ tham số hệ thống, cấu hình học tập và Gamification.  
 **Quy mô thiết kế:** ~35 - 45 Bảng được chuẩn hóa (Third Normal Form - 3NF).
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (đề xuất lịch sử 42 bảng có game hóa: Tim, EXP, Gems, giải đấu, nhiệm vụ, huy hiệu, mạng xã hội; đặc tả không có các phân hệ này)
+> - Quy tắc liên quan: BR-SYS-03, BR-PAY-01..08, BR-GRD-01
+> - Chênh lệch với đặc tả: toàn bộ phân hệ 5 (game hóa) và 7 (xã hội) không có trong đặc tả; lộ trình CEFR và Saga Map thuộc OQ-19; thiếu bảng cho sổ lỗi, hạn mức AI theo tính năng và kho đề TOEIC
+> - Sai lệch với code: chỉ 18/42 bảng tồn tại trong `memofit-api/prisma/schema.prisma` (36 model). 24 bảng **không tồn tại**: `cefr_levels`, `parts_of_speech`, `exercise_types`, `badge_definitions`, `league_tiers`, `stage_steps`, `passage_vocabularies`, `vocabulary_collocations`, `question_answers`, `exam_question_items`, `quiz_session_details`, `user_bookmarked_vocabs`, `shop_items`, `user_inventory`, `quest_definitions`, `user_active_quests`, `user_badges`, `weekly_leagues`, `user_league_memberships`, `payment_webhook_logs`, `user_friendships`, `notification_templates`, `user_notifications`, `admin_audit_logs`. Ngược lại 18 model có trong schema không được mô tả ở đây. Tài liệu chỉ còn giá trị lịch sử; cột chuẩn xem `enterprise-crm-billing-database-spec.md` hoặc chính `schema.prisma`
+> - Điểm chờ chốt: OQ-19
+
 ---
 
 ## 1. TRIẾT LÝ THIẾT KẾ: NÓI KHÔNG VỚI HARDCODE · Enterprise DB Schema

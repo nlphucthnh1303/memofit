@@ -2,7 +2,7 @@
 id: features-core-feat-core-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql-plan
 layer: 2-spoke
 keywords: ["FEAT-CORE-001", "TASK-P1-01", "memofit-api", "questions", "system_configurations", "users", "dong", "prisma", "schema", "bang", "migrate", "database", "postgresql"]
-related_code: ["memofit-api/prisma/schema.prisma", "memofit-api/prisma/migrations/", "memofit-api/prisma/seed.ts"]
+related_code: ["memofit-api/prisma/schema.prisma", "memofit-api/prisma/migrations/", "memofit-api/prisma/seed.js"]
 ai_links:
   - target: "[[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-CORE-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-ONB-01, BR-ADM-11, BR-ADM-12, BR-PAY-08, BR-ADP-01
+> - Chênh lệch với đặc tả: Schema không có hệ kỹ năng của học viên (BR-ONB-01), hạn mức AI theo gói (BR-ADM-11; `subscription_plans` chỉ có `features` JSON), mã kích hoạt/voucher và đơn nâng cấp chờ duyệt (BR-ADM-12); nhãn độ khó dùng CEFR (`cefr_level`, `target_band`) thay cho dải điểm TOEIC (OQ-05); `users.role` gộp vai trò nhân viên với quyền lợi Pro (`PRO_USER`).
+> - Sai lệch với code: Schema hiện có 36 model, không phải 28: 30 bảng trong migration `20261121000000_baseline` (đã commit) và 6 bảng trong 3 migration chưa commit (`writing_submissions`; `speaking_prompts`, `speaking_submissions`, `user_error_logs`; `foundation_units`, `foundation_lessons`). Lịch sử git chưa từng có bản 28 bảng (16 → 30). Seed là `prisma/seed.js` gọi `seed_master.js` (kèm `seed_toeic_4skills.js`, `seed_foundation_units.js`), không có `seed.ts`; `PRISMA_POOL_SIZE` được seed nhưng `src/lib/prisma.js:3` không đọc. Đã sửa số bảng, tên file seed.
+> - Điểm chờ chốt: OQ-01, OQ-05, OQ-06, OQ-17 (hướng xử lý: FEAT-TOEIC-011, FEAT-TOEIC-012)
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Dong bo Prisma Schema 28 bang va Migrate Database Pos
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-CORE-001 Dong bo Prisma Schema 28 bang va Migrate
 1. **Phân hệ trực tiếp**: `memofit-api`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,14 +78,14 @@ Triển khai chức năng `Dong bo Prisma Schema 28 bang va Migrate Database Pos
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/prisma/schema.prisma` | Sửa đổi | Hoàn thiện định nghĩa đầy đủ 28 bảng và các enums |
+| `memofit-api/prisma/schema.prisma` | Sửa đổi | Hoàn thiện định nghĩa đầy đủ các bảng và enums (hiện 36 model) |
 | `memofit-api/prisma/migrations/` | Tạo mới | Tạo migration SQL commit cấu trúc CSDL mới |
-| `memofit-api/prisma/seed.ts` | Tạo mới/Sửa | Seed dữ liệu mẫu ban đầu (admin user, configs, CEFR levels) |
+| `memofit-api/prisma/seed.js` | Tạo mới/Sửa | Seed dữ liệu mẫu ban đầu (admin user, configs, CEFR levels) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-CORE-001 Dong bo Prisma Schema 28 bang va Migrate
-- **Tầng Dữ Liệu**: Quản lý tầng dữ liệu Prisma ORM kết nối PostgreSQL. Toàn bộ 28 bảng chuẩn 3NF, không hardcode id.
+- **Tầng Dữ Liệu**: Quản lý tầng dữ liệu Prisma ORM kết nối PostgreSQL. Toàn bộ 36 bảng hiện tại, không hardcode id.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -88,5 +95,5 @@ Triển khai chức năng `Dong bo Prisma Schema 28 bang va Migrate Database Pos
 
 - Đặc tả kỹ thuật FEAT-CORE-001: bảng `questions`, `system_configurations`, `users`; file chính `memofit-api/prisma/schema.prisma`, `memofit-api/prisma/migrations/` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-CORE-001] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/technical-spec|FEAT-CORE-001 · technical-spec]]).
 - Kiểm thử FEAT-CORE-001: 10 test case `TC-FEAT-CORE-001-01`…`TC-FEAT-CORE-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-CORE-001] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/test-spec|FEAT-CORE-001 · test-spec]]).
-- Lịch sử FEAT-CORE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/changelog|FEAT-CORE-001 · changelog]]).
+- Lịch sử FEAT-CORE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/changelog|FEAT-CORE-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

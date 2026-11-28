@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-001-trang-dang-nhap-quan-tri-admin-login-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-001", "TASK-UIADM-01", "memofit-admin", "system_configurations", "/api/v1/auth/admin/login", "/api/v1/dashboard/admin-summary", "trang", "dang", "nhap", "quan", "tri", "admin", "login", "view"]
-related_code: ["memofit-admin/src/app/components/login/admin-login.component.ts", "memofit-admin/src/app/components/login/admin-login.component.html", "memofit-admin/src/app/components/login/admin-login.component.scss"]
+related_code: ["memofit-admin/src/app/components/login/login.ts", "memofit-admin/src/app/components/login/login.html", "memofit-admin/src/app/guards/role-routes.ts", "memofit-admin/src/app/services/auth.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-001 Trang Dang Nhap Quan Tri Admin Login View
 - **Kịch bản tích hợp**: `Đăng nhập quyền SUPER_ADMIN thành công, load sidebar menu quản trị và routing guard cho phép truy cập`
-- **Hợp đồng kế thừa**: `AdminLoginDTO, POST /api/v1/auth/admin/login, AdminSessionState`
+- **Hợp đồng kế thừa**: `LoginRequest {email, password}`, `POST /api/auth/login`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-001 Trang Dang Nhap Quan Tri Admin Login View

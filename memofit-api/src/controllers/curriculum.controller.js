@@ -4,7 +4,7 @@ const { sendSuccess, notFound } = require('../utils/apiResponse');
 exports.getPaths = async (req, res, next) => {
   try {
     const { targetBand } = req.query;
-    const paths = await curriculumService.getPaths(targetBand);
+    const paths = await curriculumService.getPaths(targetBand, req.user?.id || req.user?.userId);
     return sendSuccess(res, paths);
   } catch (error) {
     return next(error);

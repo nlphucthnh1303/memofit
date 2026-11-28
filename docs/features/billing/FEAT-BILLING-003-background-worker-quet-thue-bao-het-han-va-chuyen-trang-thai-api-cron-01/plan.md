@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01-plan
 layer: 2-spoke
 keywords: ["FEAT-BILLING-003", "TASK-P5-05", "memofit-api", "subscription_plans", "system_configurations", "user_subscriptions", "users", "/api/v1/billing/subscriptions/my", "background", "worker", "quet", "thue", "bao", "het", "han", "chuyen", "trang", "thai", "api", "cron"]
-related_code: ["memofit-api/src/workers/subscription-expiry.worker.js", "memofit-api/src/workers/index.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/routes/subscription.route.js", "memofit-api/src/services/subscriptionGuard.service.js"]
 ai_links:
   - target: "[[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-PAY-08, BR-LIM-04, BR-PAY-05
+> - Chênh lệch với đặc tả: Không trái BR. Thiếu nêu rõ: giữ nguyên tiến độ, từ đã thuộc, bài đã chấm; áp lại hạn mức AI Free; không hạ vai trò staff khi hết hạn (BR-PAY-08).
+> - Sai lệch với code: Không có `src/workers/subscription-expiry.worker.js`, `src/workers/index.js`, thư viện cron (không có trong `memofit-api/package.json`), endpoint `/api/v1/admin/workers/run-expiry`, cột `expires_at` (cột thật `end_date`). Hết hạn chỉ chạy khi admin bấm quét: `POST /api/v1/subscriptions/admin/cron-expire` (`memofit-api/src/routes/subscription.route.js:41`, `src/services/subscription.service.js:334-366`, nút ở `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts:63-81`). `isPro` vẫn đúng khi `role = PRO_USER` dù thuê bao quá hạn (`src/services/subscriptionGuard.service.js:63-66`), nên chưa có hạ quyền tự động; hàm hạ cấp đặt `role = USER` cả với staff (`subscription.service.js:357-362`). Không xóa dữ liệu học tập (khớp BR-PAY-08). DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`).
+> - Điểm chờ chốt: Không; lịch hết hạn tự động thuộc FEAT-TOEIC-012 và FEAT-TOEIC-003
 
 ---
 
@@ -71,13 +78,14 @@ Triển khai chức năng `Background Worker Quet Thue bao Het han va Chuyen tra
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/workers/subscription-expiry.worker.js` | Tạo mới | Cron job quét các bản ghi expires_at < NOW() và update EXPIRED |
-| `memofit-api/src/workers/index.js` | Tạo mới | Khởi động các background workers khi server boot |
+| `memofit-api/src/services/subscription.service.js` | Hiện có | `expireOverdueSubscriptions`: chuyển `ACTIVE` quá `end_date` sang `EXPIRED`, hạ `role` về `USER` khi không còn thuê bao khác |
+| `memofit-api/src/routes/subscription.route.js` | Hiện có | `POST /api/v1/subscriptions/admin/cron-expire` (kích hoạt tay, STAFF_ADMIN) |
+| `memofit-api/src/workers/subscription-expiry.worker.js` | Chưa có | Lịch chạy hằng ngày chưa được viết |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-BILLING-003 Background Worker Quet Thue bao Het han va
-- **Tầng Dữ Liệu**: Chạy nội bộ qua node-cron hoặc endpoint kích hoạt thủ công /api/v1/admin/workers/run-expiry cho Super Admin.
+- **Tầng Dữ Liệu**: Chưa có node-cron; chỉ có endpoint kích hoạt thủ công POST /api/v1/subscriptions/admin/cron-expire cho STAFF_ADMIN (SUPER_ADMIN, ADMIN).
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +93,7 @@ Triển khai chức năng `Background Worker Quet Thue bao Het han va Chuyen tra
 
 ## Smart Links · FEAT-BILLING-003 Background Worker Quet Thue bao Het han va
 
-- Đặc tả kỹ thuật FEAT-BILLING-003: endpoint `GET /api/v1/billing/subscriptions/my`; bảng `subscription_plans`, `system_configurations`, `user_subscriptions`; file chính `memofit-api/src/workers/subscription-expiry.worker.js`, `memofit-api/src/workers/index.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-003] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/technical-spec|FEAT-BILLING-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-BILLING-003: endpoint `POST /api/v1/subscriptions/admin/cron-expire`; bảng `user_subscriptions`, `users`; file chính `memofit-api/src/services/subscription.service.js`, `memofit-api/src/routes/subscription.route.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-003] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/technical-spec|FEAT-BILLING-003 · technical-spec]]).
 - Kiểm thử FEAT-BILLING-003: 10 test case `TC-FEAT-BILLING-003-01`…`TC-FEAT-BILLING-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-BILLING-003] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/test-spec|FEAT-BILLING-003 · test-spec]]).
 - Lịch sử FEAT-BILLING-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/changelog|FEAT-BILLING-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

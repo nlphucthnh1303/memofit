@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-016", "TASK-UIWEB-16", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "danh", "gia", "nho", "vung", "flashcard", "session", "view"]
-related_code: ["memofit-web/src/features/srs/SrsFlashcardSessionView.tsx", "memofit-web/src/features/srs/RecallRatingBar.tsx", "memofit-web/src/features/srs/SrsProgressCounter.tsx"]
+keywords: ["FEAT-UIWEB-016", "TASK-UIWEB-16", "memofit-web", "system_configurations", "/api/v1/user-vocabulary-progress/review", "man", "hinh", "danh", "gia", "nho", "vung", "flashcard", "session", "view"]
+related_code: ["memofit-web/src/features/srs/SrsFlashcardSession.tsx", "memofit-web/src/services/srsService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-016"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-FND-02, BR-FND-01, BR-ADP-01
+> - Chênh lệch với đặc tả: Code có 4 nút Học lại / Khó / Tốt / Dễ (rating 1 / 2 / 3 / 5, phím 1–4) và chu kỳ SM-2 1 → 6 → ×hệ số dễ (SrsFlashcardSession.tsx:26-31,120-121; sm2.service.js:63-80). BR-FND-02 cần 3 mức; từ "Quên" phải lặp lại ngay trong phiên (code chỉ sang thẻ tiếp, SrsFlashcardSession.tsx:80-84) và vào ngày hôm sau; "Đã thuộc" giãn 3 → 7 → 14 ngày. Chọn "Học lại" không được ghi vào Sổ lỗi sai (recordReview không gọi errorAdaptive), trái BR-ADP-01. Mặt sau thẻ thiếu collocation (BR-FND-01), âm thanh là giọng đọc của trình duyệt. Bản làm lại dự kiến: FEAT-TOEIC-014 (đang Planned).
+> - Sai lệch với code: Tài liệu tự mâu thuẫn: plan ghi 3 nút (1 / 3 / 7 ngày, phím 1–3, `onRate(quality: 1|3|5)`), technical-spec và changelog ghi 4 nút như code; mô tả 3 nút được giữ vì gần đặc tả hơn code. Không có SrsFlashcardSessionView / RecallRatingBar / SrsProgressCounter; màn thật `features/srs/SrsFlashcardSession.tsx` gọi `POST /api/v1/user-vocabulary-progress/review` (srsService.ts:74-80). Dưới 1024px không vào được tab `srs` (Sidebar.tsx:39, BottomNav.tsx:8). Đã sửa đường dẫn file, endpoint, tham số cấu hình.
+> - Điểm chờ chốt: OQ-02
 
 ---
 
@@ -70,9 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Danh Gia Do Nho 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/srs/SrsFlashcardSessionView.tsx` | Tạo mới | Màn hình ôn tập thẻ từ ngắt quãng |
-| `memofit-web/src/features/srs/RecallRatingBar.tsx` | Tạo mới | 3 nút đánh giá độ nhớ có ghi chú số ngày ôn kế tiếp |
-| `memofit-web/src/features/srs/SrsProgressCounter.tsx` | Tạo mới | Thanh đếm số từ còn lại trong hàng đợi (ví dụ: 3/15) |
+| `memofit-web/src/features/srs/SrsFlashcardSession.tsx` | Đã có | Lật thẻ, 4 nút đánh giá (phím 1–4) kèm số ngày ôn kế tiếp, thanh tiến độ |
+| `memofit-web/src/services/srsService.ts` | Đã có | recordReview, calculateSm2Interval |
 
 ---
 
@@ -85,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Danh Gia Do Nho 
 
 ## Smart Links · FEAT-UIWEB-016 Man hinh Danh Gia Do Nho Tu Vung
 
-- Đặc tả kỹ thuật FEAT-UIWEB-016: endpoint `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/srs/SrsFlashcardSessionView.tsx`, `memofit-web/src/features/srs/RecallRatingBar.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-016] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/technical-spec|FEAT-UIWEB-016 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-016: endpoint `POST /api/v1/user-vocabulary-progress/review`, `GET /api/v1/analytics/streak`; bảng `user_vocabulary_progress`, `user_streak_history`, `system_configurations`; file chính `memofit-web/src/features/srs/SrsFlashcardSession.tsx`, `memofit-web/src/services/srsService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-016] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/technical-spec|FEAT-UIWEB-016 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-016: 10 test case `TC-FEAT-UIWEB-016-01`…`TC-FEAT-UIWEB-016-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-016] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/test-spec|FEAT-UIWEB-016 · test-spec]]).
-- Lịch sử FEAT-UIWEB-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/changelog|FEAT-UIWEB-016 · changelog]]).
+- Lịch sử FEAT-UIWEB-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/changelog|FEAT-UIWEB-016 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

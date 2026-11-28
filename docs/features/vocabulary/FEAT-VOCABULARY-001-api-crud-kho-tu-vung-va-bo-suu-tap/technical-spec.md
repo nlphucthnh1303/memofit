@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-001-api-crud-kho-tu-vung-va-bo-suu-tap-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-001", "TASK-P2-04", "memofit-api", "collections", "system_configurations", "vocabularies", "/api/v1/vocabularies", "/api/v1/collections.", "api", "crud", "kho", "vung", "suu", "tap"]
-related_code: ["memofit-api/src/services/vocabulary.service.js", "memofit-api/src/controllers/vocabulary.controller.js", "memofit-api/src/routes/vocabulary.routes.js"]
+related_code: ["memofit-api/src/controllers/vocabularies.controller.js", "memofit-api/src/controllers/collections.controller.js", "memofit-api/src/routes/vocabularies.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Repository Pattern, Stream Excel Parser (xlsx), Audio CDN Caching Layer.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET/POST/PUT/DELETE /api/v1/vocabularies, /api/v1/topics, vocabularies, topics tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET/POST/PUT/DELETE /api/v1/vocabularies, /api/v1/collections, vocabularies, collections tables`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-001` |
-| `GET` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/vocabularies` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-001` |
+| `GET` | `GET /api/v1/vocabularies` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-VOCABULARY-001 API CRUD Kho Tu Vung va Bo Suu
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Vocabulary Manager View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as VocabularyService & ExcelImportService
-    participant DB as PostgreSQL (vocabularies, vocabulary_definitions, personal_notebooks)
+    participant DB as PostgreSQL (vocabularies, collections, user_saved_vocabularies)
 
     Actor->>UI: Thao tác giao diện [API CRUD Kho Tu Vung va Bo Suu Tap]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -130,7 +130,7 @@ sequenceDiagram
 ## Smart Links · FEAT-VOCABULARY-001 API CRUD Kho Tu Vung va Bo Suu
 
 - Kiểm thử FEAT-VOCABULARY-001: 10 test case `TC-FEAT-VOCABULARY-001-01`…`TC-FEAT-VOCABULARY-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/test-spec|FEAT-VOCABULARY-001 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/changelog|FEAT-VOCABULARY-001 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/changelog|FEAT-VOCABULARY-001 · changelog]]).
 - Bảng dữ liệu FEAT-VOCABULARY-001: `collections`, `system_configurations`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

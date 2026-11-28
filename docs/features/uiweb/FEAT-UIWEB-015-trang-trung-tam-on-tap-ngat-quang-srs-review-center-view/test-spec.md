@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-015", "TASK-UIWEB-15", "memofit-web", "system_configurations", "/api/v1/srs/due-words", "/api/v1/user-profiles/dashboard", "trang", "trung", "tam", "tap", "ngat", "quang", "srs", "review", "center", "view"]
-related_code: ["memofit-web/src/features/srs/SrsReviewCenterView.tsx", "memofit-web/src/features/srs/DueWordsHeroCard.tsx", "memofit-web/src/features/srs/MemoryLevelBreakdown.tsx"]
+keywords: ["FEAT-UIWEB-015", "TASK-UIWEB-15", "memofit-web", "system_configurations", "/api/v1/user-vocabulary-progress/due", "user_vocabulary_progress", "trang", "trung", "tam", "tap", "ngat", "quang", "srs", "review", "center", "view"]
+related_code: ["memofit-web/src/features/srs/SrsReviewView.tsx", "memofit-web/src/services/srsService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS
 - **Kịch bản tích hợp**: `Mở trung tâm ôn tập, hiển thị số lượng từ đến hạn hôm nay, bấm Bắt Đầu mở phiên thẻ FEAT-UIWEB-016`
-- **Hợp đồng kế thừa**: `DueWordsQueueDTO, GET /api/v1/srs/due-words`
+- **Hợp đồng kế thừa**: `DueWordsQueueDTO, GET /api/v1/user-vocabulary-progress/due`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS

@@ -299,6 +299,10 @@
             }
           </div>
           <div class="mf-field mf-span-all">
+            <label for="vocImageUrl" class="mf-label">Hình ảnh minh họa</label>
+            <input type="text" id="vocImageUrl" formControlName="image_url" class="mf-input" placeholder="/uploads/vocab/word-agenda.svg" />
+          </div>
+          <div class="mf-field mf-span-all">
             <label for="vocMeaning" class="mf-label">Định nghĩa (Meaning)<span class="mf-required">*</span></label>
             <textarea id="vocMeaning" formControlName="meaning" rows="3" class="mf-textarea" [class.is-invalid]="isFieldInvalid('meaning')" placeholder="Xin chào..."></textarea>
             @if (isFieldInvalid('meaning')) {

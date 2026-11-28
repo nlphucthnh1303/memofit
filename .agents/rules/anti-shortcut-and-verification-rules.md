@@ -1,36 +1,23 @@
-# Anti-Shortcut, Zero-Mock-Hardcode-Fallback & API Verification Rules
+# Anti-Shortcut, Anti-Band-aid & Holistic Verification Rules (Quy Tắc Chống Đi Đường Tắt, Cấm Chữa Cháy & Bắt Buộc Kiểm Thử Toàn Diện)
 
-## 1. Chống Chữa Cháy Tạm Bợ (Anti-Shortcut Policy)
-- **Cấm vá lỗi đối phó**: Không dùng điều kiện `if/else` tạm bợ, không dùng biến cờ cục bộ để che giấu lỗi hiển thị.
-- **Single Source of Truth**: Dữ liệu phải đi thông suốt từ Database qua API đến UI.
+## 1. Tuyệt Đối Cấm "Đi Đường Tắt" & "Chữa Cháy Tạm Bợ" (Zero Band-aid Fixes Policy)
+- **Cấm vá lỗi đối phó cục bộ**: Tuyệt đối không sử dụng hardcode điều kiện `if/else`, không thêm mock data rời rạc, không gán dữ liệu giả lập tạm bợ chỉ để vượt qua một lỗi cụ thể trước mắt.
+- **Tuân thủ nguồn chân lý duy nhất (Single Source of Truth)**: Mọi luồng dữ liệu của hệ thống phải được kết nối xuyên suốt từ gốc:
+  `Database -> Migration / Model -> Service / Repository -> Controller / API Endpoint -> Frontend Repository / Context -> UI Component`.
+  Không được tạo các mảng mock song song làm sai lệch trạng thái thực tế giữa backend và frontend.
+- **Xử lý triệt để nguyên nhân gốc rễ (Root Cause Resolution)**: Khi phát sinh lỗi, Agent phải truy vết đến tận cùng điểm gãy của luồng dữ liệu để sửa đổi dứt điểm, không thêm các điều kiện chắp vá (band-aids) làm tha hóa cấu trúc mã nguồn.
 
----
+## 2. Bắt Buộc Kiểm Thử Hành Trình Người Dùng Toàn Vẹn (Holistic User Journey Verification)
+Trước khi thông báo hoàn thành một tính năng hoặc một lượt sửa lỗi, Agent bắt buộc phải tự kiểm chứng toàn bộ chuỗi hành trình người dùng theo checklist sau:
+1. **Kiểm thử luồng dữ liệu thực tế (End-to-End Flow)**:
+   - Xác thực chuỗi thao tác liên tục: Khởi tạo/Đăng nhập -> Xem danh sách -> Lọc/Tìm kiếm -> Mở form/Modal -> Thao tác dữ liệu -> Cập nhật hiển thị và kiểm tra trạng thái lưu trữ thực tế.
+2. **Kiểm thử các trường hợp ngoại biên (Edge Cases & Resiliency)**:
+   - Thử nghiệm với nhiều tài khoản, vai trò khác nhau (SuperAdmin, Staff, Locked user...).
+   - Kiểm tra khả năng xử lý khi API offline, mất kết nối, hoặc nhập sai định dạng thông tin.
+3. **Kiểm chứng tính nhất quán giao diện (UI & Layout Consistency)**:
+   - Không để xảy ra tình trạng trùng lặp component (ví dụ 2 thanh search, thừa filter bên ngoài bảng).
+   - Kiểm tra kỹ bố cục, canh lề, kích thước modal và form fields theo đúng design system và chuẩn trang Leads (ui-filter-rules.md).
 
-## 2. Tuyệt Đối Cấm Mock Data, Hardcode & Fallback (Zero Mock, Hardcode & Fallback Policy)
-- **Zero-Mock Policy**:
-  - Cấm tạo bất kỳ file mock data (`mock.ts`, `dummy.json`, `fakeData.js`, `persist.ts`) để thay thế API thật.
-  - Cấm gán dữ liệu mẫu tĩnh trực tiếp vào state của component hoặc in-memory arrays. Dữ liệu hiển thị 100% phải đi từ API qua Database.
-- **Zero-Hardcode Policy**:
-  - Cấm hardcode URL (`http://localhost:5000`), port, email test, secret key, role ID, token test, hoặc các giá trị ngưỡng (thresholds, AI model names).
-  - Biến môi trường phải nạp từ file `.env`. Mọi tham số cấu hình nghiệp vụ linh hoạt phải lưu và truy vấn từ bảng CSDL `system_configurations`.
-- **Zero-Fallback Policy**:
-  - Cấm các khối `catch (error)` hoặc interceptor tự sinh ID giả lập (`LP-XXXXXX`, `pi_mock_...`, `ORDER_TEST_123`) hoặc tự gán `setIsSuccess(true)` khi có lỗi mạng.
-  - Lỗi thật phải báo trung thực: ném đúng mã lỗi (HTTP 4xx/5xx) và UI phải hiển thị trạng thái lỗi thực tế (Error State) kèm hành động thử lại.
-
----
-
-## 3. Tiêu Chuẩn Tài Liệu Kiểm Thử Chức Năng Bắt Buộc (`test-spec.md`)
-- Mỗi tính năng/task bắt buộc phải có tài liệu kiểm thử `test-spec.md` nằm trong thư mục tính năng (`docs/features/[module]/[feature-code]-[slug]/test-spec.md`).
-- Tài liệu kiểm thử phải có các phần bắt buộc:
-  1. **Anti-Cheat Audit Checklist**: Quét mã nguồn phát hiện và loại bỏ triệt để mock, hardcode, fake fallback.
-  2. **End-to-End Persistence Verification**: Kiểm tra chu trình dữ liệu ghi nhận và tồn tại thực tế trong PostgreSQL.
-  3. **Boundary & Edge Cases**: Kiểm tra Empty State, phân trang nhiều dữ liệu, chuỗi ký tự đặc biệt / Unicode.
-  4. **Chaos & Error Recovery Test**: Kiểm tra phản ứng hệ thống khi API chết, AI timeout, validation lỗi 422.
-  5. **Bảng Ký Duyệt Nghiệm Thu Thực Tế (Execution Matrix)**: Phải chạy lệnh cURL / test script / DB query thực tế và ghi nhận log pass/fail rõ ràng.
-
----
-
-## 4. Chuẩn Hóa Swagger / OpenAPI Cho Mọi Tính Năng API
-- Mọi endpoint mới hoặc cập nhật trong `memofit-api` bắt buộc phải được đăng ký và xuất hiện trên giao diện Swagger UI (`/api-docs`).
-- Phải định nghĩa rõ ràng: Tag phân nhóm, Summary/Description, Request DTO (kèm ví dụ thực tế), Response Schemas (200, 400, 401, 403, 500) và Authorize Bearer JWT Token.
-- Task API chỉ được đánh giá là Hoàn thành khi đã được test trực tiếp và xác thực thành công trên Swagger UI hoặc qua test suite tích hợp.
+## 3. Trách Nhiệm Chất Lượng & Tính Trung Thực Kỹ Thuật (Quality Ownership)
+- **Không coi "compile không lỗi" là xong việc**: Mã nguồn biên dịch thành công hay pass một unit test đơn lẻ chỉ là điều kiện cần. Tính năng chỉ được coi là hoàn thành khi luồng nghiệp vụ thực tế hoạt động trơn tru từ góc nhìn người dùng cuối.
+- **Chủ động từ chối giải pháp ngắn hạn kém bền vững**: Nếu một phương án chỉ giải quyết được phần ngọn nhưng tiềm ẩn rủi ro phá vỡ kiến trúc, Agent phải dũng cảm chỉ rõ bất cập và áp dụng giải pháp căn cơ, chuẩn mực nhất cho hệ thống.

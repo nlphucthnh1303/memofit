@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-001-api-crud-kho-tu-vung-va-bo-suu-tap-test-spec
 layer: 3-leaf
 keywords: ["FEAT-VOCABULARY-001", "TASK-P2-04", "memofit-api", "collections", "system_configurations", "vocabularies", "/api/v1/vocabularies", "/api/v1/collections.", "api", "crud", "kho", "vung", "suu", "tap"]
-related_code: ["memofit-api/src/services/vocabulary.service.js", "memofit-api/src/controllers/vocabulary.controller.js", "memofit-api/src/routes/vocabulary.routes.js"]
+related_code: ["memofit-api/src/controllers/vocabularies.controller.js", "memofit-api/src/controllers/collections.controller.js", "memofit-api/src/routes/vocabularies.route.js"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-VOCABULARY-001 API CRUD Kho Tu Vung va Bo Suu
 - **Kịch bản tích hợp**: `CRUD từ vựng chi tiết kèm âm thanh IPA, ví dụ và gán vào chủ đề topic tương ứng`
-- **Hợp đồng kế thừa**: `GET/POST/PUT/DELETE /api/v1/vocabularies, /api/v1/topics, vocabularies, topics tables`
+- **Hợp đồng kế thừa**: `GET/POST/PUT/DELETE /api/v1/vocabularies, /api/v1/collections, vocabularies, collections tables`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-VOCABULARY-001 API CRUD Kho Tu Vung va Bo Suu

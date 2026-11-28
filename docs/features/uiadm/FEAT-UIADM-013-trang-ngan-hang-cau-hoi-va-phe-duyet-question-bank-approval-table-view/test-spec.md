@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-013", "TASK-UIADM-13", "memofit-admin", "questions", "system_configurations", "/api/v1/admin/questions/pending", "/api/v1/admin/questions/:id/approve..", "/api/v1/ai/questions/:id/approve", "/api/v1/dashboard/admin-summary", "trang", "ngan", "hang", "cau", "hoi", "phe", "duyet", "question", "bank", "approval", "table"]
-related_code: ["memofit-admin/src/app/components/questions/question-approval-table.component.ts", "memofit-admin/src/app/components/questions/question-approval-table.component.html"]
+related_code: ["memofit-admin/src/app/components/question-bank/question-bank.ts", "memofit-admin/src/app/components/question-bank/question-bank.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-013 Trang Ngan Hang Cau Hoi va Phe Duyet
 - **Kịch bản tích hợp**: `Xem trước câu hỏi AI sinh, chỉnh sửa đáp án sai và bấm Duyệt chuyển trạng thái is_approved=true vào ngân hàng câu hỏi`
-- **Hợp đồng kế thừa**: `ApproveQuestionDTO, PUT /api/v1/ai/questions/:id/approve, questions table`
+- **Hợp đồng kế thừa**: `moderateQuestionSchema` (memofit-api/src/validators/content.validators.js:216-221), `PUT /api/questions/:id/moderate`, bảng `questions`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-013 Trang Ngan Hang Cau Hoi va Phe Duyet

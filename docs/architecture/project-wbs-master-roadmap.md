@@ -10,6 +10,8 @@ ai_links:
 
 # KẾ HOẠCH PHÂN RÃ CÔNG VIỆC (WBS) TOÀN HỆ THỐNG MEMOFIT
 
+> ⚠️ **Lịch sử (2026-11-27)**: Đây là WBS của mô hình bản đồ ải học cũ. 25 tính năng đã bị thay thế (FEAT-LEARNING-001..007, FEAT-UIWEB-007..014, FEAT-UIWEB-018/019, FEAT-MEDIA-003, FEAT-AI-005, FEAT-WRITING-001, FEAT-UI-001..005) đã bị xóa tài liệu và gỡ khỏi các bảng bên dưới. Các nút cùng mã trong sơ đồ mermaid chỉ còn giá trị lịch sử. Lộ trình hiện hành nằm ở `docs/features/toeic/feat-toeic-001-ke-hoach-xac-minh-va-chot-ban-tai-cau-truc-toeic-4-ky-nang/plan.md`.
+
 > **Phương pháp luận**: Work Breakdown Structure (WBS), Neural Docs Knowledge Graph (Mạng nơ-ron tài liệu), Bi-directional Dependency Lineage, Impact Blast Radius & Cross-Feature Integration Testing.  
 > **Quy mô tích hợp**: **111 Nhiệm vụ chuẩn hóa** bao gồm:  
 > - **10 Nhiệm vụ Nền tảng (Sprint 0)**: Monorepo Architecture, PostgreSQL 28 Tables Schema, 8 Bộ Design System Primitives.  
@@ -20,6 +22,13 @@ ai_links:
 > - 2. Chuẩn Hóa API RESTful & Swagger UI (API Standards & Swagger Guide)  
 > - 3. Từ Điển Biến Môi Trường Toàn Cục (Environment Variables Dictionary)  
 > 📑 **Danh Mục Tính Năng Tổng Thể**: Master Feature Index (111 Tính Năng & Màn Hình)
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19) (tài liệu lịch sử, giữ nguyên nội dung; lộ trình hiện hành là FEAT-TOEIC-001..014 trong `toeic-target-architecture.md` mục 7)
+> - Quy tắc liên quan: Không áp dụng (WBS của mô hình bản đồ ải học cũ)
+> - Chênh lệch với đặc tả: mô hình Saga Map, Unit 3 bước, video, thi xếp lớp, PayOS không phải cấu trúc của đặc tả; WBS không có Dashboard, 4 kỹ năng theo Part, sổ lỗi, hạn mức AI theo tính năng
+> - Sai lệch với code: số liệu lịch sử không còn đúng: 111 nhiệm vụ (còn 87 mã cũ sau khi xóa 25), "PostgreSQL 28 Tables" (`schema.prisma` hiện có 36 model), 28 màn học viên (web hiện có 9 tab); các nút FEAT-LEARNING/UIWEB-007..014/018/019/UI-001..005 trong sơ đồ là mã đã xóa
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -160,11 +169,6 @@ flowchart TD
 | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
 | `FEAT-SYSTEM-001` | Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh | `SYSTEM` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-CORE-001` | Dong bo Prisma Schema 28 bang va Migrate Database PostgreSQL | `CORE` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UI-001` | Design System Color Tokens Typography va CSS Variables memofit-web | `UI` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UI-002` | Bo Thu Vien Base UI Primitives Button Input Badge Modal memofit-web | `UI` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UI-003` | App Shell Responsive Sidebar Header va Bottom Navigation memofit-web | `UI` | - | - | **HIGH** | 🟢 Std | Plan · Test |
-| `FEAT-UI-004` | Framer Motion Animation Presets va Page Transition Orchestration memofit-web | `UI` | - | - | **MEDIUM** | 🟢 Std | Plan · Test |
-| `FEAT-UI-005` | Feedback Feedback States Skeleton Loading EmptyState ErrorAlert Toast memofit-web | `UI` | - | - | **MEDIUM** | 🟢 Std | Plan · Test |
 | `FEAT-UI-006` | Design System Theme Tokens Angular Material Tailwind memofit-admin | `UI` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UI-007` | Chuan Hoa DataTable Toolbar Filter Bar va Primary Action Header memofit-admin | `UI` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UI-008` | Chuan Hoa Form Controls Clean Labels No Unsolicited helperText memofit-admin | `UI` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
@@ -201,7 +205,6 @@ flowchart TD
 | `FEAT-VOCABULARY-002` | Giao dien Quan ly Bo suu tap va Tu dien Tu vung Chi tiet ADM-COL-01 ADM-VOC-01 | `VOCABULARY` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-VOCABULARY-003` | Chuc nang Nhap Tu vung Hang loat qua Excel va JSON ADM-VOC-02 | `VOCABULARY` | - | - | **MEDIUM** | 🟢 Std | Plan · Test |
 | `FEAT-VOCABULARY-004` | So tay Tu vung Ca nhan Bookmark va Ghi chu Rieng WEB-NOTE-01 | `VOCABULARY` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-UIWEB-007` | Trang Ban Do Lo Trinh Saga Map Roadmap View | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UIADM-002` | Trang Quan Tri Khung Lo Trinh CEFR Paths Management Table View | `UIADM` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UIADM-003` | Man Hinh Bien Tap Chi Tiet Cap Do CEFR Level Editor Modal | `UIADM` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UIADM-004` | Trang Quan Tri Danh Sach Chang Hoc Unit Stages Management View | `UIADM` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
@@ -225,22 +228,7 @@ flowchart TD
 ### SPRINT 4: CỖ MÁY HỌC 3 BƯỚC & PHẢN HỒI GIA SƯ AI · WBS Roadmap
 | Mã Task | Tên Nhiệm Vụ | Phân Hệ | Tiền Đề | Hệ Quả | Bán Kính Tác Động | Đường Găng | Kế Hoạch / Kiểm Thử |
 | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
-| `FEAT-LEARNING-001` | Unit Session Orchestrator Engine Dieu phoi Phien hoc 3 Buoc API-UNIT-01 | `LEARNING` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-LEARNING-002` | Ban do Lo trinh Saga Map Mo khoa Chang hoc WEB-PATH-01 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-LEARNING-003` | Buoc 1 Flashcard Tu vung Tuong tac 3D Framer Motion WEB-UNIT-01 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-LEARNING-004` | Buoc 2 Doc hieu Tuong tac Popover Tra tu Nhanh WEB-UNIT-02 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-LEARNING-005` | Buoc 3 Sap xep Tu vung Ghep cau Hoan chinh Scramble WEB-UNIT-03 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-LEARNING-006` | Buoc 3 Dich cau Co goi y Ren luyen Phan xa Output WEB-UNIT-04 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-AI-004` | Dich vu Gemini AI Phan tich Loi sai Ngu phap va Giai thich Tieng Viet API-GEM-02 | `AI` | - | - | **MEDIUM** | 🟢 Std | Plan · Test |
-| `FEAT-AI-005` | AI Feedback Gia su Ngu phap Truc quan khi Lam sai WEB-UNIT-05 | `AI` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-LEARNING-007` | Man hinh Hoan thanh Bai hoc Victory Animation Toi gian WEB-UNIT-06 | `LEARNING` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-UIWEB-008` | Khung Phien Hoc Unit Shell Layout Progress Stepper | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UIWEB-009` | Man hinh Buoc 1 Flashcard Deck View 3D Flip Audio | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UIWEB-010` | Man hinh Buoc 2 Interactive Reading View Popover Tra Tu | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UIWEB-011` | Man hinh Buoc 3A Word Scramble View Sap Xep Tu Framer Motion | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UIWEB-012` | Man hinh Buoc 3B Sentence Output Translation View Dich Cau Goi Y | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
-| `FEAT-UIWEB-013` | Drawer Giai Thich Loi Sai Ngu Phap Gemini AI Tutor Feedback | `UIWEB` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-UIWEB-014` | Man hinh Tong Ket Hoan Thanh Bai Hoc Lesson Victory Summary View | `UIWEB` | - | - | **MEDIUM** | 🔴 **CP** | Plan · Test |
 
 ### SPRINT 5: TRÍ NHỚ DÀI HẠN SM-2 & SỔ TAY TỪ VỰNG · WBS Roadmap
 | Mã Task | Tên Nhiệm Vụ | Phân Hệ | Tiền Đề | Hệ Quả | Bán Kính Tác Động | Đường Găng | Kế Hoạch / Kiểm Thử |
@@ -256,12 +244,9 @@ flowchart TD
 | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
 | `FEAT-MEDIA-001` | API Quan ly Video Bai giang va Phu de Song ngu Tuong tac | `MEDIA` | - | - | **MEDIUM** | 🟢 Std | Plan · Test |
 | `FEAT-MEDIA-002` | Giao dien Quan tri Video Bai giang va Bien tap Phu de Song ngu ADM-VID-01 | `MEDIA` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-MEDIA-003` | Trinh phat Video Tuong tac Click Tra tu tren Phu de WEB-VID-01 | `MEDIA` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-EXAM-001` | API Quan ly De thi Danh gia Nang luc va Cham diem Tu dong | `EXAM` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-EXAM-002` | Giao dien Quan tri Ngan hang De thi Placement Test va Ky thi ADM-EXAM-01 | `EXAM` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-EXAM-003` | Giao dien Lam Bai thi Xep lop Dau vao Placement Test WEB-TEST-01 | `EXAM` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-UIWEB-018` | Trang Danh Sach Video Bai Giang Video Library View | `UIWEB` | - | - | **LOW** | 🟢 Std | Plan · Test |
-| `FEAT-UIWEB-019` | Trang Trinh Phat Video Tuong Tac Interactive Video Player View | `UIWEB` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-UIWEB-020` | Man hinh Gioi Thieu De Thi Placement Test Intro View | `UIWEB` | - | - | **LOW** | 🟢 Std | Plan · Test |
 | `FEAT-UIWEB-021` | Man hinh Lam Bai Thi Xep Lop Placement Exam Shell View | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |
 | `FEAT-UIWEB-022` | Man hinh Bao Cao Xep Lop Placement Result Score View | `UIWEB` | - | - | **HIGH** | 🔴 **CP** | Plan · Test |

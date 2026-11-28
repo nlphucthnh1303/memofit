@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-004-man-hinh-dang-nhap-login-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "nhap", "login", "view"]
-related_code: ["memofit-web/src/features/auth/LoginView.tsx", "memofit-web/src/features/auth/LoginForm.tsx", "memofit-web/src/features/auth/AuthLayout.tsx"]
+keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/auth/login", "man", "hinh", "dang", "nhap", "login", "view"]
+related_code: ["memofit-web/src/features/auth/LoginModal.tsx", "memofit-web/src/stores/authStore.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ONB-01, BR-SYS-01
+> - Chênh lệch với đặc tả: Không. Lưu ý: học viên đăng nhập lại mà chưa từng chọn mục tiêu sẽ không được hỏi lại (xem FEAT-UIWEB-006).
+> - Sai lệch với code: Không có LoginView / LoginForm / AuthLayout; màn thật là `features/auth/LoginModal.tsx`. Không có ô "Ghi nhớ đăng nhập": token luôn lưu localStorage (authStore.ts:23,47-49). Không có route /roadmap (web không dùng router, RoadmapView đã bị xóa): đăng nhập xong vào tab `foundation` (gameStore.ts:44) và không mở khảo sát (App.tsx:79-82), trái kịch bản test-spec cũ "Onboarding hoặc Saga Map". Đã sửa đường dẫn file, route, kịch bản test-spec mục 5.2.
+> - Điểm chờ chốt: OQ-01
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Dang Nhap Login 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
-- Tương tác với State Management: LoginForm: onSubmit(email, password) -> authStore.login -> redirect /roadmap..
+- Tương tác với State Management: LoginModal: handleSubmit -> authService.login -> authStore.setAuth -> vào tab mặc định `foundation` (không dùng router).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Dang Nhap Login 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/auth/LoginView.tsx` | Tạo mới | Màn hình đăng nhập tối giản phong cách Linear |
-| `memofit-web/src/features/auth/LoginForm.tsx` | Tạo mới | Form nhập Email, Mật khẩu, checkbox Ghi nhớ đăng nhập |
-| `memofit-web/src/features/auth/AuthLayout.tsx` | Tạo mới | Layout dùng chung cho các màn hình xác thực với logo trung tâm |
+| `memofit-web/src/features/auth/LoginModal.tsx` | Đã có | Email, Mật khẩu, link Quên mật khẩu, nút quay lại bước OTP khi tài khoản chưa xác thực |
+| `memofit-web/src/stores/authStore.ts` | Đã có | Lưu user và token vào localStorage `memofit-web-auth` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
 - **Tầng Trình Diễn**: Không có helperText thừa. Label ngắn gọn. Link 'Quên mật khẩu?' nằm ngay cạnh label 'Mật khẩu'..
-- **Tầng Logic & State**: LoginForm: onSubmit(email, password) -> authStore.login -> redirect /roadmap..
+- **Tầng Logic & State**: LoginModal: handleSubmit -> authService.login -> authStore.setAuth -> vào tab mặc định `foundation` (không dùng router).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
 
-- Đặc tả kỹ thuật FEAT-UIWEB-004: endpoint `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/auth/LoginView.tsx`, `memofit-web/src/features/auth/LoginForm.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-004] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/technical-spec|FEAT-UIWEB-004 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-004: endpoint `POST /api/v1/auth/login`; bảng `users`; file chính `memofit-web/src/features/auth/LoginModal.tsx`, `memofit-web/src/stores/authStore.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-004] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/technical-spec|FEAT-UIWEB-004 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-004: 10 test case `TC-FEAT-UIWEB-004-01`…`TC-FEAT-UIWEB-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-004] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/test-spec|FEAT-UIWEB-004 · test-spec]]).
-- Lịch sử FEAT-UIWEB-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/changelog|FEAT-UIWEB-004 · changelog]]).
+- Lịch sử FEAT-UIWEB-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/changelog|FEAT-UIWEB-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

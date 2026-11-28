@@ -15,3 +15,9 @@ ai_links: []
   - Backend: `Singleton Cache Pattern, Repository-Service Pattern`
   - Frontend: `N/A (Backend API)`
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-CONFIG-001 API Quan ly Cau hinh He thong Dong
+- Triển khai `memofit-api/src/services/config.service.js` quản lý cấu hình hệ thống động từ bảng `system_configurations`.
+- Triển khai `memofit-api/src/controllers/config.controller.js` và router `/api/v1/system-configurations`.
+- GET danh sách cho mọi tài khoản đăng nhập (chỉ cấu hình `is_public` nếu không phải ADMIN/SUPER_ADMIN); GET/PUT theo key cho ADMIN và SUPER_ADMIN; DELETE chỉ SUPER_ADMIN.
+- Kiểm thử tích hợp backend đạt PASS 100%.

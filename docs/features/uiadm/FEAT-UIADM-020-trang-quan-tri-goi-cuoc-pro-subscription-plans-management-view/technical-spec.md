@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-020", "TASK-UIADM-20", "memofit-admin", "system_configurations", "/api/v1/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans/:id..", "/api/v1/billing/plans", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "goi", "cuoc", "pro", "subscription", "plans", "management", "view"]
-related_code: ["memofit-admin/src/app/components/billing/plan-management.component.ts", "memofit-admin/src/app/components/billing/plan-management.component.html", "memofit-admin/src/app/components/billing/plan-edit-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/plans/plans.ts", "memofit-admin/src/app/components/billing/plans/plans.html"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `PlansTableDTO, GET/POST/PUT /api/v1/billing/plans`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/subscriptions/plans/all`, `POST /api/v1/subscriptions/plans`, `PUT /api/v1/subscriptions/plans/:id`.
 
 ---
 
@@ -33,47 +33,25 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-020` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/subscriptions/plans` | Công khai | Gói đang bán |
+| `GET` | `/api/subscriptions/plans/all` | `STAFF_ADMIN` (ADMIN, SUPER_ADMIN) | Mọi gói |
+| `POST` | `/api/subscriptions/plans` | `STAFF_ADMIN` (ADMIN, SUPER_ADMIN) | Tạo gói |
+| `PUT` | `/api/subscriptions/plans/:id` | `STAFF_ADMIN` (ADMIN, SUPER_ADMIN) | Sửa gói, bật/tắt bán |
+| `DELETE` | `/api/subscriptions/plans/:id` | `STAFF_ADMIN` (ADMIN, SUPER_ADMIN) | Xóa gói (UI chưa dùng) |
+
+> Nguồn: `memofit-api/src/routes/subscription.route.js:27-33`. Mọi route được đăng ký cả dưới `/api/v1` và `/api` (`memofit-api/src/app.js:90-91`); Admin Console gọi tiền tố `/api` (`memofit-admin/src/app/environments/environment.ts`). Hai dòng `/api/v1/dashboard/admin-summary` ghi trước đây không tồn tại (rà soát 2026-11-27).
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-020 Trang Quan Tri Goi Cuoc PRO Subscription Plans
 
-```typescript
-export interface AdminSummaryQueryDTO {
-  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  None (tự động đính kèm Bearer Token qua AuthInterceptor)
-}
-```
+Schema Zod thật: `createPlanSchema`, `updatePlanSchema` (`memofit-api/src/validators/admin.validators.js:69-96`); không có trường hạn mức AI hay loại thời hạn. Khối `AdminSummaryQueryDTO` ghi trước đây không thuộc tính năng này (rà soát 2026-11-27).
 
 ### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-UIADM-020 Trang Quan Tri Goi Cuoc PRO Subscription Plans
 
-```json
-{
-    "success": true,
-    "data": {
-      "totalLearners": 1520,
-      "proSubscribers": 218,
-      "monthlyRevenue": 130582000,
-      "activeVocabularyCount": 10450
-    },
-    "timestamp": "2026-11-10T15:00:00.000Z"
-  }
-```
+Envelope thật: `{ "success": true, "data", "meta"?, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:11-25`). `data` là mảng `subscription_plans` (`plan_code`, `name`, `description`, `duration_days`, `price`, `discount_price`, `features`, `is_active`). Mẫu `totalLearners/proSubscribers/...` ghi trước đây thuộc endpoint không tồn tại (rà soát 2026-11-27).
 
-### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-UIADM-020 Trang Quan Tri Goi Cuoc PRO Subscription Plans
+### 2.4. Định Dạng Lỗi Thực Tế (chưa theo RFC 7807) · FEAT-UIADM-020 Trang Quan Tri Goi Cuoc PRO Subscription Plans
 
-Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `403` với định dạng chuẩn `application/problem+json`:
-
-```json
-{
-  "type": "https://api.memofit.vn/errors/admin-forbidden",
-  "title": "Từ chối truy cập quyền quản trị",
-  "status": 403,
-  "detail": "Yêu cầu quyền hạn Admin hoặc Super Admin để xem báo cáo.",
-  "instance": "GET /api/v1/dashboard/admin-summary",
-  "timestamp": "2026-11-10T15:00:00.000Z"
-}
-```
+Đính chính 2026-11-27: code hiện tại **không** dùng RFC 7807. Lỗi trả về `application/json` dạng `{ "success": false, "error": { "code", "message", "details"? }, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:27-40`, `memofit-api/src/middleware/errorHandler.js:4-57`). Ví dụ thiếu quyền: HTTP `403`, `error.code = "FORBIDDEN"` từ `requireRole` (`memofit-api/src/middleware/rbac.middleware.js:20-33`).
 
 > [!TIP]
 > Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
@@ -119,7 +97,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `ADMIN_PAGE_SIZE_DEFAULT` | `Integer` | `20` | Số dòng mặc định trên bảng dữ liệu quản trị Angular Material |
+| `FREE_DAILY_AI_CREDITS` | số (lưu chuỗi) | chưa seed, mặc định `5` | Lượt AI miễn phí mỗi ngày, dùng chung mọi tính năng AI (`memofit-api/src/services/subscriptionGuard.service.js:4-19`); gói cước chưa có hạn mức AI riêng (BR-ADM-11, OQ-06). Khóa `ADMIN_PAGE_SIZE_DEFAULT` ghi trước đây không tồn tại trong seed lẫn code |
 
 ---
 
@@ -127,6 +105,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-UIADM-020: 10 test case `TC-FEAT-UIADM-020-01`…`TC-FEAT-UIADM-020-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/test-spec|FEAT-UIADM-020 · test-spec]]).
 - Lịch sử FEAT-UIADM-020: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/changelog|FEAT-UIADM-020 · changelog]]).
-- Bảng dữ liệu FEAT-UIADM-020: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
-- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Bảng dữ liệu FEAT-UIADM-020: `subscription_plans` thuộc schema Prisma hiện tại (36 model, `memofit-api/prisma/schema.prisma`) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi thực tế dạng `{success:false, error:{code,message,details?}, timestamp}`, chưa theo RFC 7807 ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

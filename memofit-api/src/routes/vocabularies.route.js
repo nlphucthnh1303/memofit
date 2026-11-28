@@ -14,6 +14,7 @@ const {
   updateVocabularySchema,
   saveVocabularySchema,
   updateSavedNoteSchema,
+  personalSaveVocabularySchema,
   confirmImportSchema
 } = require("../validators/content.validators");
 
@@ -36,10 +37,13 @@ const {
   saveVocabulary,
   getSavedVocabularies,
   removeSavedVocabulary,
-  updateSavedVocabularyNote
+  updateSavedVocabularyNote,
+  personalSaveVocabulary
 } = require("../controllers/vocabularies.controller");
 
 router.use(auth);
+
+router.post("/personal-save", validate({ body: personalSaveVocabularySchema }), personalSaveVocabulary);
 
 router.route("/saved")
   .get(getSavedVocabularies)

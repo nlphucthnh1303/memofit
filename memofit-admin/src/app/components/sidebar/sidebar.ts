@@ -35,7 +35,7 @@ export interface NavGroup {
     >
       <div class="sidebar-head">
         <a routerLink="/dashboard/overview" class="mf-logo sidebar-logo" (click)="layout.closeMobile()">
-          <span class="mf-logo-mark">M</span>
+          <span class="mf-logo-mark" aria-label="Logo slot"></span>
           <span class="mf-logo-text sidebar-label">
             <span class="mf-logo-name">Memofit</span>
             <span class="mf-logo-tag">Admin Console</span>
@@ -95,7 +95,7 @@ export interface NavGroup {
       </nav>
 
       <div class="sidebar-foot">
-        <span class="sidebar-foot-text">Memofit · CEFR English</span>
+        <span class="sidebar-foot-text">Memofit · TOEIC 4 Kỹ Năng</span>
       </div>
     </aside>
   `
@@ -115,13 +115,14 @@ export class Sidebar {
     },
     {
       id: 'content',
-      label: 'NỘI DUNG HỌC',
+      label: 'NỘI DUNG TOEIC & CEFR',
       items: [
+        { link: '/dashboard/toeic-studio', label: 'TOEIC 4 Kỹ Năng', icon: 'school' },
         { link: '/dashboard/vocabulary', label: 'Kho Từ vựng', icon: 'menu_book' },
-        { link: '/dashboard/curriculum/paths', label: 'Lộ trình CEFR', icon: 'map' },
-        { link: '/dashboard/curriculum/stages', label: 'Ải học & Bài đọc', icon: 'route' },
         { link: '/dashboard/question-bank', label: 'Ngân Hàng Câu Hỏi', icon: 'fact_check' },
         { link: '/dashboard/exams/list', label: 'Quản Lý Đề Thi', icon: 'assignment' },
+        { link: '/dashboard/curriculum/paths', label: 'Khung CEFR (Legacy)', icon: 'map' },
+        { link: '/dashboard/curriculum/stages', label: 'Ải & Bài Đọc (Legacy)', icon: 'route' },
         { link: '/dashboard/media/videos', label: 'Video Bài Giảng', icon: 'smart_display' }
       ]
     },

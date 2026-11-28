@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/users/orders", "/api/v1/user-profiles/dashboard", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
-related_code: ["memofit-web/src/features/payment/OrderHistoryView.tsx", "memofit-web/src/features/payment/OrderHistoryRow.tsx"]
+keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/subscriptions/orders/my", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-028 Lich Su Giao Dich va Quan Ly Thue
 - **Kịch bản tích hợp**: `Xem lịch sử đơn hàng vừa thanh toán, trạng thái ĐÃ THANH TOÁN màu xanh và hạn dùng gói PRO`
-- **Hợp đồng kế thừa**: `OrderHistoryDTO, GET /api/v1/users/orders, invoice cards`
+- **Hợp đồng kế thừa**: `OrderHistoryDTO, GET /api/v1/subscriptions/orders/my, invoice cards`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-028 Lich Su Giao Dich va Quan Ly Thue

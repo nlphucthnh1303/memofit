@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong-plan
 layer: 2-spoke
 keywords: ["FEAT-EXAM-001", "TASK-P4-10", "memofit-api", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement", "/api/v1/exams/:id/submit.", "/api/v1/exams/start", "/api/v1/exams/submit", "api", "quan", "thi", "danh", "gia", "nang", "luc", "cham", "diem", "dong"]
-related_code: ["memofit-api/src/services/exam.service.js", "memofit-api/src/controllers/exam.controller.js", "memofit-api/src/routes/exam.routes.js"]
+related_code: ["memofit-api/src/controllers/exams.controller.js", "memofit-api/src/routes/exams.route.js", "memofit-api/src/controllers/exam_questions.controller.js", "memofit-api/src/routes/exam_questions.route.js"]
 ai_links:
   - target: "[[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-GRD-01, BR-PAY-01, BR-SYS-03
+> - Chênh lệch với đặc tả: Đặc tả không có phân hệ thi thử / kiểm tra xếp lớp; kết quả xếp theo CEFR A1–C2 trong khi đặc tả dùng dải điểm TOEIC (OQ-05); chưa có quy tắc Free/Pro cho đề thi. Chấm so khớp xác định, không gọi AI (không trái BR-GRD-01).
+> - Sai lệch với code: Không có `exam.service.js`, `exam.controller.js`, `exam.routes.js`, `/api/v1/exams/placement`, `/api/v1/exams/start`, bảng `exam_submissions`, khóa `PLACEMENT_EXAM_DURATION_MINUTES`. Code thật: `memofit-api/src/routes/exams.route.js:23-32`, `src/controllers/exams.controller.js:145-278`, kết quả lưu `quiz_sessions`/`quiz_results` (`exams.controller.js:235-265`). Ngưỡng CEFR và `estimated_toeic` viết cứng (`exams.controller.js:212-233`): 80% ra C1, test-spec R-01 ghi B1. API không kiểm thời gian làm bài và không chặn nộp lại (trái test-spec R-02/R-03). DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`). Mục changelog 2026-11-15 "Hoàn thành" chưa được kiểm chứng.
+> - Điểm chờ chốt: OQ-19, OQ-05
 
 ---
 
@@ -71,14 +78,15 @@ Triển khai chức năng `API Quan ly De thi Danh gia Nang luc va Cham diem Tu 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/exam.service.js` | Tạo mới/Sửa | CRUD exams, nạp đề thi, chấm điểm và xếp cấp độ CEFR |
-| `memofit-api/src/controllers/exam.controller.js` | Sửa đổi | Endpoints lấy đề thi, nộp bài thi và nhận kết quả |
-| `memofit-api/src/routes/exam.routes.js` | Sửa đổi | Routes /api/v1/exams kèm Swagger specs |
+| `memofit-api/src/controllers/exams.controller.js` | Hiện có | CRUD exams, chấm điểm và xếp cấp độ CEFR ngay trong controller (không có tầng service riêng) |
+| `memofit-api/src/routes/exams.route.js` | Hiện có | Routes /api/v1/exams |
+| `memofit-api/src/controllers/exam_questions.controller.js`, `memofit-api/src/routes/exam_questions.route.js` | Hiện có | Routes /api/v1/exam-questions gắn câu hỏi vào đề |
+| `memofit-api/src/docs/exams.js`, `memofit-api/src/docs/exam-questions.js` | Hiện có | Swagger specs |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-EXAM-001 API Quan ly De thi Danh gia Nang
-- **Tầng Dữ Liệu**: GET /api/v1/exams/placement, POST /api/v1/exams/:id/submit. Đầy đủ trên Swagger UI.
+- **Tầng Dữ Liệu**: GET /api/v1/exams, GET /api/v1/exams/:id, POST /api/v1/exams/:id/submit; CRUD /api/v1/exams và /api/v1/exam-questions cho staff. Không có /api/v1/exams/placement. Có trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +94,7 @@ Triển khai chức năng `API Quan ly De thi Danh gia Nang luc va Cham diem Tu 
 
 ## Smart Links · FEAT-EXAM-001 API Quan ly De thi Danh gia Nang
 
-- Đặc tả kỹ thuật FEAT-EXAM-001: endpoint `GET /api/v1/exams/placement`, `POST /api/v1/exams/:id/submit.`; bảng `exam_questions`, `exams`, `system_configurations`; file chính `memofit-api/src/services/exam.service.js`, `memofit-api/src/controllers/exam.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-001] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/technical-spec|FEAT-EXAM-001 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-EXAM-001: endpoint `GET /api/v1/exams/:id`, `POST /api/v1/exams/:id/submit`; bảng `exams`, `exam_questions`, `quiz_sessions`, `quiz_results`; file chính `memofit-api/src/controllers/exams.controller.js`, `memofit-api/src/routes/exams.route.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-001] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/technical-spec|FEAT-EXAM-001 · technical-spec]]).
 - Kiểm thử FEAT-EXAM-001: 10 test case `TC-FEAT-EXAM-001-01`…`TC-FEAT-EXAM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-EXAM-001] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/test-spec|FEAT-EXAM-001 · test-spec]]).
-- Lịch sử FEAT-EXAM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/changelog|FEAT-EXAM-001 · changelog]]).
+- Lịch sử FEAT-EXAM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/changelog|FEAT-EXAM-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

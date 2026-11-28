@@ -2,7 +2,7 @@
 id: features-media-feat-media-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac-test-spec
 layer: 3-leaf
 keywords: ["FEAT-MEDIA-001", "TASK-P4-07", "memofit-api", "interactive_videos", "system_configurations", "/api/v1/videos", "/api/v1/videos/:id/subtitles.", "/api/v1/media/videos", "/api/v1/media/upload", "api", "quan", "video", "bai", "giang", "phu", "song", "ngu", "tuong", "tac"]
-related_code: ["memofit-api/src/services/video.service.js", "memofit-api/src/controllers/video.controller.js", "memofit-api/src/routes/video.routes.js"]
+related_code: ["memofit-api/src/routes/media.route.js", "memofit-api/src/controllers/media.controller.js", "memofit-api/src/middleware/upload.middleware.js"]
 ai_links: []
 ---
 

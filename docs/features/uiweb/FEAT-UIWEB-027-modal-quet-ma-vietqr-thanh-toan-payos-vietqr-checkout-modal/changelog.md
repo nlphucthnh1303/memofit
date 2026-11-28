@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-027", "TASK-UIWEB-27", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "modal", "quet", "vietqr", "thanh", "toan", "payos", "checkout"]
-related_code: ["memofit-web/src/features/payment/VietQrCheckoutModal.tsx", "memofit-web/src/features/payment/QrCodeDisplay.tsx", "memofit-web/src/features/payment/BankTransferDetails.tsx", "memofit-web/src/hooks/usePaymentPolling.ts"]
+keywords: ["FEAT-UIWEB-027", "TASK-UIWEB-27", "memofit-web", "system_configurations", "/api/v1/subscriptions/checkout", "modal", "quet", "vietqr", "thanh", "toan", "payos", "checkout"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 

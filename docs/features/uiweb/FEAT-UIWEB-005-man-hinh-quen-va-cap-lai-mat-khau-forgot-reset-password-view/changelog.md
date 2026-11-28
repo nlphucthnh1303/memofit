@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/password/reset", "/api/v1/user-profiles/dashboard", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
-related_code: ["memofit-web/src/features/auth/ForgotPasswordView.tsx", "memofit-web/src/features/auth/SendResetOtpStep.tsx", "memofit-web/src/features/auth/ResetPasswordStep.tsx"]
+keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/reset-password", "/api/v1/auth/otp/send", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
+related_code: ["memofit-web/src/features/auth/ForgotPasswordModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -17,3 +17,9 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
+- Triển khai ForgotPasswordModal với luồng 2 bước xác thực OTP và đổi mật khẩu mới.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

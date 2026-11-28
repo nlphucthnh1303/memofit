@@ -2,7 +2,7 @@
 id: features-auth-feat-auth-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02-plan
 layer: 2-spoke
 keywords: ["FEAT-AUTH-005", "TASK-P1-07", "memofit-web", "system_configurations", "users", "/api/v1/auth/otp/verify", "/api/v1/auth/otp", "giao", "dien", "luong", "xac", "thuc", "hoc", "vien", "react", "web", "auth"]
-related_code: ["memofit-web/src/features/auth/AuthModal.tsx", "memofit-web/src/features/auth/OtpVerificationStep.tsx", "memofit-web/src/stores/authStore.ts"]
+related_code: ["memofit-web/src/features/auth/RegisterModal.tsx", "memofit-web/src/features/auth/OtpVerificationModal.tsx", "memofit-web/src/stores/authStore.ts"]
 ai_links:
   - target: "[[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-005"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-ONB-01, BR-ADM-10
+> - Chênh lệch với đặc tả: BR-ONB-01: sau khi xác thực OTP, `memofit-web/src/App.tsx:70-73` mở khảo sát chỉ hỏi trình độ CEFR và số phút/ngày (`features/onboarding/OnboardingQuestionnaireModal.tsx:23-36`), không có bước chọn Hệ 2 / Hệ 4 kỹ năng; trạng thái đã khảo sát không lưu trên máy chủ (`stores/authStore.ts:45`).
+> - Sai lệch với code: Trạng thái `Planned` trong khi code đã có. Không có `AuthModal.tsx`, `OtpVerificationStep.tsx`, `useAuth` (thực tế 4 modal riêng; `AuthManager.tsx` chỉ re-export và không được dùng); `LoginModal.tsx:51` coi mọi lỗi 403 là chưa xác thực nên tài khoản bị khóa (`ACCOUNT_DISABLED`) cũng được mời nhập OTP. Đã sửa tên file, endpoint.
+> - Điểm chờ chốt: OQ-01, OQ-05 (hướng xử lý: FEAT-TOEIC-011)
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Giao dien va Luong Xac thuc Hoc vien React WEB-AUTH-0
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-AUTH-005 Giao dien va Luong Xac thuc Hoc vien
 1. **Phân hệ trực tiếp**: `memofit-web`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,14 +78,14 @@ Triển khai chức năng `Giao dien va Luong Xac thuc Hoc vien React WEB-AUTH-0
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/auth/AuthModal.tsx` | Tạo mới | Compound modal chuyển đổi Đăng ký / Đăng nhập / Quên mật khẩu |
-| `memofit-web/src/features/auth/OtpVerificationStep.tsx` | Tạo mới | Ô nhập 6 số OTP tự động nhảy focus với hiệu ứng Framer Motion |
+| `memofit-web/src/features/auth/RegisterModal.tsx`, `LoginModal.tsx`, `ForgotPasswordModal.tsx` (không có `AuthModal.tsx`) | Tạo mới | Các modal Đăng ký / Đăng nhập / Quên mật khẩu, điều phối trong `memofit-web/src/App.tsx` |
+| `memofit-web/src/features/auth/OtpVerificationModal.tsx` | Tạo mới | Ô nhập 6 số OTP tự động nhảy focus với hiệu ứng Framer Motion |
 | `memofit-web/src/stores/authStore.ts` | Tạo mới/Sửa | Zustand store quản lý token và thông tin học viên |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-AUTH-005 Giao dien va Luong Xac thuc Hoc vien
-- **Tầng Dữ Liệu**: Gọi API /api/v1/auth/register, /api/v1/auth/login, /api/v1/auth/otp/verify. Zero Mock Data.
+- **Tầng Dữ Liệu**: Gọi API /api/v1/auth/register, /api/v1/auth/otp/send, /api/v1/auth/otp/verify, /api/v1/auth/login, /api/v1/auth/reset-password, /api/v1/auth/me. Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +93,7 @@ Triển khai chức năng `Giao dien va Luong Xac thuc Hoc vien React WEB-AUTH-0
 
 ## Smart Links · FEAT-AUTH-005 Giao dien va Luong Xac thuc Hoc vien
 
-- Đặc tả kỹ thuật FEAT-AUTH-005: endpoint `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/otp`; bảng `system_configurations`, `users`; file chính `memofit-web/src/features/auth/AuthModal.tsx`, `memofit-web/src/features/auth/OtpVerificationStep.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-005] [[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/technical-spec|FEAT-AUTH-005 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-AUTH-005: endpoint `POST /api/v1/auth/otp/verify`, `POST /api/v1/auth/otp/send`; bảng `system_configurations`, `users`; file chính `memofit-web/src/features/auth/RegisterModal.tsx`, `memofit-web/src/features/auth/OtpVerificationModal.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-005] [[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/technical-spec|FEAT-AUTH-005 · technical-spec]]).
 - Kiểm thử FEAT-AUTH-005: 10 test case `TC-FEAT-AUTH-005-01`…`TC-FEAT-AUTH-005-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AUTH-005] [[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/test-spec|FEAT-AUTH-005 · test-spec]]).
-- Lịch sử FEAT-AUTH-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/changelog|FEAT-AUTH-005 · changelog]]).
+- Lịch sử FEAT-AUTH-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/changelog|FEAT-AUTH-005 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

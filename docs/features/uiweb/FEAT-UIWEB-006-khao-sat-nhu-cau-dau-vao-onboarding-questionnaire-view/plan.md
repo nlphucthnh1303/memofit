@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/onboarding", "/api/v1/user-profiles/dashboard", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
-related_code: ["memofit-web/src/features/onboarding/OnboardingView.tsx", "memofit-web/src/features/onboarding/GoalOptionCard.tsx", "memofit-web/src/features/onboarding/TimeCommitmentStep.tsx"]
+keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/me/study-goals", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
+related_code: ["memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx", "memofit-web/src/constants/cefrLevels.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-006"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-ONB-01, BR-ONB-02, BR-ONB-03
+> - Chênh lệch với đặc tả: BR-ONB-01 yêu cầu chọn Hệ 2 kỹ năng (Nền tảng + Listening + Reading) hoặc Hệ 4 kỹ năng ngay lần đầu vào hệ thống; màn hiện chỉ hỏi trình độ CEFR mục tiêu và số phút/ngày (OnboardingQuestionnaireModal.tsx:16-24,58), không có lựa chọn hệ, mọi học viên thấy đủ 9 tab. Plan cũ mô tả câu hỏi "Đi làm, Du lịch, Thi cử" 3 bước, cũng không khớp đặc tả. Bản làm lại dự kiến: FEAT-TOEIC-011 (đang Planned).
+> - Sai lệch với code: Không có OnboardingView / GoalOptionCard / TimeCommitmentStep và không có `POST /api/v1/users/onboarding`; màn thật lưu qua `PUT /api/v1/users/me/study-goals` vào `user_study_goals.target_band`, `daily_target_minutes` (users.controller.js:401-428). Khảo sát chỉ mở sau khi xác thực OTP đăng ký (App.tsx:70-73), bỏ qua được bằng Esc hoặc bấm ra ngoài (Modal.tsx:38,59), và không hỏi lại vì cờ `isOnboarded` mặc định true, không được đọc ở đâu (authStore.ts:45). Changelog cũ ghi "mục tiêu điểm TOEIC" (đã sửa thành CEFR). Đã sửa đường dẫn file, endpoint, kịch bản test-spec mục 5.2.
+> - Điểm chờ chốt: OQ-01, OQ-05
 
 ---
 
@@ -70,9 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Khao Sat Nhu Cau Dau Vao 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/onboarding/OnboardingView.tsx` | Tạo mới | Màn hình khảo sát 3 bước đơn giản |
-| `memofit-web/src/features/onboarding/GoalOptionCard.tsx` | Tạo mới | Thẻ lựa chọn có icon tối giản và trạng thái active |
-| `memofit-web/src/features/onboarding/TimeCommitmentStep.tsx` | Tạo mới | Bước chọn thời gian: 10p, 15p, 30p mỗi ngày |
+| `memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx` | Đã có | Chọn trình độ CEFR mục tiêu (A1–C2) và 10 / 15 / 30 phút mỗi ngày, lưu study-goals |
+| `memofit-web/src/constants/cefrLevels.ts` | Đã có | Danh sách cấp CEFR A1–C2 |
 
 ---
 
@@ -85,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Khao Sat Nhu Cau Dau Vao 
 
 ## Smart Links · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire
 
-- Đặc tả kỹ thuật FEAT-UIWEB-006: endpoint `POST /api/v1/users/onboarding`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`, `user_study_goals`; file chính `memofit-web/src/features/onboarding/OnboardingView.tsx`, `memofit-web/src/features/onboarding/GoalOptionCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-006] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/technical-spec|FEAT-UIWEB-006 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-006: endpoint `PUT /api/v1/users/me/study-goals`; bảng `user_study_goals`; file chính `memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx`, `memofit-web/src/constants/cefrLevels.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-006] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/technical-spec|FEAT-UIWEB-006 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-006: 10 test case `TC-FEAT-UIWEB-006-01`…`TC-FEAT-UIWEB-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-006] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/test-spec|FEAT-UIWEB-006 · test-spec]]).
-- Lịch sử FEAT-UIWEB-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/changelog|FEAT-UIWEB-006 · changelog]]).
+- Lịch sử FEAT-UIWEB-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/changelog|FEAT-UIWEB-006 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

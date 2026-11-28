@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-011", "TASK-UIADM-11", "memofit-admin", "questions", "system_configurations", "/api/v1/admin/ai/generate-questions", "/api/v1/ai/generate-questions", "/api/v1/dashboard/admin-summary", "khong", "gian", "studio", "sinh", "cau", "hoi", "trac", "nghiem", "question", "generator", "view"]
-related_code: ["memofit-admin/src/app/components/ai-studio/question-generator-studio.component.ts", "memofit-admin/src/app/components/ai-studio/question-generator-studio.component.html"]
+related_code: ["memofit-admin/src/app/components/ai-studio/question-generator/question-generator.ts", "memofit-admin/src/app/components/ai-studio/question-generator/question-generator.html", "memofit-admin/src/app/services/toeic-admin.service.ts", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GenerateQuestionsDTO, POST /api/v1/ai/generate-questions`.
+- **Hợp đồng dữ liệu kế thừa**: `POST /api/toeic/templates/:id/generate-isomorphic`, `POST /api/ai/generate-questions`, bảng `questions`.
 
 ---
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-011` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/toeic/templates` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Danh sách câu gốc (`is_reference=true`) |
+| `POST` | `/api/toeic/templates/:id/generate-isomorphic` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Sinh câu đồng dạng từ 1 câu gốc |
+| `POST` | `/api/ai/generate-questions` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Sinh câu từ từ vựng (`autoSave` true thì lưu `is_approved=false`) |
+| `POST` | `/api/questions` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Lưu bản nháp đồng dạng |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-011 Khong Gian AI Studio Sinh Cau Hoi Trac
 
@@ -126,7 +128,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-011 Khong Gian AI Studio Sinh Cau Hoi Trac
 
 - Kiểm thử FEAT-UIADM-011: 10 test case `TC-FEAT-UIADM-011-01`…`TC-FEAT-UIADM-011-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/test-spec|FEAT-UIADM-011 · test-spec]]).
-- Lịch sử FEAT-UIADM-011: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/changelog|FEAT-UIADM-011 · changelog]]).
+- Lịch sử FEAT-UIADM-011: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/changelog|FEAT-UIADM-011 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-011: `questions`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

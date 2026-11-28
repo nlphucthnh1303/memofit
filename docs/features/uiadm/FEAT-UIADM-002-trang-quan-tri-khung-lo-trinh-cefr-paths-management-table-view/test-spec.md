@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-002", "TASK-UIADM-02", "memofit-admin", "system_configurations", "/api/v1/admin/paths.", "/api/v1/curriculum/paths", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "khung", "trinh", "cefr", "paths", "management", "table", "view"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-path-list.component.ts", "memofit-admin/src/app/components/curriculum/cefr-path-list.component.html", "memofit-admin/src/app/services/curriculum-admin.service.ts"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html", "memofit-admin/src/app/services/curriculum.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-002 Trang Quan Tri Khung Lo Trinh CEFR Paths
 - **Kịch bản tích hợp**: `Hiển thị danh sách lộ trình CEFR từ API, lọc theo cấp độ và click nút thêm mở FEAT-UIADM-003`
-- **Hợp đồng kế thừa**: `CEFRPathsTableDTO, GET /api/v1/curriculum/paths`
+- **Hợp đồng kế thừa**: `GET /api/curriculum/paths`, bảng `learning_paths`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-002 Trang Quan Tri Khung Lo Trinh CEFR Paths

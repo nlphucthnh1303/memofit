@@ -20,6 +20,13 @@ ai_links:
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: Không có BR trực tiếp
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: `FormFieldComponent` chỉ được dùng ở màn roles và global-configs; `CustomValidators` (memofit-admin/src/app/shared/validators/custom-validators.ts) không được dùng ở đâu; nhiều form khác vẫn viết nhãn tay và có chú thích trong nhãn, ví dụ "Bài đọc liên kết (tùy chọn)" (memofit-admin/src/app/components/curriculum/stages/stages.html:124), "Từ vựng (Word)" (memofit-admin/src/app/components/vocabulary/vocabulary.html:270); technical-spec mục 2 là mẫu sinh tự động; changelog ghi build 100% chưa có bằng chứng chạy
+> - Điểm chờ chốt: Không
+
 ---
 
 ### 🎯 KHUYẾN NGHỊ CHẾ ĐỘ THỰC THI (TOKEN ECONOMY) · FEAT-UI-008 Chuan Hoa Form Controls Clean Labels No Unsolicited
@@ -87,5 +94,5 @@ Thiết lập nền tảng giao diện chuẩn mực cao cấp (Art Direction, S
 
 - Đặc tả kỹ thuật FEAT-UI-008: bảng `system_configurations`; file chính `memofit-admin/src/app/shared/components/form-field/form-field.component.ts`, `memofit-admin/src/app/shared/components/form-field/form-field.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UI-008] [[features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/technical-spec|FEAT-UI-008 · technical-spec]]).
 - Kiểm thử FEAT-UI-008: 10 test case `TC-FEAT-UI-008-01`…`TC-FEAT-UI-008-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UI-008] [[features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/test-spec|FEAT-UI-008 · test-spec]]).
-- Lịch sử FEAT-UI-008: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/changelog|FEAT-UI-008 · changelog]]).
+- Lịch sử FEAT-UI-008: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/changelog|FEAT-UI-008 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

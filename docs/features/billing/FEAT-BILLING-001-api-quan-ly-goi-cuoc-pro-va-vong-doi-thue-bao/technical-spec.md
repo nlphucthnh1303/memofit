@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-BILLING-001", "TASK-P5-01", "memofit-api", "subscription_plans", "system_configurations", "user_subscriptions", "users", "/api/v1/subscriptions/plans", "/api/v1/client/subscriptions/my-status.", "/api/v1/billing/plans", "/api/v1/billing/subscriptions", "api", "quan", "goi", "cuoc", "pro", "vong", "doi", "thue", "bao"]
-related_code: ["memofit-api/src/services/subscription-plan.service.js", "memofit-api/src/services/user-subscription.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.routes.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/services/subscriptionGuard.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Subscription Lifecycle State Machine, Expiration Background Cron Worker.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET/POST /api/v1/billing/plans, GET /api/v1/billing/subscriptions, subscription_plans, subscriptions tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/subscriptions/plans`, `GET/POST/PUT/DELETE /api/v1/subscriptions/plans[/all|/:id]`, `GET /api/v1/subscriptions/my`; bảng `subscription_plans`, `user_subscriptions`, `users`.
 
 ---
 
@@ -33,8 +33,12 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-BILLING-001` |
-| `GET` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/subscriptions/plans` | Công khai | Gói đang mở bán (`is_active = true`), sắp theo giá |
+| `GET` | `/api/v1/subscriptions/my` | Đã đăng nhập | Thuê bao `ACTIVE` còn hạn mới nhất kèm `plan`, hoặc `null` |
+| `GET` | `/api/v1/subscriptions/orders/my` | Đã đăng nhập | Lịch sử đơn của học viên |
+| `GET` | `/api/v1/subscriptions/plans/all` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Mọi gói, kể cả đã tắt |
+| `POST`, `PUT`, `DELETE` | `/api/v1/subscriptions/plans`, `/api/v1/subscriptions/plans/:id` | `STAFF_ADMIN` | Tạo, sửa, tắt gói (`DELETE` đặt `is_active = false`) |
+| `GET` | `/api/v1/toeic/access-context` | Đã đăng nhập | `isPro`, `aiCreditsRemaining`, `dailyLimit`, `role` |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-BILLING-001 API Quan ly Goi cuoc PRO va Vong
 
@@ -90,8 +94,8 @@ sequenceDiagram
     actor Actor as Admin / Hệ Thống Cron
     participant UI as Presentation (Subscription Management View (memofit-admin))
     participant Guard as Middleware & Security Guards
-    participant Service as BillingService & SubscriptionCronWorker
-    participant DB as PostgreSQL (subscription_plans, subscriptions, users)
+    participant Service as subscription.service.js (không có cron worker)
+    participant DB as PostgreSQL (subscription_plans, user_subscriptions, users)
 
     Actor->>UI: Thao tác giao diện [API Quan ly Goi cuoc PRO va Vong doi Thue bao]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -120,8 +124,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PRO_SUBSCRIPTION_DAYS` | `Integer` | `365` | Số ngày hiệu lực của gói PRO khi đăng ký mới |
-| `FREE_TIER_DAILY_VOCAB_LIMIT` | `Integer` | `20` | Giới hạn số từ học đối với người dùng gói Free |
+| `FREE_DAILY_AI_CREDITS` | `Integer` | `5` (mặc định khi thiếu) | Hiện trạng code: một quỹ lượt AI chung mỗi ngày cho tài khoản Free, Pro không giới hạn (`memofit-api/src/services/subscriptionGuard.service.js:4-19,106-134`); lệch BR-PAY-05/06/07, chờ OQ-06. Không có khóa `PRO_SUBSCRIPTION_DAYS`, `FREE_TIER_DAILY_VOCAB_LIMIT`; thời hạn gói lấy từ `subscription_plans.duration_days` |
 
 ---
 
@@ -129,6 +132,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-BILLING-001: 10 test case `TC-FEAT-BILLING-001-01`…`TC-FEAT-BILLING-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/test-spec|FEAT-BILLING-001 · test-spec]]).
 - Lịch sử FEAT-BILLING-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/changelog|FEAT-BILLING-001 · changelog]]).
-- Bảng dữ liệu FEAT-BILLING-001: `subscription_plans`, `system_configurations`, `user_subscriptions`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-BILLING-001: `subscription_plans`, `user_subscriptions`, `subscription_orders`, `users` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

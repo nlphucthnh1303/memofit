@@ -2,7 +2,7 @@
 id: features-srs-feat-srs-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-SRS-001", "TASK-P4-01", "memofit-api", "system_configurations", "user_vocabulary_progress", "/api/v1/client/srs/due-words", "/api/v1/client/srs/review.", "/api/v1/srs/due-words", "/api/v1/srs/review", "thuat", "toan", "spaced", "repetition", "engine", "tinh", "chu", "tap", "api", "sm2"]
-related_code: ["memofit-api/src/services/sm2.service.js", "memofit-api/src/services/srs-progress.service.js", "memofit-api/src/controllers/srs.controller.js", "memofit-api/src/routes/srs.routes.js"]
+related_code: ["memofit-api/src/services/sm2.service.js", "memofit-api/src/controllers/user_vocabulary_progress.controller.js", "memofit-api/src/validators/admin.validators.js", "memofit-api/src/routes/user_vocabulary_progress.route.js"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-SRS-001 Thuat toan Spaced Repetition SM-2 Engine Tinh Chu
 - **Kịch bản tích hợp**: `Truy vấn danh sách từ đến hạn ôn tập hôm nay, gửi đánh giá điểm (0-5), tính chu kỳ tiếp theo chuẩn SM-2`
-- **Hợp đồng kế thừa**: `GET /api/v1/srs/due-words, POST /api/v1/srs/review, srs_reviews table (SM-2: interval, repetition, efactor)`
+- **Hợp đồng kế thừa**: `GET /api/v1/user-vocabulary-progress/due, POST /api/v1/user-vocabulary-progress/review, user_vocabulary_progress table (SM-2: repetitions, interval_days, ease_factor)`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-SRS-001 Thuat toan Spaced Repetition SM-2 Engine Tinh Chu

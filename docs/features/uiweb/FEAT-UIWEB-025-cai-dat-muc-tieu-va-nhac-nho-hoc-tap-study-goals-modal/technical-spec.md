@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/goals", "/api/v1/user-profiles/dashboard", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
-related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx", "memofit-web/src/features/profile/GoalSelectorPills.tsx", "memofit-web/src/features/profile/ReminderTimePicker.tsx"]
+keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/me/study-goals", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
+related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `UpdateStudyGoalsDTO, PUT /api/v1/users/goals, time picker input`.
+- **Hợp đồng dữ liệu kế thừa**: `UpdateStudyGoalsDTO, PUT /api/v1/users/me/study-goals, time picker input`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-025` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/users/me/study-goals` | JWT học viên | Đọc mục tiêu (Header dùng `target_band`) |
+| `PUT` | `/api/v1/users/me/study-goals` | JWT học viên | Body `dailyTargetMinutes`, `dailyWordsTarget`, `targetBand`; không có giờ nhắc hay ngày thi (users.controller.js:401-428) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

@@ -71,15 +71,15 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
   }, [todayWeekIndex]);
 
   return (
-    <section aria-labelledby="heatmap-title" className="rounded-2xl border-2 border-line p-5 sm:p-6 flex flex-col gap-5 min-w-0">
+    <section aria-labelledby="heatmap-title" className="rounded-xl border border-line bg-surface p-5 flex flex-col gap-4 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 id="heatmap-title" className="text-lg font-extrabold text-ink">
+          <h2 id="heatmap-title" className="text-base font-semibold text-ink">
             Biểu đồ nhiệt chuỗi ngày học ({year})
           </h2>
-          <p className="text-[15px] text-ink-soft mt-0.5">Mỗi ô là một ngày, màu càng đậm bạn học càng nhiều</p>
+          <p className="text-xs text-ink-soft mt-0.5">Mỗi ô tương ứng một ngày, màu càng đậm cường độ học càng cao</p>
         </div>
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-muted shrink-0">
+        <div className="flex items-center gap-2 text-xs font-medium text-ink-muted shrink-0">
           <span>Ít</span>
           <div className="flex items-center gap-1">
             {levelClass.map((cls) => (
@@ -96,7 +96,7 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
             {monthPositions.map(({ month, weekIndex }) => (
               <span
                 key={month}
-                className="absolute top-0 text-xs font-semibold text-ink-muted"
+                className="absolute top-0 text-[11px] font-medium text-ink-muted"
                 style={{ left: `${weekIndex * STEP}px` }}
               >
                 {month}
@@ -105,7 +105,7 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
           </div>
 
           <div className="flex items-start gap-2">
-            <div className="flex flex-col gap-1 w-6 shrink-0 text-[11px] font-semibold text-ink-muted">
+            <div className="flex flex-col gap-1 w-6 shrink-0 text-[11px] font-medium text-ink-muted">
               {['T2', '', 'T4', '', 'T6', '', 'CN'].map((label, i) => (
                 <span key={i} className="h-3 leading-3">
                   {label}
@@ -140,7 +140,7 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
                         }}
                         onMouseLeave={() => setHoveredDay(null)}
                         className={`w-3 h-3 rounded-[3px] cursor-pointer ${levelClass[level] ?? levelClass[0]} ${
-                          isToday ? 'outline-2 outline-offset-1 outline-accent' : ''
+                          isToday ? 'outline-2 outline-offset-1 outline-brand' : ''
                         }`}
                       />
                     );
@@ -155,11 +155,11 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
       {hoveredDay && (
         <div
           role="tooltip"
-          className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-full bg-ink text-ground text-xs font-semibold py-2 px-3 rounded-xl"
+          className="fixed z-50 pointer-events-none -translate-x-1/2 -translate-y-full bg-ink text-surface text-xs font-medium py-2 px-3 rounded-lg shadow-float"
           style={{ left: `${hoveredDay.x}px`, top: `${hoveredDay.y - 8}px` }}
         >
-          <div className="font-bold">{hoveredDay.day.date}</div>
-          <div className="flex items-center gap-3 mt-1 opacity-90">
+          <div className="font-semibold tabular-nums">{hoveredDay.day.date}</div>
+          <div className="flex items-center gap-3 mt-1 opacity-90 tabular-nums">
             <span className="flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
               {hoveredDay.day.wordsCount} từ vựng

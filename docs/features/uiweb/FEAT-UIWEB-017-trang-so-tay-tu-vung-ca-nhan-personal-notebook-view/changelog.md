@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "/api/v1/users/notebook", "/api/v1/user-profiles/dashboard", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebookView.tsx", "memofit-web/src/features/notebook/NotebookWordCard.tsx", "memofit-web/src/features/notebook/NotebookTagFilter.tsx"]
+keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "user_saved_vocabularies", "/api/v1/vocabularies/saved", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links: []
 ---
 
@@ -17,3 +17,8 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] - Hoàn thành triển khai Sprint 2 · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal
+- Hoàn thiện module FEAT-UIWEB-017: triển khai và kiểm thử đồng bộ giữa API, Web Client và Admin CMS. Rà soát 2026-11-27: không đúng hiện trạng, `VocabularyNotebookModal.tsx` không được import hay render ở đâu nên học viên không mở được sổ tay.
+- Tuân thủ Zero-Comment Policy, Strict UI Guardrails và chuẩn Art Direction design-taste-frontend.

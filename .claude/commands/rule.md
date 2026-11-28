@@ -1,14 +1,8 @@
 ---
-description: Bổ sung hoặc cập nhật quy tắc tùy chỉnh cho Agent mà không làm ảnh hưởng đến các Quy Tắc Cốt Lõi Bất Biến.
-argument-hint: <nội dung quy tắc cần bổ sung>
+description: Cập nhật, mở rộng bộ quy tắc ứng xử và ràng buộc của Agent.
+argument-hint: <nội dung quy tắc mới>
 ---
 
-Read and follow, in order:
-
-1. `../../WORKSPACE.md`
-2. `../../.agents/rules/01-core-rules.md`
-3. `../../.agents/skills/rule/SKILL.md`
-
-Identify the active repository and read its `PROJECT.md` before doing any work.
+Follow instructions in `.agents/skills/rule/SKILL.md`.
 
 Target: $ARGUMENTS

@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-002", "TASK-UIADM-02", "memofit-admin", "system_configurations", "/api/v1/admin/paths.", "/api/v1/curriculum/paths", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "khung", "trinh", "cefr", "paths", "management", "table", "view"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-path-list.component.ts", "memofit-admin/src/app/components/curriculum/cefr-path-list.component.html", "memofit-admin/src/app/services/curriculum-admin.service.ts"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html", "memofit-admin/src/app/services/curriculum.service.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `CEFRPathsTableDTO, GET /api/v1/curriculum/paths`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/curriculum/paths`, bảng `learning_paths`.
 
 ---
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-002` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/curriculum/paths?targetBand=` | optionalAuth | Danh sách lộ trình theo CEFR |
+| `POST` | `/api/curriculum/paths` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thêm lộ trình |
+| `PUT` | `/api/curriculum/paths/:id` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Sửa lộ trình |
+| `DELETE` | `/api/curriculum/paths/:id` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Xóa mềm lộ trình |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-002 Trang Quan Tri Khung Lo Trinh CEFR Paths
 
@@ -126,7 +128,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-002 Trang Quan Tri Khung Lo Trinh CEFR Paths
 
 - Kiểm thử FEAT-UIADM-002: 10 test case `TC-FEAT-UIADM-002-01`…`TC-FEAT-UIADM-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/test-spec|FEAT-UIADM-002 · test-spec]]).
-- Lịch sử FEAT-UIADM-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/changelog|FEAT-UIADM-002 · changelog]]).
+- Lịch sử FEAT-UIADM-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/changelog|FEAT-UIADM-002 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-002: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -2,11 +2,23 @@ const prisma = require("../lib/prisma");
 const { sendSuccess, notFound } = require("../utils/apiResponse");
 const { parsePagination, buildMeta } = require("../utils/pagination");
 
+const { STAFF_CONTENT } = require("../middleware/rbac.middleware");
+
 exports.getCollections = async (req, res) => {
   const { page, limit, skip, take } = parsePagination(req.query);
   const { search, sort = "desc" } = req.query;
+  const userId = Number(req.user?.id || req.user?.userId || 0);
+  const isStaff = STAFF_CONTENT.includes(req.user?.role);
 
-  const whereClause = { is_delete: "0" };
+  const whereClause = {
+    is_delete: "0",
+    ...(!isStaff && {
+      OR: [
+        { is_public: true },
+        { user_id: userId }
+      ]
+    })
+  };
   if (search) {
     whereClause.title = {
       contains: search,
@@ -14,17 +26,31 @@ exports.getCollections = async (req, res) => {
     };
   }
 
-  const [collections, total] = await prisma.$transaction([
+  const [rawCollections, total] = await prisma.$transaction([
     prisma.collections.findMany({
       where: whereClause,
       skip,
       take,
+      include: {
+        _count: {
+          select: {
+            vocabularies: {
+              where: { is_delete: "0" }
+            }
+          }
+        }
+      },
       orderBy: {
         created_at: sort === "asc" ? "asc" : "desc"
       }
     }),
     prisma.collections.count({ where: whereClause })
   ]);
+
+  const collections = rawCollections.map(({ _count, ...col }) => ({
+    ...col,
+    vocabulary_count: _count?.vocabularies ?? 0
+  }));
 
   return sendSuccess(res, collections, {
     meta: buildMeta(page, limit, total),
@@ -46,13 +72,17 @@ exports.getCollection = async (req, res) => {
 };
 
 exports.createCollection = async (req, res) => {
-  const { user_id, title, description, cover_image, is_system, is_public } = req.body;
+  const { user_id, title, description, cover_image, skill_category, cefr_level, access_tier, grammar_notes, is_system, is_public } = req.body;
   const collection = await prisma.collections.create({
     data: {
       user_id: user_id ? Number(user_id) : (req.user?.id || null),
       title,
       description: description || null,
       cover_image: cover_image || null,
+      skill_category: skill_category || 'FOUNDATION',
+      cefr_level: cefr_level || 'A2',
+      access_tier: access_tier || 'FREE',
+      grammar_notes: grammar_notes || null,
       is_system: is_system !== undefined ? Boolean(is_system) : true,
       is_public: is_public !== undefined ? Boolean(is_public) : true
     }

@@ -10,6 +10,13 @@ ai_links: []
 **Định hướng sản phẩm:** Loại bỏ hoàn toàn cơ chế trừng phạt và yếu tố cày cuốc (Tim/Hearts, Thời gian hồi Tim, Công thức EXP phức tạp, Cửa hàng vật phẩm ảo, Đua Top giải đấu).  
 **Triết lý mới:** Nền tảng học tập nghiêm túc, tập trung 100% vào **Vòng lặp sư phạm (Unit 3 bước: Từ vựng $\rightarrow$ Đọc ngữ cảnh $\rightarrow$ Viết/Ghép câu)**, **Ghi nhớ ngắt quãng SM-2**, và **Trợ lý AI Gemini**.
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả (thiết kế lịch sử; mô hình học đã được thay thế bởi FEAT-TOEIC-002..010)
+> - Quy tắc liên quan: BR-FND-02, BR-PAY-06, BR-ADP-01, BR-SYS-01
+> - Chênh lệch với đặc tả: lấy Unit 3 bước và SM-2 làm lõi, trong khi đặc tả chia tab Nền tảng + 4 kỹ năng theo Part và ôn tập 3 mức (OQ-02); gói PRO "AI Tutor không giới hạn" trái BR-PAY-06 (OQ-06); không có sổ lỗi sai (BR-ADP-01)
+> - Sai lệch với code: tiêu đề nói 18 bảng nhưng liệt kê 19 và mục 4 ghi 19; `schema.prisma` hiện có 36 model. Các cột sau không tồn tại: `users.last_active_date`, `users.is_deleted` (thực tế `is_delete`), `user_streak_history.activity_date/lessons_completed/words_reviewed` (thực tế `study_date`, `words_learned`, `study_time_seconds`), `learning_paths.level/is_published`, `path_stages.unit_number/stage_type`, `reading_passages.stage_id/content_text/target_vocab_ids`, `vocabularies.part_of_speech` (thực tế `pos`), `quiz_sessions.correct_count/total_questions`, `quiz_results.ai_feedback`. Luồng Unit 3 bước đã bị gỡ khỏi web (RoadmapView/LessonModal)
+> - Điểm chờ chốt: OQ-02, OQ-06, OQ-19
+
 ---
 
 ## 1. CÁC TÍNH NĂNG VÀ BẢNG BỊ LOẠI BỎ HOÀN TOÀN · Clean DB 18 Bảng

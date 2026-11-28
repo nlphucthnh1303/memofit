@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-016", "TASK-UIADM-16", "memofit-admin", "system_configurations", "/api/v1/admin/exams", "/api/v1/admin/exams/:id..", "/api/v1/exams", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "thi", "placement", "test", "exam", "management", "view"]
-related_code: ["memofit-admin/src/app/components/exams/exam-table-list.component.ts", "memofit-admin/src/app/components/exams/exam-table-list.component.html"]
+related_code: ["memofit-admin/src/app/components/exams/exam-list/exam-list.ts", "memofit-admin/src/app/components/exams/exam-list/exam-list.html"]
 ai_links: []
 ---
 
@@ -33,47 +33,24 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-016` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/exams` | Mọi tài khoản đã đăng nhập | Danh sách đề |
+| `POST` | `/api/exams` | `STAFF_CONTENT` (MODERATOR, ADMIN, SUPER_ADMIN) | Tạo đề |
+| `PUT` | `/api/exams/:id` | `STAFF_CONTENT` (MODERATOR, ADMIN, SUPER_ADMIN) | Sửa đề |
+| `DELETE` | `/api/exams/:id` | `STAFF_CONTENT` (MODERATOR, ADMIN, SUPER_ADMIN) | Xóa mềm đề (`is_delete = '1'`) |
+
+> Nguồn: `memofit-api/src/routes/exams.route.js:21-32`. Mọi route được đăng ký cả dưới `/api/v1` và `/api` (`memofit-api/src/app.js:90-91`); Admin Console gọi tiền tố `/api` (`memofit-admin/src/app/environments/environment.ts`). Hai dòng `/api/v1/dashboard/admin-summary` ghi trước đây không tồn tại (rà soát 2026-11-27).
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-016 Trang Quan Tri De Thi Placement Test va
 
-```typescript
-export interface AdminSummaryQueryDTO {
-  // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  None (tự động đính kèm Bearer Token qua AuthInterceptor)
-}
-```
+Schema Zod thật: `createExamSchema`, `updateExamSchema` (`memofit-api/src/validators/content.validators.js:223-247`). Khối `AdminSummaryQueryDTO` ghi trước đây không thuộc tính năng này (rà soát 2026-11-27).
 
 ### 2.3. Đặc Tả DTO Response 200/201 Thành Công (Envelope Pattern) · FEAT-UIADM-016 Trang Quan Tri De Thi Placement Test va
 
-```json
-{
-    "success": true,
-    "data": {
-      "totalLearners": 1520,
-      "proSubscribers": 218,
-      "monthlyRevenue": 130582000,
-      "activeVocabularyCount": 10450
-    },
-    "timestamp": "2026-11-10T15:00:00.000Z"
-  }
-```
+Envelope thật: `{ "success": true, "data", "meta"?, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:11-25`). `data` là mảng `exams` (`memofit-api/src/controllers/exams.controller.js:6-30`). Mẫu `totalLearners/proSubscribers/...` ghi trước đây thuộc endpoint không tồn tại (rà soát 2026-11-27).
 
-### 2.4. Báo Lỗi Chuẩn Hóa Theo Chuẩn Quốc Tế RFC 7807 (Problem Details) · FEAT-UIADM-016 Trang Quan Tri De Thi Placement Test va
+### 2.4. Định Dạng Lỗi Thực Tế (chưa theo RFC 7807) · FEAT-UIADM-016 Trang Quan Tri De Thi Placement Test va
 
-Khi gặp lỗi nghiệp vụ, hệ thống trả về HTTP Status `403` với định dạng chuẩn `application/problem+json`:
-
-```json
-{
-  "type": "https://api.memofit.vn/errors/admin-forbidden",
-  "title": "Từ chối truy cập quyền quản trị",
-  "status": 403,
-  "detail": "Yêu cầu quyền hạn Admin hoặc Super Admin để xem báo cáo.",
-  "instance": "GET /api/v1/dashboard/admin-summary",
-  "timestamp": "2026-11-10T15:00:00.000Z"
-}
-```
+Đính chính 2026-11-27: code hiện tại **không** dùng RFC 7807. Lỗi trả về `application/json` dạng `{ "success": false, "error": { "code", "message", "details"? }, "timestamp" }` (`memofit-api/src/utils/apiResponse.js:27-40`, `memofit-api/src/middleware/errorHandler.js:4-57`). Ví dụ thiếu quyền: HTTP `403`, `error.code = "FORBIDDEN"` từ `requireRole` (`memofit-api/src/middleware/rbac.middleware.js:20-33`).
 
 > [!TIP]
 > Tất cả endpoint trên đều có thể được kiểm thử trực tiếp trên giao diện Swagger UI tại đường dẫn `http://localhost:3000/api-docs` thông qua nút **Authorize** với Bearer Token.
@@ -119,14 +96,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `ADMIN_PAGE_SIZE_DEFAULT` | `Integer` | `20` | Số dòng mặc định trên bảng dữ liệu quản trị Angular Material |
+| _(không có)_ | — | — | Màn này không đọc tham số nào trong `system_configurations`; khóa `ADMIN_PAGE_SIZE_DEFAULT` ghi trước đây không có trong seed lẫn code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIADM-016 Trang Quan Tri De Thi Placement Test va
 
 - Kiểm thử FEAT-UIADM-016: 10 test case `TC-FEAT-UIADM-016-01`…`TC-FEAT-UIADM-016-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/test-spec|FEAT-UIADM-016 · test-spec]]).
-- Lịch sử FEAT-UIADM-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/changelog|FEAT-UIADM-016 · changelog]]).
-- Bảng dữ liệu FEAT-UIADM-016: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
-- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
+- Lịch sử FEAT-UIADM-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/changelog|FEAT-UIADM-016 · changelog]]).
+- Bảng dữ liệu FEAT-UIADM-016: `exams`, `exam_questions` thuộc schema Prisma hiện tại (36 model, `memofit-api/prisma/schema.prisma`) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi thực tế dạng `{success:false, error:{code,message,details?}, timestamp}`, chưa theo RFC 7807 ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

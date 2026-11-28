@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-007", "TASK-UIADM-07", "memofit-admin", "system_configurations", "/api/v1/admin/vocabularies", "/api/v1/admin/vocabularies/:id..", "/api/v1/vocabularies", "/api/v1/dashboard/admin-summary", "modal", "them", "chinh", "sua", "vung", "vocabulary", "form", "dialog"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/models/vocabularies.model.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form
 - **Kịch bản tích hợp**: `Thêm từ vựng mới đầy đủ IPA, audio URL, ví dụ thực tế và kiểm tra hiển thị trên bảng`
-- **Hợp đồng kế thừa**: `VocabularyFormDTO, POST/PUT /api/v1/vocabularies`
+- **Hợp đồng kế thừa**: `createVocabularySchema`/`updateVocabularySchema` (memofit-api/src/validators/content.validators.js), `POST/PUT /api/vocabularies`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-007 Modal Them Chinh Sua Tu Vung Vocabulary Form

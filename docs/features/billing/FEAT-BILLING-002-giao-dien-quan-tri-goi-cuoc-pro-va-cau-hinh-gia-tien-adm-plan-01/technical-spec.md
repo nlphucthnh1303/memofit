@@ -2,14 +2,14 @@
 id: features-billing-feat-billing-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-BILLING-002", "TASK-P5-02", "memofit-admin", "subscription_plans", "system_configurations", "users", "/api/v1/billing/subscriptions/my", "giao", "dien", "quan", "tri", "goi", "cuoc", "pro", "cau", "hinh", "gia", "tien", "adm", "plan"]
-related_code: ["memofit-admin/src/app/components/billing/plan-list.component.ts", "memofit-admin/src/app/components/billing/plan-form.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/plans/plans.ts", "memofit-admin/src/app/services/billing.service.ts"]
 ai_links: []
 ---
 
 # Technical Specification: [FEAT-BILLING-002] - Giao dien Quan tri Goi cuoc PRO va Cau hinh Gia tien ADM-PLAN-01
 
 - **Mã tính năng**: `FEAT-BILLING-002`
-- **Phân hệ**: `memofit-api` | **Sprint**: `Sprint 8: Thương Mại Hóa VietQR PayOS & Thuê Bao`
+- **Phân hệ**: `memofit-admin` | **Sprint**: `Sprint 8: Thương Mại Hóa VietQR PayOS & Thuê Bao`
 - **Đường găng**: 🟢 **[NORMAL]** | **Bán kính tác động**: **`LOW`**
 - **Ngày tạo / Cập nhật**: 2026-11-10
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-BILLING-002` |
-| `GET` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/subscriptions/plans/all` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Mọi gói, kể cả đã tắt |
+| `POST` | `/api/v1/subscriptions/plans` | `STAFF_ADMIN` | Tạo gói: `plan_code`, `name`, `duration_days`, `price`, `discount_price ≤ price`, `features[]`, `is_active` |
+| `PUT` | `/api/v1/subscriptions/plans/:id` | `STAFF_ADMIN` | Sửa gói, bật/tắt |
+| `DELETE` | `/api/v1/subscriptions/plans/:id` | `STAFF_ADMIN` | Tắt gói (`is_active = false`) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-BILLING-002 Giao dien Quan tri Goi cuoc PRO va
 
@@ -90,8 +92,8 @@ sequenceDiagram
     actor Actor as Admin / Hệ Thống Cron
     participant UI as Presentation (Subscription Management View (memofit-admin))
     participant Guard as Middleware & Security Guards
-    participant Service as BillingService & SubscriptionCronWorker
-    participant DB as PostgreSQL (subscription_plans, subscriptions, users)
+    participant Service as subscription.service.js (không có cron worker)
+    participant DB as PostgreSQL (subscription_plans, user_subscriptions, users)
 
     Actor->>UI: Thao tác giao diện [Giao dien Quan tri Goi cuoc PRO va Cau hinh Gia tien ADM-PLAN-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -120,8 +122,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PRO_SUBSCRIPTION_DAYS` | `Integer` | `365` | Số ngày hiệu lực của gói PRO khi đăng ký mới |
-| `FREE_TIER_DAILY_VOCAB_LIMIT` | `Integer` | `20` | Giới hạn số từ học đối với người dùng gói Free |
+| `FREE_DAILY_AI_CREDITS` | `Integer` | `5` (mặc định khi thiếu) | Hiện trạng code: một quỹ lượt AI chung mỗi ngày cho tài khoản Free, Pro không giới hạn (`memofit-api/src/services/subscriptionGuard.service.js:4-19,106-134`); lệch BR-PAY-05/06/07, chờ OQ-06. Không có khóa `PRO_SUBSCRIPTION_DAYS`, `FREE_TIER_DAILY_VOCAB_LIMIT`; thời hạn gói lấy từ `subscription_plans.duration_days` |
 
 ---
 
@@ -129,6 +130,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-BILLING-002: 10 test case `TC-FEAT-BILLING-002-01`…`TC-FEAT-BILLING-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/test-spec|FEAT-BILLING-002 · test-spec]]).
 - Lịch sử FEAT-BILLING-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/changelog|FEAT-BILLING-002 · changelog]]).
-- Bảng dữ liệu FEAT-BILLING-002: `subscription_plans`, `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-BILLING-002: `subscription_plans` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

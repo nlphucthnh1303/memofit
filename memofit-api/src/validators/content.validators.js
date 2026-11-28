@@ -31,6 +31,10 @@ const createCollectionSchema = z.object({
   description: z.string().optional().nullable(),
   cover_image: z.string().optional().nullable(),
   user_id: z.coerce.number().int().positive().optional().nullable(),
+  skill_category: z.string().max(50).optional().nullable(),
+  cefr_level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional().nullable(),
+  grammar_notes: z.any().optional().nullable(),
   is_public: z.boolean().optional(),
   is_system: z.boolean().optional()
 });
@@ -40,16 +44,22 @@ const updateCollectionSchema = z.object({
   description: z.string().optional().nullable(),
   cover_image: z.string().optional().nullable(),
   user_id: z.coerce.number().int().positive().optional().nullable(),
+  skill_category: z.string().max(50).optional().nullable(),
+  cefr_level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional().nullable(),
+  grammar_notes: z.any().optional().nullable(),
   is_public: z.boolean().optional(),
   is_system: z.boolean().optional()
 });
 
 const singleVocabularySchema = z.object({
-  collection_id: z.coerce.number().int().positive(),
+  collection_id: z.coerce.number().int().positive().optional().nullable(),
+  lesson_id: z.coerce.number().int().positive().optional().nullable(),
   word: z.string().min(1).max(255),
   meaning: z.string().min(1),
   pos: z.string().max(50).optional().nullable(),
   ipa: z.string().max(100).optional().nullable(),
+  image_url: z.string().max(500).optional().nullable(),
   audio_url: z.string().max(500).optional().nullable(),
   example_sentence: z.string().optional().nullable(),
   example_meaning: z.string().optional().nullable(),
@@ -63,10 +73,12 @@ const createVocabularySchema = z.union([
 
 const updateVocabularySchema = z.object({
   collection_id: z.coerce.number().int().positive().optional().nullable(),
+  lesson_id: z.coerce.number().int().positive().optional().nullable(),
   word: z.string().min(1).max(255).optional(),
   meaning: z.string().min(1).optional(),
   pos: z.string().max(50).optional().nullable(),
   ipa: z.string().max(100).optional().nullable(),
+  image_url: z.string().max(500).optional().nullable(),
   audio_url: z.string().max(500).optional().nullable(),
   example_sentence: z.string().optional().nullable(),
   example_meaning: z.string().optional().nullable(),
@@ -82,6 +94,15 @@ const updateSavedNoteSchema = z.object({
   personalNote: z.string().max(1000).optional().nullable()
 });
 
+const personalSaveVocabularySchema = z.object({
+  word: z.string().trim().min(1, 'Từ vựng không được để trống').max(100),
+  meaning: z.string().trim().min(1, 'Nghĩa không được để trống').max(500),
+  pos: z.string().trim().max(50).optional().nullable(),
+  ipa: z.string().trim().max(100).optional().nullable(),
+  exampleSentence: z.string().trim().max(500).optional().nullable(),
+  personalNote: z.string().trim().max(1000).optional().nullable()
+});
+
 const confirmImportSchema = z.object({
   collection_id: z.coerce.number().int().positive(),
   user_id: z.coerce.number().int().positive(),
@@ -95,19 +116,48 @@ const confirmImportSchema = z.object({
   })).min(1)
 });
 
+const QUESTION_MODES = [
+  'LISTEN_TYPE_MEANING',
+  'LISTEN_TYPE_WORD',
+  'SEE_WORD_TYPE_MEANING',
+  'SEE_MEANING_TYPE_WORD',
+  'CLOZE_TEST',
+  'MULTIPLE_CHOICE',
+  'COLLOCATION_MATCHING',
+  'SENTENCE_INSERTION',
+  'PARAPHRASE',
+  'SENTENCE_BUILDING',
+  'ERROR_CORRECTION',
+  'LISTEN_SELECT',
+  'DICTATION',
+  'GAP_FILL_AUDIO',
+  'SPEAK_READ_ALOUD',
+  'SPEAK_DESCRIBE_PICTURE',
+  'SPEAK_RESPOND_PROMPT',
+  'WRITE_PICTURE_SENTENCE',
+  'WRITE_EMAIL_RESPONSE',
+  'WRITE_OPINION_ESSAY'
+];
+
 const createQuestionSchema = z.object({
   vocabulary_id: z.coerce.number().int().positive().optional().nullable(),
   stage_id: z.coerce.number().int().positive().optional().nullable(),
   passage_id: z.coerce.number().int().positive().optional().nullable(),
+  collection_id: z.coerce.number().int().positive().optional().nullable(),
   step_number: z.coerce.number().int().positive().optional().nullable(),
-  question_type: z.enum([
-    'LISTEN_TYPE_MEANING',
-    'LISTEN_TYPE_WORD',
-    'SEE_WORD_TYPE_MEANING',
-    'SEE_MEANING_TYPE_WORD',
-    'CLOZE_TEST',
-    'MULTIPLE_CHOICE'
-  ]),
+  skill: z.enum(['FOUNDATION', 'LISTENING', 'READING', 'SPEAKING', 'WRITING']).optional().default('READING'),
+  toeic_part: z.string().trim().max(30).optional().nullable(),
+  cefr_level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional().default('B1'),
+  grammar_point: z.string().trim().max(150).optional().nullable(),
+  vocabulary_tags: z.any().optional().nullable(),
+  audio_url: z.string().max(500).optional().nullable(),
+  image_url: z.string().max(500).optional().nullable(),
+  transcript: z.string().optional().nullable(),
+  metadata: z.any().optional().nullable(),
+  is_reference: z.boolean().optional(),
+  template_id: z.coerce.number().int().positive().optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional().default('FREE'),
+  question_type: z.enum(QUESTION_MODES),
   question_text: z.string().min(5),
   correct_answer: z.string().min(1),
   options: z.array(z.string().min(1)).min(2).max(6).optional().nullable(),
@@ -137,15 +187,21 @@ const updateQuestionSchema = z.object({
   vocabulary_id: z.coerce.number().int().positive().optional().nullable(),
   stage_id: z.coerce.number().int().positive().optional().nullable(),
   passage_id: z.coerce.number().int().positive().optional().nullable(),
+  collection_id: z.coerce.number().int().positive().optional().nullable(),
   step_number: z.coerce.number().int().positive().optional().nullable(),
-  question_type: z.enum([
-    'LISTEN_TYPE_MEANING',
-    'LISTEN_TYPE_WORD',
-    'SEE_WORD_TYPE_MEANING',
-    'SEE_MEANING_TYPE_WORD',
-    'CLOZE_TEST',
-    'MULTIPLE_CHOICE'
-  ]).optional(),
+  skill: z.enum(['FOUNDATION', 'LISTENING', 'READING', 'SPEAKING', 'WRITING']).optional(),
+  toeic_part: z.string().trim().max(30).optional().nullable(),
+  cefr_level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
+  grammar_point: z.string().trim().max(150).optional().nullable(),
+  vocabulary_tags: z.any().optional().nullable(),
+  audio_url: z.string().max(500).optional().nullable(),
+  image_url: z.string().max(500).optional().nullable(),
+  transcript: z.string().optional().nullable(),
+  metadata: z.any().optional().nullable(),
+  is_reference: z.boolean().optional(),
+  template_id: z.coerce.number().int().positive().optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional(),
+  question_type: z.enum(QUESTION_MODES).optional(),
   question_text: z.string().min(5).optional(),
   correct_answer: z.string().min(1).optional(),
   options: z.array(z.string().min(1)).min(2).max(6).optional().nullable(),
@@ -248,6 +304,7 @@ module.exports = {
   updateVocabularySchema,
   saveVocabularySchema,
   updateSavedNoteSchema,
+  personalSaveVocabularySchema,
   confirmImportSchema,
   createQuestionSchema,
   updateQuestionSchema,

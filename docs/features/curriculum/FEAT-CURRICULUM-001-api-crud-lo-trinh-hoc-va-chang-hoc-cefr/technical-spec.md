@@ -2,7 +2,7 @@
 id: features-curriculum-feat-curriculum-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-CURRICULUM-001", "TASK-P2-01", "memofit-api", "learning_paths", "path_stages", "path_topics", "reading_passages", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/stages.", "/api/v1/curriculum/paths", "api", "crud", "trinh", "hoc", "chang", "cefr"]
-related_code: ["memofit-api/src/services/curriculum.service.js", "memofit-api/src/controllers/curriculum.controller.js", "memofit-api/src/routes/curriculum.routes.js"]
+related_code: ["memofit-api/src/services/curriculum.service.js", "memofit-api/src/controllers/curriculum.controller.js", "memofit-api/src/routes/curriculum.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Hierarchical Composite Pattern (Course -> Level -> Topic -> Unit), Stage Progression State Machine.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET/POST/PUT/DELETE /api/v1/curriculum/paths, /api/v1/curriculum/units, cefr_levels, units tables`.
+- **Hợp đồng dữ liệu kế thừa**: `GET/POST/PUT/DELETE /api/v1/curriculum/paths, /api/v1/curriculum/stages, learning_paths, path_stages tables`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/curriculum/units/:unitId` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-CURRICULUM-001` |
-| `GET` | `GET /api/v1/curriculum/units/:unitId` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/curriculum/stages` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-CURRICULUM-001` |
+| `GET` | `GET /api/v1/curriculum/stages/:id` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-CURRICULUM-001 API CRUD Lo trinh Hoc va Chang hoc
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Curriculum Stage View (memofit-web / memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as CurriculumService
-    participant DB as PostgreSQL (courses, levels, topics, learning_units)
+    participant DB as PostgreSQL (learning_paths, path_topics, path_stages, reading_passages)
 
     Actor->>UI: Thao tác giao diện [API CRUD Lo trinh Hoc va Chang hoc CEFR]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -128,7 +128,7 @@ sequenceDiagram
 ## Smart Links · FEAT-CURRICULUM-001 API CRUD Lo trinh Hoc va Chang hoc
 
 - Kiểm thử FEAT-CURRICULUM-001: 10 test case `TC-FEAT-CURRICULUM-001-01`…`TC-FEAT-CURRICULUM-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/test-spec|FEAT-CURRICULUM-001 · test-spec]]).
-- Lịch sử FEAT-CURRICULUM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/changelog|FEAT-CURRICULUM-001 · changelog]]).
+- Lịch sử FEAT-CURRICULUM-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/changelog|FEAT-CURRICULUM-001 · changelog]]).
 - Bảng dữ liệu FEAT-CURRICULUM-001: `learning_paths`, `path_stages`, `path_topics`, `reading_passages`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

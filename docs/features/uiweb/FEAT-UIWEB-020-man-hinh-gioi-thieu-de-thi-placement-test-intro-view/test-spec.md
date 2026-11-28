@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams/placement/intro", "/api/v1/user-profiles/dashboard", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementIntroView.tsx", "memofit-web/src/features/exam/ExamRuleCard.tsx"]
+keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
 - **Kịch bản tích hợp**: `Hiển thị thông tin thể lệ bài thi Placement Test, bấm Bắt Đầu mở phòng thi FEAT-UIWEB-021`
-- **Hợp đồng kế thừa**: `ExamIntroDTO, GET /api/v1/exams/placement/intro`
+- **Hợp đồng kế thừa**: `ExamIntroDTO, GET /api/v1/exams/:id`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test

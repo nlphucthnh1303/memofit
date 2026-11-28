@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-019-ho-so-hoc-vien-360-do-learner-360-degree-profile-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-019", "TASK-UIADM-19", "memofit-admin", "system_configurations", "/api/v1/admin/users/:id/360", "/api/v1/admin/users/:id/status..", "/api/v1/crm/learners/:id/360", "/api/v1/dashboard/admin-summary", "hoc", "vien", "360", "learner", "degree", "profile", "view"]
-related_code: ["memofit-admin/src/app/components/crm/learner-360-view.component.ts", "memofit-admin/src/app/components/crm/learner-360-view.component.html", "memofit-admin/src/app/components/crm/ban-user-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/crm/user-detail/user-detail.ts", "memofit-admin/src/app/components/crm/user-detail/user-detail.html"]
 ai_links: []
 ---
 

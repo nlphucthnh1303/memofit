@@ -158,6 +158,7 @@ export class Vocabulary implements OnInit {
       ipa: [''],
       pos: ['Nouns'],
       collection_id: ['', [Validators.required]],
+      image_url: [''],
       meaning: ['', [Validators.required, Validators.minLength(5)]],
       example_sentence: ['']
     });
@@ -357,7 +358,8 @@ export class Vocabulary implements OnInit {
     this.currentvocabularyId.set(null);
     this.vocabularyForm.reset({
       collection_id: this.currentCollectionId(),
-      pos: 'Nouns'
+      pos: 'Nouns',
+      image_url: ''
     });
     this.showVocabularyModal.set(true);
   }
@@ -374,6 +376,7 @@ export class Vocabulary implements OnInit {
       ipa: vocabulary.ipa,
       pos: vocabulary.pos || 'Nouns',
       collection_id: vocabulary.collection_id,
+      image_url: vocabulary.image_url || '',
       meaning: vocabulary.meaning,
       example_sentence: vocabulary.example_sentence
     });
@@ -448,6 +451,7 @@ export class Vocabulary implements OnInit {
       word: this.vocabularyForm.get('word')?.value,
       pos: this.vocabularyForm.get('pos')?.value || 'Nouns',
       ipa: this.vocabularyForm.get('ipa')?.value || '',
+      image_url: this.vocabularyForm.get('image_url')?.value || null,
       meaning: this.vocabularyForm.get('meaning')?.value,
       example_sentence: this.vocabularyForm.get('example_sentence')?.value || '',
       example_meaning: undefined,

@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/onboarding", "/api/v1/user-profiles/dashboard", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
-related_code: ["memofit-web/src/features/onboarding/OnboardingView.tsx", "memofit-web/src/features/onboarding/GoalOptionCard.tsx", "memofit-web/src/features/onboarding/TimeCommitmentStep.tsx"]
+keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/me/study-goals", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
+related_code: ["memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx", "memofit-web/src/constants/cefrLevels.ts"]
 ai_links: []
 ---
 
@@ -101,8 +101,8 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 - 📑 **Đặc tả Kỹ thuật**: Technical Spec: FEAT-UIWEB-006
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire
-- **Kịch bản tích hợp**: `Chọn mục tiêu học và trình độ, lưu khảo sát và điều hướng vào Saga Map hoặc Placement Test`
-- **Hợp đồng kế thừa**: `OnboardingSurveyDTO, POST /api/v1/users/onboarding`
+- **Kịch bản tích hợp**: `Chọn trình độ CEFR mục tiêu và số phút mỗi ngày, lưu qua PUT /api/v1/users/me/study-goals, đóng khảo sát và ở lại tab Nền tảng`
+- **Hợp đồng kế thừa**: `OnboardingSurveyDTO, PUT /api/v1/users/me/study-goals`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire

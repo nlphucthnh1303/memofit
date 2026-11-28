@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-018", "TASK-UIADM-18", "memofit-admin", "system_configurations", "/api/v1/admin/users", "/api/v1/crm/learners", "/api/v1/dashboard/admin-summary", "trang", "crm", "quan", "tri", "hoc", "vien", "learner", "table", "view"]
-related_code: ["memofit-admin/src/app/components/crm/learner-crm-table.component.ts", "memofit-admin/src/app/components/crm/learner-crm-table.component.html"]
+related_code: ["memofit-admin/src/app/components/crm/users/users.ts", "memofit-admin/src/app/components/crm/users/users.html"]
 ai_links: []
 ---
 

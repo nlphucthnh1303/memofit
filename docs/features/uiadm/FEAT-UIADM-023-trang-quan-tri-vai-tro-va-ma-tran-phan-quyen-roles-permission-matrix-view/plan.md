@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-023", "TASK-UIADM-23", "memofit-admin", "system_configurations", "/api/v1/admin/roles", "/api/v1/admin/roles/:id/permissions..", "/api/v1/rbac/roles", "/api/v1/rbac/permissions", "trang", "quan", "tri", "vai", "tro", "tran", "phan", "quyen", "roles", "permission", "matrix", "view"]
-related_code: ["memofit-admin/src/app/components/rbac/permission-matrix.component.ts", "memofit-admin/src/app/components/rbac/permission-matrix.component.html"]
+related_code: ["memofit-admin/src/app/components/roles/roles.ts", "memofit-admin/src/app/components/roles/roles.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-023"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02, OQ-18
+> - Chênh lệch với đặc tả: đặc tả chỉ nói biên tập viên và quản trị viên, chưa định nghĩa quyền (OQ-18); ma trận quyền động với vai trò Giáo viên, CSKH, Kế toán không có trong đặc tả.
+> - Sai lệch với code: file thật `memofit-admin/src/app/components/roles/roles.ts` (route `/dashboard/roles`, `memofit-admin/src/app/app.routes.ts:46`); **ma trận không có hiệu lực**: `requirePermission` (`memofit-api/src/middleware/rbac.middleware.js:35`) không được route nào dùng, quyền thật do `requireRole(STAFF_ADMIN | STAFF_CONTENT)` theo enum `users.role` và tiền tố route ở `memofit-admin/src/app/guards/role-routes.ts:4-48`; tạo vai trò và lưu ma trận chỉ cho `SUPER_ADMIN` (`memofit-api/src/routes/rbac.route.js:22-23`) trong khi ADMIN vẫn vào được trang; module ma trận cố định USERS / VOCABULARY / ORDERS / CURRICULUM / AI_STUDIO (`roles.ts:38`); nút Lưu nằm trong modal, không ở Header. Endpoint `/api/v1/admin/roles...` trong plan có thật nhờ router được mount thêm ở `/admin` (`memofit-api/src/app.js:67`); Admin gọi `/api/rbac/...`. Changelog ghi "build thành công 100%" không có bằng chứng (đã đính chính).
+> - Điểm chờ chốt: OQ-18, OQ-19
 
 ---
 
@@ -70,8 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Vai Tro va
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/rbac/permission-matrix.component.ts` | Tạo mới | Component ma trận phân quyền RBAC |
-| `memofit-admin/src/app/components/rbac/permission-matrix.component.html` | Tạo mới | Template bảng ma trận checkbox CRUD gọn gàng |
+| `memofit-admin/src/app/components/roles/roles.ts` | Đã có | Component ma trận phân quyền RBAC |
+| `memofit-admin/src/app/components/roles/roles.html` | Đã có | Template bảng ma trận checkbox CRUD gọn gàng |
 
 ---
 
@@ -84,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Vai Tro va
 
 ## Smart Links · FEAT-UIADM-023 Trang Quan Tri Vai Tro va Ma Tran
 
-- Đặc tả kỹ thuật FEAT-UIADM-023: endpoint `GET /api/v1/admin/roles`, `PUT /api/v1/admin/roles/:id/permissions..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/rbac/permission-matrix.component.ts`, `memofit-admin/src/app/components/rbac/permission-matrix.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-023] [[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/technical-spec|FEAT-UIADM-023 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-023: endpoint `GET /api/v1/admin/roles`, `PUT /api/v1/admin/roles/:id/permissions` (bí danh của `/api/rbac/...`); bảng `admin_roles`, `admin_permissions`; file chính `memofit-admin/src/app/components/roles/roles.ts`, `memofit-admin/src/app/components/roles/roles.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-023] [[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/technical-spec|FEAT-UIADM-023 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-023: 10 test case `TC-FEAT-UIADM-023-01`…`TC-FEAT-UIADM-023-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-023] [[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/test-spec|FEAT-UIADM-023 · test-spec]]).
-- Lịch sử FEAT-UIADM-023: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/changelog|FEAT-UIADM-023 · changelog]]).
+- Lịch sử FEAT-UIADM-023: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/changelog|FEAT-UIADM-023 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

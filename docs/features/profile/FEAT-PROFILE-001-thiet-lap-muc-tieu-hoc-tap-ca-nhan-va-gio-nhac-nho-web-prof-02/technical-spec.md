@@ -33,15 +33,15 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `PUT /api/v1/user-profiles/goals` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-PROFILE-001` |
-| `GET` | `PUT /api/v1/user-profiles/goals` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/users/me/study-goals` | Bearer token | Đọc mục tiêu học |
+| `PUT` | `/api/v1/users/me/study-goals` | Bearer token | Tạo hoặc cập nhật mục tiêu (upsert) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-PROFILE-001 Thiet lap Muc tieu Hoc tap Ca nhan
 
 ```typescript
 export interface UpdateStudyGoalsDTO {
   // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  dailyVocabTarget: number (min 5, max 50, required);\n  reminderTime: string ('HH:mm', required);\n  isReminderEnabled: boolean
+  dailyTargetMinutes: number (5–240);\n  dailyWordsTarget: number (1–200);\n  targetBand: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' (cần ít nhất một trường; chưa có giờ nhắc)
 }
 ```
 
@@ -90,7 +90,7 @@ sequenceDiagram
     participant UI as Presentation (Study Goals Modal (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as UserProfileService
-    participant DB as PostgreSQL (user_profiles, study_goals, notification_settings)
+    participant DB as PostgreSQL (user_study_goals)
 
     Actor->>UI: Thao tác giao diện [Thiet lap Muc tieu Hoc tap Ca nhan va Gio Nhac nho WEB-PROF-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -119,7 +119,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `MAX_DAILY_GOAL_LIMIT` | `Integer` | `50` | Giới hạn tối đa mục tiêu từ học mỗi ngày |
+| `MAX_DAILY_GOAL_LIMIT` | `Integer` | `50` | Giới hạn tối đa mục tiêu từ học mỗi ngày (chưa có trong seed; giới hạn đang đặt cứng 1–200 trong validator) |
 
 ---
 
@@ -127,6 +127,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-PROFILE-001: 10 test case `TC-FEAT-PROFILE-001-01`…`TC-FEAT-PROFILE-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/test-spec|FEAT-PROFILE-001 · test-spec]]).
 - Lịch sử FEAT-PROFILE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/changelog|FEAT-PROFILE-001 · changelog]]).
-- Bảng dữ liệu FEAT-PROFILE-001: `system_configurations`, `user_study_goals` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-PROFILE-001: `system_configurations`, `user_study_goals` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

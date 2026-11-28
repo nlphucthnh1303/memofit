@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-005", "TASK-UIADM-05", "memofit-admin", "reading_passages", "system_configurations", "/api/v1/admin/stages/:id/passages", "/api/v1/admin/stages/:id/vocabularies..", "/api/v1/curriculum/units/:id/content", "/api/v1/dashboard/admin-summary", "trinh", "soan", "thao", "chang", "hoc", "unit", "bai", "doc", "stage", "content", "editor"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-content-editor.component.ts", "memofit-admin/src/app/components/curriculum/stage-content-editor.component.html", "memofit-admin/src/app/components/curriculum/vocab-picker-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-005"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02, BR-ADM-02
+> - Chênh lệch với đặc tả: Khung lộ trình CEFR và ải học không có trong đặc tả; admin đã gắn nhãn Legacy (memofit-admin/src/app/components/sidebar/sidebar.ts:124-125); web học viên không còn gọi API `/curriculum` (memofit-web/src/services/curriculumService.ts không được import ở đâu); nhãn cấp độ CEFR A1–C2 lệch thang điểm TOEIC (OQ-05)
+> - Sai lệch với code: không có trình soạn nhiều tab, dialog chọn từ vựng, tải audio hay gán câu hỏi; chỉ có modal "Trình biên soạn bài đọc ngữ cảnh" trong `components/curriculum/stages/stages.html:141-182` (tiêu đề, cấp CEFR, URL audio dạng text, nội dung; stages.ts:42-47) gọi `POST /api/curriculum/reading-passages` (memofit-api/src/routes/curriculum.route.js:33); không có `stage-content-editor.component.ts`, `vocab-picker-dialog.component.ts`, `/api/v1/admin/stages/:id/passages`, `/stages/:id/vocabularies`; vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Soan Thao Chang Hoc
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai
-- Tương tác với State Management: POST /api/v1/admin/stages/:id/passages, PUT /api/v1/admin/stages/:id/vocabularies..
+- Tương tác với State Management: `GET/POST /api/curriculum/reading-passages`, gắn bài đọc vào ải qua `PUT /api/curriculum/stages/:id` (`passage_id`).
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Soan Thao Chang Hoc
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/curriculum/stage-content-editor.component.ts` | Tạo mới | Trình soạn thảo nội dung chặng học |
-| `memofit-admin/src/app/components/curriculum/stage-content-editor.component.html` | Tạo mới | Giao diện Tabs: Thông tin chung, Từ vựng, Bài đọc hiểu, Câu hỏi |
-| `memofit-admin/src/app/components/curriculum/vocab-picker-dialog.component.ts` | Tạo mới | Dialog chọn từ vựng từ từ điển để gắn vào Unit |
+| `memofit-admin/src/app/components/curriculum/stages/stages.ts` | Hiện có | `passageForm`, `savePassage`, gắn `passage_id` vào ải |
+| `memofit-admin/src/app/components/curriculum/stages/stages.html` | Hiện có | Modal biên soạn bài đọc (dòng 141-182) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai
 - **Tầng Trình Diễn**: Tab điều hướng mượt mà, nút 'Lưu Thay Đổi' cố định ở góc trên bên phải trang..
-- **Tầng Logic & State**: POST /api/v1/admin/stages/:id/passages, PUT /api/v1/admin/stages/:id/vocabularies..
+- **Tầng Logic & State**: `GET/POST /api/curriculum/reading-passages`, gắn bài đọc vào ải qua `PUT /api/curriculum/stages/:id` (`passage_id`).
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai
 
-- Đặc tả kỹ thuật FEAT-UIADM-005: endpoint `POST /api/v1/admin/stages/:id/passages`, `PUT /api/v1/admin/stages/:id/vocabularies..`; bảng `reading_passages`, `system_configurations`; file chính `memofit-admin/src/app/components/curriculum/stage-content-editor.component.ts`, `memofit-admin/src/app/components/curriculum/stage-content-editor.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-005] [[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/technical-spec|FEAT-UIADM-005 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-005: endpoint `GET/POST /api/curriculum/reading-passages`, `PUT /api/curriculum/reading-passages/:id`; bảng `reading_passages`, `path_stages`; file chính `memofit-admin/src/app/components/curriculum/stages/stages.ts`, `memofit-admin/src/app/components/curriculum/stages/stages.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-005] [[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/technical-spec|FEAT-UIADM-005 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-005: 10 test case `TC-FEAT-UIADM-005-01`…`TC-FEAT-UIADM-005-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-005] [[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/test-spec|FEAT-UIADM-005 · test-spec]]).
-- Lịch sử FEAT-UIADM-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/changelog|FEAT-UIADM-005 · changelog]]).
+- Lịch sử FEAT-UIADM-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/changelog|FEAT-UIADM-005 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

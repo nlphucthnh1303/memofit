@@ -40,7 +40,7 @@ async function loadExamQuestions(client: Client, examId: number = 1): Promise<Ex
 }
 
 async function openExamAndAssertNoCorrectAnswer(page: Page, examId: number = 1, expectedQuestionCount: number): Promise<void> {
-  await page.getByRole('button', { name: 'Kiểm tra CEFR', exact: true }).click();
+  await page.getByRole('button', { name: 'Thi thử TOEIC' }).click();
   await expect(page.getByRole('heading', { name: 'Kiểm tra xếp lớp CEFR', level: 1 })).toBeVisible();
 
   const examResponsePromise = page.waitForResponse(

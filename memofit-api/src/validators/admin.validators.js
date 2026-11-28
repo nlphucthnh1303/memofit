@@ -221,7 +221,7 @@ const recordReviewSchema = z.object({
 });
 
 const createUserVocabularyProgressSchema = z.object({
-  user_id: z.number().int().positive('user_id phải là số nguyên dương'),
+  user_id: z.number().int().positive('user_id phải là số nguyên dương').optional(),
   vocabulary_id: z.number().int().positive('vocabulary_id phải là số nguyên dương'),
   repetitions: z.number().int().min(0).optional(),
   interval_days: z.number().int().min(0).optional(),
@@ -243,7 +243,11 @@ const updateUserVocabularyProgressSchema = z.object({
 const analyzeErrorSchema = z.object({
   questionText: z.string().trim().min(1, 'questionText không được để trống'),
   userAnswer: z.string().trim().min(1, 'userAnswer không được để trống'),
-  correctAnswer: z.string().trim().min(1, 'correctAnswer không được để trống')
+  correctAnswer: z.string().trim().min(1, 'correctAnswer không được để trống'),
+  passageContent: z.string().optional().nullable(),
+  mode: z.enum(['SOCRATIC', 'EXPLAIN']).optional().default('SOCRATIC'),
+  hintLevel: z.coerce.number().int().min(1).max(3).optional().default(1),
+  questionId: z.coerce.number().int().positive().optional().nullable()
 });
 
 const recordActivitySchema = z.object({

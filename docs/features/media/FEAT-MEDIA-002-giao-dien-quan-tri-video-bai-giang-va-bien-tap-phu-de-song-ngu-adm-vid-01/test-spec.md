@@ -2,7 +2,7 @@
 id: features-media-feat-media-002-giao-dien-quan-tri-video-bai-giang-va-bien-tap-phu-de-song-ngu-adm-vid-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-MEDIA-002", "TASK-P4-08", "memofit-admin", "system_configurations", "/api/v1/media/upload", "giao", "dien", "quan", "tri", "video", "bai", "giang", "bien", "tap", "phu", "song", "ngu", "adm", "vid"]
-related_code: ["memofit-admin/src/app/components/video-editor/video-list.component.ts", "memofit-admin/src/app/components/video-editor/subtitle-editor.component.ts"]
+related_code: ["memofit-admin/src/app/components/media/video-list/video-list.ts", "memofit-admin/src/app/services/video.service.ts"]
 ai_links: []
 ---
 

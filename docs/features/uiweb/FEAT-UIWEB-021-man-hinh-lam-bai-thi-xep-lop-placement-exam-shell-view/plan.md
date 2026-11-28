@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementExamShellView.tsx", "memofit-web/src/features/exam/QuestionPalette.tsx", "memofit-web/src/features/exam/MultipleChoiceCard.tsx"]
+keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
+related_code: ["memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-021"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-GRD-01, BR-LIM-03
+> - Chênh lệch với đặc tả: Như FEAT-UIWEB-020. Chấm bằng so khớp chuỗi, không dùng AI (exams.controller.js:145-210), đúng tinh thần BR-GRD-01.
+> - Sai lệch với code: Không có PlacementExamShellView / QuestionPalette / MultipleChoiceCard; màn thật `features/exam/ExamRunnerView.tsx`. Đồng hồ lấy `time_limit_minutes` (mặc định 30, dòng 20) và chuyển đỏ khi còn ≤ 60 giây, không phải 2 phút (dòng 76); không có hộp xác nhận khi còn câu chưa làm. Khi hết giờ, hàm nộp tự động là bản giữ từ lần render đầu nên gửi danh sách đáp án rỗng (ExamRunnerView.tsx:24-37,54-62): học viên bị chấm 0 dù đã làm. Dưới 1024px không vào được tab `exam`. Đã sửa đường dẫn file, endpoint.
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -70,9 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Lam Bai Thi Xep 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/exam/PlacementExamShellView.tsx` | Tạo mới | Màn hình làm bài thi xếp lớp |
-| `memofit-web/src/features/exam/QuestionPalette.tsx` | Tạo mới | Lưới 20 ô vuông câu hỏi: đổi màu khi đã chọn đáp án |
-| `memofit-web/src/features/exam/MultipleChoiceCard.tsx` | Tạo mới | Card câu hỏi với 4 đáp án A B C D chuẩn radio accessible |
+| `memofit-web/src/features/exam/ExamRunnerView.tsx` | Đã có | Đồng hồ, dãy số câu, phương án, nút nộp bài |
+| `memofit-web/src/services/examService.ts` | Đã có | getExam, submitExam |
 
 ---
 
@@ -85,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Lam Bai Thi Xep 
 
 ## Smart Links · FEAT-UIWEB-021 Man hinh Lam Bai Thi Xep Lop Placement
 
-- Đặc tả kỹ thuật FEAT-UIWEB-021: endpoint `GET /api/v1/user-profiles/dashboard`; bảng `questions`, `system_configurations`; file chính `memofit-web/src/features/exam/PlacementExamShellView.tsx`, `memofit-web/src/features/exam/QuestionPalette.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-021] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/technical-spec|FEAT-UIWEB-021 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-021: endpoint `GET /api/v1/exams/:id`, `POST /api/v1/exams/:id/submit`; bảng `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results`; file chính `memofit-web/src/features/exam/ExamRunnerView.tsx`, `memofit-web/src/services/examService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-021] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/technical-spec|FEAT-UIWEB-021 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-021: 10 test case `TC-FEAT-UIWEB-021-01`…`TC-FEAT-UIWEB-021-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-021] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/test-spec|FEAT-UIWEB-021 · test-spec]]).
-- Lịch sử FEAT-UIWEB-021: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/changelog|FEAT-UIWEB-021 · changelog]]).
+- Lịch sử FEAT-UIWEB-021: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/changelog|FEAT-UIWEB-021 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

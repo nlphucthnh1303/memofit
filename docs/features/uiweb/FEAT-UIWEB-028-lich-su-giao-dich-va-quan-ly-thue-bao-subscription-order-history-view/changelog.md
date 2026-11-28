@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/users/orders", "/api/v1/user-profiles/dashboard", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
-related_code: ["memofit-web/src/features/payment/OrderHistoryView.tsx", "memofit-web/src/features/payment/OrderHistoryRow.tsx"]
+keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/subscriptions/orders/my", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 

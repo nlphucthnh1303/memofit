@@ -2,7 +2,7 @@
 id: features-ui-feat-ui-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin-plan
 layer: 2-spoke
 keywords: ["FEAT-UI-006", "TASK-UI-06", "memofit-admin", "system_configurations", "design", "system", "theme", "tokens", "angular", "material", "tailwind", "memofit", "admin"]
-related_code: ["memofit-admin/src/styles/theme-tokens.scss", "memofit-admin/src/styles/tailwind.css", "memofit-admin/src/app/shared/theme.service.ts"]
+related_code: ["memofit-admin/src/styles/theme-tokens.css", "memofit-admin/src/styles/ui.css", "memofit-admin/src/styles.css", "memofit-admin/src/app/shared/theme.service.ts"]
 ai_links:
   - target: "[[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UI-006"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: Không có BR trực tiếp (nền tảng giao diện admin)
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: token nằm ở `memofit-admin/src/styles/theme-tokens.css` (biến CSS, chỉ có giao diện sáng) và `src/styles/ui.css`, Tailwind v4 nạp tại `memofit-admin/src/styles.css:4`; không có `theme-tokens.scss`, `tailwind.css`, không có theme Angular Material tùy biến; `ThemeService` (memofit-admin/src/app/shared/theme.service.ts) không được inject ở đâu nên không có chế độ tối; không có khóa cấu hình `THEME_DEFAULT_MODE`; technical-spec mục 2 là mẫu sinh tự động; changelog ghi build 100% chưa có bằng chứng chạy
+> - Điểm chờ chốt: OQ-20
 
 ---
 
@@ -71,9 +78,9 @@ Thiết lập nền tảng giao diện chuẩn mực cao cấp (Art Direction, S
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/styles/theme-tokens.scss` | Tạo mới | Custom palette Angular Material (Primary, Accent, Warn) và typography |
-| `memofit-admin/src/styles/tailwind.css` | Sửa đổi | Tích hợp Tailwind CSS utilities với tokens admin |
-| `memofit-admin/src/app/shared/theme.service.ts` | Tạo mới | Angular Service quản lý chế độ hiển thị sáng/tối |
+| `memofit-admin/src/styles/theme-tokens.css` | Hiện có | Biến màu, viền, bo góc (chỉ giao diện sáng) |
+| `memofit-admin/src/styles.css` | Hiện có | Nạp Tailwind CSS v4, `@theme`, theme-tokens và ui.css |
+| `memofit-admin/src/app/shared/theme.service.ts` | Hiện có | Service sáng/tối, chưa được inject ở đâu |
 
 ---
 
@@ -85,7 +92,7 @@ Thiết lập nền tảng giao diện chuẩn mực cao cấp (Art Direction, S
 
 ## Smart Links · FEAT-UI-006 Design System Theme Tokens Angular Material Tailwind memofit-admin
 
-- Đặc tả kỹ thuật FEAT-UI-006: bảng `system_configurations`; file chính `memofit-admin/src/styles/theme-tokens.scss`, `memofit-admin/src/styles/tailwind.css` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UI-006] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/technical-spec|FEAT-UI-006 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UI-006: bảng `system_configurations`; file chính `memofit-admin/src/styles/theme-tokens.css`, `memofit-admin/src/styles.css` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UI-006] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/technical-spec|FEAT-UI-006 · technical-spec]]).
 - Kiểm thử FEAT-UI-006: 10 test case `TC-FEAT-UI-006-01`…`TC-FEAT-UI-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UI-006] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/test-spec|FEAT-UI-006 · test-spec]]).
-- Lịch sử FEAT-UI-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/changelog|FEAT-UI-006 · changelog]]).
+- Lịch sử FEAT-UI-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/changelog|FEAT-UI-006 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

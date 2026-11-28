@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-018", "TASK-UIADM-18", "memofit-admin", "system_configurations", "/api/v1/admin/users", "/api/v1/crm/learners", "/api/v1/dashboard/admin-summary", "trang", "crm", "quan", "tri", "hoc", "vien", "learner", "table", "view"]
-related_code: ["memofit-admin/src/app/components/crm/learner-crm-table.component.ts", "memofit-admin/src/app/components/crm/learner-crm-table.component.html"]
+related_code: ["memofit-admin/src/app/components/crm/users/users.ts", "memofit-admin/src/app/components/crm/users/users.html"]
 ai_links: []
 ---
 
@@ -18,7 +18,7 @@ ai_links: []
 ## 1. THIẾT LẬP TIỀN ĐIỀU KIỆN & TIỀN GIÁ TRỊ (PRE-CONDITIONS & DB FIXTURES) · FEAT-UIADM-018 Trang CRM Quan Tri Hoc Vien Learner CRM
 
 ### 1.1. Trạng Thái Xác Thực & Phân Quyền (Auth & RBAC State) · FEAT-UIADM-018 Trang CRM Quan Tri Hoc Vien Learner CRM
-- **Vai trò bắt buộc (Required Role)**: `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)`
+- **Vai trò bắt buộc (Required Role)**: `ADMIN`, `SUPER_ADMIN` (`memofit-api/src/routes/users.route.js:37-44`); `MODERATOR` không thấy menu CRM (`memofit-admin/src/app/guards/role-routes.ts:37-47`)
 - **Yêu cầu JWT Token**: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
 - **Ngữ cảnh phiên làm việc**: Không được phép sử dụng token giả mạo, token phải được ký bằng `JWT_SECRET` hợp lệ của môi trường kiểm thử.
 
@@ -66,7 +66,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 | Test Case ID | Tên Kịch Bản | Tiền Giá Trị (Fixture State) | Dữ Liệu Đầu Vào (Input Data) | Kết Quả Kỳ Vọng (Expected Output) | Trạng Thái Sau Test (Post-condition DB/UI) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TC-FEAT-UIADM-018-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)` | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
+| `TC-FEAT-UIADM-018-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền theo mục 1.1 | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
 | `TC-FEAT-UIADM-018-02` | Truy vấn và render danh sách phân trang | CSDL có sẵn ít nhất 20 bản ghi hoạt động | Query params: `page=1&limit=10&sortBy=created_at&order=desc` | Trả về đúng 10 bản ghi đầu tiên, kèm metadata `total_items`, `total_pages` | Bảng dữ liệu hiển thị đúng 10 dòng, thanh phân trang sáng số trang hiện tại |
 
 ### 4.2. Nhóm Kịch Bản Cận Biên & Dữ Liệu Bất Thường (Boundary & Edge Cases) · FEAT-UIADM-018 Trang CRM Quan Tri Hoc Vien Learner CRM
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-018 Trang CRM Quan Tri Hoc Vien Learner CRM
 - **Kịch bản tích hợp**: `Hiển thị danh sách toàn bộ học viên, tìm kiếm theo email/sđt và click xem hồ sơ FEAT-UIADM-019`
-- **Hợp đồng kế thừa**: `LearnersTableDTO, GET /api/v1/crm/learners, StatusFilter`
+- **Hợp đồng kế thừa**: `GET /api/v1/users` (chỉ `page`, `limit`; lọc vai trò và tìm kiếm làm ở client)
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-018 Trang CRM Quan Tri Hoc Vien Learner CRM

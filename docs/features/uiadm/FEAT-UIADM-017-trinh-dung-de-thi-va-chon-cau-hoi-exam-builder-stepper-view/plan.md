@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-017", "TASK-UIADM-17", "memofit-admin", "questions", "system_configurations", "/api/v1/admin/exams", "/api/v1/admin/exams/:id/questions..", "/api/v1/exams", "/api/v1/dashboard/admin-summary", "trinh", "dung", "thi", "chon", "cau", "hoi", "exam", "builder", "stepper", "view"]
-related_code: ["memofit-admin/src/app/components/exams/exam-builder-wizard.component.ts", "memofit-admin/src/app/components/exams/exam-builder-wizard.component.html", "memofit-admin/src/app/components/exams/question-selector-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts", "memofit-admin/src/app/components/exams/exam-detail/exam-detail.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-017"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-02, BR-ADM-09
+> - Chênh lệch với đặc tả: dựng đề thi thử không có trong đặc tả. Picker chỉ lấy câu `is_approved=true` (`exam-detail.ts:122`), hợp với BR-ADM-09.
+> - Sai lệch với code: không có wizard 3 bước, không có bước "Xuất bản" (bảng `exams` không có cờ phát hành); tạo đề bằng modal ở `exam-list.ts`, gán câu ở `memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts` (route `/dashboard/exams/:id`, `memofit-admin/src/app/app.routes.ts:56`): picker tối đa 100 câu đã duyệt, thêm từng câu bằng `POST /api/exam-questions` (`exam-detail.ts:168`), gỡ câu, đổi thứ tự bằng nút lên/xuống (2 lệnh PUT liên tiếp, `exam-detail.ts:209-247`), không kéo-thả; không có `POST /api/v1/admin/exams/:id/questions`, không có `exam-builder-wizard` hay `question-selector-dialog`. Changelog ghi "Hoàn thành" bằng câu chung của Sprint 6 (đã đính chính).
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Dung De Thi va Chon
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-017 Trinh Dung De Thi va Chon Cau Hoi
-- Tương tác với State Management: POST /api/v1/admin/exams, POST /api/v1/admin/exams/:id/questions..
+- Tương tác với State Management: `POST /api/exams` (modal ở danh sách đề), `GET /api/questions?is_approved=true&limit=100`, `POST /api/exam-questions`, `PUT /api/exam-questions/:id`, `DELETE /api/exam-questions/:id`.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-017 Trinh Dung De Thi va Chon Cau Hoi
@@ -70,22 +77,22 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trinh Dung De Thi va Chon
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/exams/exam-builder-wizard.component.ts` | Tạo mới | Wizard 3 bước tạo đề thi |
-| `memofit-admin/src/app/components/exams/exam-builder-wizard.component.html` | Tạo mới | Template wizard tạo đề thi |
-| `memofit-admin/src/app/components/exams/question-selector-dialog.component.ts` | Tạo mới | Dialog tìm và tích chọn câu hỏi đưa vào đề |
+| `memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts` | Đã có (trang chi tiết đề, không phải wizard) | Wizard 3 bước tạo đề thi |
+| `memofit-admin/src/app/components/exams/exam-detail/exam-detail.html` | Đã có | Template wizard tạo đề thi |
+| `memofit-admin/src/app/components/exams/question-selector-dialog.component.ts` | Chưa có trong code (picker viết trong `exam-detail.html`) | Dialog tìm và tích chọn câu hỏi đưa vào đề |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-017 Trinh Dung De Thi va Chon Cau Hoi
 - **Tầng Trình Diễn**: Clean Form Labels. Hiển thị tổng số câu đã chọn trên stepper..
-- **Tầng Logic & State**: POST /api/v1/admin/exams, POST /api/v1/admin/exams/:id/questions..
+- **Tầng Logic & State**: `POST /api/exams` (modal ở danh sách đề), `GET /api/questions?is_approved=true&limit=100`, `POST /api/exam-questions`, `PUT /api/exam-questions/:id`, `DELETE /api/exam-questions/:id`.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-017 Trinh Dung De Thi va Chon Cau Hoi
 
-- Đặc tả kỹ thuật FEAT-UIADM-017: endpoint `POST /api/v1/admin/exams`, `POST /api/v1/admin/exams/:id/questions..`; bảng `questions`, `system_configurations`; file chính `memofit-admin/src/app/components/exams/exam-builder-wizard.component.ts`, `memofit-admin/src/app/components/exams/exam-builder-wizard.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-017] [[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/technical-spec|FEAT-UIADM-017 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-017: endpoint `POST /api/exams` (modal ở danh sách đề), `GET /api/questions?is_approved=true&limit=100`, `POST /api/exam-questions`, `PUT /api/exam-questions/:id`, `DELETE /api/exam-questions/:id`; bảng `exams`, `exam_questions`, `questions`; file chính `memofit-admin/src/app/components/exams/exam-detail/exam-detail.ts`, `memofit-admin/src/app/components/exams/exam-detail/exam-detail.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-017] [[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/technical-spec|FEAT-UIADM-017 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-017: 10 test case `TC-FEAT-UIADM-017-01`…`TC-FEAT-UIADM-017-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-017] [[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/test-spec|FEAT-UIADM-017 · test-spec]]).
-- Lịch sử FEAT-UIADM-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/changelog|FEAT-UIADM-017 · changelog]]).
+- Lịch sử FEAT-UIADM-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/changelog|FEAT-UIADM-017 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

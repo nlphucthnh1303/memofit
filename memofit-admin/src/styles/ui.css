@@ -80,9 +80,10 @@ input[type="radio"] {
 
 .mf-page-title {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--mf-font-heading);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.25;
   color: var(--mf-text-main);
 }
 
@@ -123,22 +124,26 @@ input[type="radio"] {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
+  height: 40px;
   padding: 0 16px;
   border-radius: var(--mf-radius-md);
-  border: 1px solid transparent;
-  font-size: 13px;
-  font-weight: 600;
+  border: 2px solid transparent;
+  border-bottom-width: 4px;
+  font-family: var(--mf-font-heading);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
   line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, border-bottom-width 0.1s ease;
 }
 
 .mf-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  border-bottom-width: 2px;
 }
 
 .mf-btn:disabled,
@@ -148,14 +153,15 @@ input[type="radio"] {
 }
 
 .mf-btn .mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  line-height: 16px;
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
 }
 
 .mf-btn-primary {
   background-color: var(--mf-primary);
+  border-bottom-color: var(--mf-primary-edge);
   color: var(--mf-on-primary);
 }
 
@@ -167,6 +173,7 @@ input[type="radio"] {
   background-color: var(--mf-bg-card);
   color: var(--mf-text-main);
   border-color: var(--mf-border);
+  border-bottom-color: var(--mf-border-strong);
 }
 
 .mf-btn-secondary:hover:not(:disabled) {
@@ -176,17 +183,29 @@ input[type="radio"] {
 
 .mf-btn-outline {
   background-color: var(--mf-bg-card);
-  color: var(--mf-primary);
-  border-color: var(--mf-primary);
+  color: var(--mf-brand-ink);
+  border-color: var(--mf-brand-line);
+  border-bottom-color: var(--mf-brand-edge);
 }
 
 .mf-btn-outline:hover:not(:disabled) {
-  background-color: var(--mf-primary-soft);
+  background-color: var(--mf-brand-soft);
+}
+
+.mf-btn-brand {
+  background-color: var(--mf-brand);
+  border-bottom-color: var(--mf-brand-edge);
+  color: var(--mf-on-primary);
+}
+
+.mf-btn-brand:hover:not(:disabled) {
+  background-color: var(--mf-brand-hover);
 }
 
 .mf-btn-accent {
   background-color: var(--mf-accent);
-  color: var(--mf-sidebar);
+  border-bottom-color: var(--mf-accent-edge);
+  color: var(--mf-accent-ink);
 }
 
 .mf-btn-accent:hover:not(:disabled) {
@@ -197,6 +216,7 @@ input[type="radio"] {
   background-color: var(--mf-bg-card);
   color: var(--mf-error);
   border-color: var(--mf-error-line);
+  border-bottom-color: var(--mf-error-edge);
 }
 
 .mf-btn-danger:hover:not(:disabled) {
@@ -205,6 +225,7 @@ input[type="radio"] {
 
 .mf-btn-danger-solid {
   background-color: var(--mf-error);
+  border-bottom-color: var(--mf-error-edge);
   color: var(--mf-on-primary);
 }
 
@@ -310,8 +331,8 @@ input[type="radio"] {
 
 .mf-card {
   background-color: var(--mf-bg-card);
-  border: 1px solid var(--mf-border);
-  border-radius: var(--mf-radius-lg);
+  border: 2px solid var(--mf-border);
+  border-radius: var(--mf-radius-xl);
   min-width: 0;
 }
 
@@ -327,8 +348,9 @@ input[type="radio"] {
 
 .mf-card-title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--mf-font-heading);
+  font-size: 16px;
+  font-weight: 800;
   color: var(--mf-text-main);
   line-height: 1.4;
 }
@@ -395,9 +417,9 @@ input[type="radio"] {
 }
 
 .mf-tab.is-active {
-  color: var(--mf-primary);
-  font-weight: 700;
-  border-bottom-color: var(--mf-primary);
+  color: var(--mf-brand-ink);
+  font-weight: 800;
+  border-bottom-color: var(--mf-brand);
 }
 
 .mf-tab-count {
@@ -406,14 +428,14 @@ input[type="radio"] {
   border-radius: 999px;
   text-align: center;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 18px;
   background: var(--mf-bg-muted);
   color: var(--mf-text-sub);
 }
 
 .mf-tab.is-active .mf-tab-count {
-  background: var(--mf-primary);
+  background: var(--mf-brand);
   color: var(--mf-on-primary);
 }
 
@@ -620,35 +642,38 @@ input[type="radio"] {
 
 .mf-input,
 .mf-select,
-.mf-textarea {
+.mf-textarea,
+.mf-date {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid var(--mf-border);
+  border: 2px solid var(--mf-border);
   border-radius: var(--mf-radius-md);
   background-color: var(--mf-bg-card);
   color: var(--mf-text-main);
-  font-size: 13px;
+  font-size: 13.5px;
   font-family: inherit;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mf-input,
-.mf-select {
-  height: 38px;
-  padding: 0 12px;
+.mf-select,
+.mf-date {
+  height: 40px;
+  padding: 0 14px;
 }
 
 .mf-input.is-sm,
-.mf-select.is-sm {
-  height: 34px;
-  padding: 0 10px;
+.mf-select.is-sm,
+.mf-date.is-sm {
+  height: 36px;
+  padding: 0 12px;
 }
 
 .mf-select {
   appearance: none;
-  padding-right: 32px;
+  padding-right: 34px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
@@ -657,7 +682,7 @@ input[type="radio"] {
 }
 
 .mf-textarea {
-  padding: 10px 12px;
+  padding: 10px 14px;
   line-height: 1.55;
   resize: vertical;
 }
@@ -669,14 +694,16 @@ input[type="radio"] {
 
 .mf-input:hover:not(:disabled),
 .mf-select:hover:not(:disabled),
-.mf-textarea:hover:not(:disabled) {
+.mf-textarea:hover:not(:disabled),
+.mf-date:hover:not(:disabled) {
   border-color: var(--mf-border-strong);
 }
 
 .mf-input:focus,
 .mf-select:focus,
-.mf-textarea:focus {
-  border-color: var(--mf-primary);
+.mf-textarea:focus,
+.mf-date:focus {
+  border-color: var(--mf-brand);
   box-shadow: var(--mf-primary-ring);
 }
 
@@ -972,10 +999,12 @@ input[type="radio"] {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--mf-font-heading);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 800;
   line-height: 1.4;
   white-space: nowrap;
   background-color: var(--mf-badge-muted-bg);
@@ -1089,9 +1118,9 @@ input[type="radio"] {
   min-height: 104px;
   padding: 16px 20px;
   background-color: var(--mf-bg-card);
-  border: 1px solid var(--mf-border);
-  border-top: 3px solid var(--mf-primary);
-  border-radius: var(--mf-radius-md);
+  border: 2px solid var(--mf-border);
+  border-top: 4px solid var(--mf-primary);
+  border-radius: var(--mf-radius-lg);
   box-shadow: var(--mf-shadow-sm);
   min-width: 0;
 }
@@ -1112,14 +1141,15 @@ input[type="radio"] {
 .mf-stat-label {
   margin: 0;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--mf-text-muted);
 }
 
 .mf-stat-value {
   margin: 6px 0 0;
+  font-family: var(--mf-font-heading);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 900;
   line-height: 1.2;
   color: var(--mf-text-main);
   font-variant-numeric: tabular-nums;
@@ -1576,29 +1606,31 @@ input[type="radio"] {
   flex-direction: column;
   justify-content: space-between;
   padding: 40px 48px;
-  background-color: var(--mf-sidebar);
+  background: linear-gradient(155deg, #137a75 0%, #0d5b57 58%, #093f3c 100%);
   color: var(--mf-on-dark);
 }
 
 .mf-auth-brand-title {
   margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--mf-font-heading);
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.18;
   max-width: 440px;
 }
 
 .mf-auth-brand-text {
   margin: 12px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.9);
   max-width: 420px;
 }
 
 .mf-auth-brand-foot {
   font-size: 12px;
-  color: var(--mf-sidebar-muted);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .mf-auth-main {
@@ -1663,17 +1695,20 @@ input[type="radio"] {
 }
 
 .mf-logo-mark {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--mf-radius-md);
-  background-color: var(--mf-accent);
-  color: var(--mf-sidebar);
+  border: 2px dashed var(--mf-border-strong);
+  background-color: var(--mf-bg-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
-  font-weight: 800;
   flex-shrink: 0;
+}
+
+.mf-auth-brand .mf-logo-mark {
+  border-color: rgba(255, 255, 255, 0.65);
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 .mf-logo-text {

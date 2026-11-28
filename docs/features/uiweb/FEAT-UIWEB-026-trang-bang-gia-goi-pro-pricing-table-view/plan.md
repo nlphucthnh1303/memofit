@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-026-trang-bang-gia-goi-pro-pricing-table-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/billing/plans/public", "/api/v1/user-profiles/dashboard", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
-related_code: ["memofit-web/src/features/payment/PricingTableView.tsx", "memofit-web/src/features/payment/PricingPlanCard.tsx", "memofit-web/src/features/payment/BillingCycleToggle.tsx"]
+keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/subscriptions/plans", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-026"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-PAY-01..08, BR-ADM-11, BR-LIM-04
+> - Chênh lệch với đặc tả: Plan mô tả quyền lợi Pro "Không giới hạn từ vựng, Full lộ trình" và chu kỳ 1 tháng / 1 năm; đặc tả quy định quyền lợi theo BR-PAY-02..07 (chủ đề tới 800+, đủ 7 Part, AI khoảng 30–50 lượt/ngày) và thời hạn tháng / quý / trọn khóa (BR-ADM-11). Header ghi Pro là "AI Không giới hạn" và Free mặc định 5 lượt (Header.tsx:65-72), trái BR-PAY-05 / BR-PAY-06.
+> - Sai lệch với code: Không có PricingTableView / PricingPlanCard / BillingCycleToggle; bảng giá là tab "Gói cước PRO" trong `features/payment/PaymentModal.tsx` (mount ở App.tsx:141), không có bảng so sánh Free / Pro, không hiện danh sách `features` của gói. Endpoint thật `GET /api/v1/subscriptions/plans` (công khai), không có `/api/v1/billing/plans/public`. Đã sửa đường dẫn file, endpoint.
+> - Điểm chờ chốt: OQ-06, OQ-17. Quản trị gói, duyệt nâng cấp, mã kích hoạt: FEAT-TOEIC-012.
 
 ---
 
@@ -70,9 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Bang Gia Goi PRO Pr
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/payment/PricingTableView.tsx` | Tạo mới | Trang bảng giá dịch vụ gói PRO |
-| `memofit-web/src/features/payment/PricingPlanCard.tsx` | Tạo mới | Thẻ hiển thị gói cước, giá tiền VND, danh sách tính năng tích hợp |
-| `memofit-web/src/features/payment/BillingCycleToggle.tsx` | Tạo mới | Công tắc chuyển đổi gói 1 Tháng vs 1 Năm kèm badge Tiết kiệm 30% |
+| `memofit-web/src/features/payment/PaymentModal.tsx` | Đã có | Tab "Gói cước PRO": danh sách gói dạng radio, giá, badge tiết kiệm; mở từ Header / Hồ sơ / các tab khóa PRO |
+| `memofit-web/src/services/subscriptionService.ts` | Đã có | getPlans |
 
 ---
 
@@ -85,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Bang Gia Goi PRO Pr
 
 ## Smart Links · FEAT-UIWEB-026 Trang Bang Gia Goi PRO Pricing Table View
 
-- Đặc tả kỹ thuật FEAT-UIWEB-026: endpoint `GET /api/v1/billing/plans/public`, `GET /api/v1/user-profiles/dashboard`; bảng `subscription_plans`, `system_configurations`; file chính `memofit-web/src/features/payment/PricingTableView.tsx`, `memofit-web/src/features/payment/PricingPlanCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-026] [[features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/technical-spec|FEAT-UIWEB-026 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-026: endpoint `GET /api/v1/subscriptions/plans`; bảng `subscription_plans`; file chính `memofit-web/src/features/payment/PaymentModal.tsx`, `memofit-web/src/services/subscriptionService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-026] [[features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/technical-spec|FEAT-UIWEB-026 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-026: 10 test case `TC-FEAT-UIWEB-026-01`…`TC-FEAT-UIWEB-026-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-026] [[features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/test-spec|FEAT-UIWEB-026 · test-spec]]).
 - Lịch sử FEAT-UIWEB-026: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/changelog|FEAT-UIWEB-026 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

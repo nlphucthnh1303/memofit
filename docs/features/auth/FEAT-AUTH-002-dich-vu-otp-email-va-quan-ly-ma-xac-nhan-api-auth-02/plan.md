@@ -2,7 +2,7 @@
 id: features-auth-feat-auth-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02-plan
 layer: 2-spoke
 keywords: ["FEAT-AUTH-002", "TASK-P1-02", "memofit-api", "password_resets", "system_configurations", "users", "/api/v1/auth/otp/send", "/api/v1/auth/otp/verify", "/api/v1/auth/otp", "dich", "otp", "email", "quan", "xac", "nhan", "api", "auth"]
-related_code: ["memofit-api/src/services/otp.service.js", "memofit-api/src/services/email.service.js", "memofit-api/src/controllers/auth.controller.js", "memofit-api/src/routes/auth.routes.js"]
+related_code: ["memofit-api/src/services/otp.service.js", "memofit-api/src/services/email.service.js", "memofit-api/src/controllers/auth.controller.js", "memofit-api/src/routes/auth.route.js"]
 ai_links:
   - target: "[[features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ONB-01 (phần tạo tài khoản), BR-SYS-03
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: Trạng thái `Planned` trong khi code đã có. OTP lưu bản rõ (`memofit-api/src/services/otp.service.js:95-103`), bộ đếm nhập sai nằm trong bộ nhớ tiến trình (`otp.service.js:23`), mất khi khởi động lại; endpoint OTP là công khai, không qua JWT/RBAC như sơ đồ mô tả; trường `otp`, không phải `otp_code`/`otpCode` (`validators/auth.validators.js:23-27`); ngưỡng OTP là biến môi trường `OTP_TTL_SECONDS`, `OTP_MAX_ATTEMPTS` (`.env.example` = 5), `OTP_RESEND_COOLDOWN_SECONDS`; lỗi không theo RFC 7807 (`utils/apiResponse.js:27-39`). Changelog ghi "PASS 100%" nhưng `memofit-api` không có bộ test (`package.json` script `test` rỗng), chưa có bằng chứng. Đã sửa tên file, endpoint, trường, bảng, khóa cấu hình.
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Dich vu OTP Email va Quan ly Ma Xac Nhan API-AUTH-02`
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-AUTH-002 Dich vu OTP Email va Quan ly Ma
 1. **Phân hệ trực tiếp**: `memofit-api`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,15 +78,15 @@ Triển khai chức năng `Dich vu OTP Email va Quan ly Ma Xac Nhan API-AUTH-02`
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/otp.service.js` | Tạo mới | Sinh OTP 6 số, hash/lưu bảng password_resets và kiểm tra hết hạn |
+| `memofit-api/src/services/otp.service.js` | Tạo mới | Sinh OTP 6 số, lưu bản rõ (chưa băm) vào bảng password_resets và kiểm tra hết hạn |
 | `memofit-api/src/services/email.service.js` | Tạo mới | Gửi email OTP qua Nodemailer với HTML template tối giản |
 | `memofit-api/src/controllers/auth.controller.js` | Sửa đổi | Thêm handler sendOtp và verifyOtp |
-| `memofit-api/src/routes/auth.routes.js` | Sửa đổi | Đăng ký router POST /api/v1/auth/otp/send và POST /api/v1/auth/otp/verify |
+| `memofit-api/src/routes/auth.route.js` | Sửa đổi | Đăng ký router POST /api/v1/auth/otp/send và POST /api/v1/auth/otp/verify |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-AUTH-002 Dich vu OTP Email va Quan ly Ma
-- **Tầng Dữ Liệu**: POST /api/v1/auth/otp/send (body: email, type) & POST /api/v1/auth/otp/verify (body: email, otp_code). Xuất hiện trên Swagger UI.
+- **Tầng Dữ Liệu**: POST /api/v1/auth/otp/send (body: email, type) & POST /api/v1/auth/otp/verify (body: email, otp, type). Xuất hiện trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -89,5 +96,5 @@ Triển khai chức năng `Dich vu OTP Email va Quan ly Ma Xac Nhan API-AUTH-02`
 
 - Đặc tả kỹ thuật FEAT-AUTH-002: endpoint `POST /api/v1/auth/otp/send`, `POST /api/v1/auth/otp/verify`; bảng `password_resets`, `system_configurations`, `users`; file chính `memofit-api/src/services/otp.service.js`, `memofit-api/src/services/email.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-002] [[features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/technical-spec|FEAT-AUTH-002 · technical-spec]]).
 - Kiểm thử FEAT-AUTH-002: 10 test case `TC-FEAT-AUTH-002-01`…`TC-FEAT-AUTH-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AUTH-002] [[features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/test-spec|FEAT-AUTH-002 · test-spec]]).
-- Lịch sử FEAT-AUTH-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/changelog|FEAT-AUTH-002 · changelog]]).
+- Lịch sử FEAT-AUTH-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/changelog|FEAT-AUTH-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-BILLING-004", "TASK-P5-08", "memofit-admin", "subscription_plans", "system_configurations", "users", "/api/v1/billing/subscriptions/my", "giao", "dien", "quan", "thue", "bao", "hoc", "vien", "doi", "soat", "don", "hang", "payos", "adm"]
-related_code: ["memofit-admin/src/app/components/billing/subscription-list.component.ts", "memofit-admin/src/app/components/billing/order-audit.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts", "memofit-admin/src/app/components/billing/orders/orders.ts", "memofit-admin/src/app/services/billing.service.ts"]
 ai_links: []
 ---
 

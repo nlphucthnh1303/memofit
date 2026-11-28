@@ -1,23 +1,26 @@
 ---
 name: ask
-description: Truy vấn kỹ thuật và tư vấn kiến trúc ở Chế độ Cách Ly (Isolated Mode), chỉ đọc (Read-only), không làm thay đổi trạng thái hoặc ô nhiễm ngữ cảnh.
+description: Đặt câu hỏi truy vấn, giải thích kiến trúc hoặc tham khảo ý kiến kỹ thuật ở chế độ cách ly (Isolated Mode). Không làm thay đổi trạng thái phiên làm việc (session state) và chống loãng ngữ cảnh. Dùng khi người dùng gõ /ask <Nội dung câu hỏi>.
 ---
 
-# Skill `/ask` — Truy Vấn Kỹ Thuật Ở Chế Độ Cách Ly (Isolated Mode)
+# Skill `/ask` — Truy Vấn Kỹ Thuật Chế Độ Cách Ly (Isolated Query)
 
-## 1. Mục Đích
-Cho phép người dùng đặt các câu hỏi kỹ thuật, tra cứu cú pháp, tư vấn giải pháp hoặc rà soát kiến trúc mà không làm biến đổi mã nguồn, không cập nhật DB và không gây ô nhiễm ngữ cảnh làm việc (Zero Context Pollution).
+## 1. Mục Đích & Nguyên Tắc Hoạt Động
+Lệnh `/ask <Nội dung câu hỏi>` cung cấp không gian phản hồi kỹ thuật độc lập, cho phép người dùng hỏi đáp, tra cứu kiến trúc, tư vấn giải pháp kỹ thuật mà **không làm xáo trộn ngữ cảnh làm việc hiện tại của agent**.
 
----
-
-## 2. Cú Pháp
-```bash
-/ask <câu hỏi hoặc vấn đề kỹ thuật>
-```
+> ⚠️ **Đặc tính chế độ cách ly (Isolated Mode)**:
+> - **Không thay đổi trạng thái phiên (Session State)**: Không làm gián đoạn hoặc can thiệp vào các task đang thực thi dở dang (ví dụ: đang code dở một feature hay bugfix).
+> - **Chống loãng ngữ cảnh (Zero Context Pollution)**: Không lưu giữ các biến tạm, giả định rời rạc hoặc thông tin phân nhánh vào pipeline xử lý chính của agent.
+> - **Chỉ đọc (Read-only Analysis)**: Không tự ý chỉnh sửa file, không chạy các lệnh làm thay đổi trạng thái repository.
 
 ---
 
-## 3. Nguyên Tắc Hoạt Động
-- **Read-Only**: Chỉ đọc mã nguồn, tài liệu, và logs hiện có. Tuyệt đối không chỉnh sửa bất kỳ file nào.
-- **Không Tạo/Sửa State**: Không cập nhật DB tính năng hay phiên làm việc.
-- **Phản Hồi Trực Diện**: Trả lời rõ ràng, ngắn gọn, có dẫn chứng cụ thể từ codebase hoặc tài liệu tiêu chuẩn nếu có.
+## 2. Quy Trình Phản Hồi (Workflow)
+
+1. **Tiếp nhận câu hỏi**: Phân tích nội dung truy vấn của người dùng.
+2. **Khảo sát nhanh**: Tra tài liệu bằng `python3 .agents/scripts/doc_engine.py search "<từ khóa>"`, không mở dò file trong `docs/`. Chỉ đọc file khi kết quả search trỏ đúng file mà đoạn trích chưa đủ (tối đa 3 file, không lần theo link bên trong).
+3. **Phản hồi súc tích, trực diện**:
+   - Giải thích bản chất vấn đề ngắn gọn.
+   - Trích dẫn trực tiếp file/đường dẫn liên quan kèm Markdown link `file://`.
+   - Đưa ra khuyến nghị kỹ thuật tối ưu theo chuẩn của hệ thống.
+4. **Giữ nguyên trạng thái agent**: Kết thúc câu trả lời mà không ghi nhận bất kỳ task mới nào vào phiên làm việc chính.

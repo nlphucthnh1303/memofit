@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/goals", "/api/v1/user-profiles/dashboard", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
-related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx", "memofit-web/src/features/profile/GoalSelectorPills.tsx", "memofit-web/src/features/profile/ReminderTimePicker.tsx"]
+keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/me/study-goals", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
+related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-025"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-ONB-01
+> - Chênh lệch với đặc tả: Nhắc mục tiêu học không có trong đặc tả. Mục tiêu ở đây là cấp CEFR, không phải hệ 2 / 4 kỹ năng của BR-ONB-01.
+> - Sai lệch với code: Không có GoalSelectorPills / ReminderTimePicker và không có giờ nhắc ở cả UI lẫn API. `StudyGoalsModal.tsx` có số phút, số từ, ngày thi dự kiến và cấp CEFR, nhưng ngày thi chỉ là state cục bộ, không gửi lên API (StudyGoalsModal.tsx:32-46,101); mô tả modal hứa "nhắc lịch SM-2" (dòng 62-63) mà không có cơ chế nhắc. Endpoint thật `PUT /api/v1/users/me/study-goals`, không có `/api/v1/users/goals`. Đã sửa đường dẫn file, endpoint.
+> - Điểm chờ chốt: OQ-19, OQ-05, OQ-01
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Cai Dat Muc Tieu va Nhac 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
-- Tương tác với State Management: Study goal settings: dailyWords, dailyMinutes, reminderTime..
+- Tương tác với State Management: Study goal settings: dailyTargetMinutes, dailyWordsTarget, targetBand (CEFR) qua PUT /api/v1/users/me/study-goals; không có reminderTime.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
@@ -70,22 +77,20 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Cai Dat Muc Tieu va Nhac 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/profile/StudyGoalsModal.tsx` | Tạo mới | Modal điều chỉnh mục tiêu học tập |
-| `memofit-web/src/features/profile/GoalSelectorPills.tsx` | Tạo mới | Các nút chọn mức độ: Nhẹ nhàng, Tiêu chuẩn, Chuyên sâu |
-| `memofit-web/src/features/profile/ReminderTimePicker.tsx` | Tạo mới | Ô chọn giờ nhắc nhở mỗi ngày |
+| `memofit-web/src/features/profile/StudyGoalsModal.tsx` | Đã có | Phút / ngày, từ / ngày, ngày thi dự kiến (không được lưu), cấp CEFR mục tiêu; mở từ UserProfileView |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
 - **Tầng Trình Diễn**: Nút lưu tối giản, không helperText thừa..
-- **Tầng Logic & State**: Study goal settings: dailyWords, dailyMinutes, reminderTime..
+- **Tầng Logic & State**: Study goal settings: dailyTargetMinutes, dailyWordsTarget, targetBand (CEFR) qua PUT /api/v1/users/me/study-goals; không có reminderTime.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-025 Cai Dat Muc Tieu va Nhac Nho Hoc
 
-- Đặc tả kỹ thuật FEAT-UIWEB-025: endpoint `PUT /api/v1/users/goals`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/profile/StudyGoalsModal.tsx`, `memofit-web/src/features/profile/GoalSelectorPills.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-025] [[features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/technical-spec|FEAT-UIWEB-025 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-025: endpoint `GET /api/v1/users/me/study-goals`, `PUT /api/v1/users/me/study-goals`; bảng `user_study_goals`; file chính `memofit-web/src/features/profile/StudyGoalsModal.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-025] [[features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/technical-spec|FEAT-UIWEB-025 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-025: 10 test case `TC-FEAT-UIWEB-025-01`…`TC-FEAT-UIWEB-025-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-025] [[features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/test-spec|FEAT-UIWEB-025 · test-spec]]).
 - Lịch sử FEAT-UIWEB-025: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/changelog|FEAT-UIWEB-025 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

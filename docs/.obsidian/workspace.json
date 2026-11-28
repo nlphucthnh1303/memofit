@@ -1,0 +1,242 @@
+{
+  "main": {
+    "id": "c7a9f6f8abb59c17",
+    "type": "split",
+    "children": [
+      {
+        "id": "f3f4e61fbba27ac0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "73846013e4ad0e1e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "features/master-feature-index.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "master-feature-index"
+            }
+          },
+          {
+            "id": "af61cf793aa8c8ef",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/home/thnh/Downloads/c_t_t_nh_n_ng_v_logic_v_n_h_nh_memofit.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "c_t_t_nh_n_ng_v_logic_v_n_h_nh_memofit"
+            }
+          }
+        ],
+        "currentTab": 1
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "d94a69b138b58c88",
+    "type": "split",
+    "children": [
+      {
+        "id": "cdf361f7a436de35",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "327def84533c4e70",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Trình duyệt tệp"
+            }
+          },
+          {
+            "id": "567940b3b24faf3d",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Tìm kiếm"
+            }
+          },
+          {
+            "id": "6827303059da2593",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Đánh dấu"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "7fc3744875c4244e",
+    "type": "split",
+    "children": [
+      {
+        "id": "d47c492219e888fb",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "3583f3cb183ea11f",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Liên kết đến"
+            }
+          },
+          {
+            "id": "9c09d57ee15a90a9",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Liên kết đi ra"
+            }
+          },
+          {
+            "id": "fc9311d1a8c0c81a",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Thẻ"
+            }
+          },
+          {
+            "id": "f9c8d05a95c5540b",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Tất cả thuộc tính"
+            }
+          },
+          {
+            "id": "834137990f2233b7",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Đề cương"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Mở bộ chuyển đổi nhanh": false,
+      "graph:Mở xem biểu đồ": false,
+      "canvas:Tạo bảng mới": false,
+      "daily-notes:Mở ghi chú hôm nay": false,
+      "templates:Chèn mẫu": false,
+      "command-palette:Mở khay lệnh": false,
+      "bases:Tạo cơ sở mới": false
+    }
+  },
+  "active": "af61cf793aa8c8ef",
+  "lastOpenFiles": [
+    "features/toeic/feat-toeic-005-listening-toeic-part-1-4-va-chep-chinh-ta-dictation-levenshtein/plan.md.tmp.8266.e471bc8728eb",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/changelog.md.tmp.8266.2424bd3c7c35",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/technical-spec.md.tmp.8266.12bf68294d73",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/plan.md.tmp.8266.8177fe2e43b9",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/changelog.md.tmp.8266.93ab87631187",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.2f3df3155b2d",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.6513dc672306",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.d846db7d7f69",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.9e606047a4aa",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.05d68897e47d",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md.tmp.8266.09809101a5ff",
+    "features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/changelog.md",
+    "features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/technical-spec.md",
+    "features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/plan.md",
+    "features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/changelog.md",
+    "features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/technical-spec.md",
+    "features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/plan.md",
+    "features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/changelog.md",
+    "features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/technical-spec.md",
+    "features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/plan.md",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/technical-spec.md",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/plan.md",
+    "features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/changelog.md",
+    "architecture/toeic-target-architecture.md",
+    "architecture/memofit-business-spec.md",
+    "features/master-feature-index.md",
+    "features/uiweb/FEAT-UIWEB-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page/plan.md",
+    "architecture/toeic-4skills-system-architecture.md",
+    "features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/changelog.md",
+    "features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/technical-spec.md",
+    "features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/plan.md",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/changelog.md",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md",
+    "features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/plan.md",
+    "features/toeic/feat-toeic-008-writing-toeic-part-1-3-va-cham-rubric-ai/changelog.md",
+    "features/toeic/feat-toeic-008-writing-toeic-part-1-3-va-cham-rubric-ai/technical-spec.md"
+  ]
+}

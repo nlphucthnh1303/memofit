@@ -1,125 +1,139 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "ai-ui-patterns": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/ai-ui-patterns/SKILL.md",
-      "computedHash": "cad85e899332ee65fb243edd53aca63bc44c806bedadb8e355ace172ee9db37a"
+      "computedHash": "a45fb82b724352f322ae05d42727d4e0f46d9a0ef74f2801581f2d16f6a8b1a2"
     },
     "client-side-rendering": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/client-side-rendering/SKILL.md",
-      "computedHash": "a98c0080999cb0530c38ccb7a0d90c21661aa01ccaced08ec7a9353da22010eb"
+      "computedHash": "1ca4fb0ac58c733e6a5e0363da475ec04aece27ca4e5bb9d8d9a7c6ad6b49d54"
     },
     "compound-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/compound-pattern/SKILL.md",
-      "computedHash": "2246d61a920ea810956aab34a70818367c210bf1219346730172ae6bb8534a13"
+      "computedHash": "85557190a476bdcb7e3c6d371c4f68f43806e3ca9518ed21e232ccd77115d2fa"
+    },
+    "design-taste-frontend": {
+      "source": "Leonxlnx/taste-skill",
+      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+      "sourceType": "github",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc"
     },
     "hoc-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/hoc-pattern/SKILL.md",
-      "computedHash": "8dfb5a41553ec20c6a66e4e86f7199dfdbcd8f512d861ef04d78fd045df4b555"
+      "computedHash": "1ee0151f451591bc31ad4138f9ac2332be1bea676401e396c0ae3c751c095df9"
     },
     "hooks-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/hooks-pattern/SKILL.md",
-      "computedHash": "4e5c7539e93ce14810f0b9ee8d0b5945245c787c8b7430f47a36ae393890301d"
+      "computedHash": "aa09ba9bd4c0954be06540f6385ac8ff6880f69be7c0d76b96ea943bd53f9059"
     },
     "incremental-static-rendering": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/incremental-static-rendering/SKILL.md",
-      "computedHash": "1514a5be7104a37ffbfa5c6230dfe08cb851c8ed41e341cc56ac82cf89402e15"
+      "computedHash": "d3a597fab0a4b0160e09b82e11358e363f2b3b7213e9946e477ac54c3653cb47"
     },
     "migrate-radix-to-base": {
       "source": "shadcn/ui",
       "sourceType": "github",
       "skillPath": "skills/migrate-radix-to-base/SKILL.md",
-      "computedHash": "e1f2030ee5059be3dff0812ca0e4b995ee9fa3132176f049ebe6c90346a6755e"
+      "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe"
     },
     "presentational-container-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/presentational-container-pattern/SKILL.md",
-      "computedHash": "3aafd64e3196232e6fe9c4e943a335e3d02d5c0dfccaad60470417beeacf874f"
+      "computedHash": "b269dd46897fe59e83ff425d0e2026bd7c2ea5a23f93c6d94673ed185dd95852"
     },
     "progressive-hydration": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/progressive-hydration/SKILL.md",
-      "computedHash": "51876c5b97e5ee2a2ff12ccf6901c75b80e49e393a73a57c96fb6f6f2347beb2"
+      "computedHash": "30340f2effa7f857ff2a7ffc39918a4fe20d3b2a89455fe410e6b813de82cb98"
     },
     "react-2026": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-2026/SKILL.md",
-      "computedHash": "c069a9325b67a82ebcf3bb5271cfbd858894387ceec69558ecb1ab0a656341d1"
+      "computedHash": "5c52074e3d95b4c800c7b477fe6750e82e59e3d25284f5b10fac4e59419f1813"
     },
     "react-composition-2026": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-composition-2026/SKILL.md",
-      "computedHash": "e89ba214136fd59f8cd627f6488782c5f13b13bc6b6f9d1a5f7643d8a1874404"
+      "computedHash": "c25f140cafc48830002558519247ce619322702776b06c6d6f1b14b2cc9bd1f6"
     },
     "react-data-fetching": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-data-fetching/SKILL.md",
-      "computedHash": "15b5b98496249315ea3bf0f1785a3df7c9a53ac573c1cfb02c6c70769a415d67"
+      "computedHash": "c3bc6dcf900ef4927b881c6e8241c0ece0b577e174f2e19c20686877b65d9354"
     },
     "react-render-optimization": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-render-optimization/SKILL.md",
-      "computedHash": "7e7ffc7be56531d9571a5c489a4a3d7a406ce63f9ad739d2e7f8b8de875a6cd8"
+      "computedHash": "a2925cebb8a371b27db1521201fc25c543b54e215f6d7d67d8e8568aaf601cb0"
     },
     "react-selective-hydration": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-selective-hydration/SKILL.md",
-      "computedHash": "c7a1c6234e451cb2632413d478263c3ebcf80eac0b0eb45702b051d18211f456"
+      "computedHash": "f025a553ec2c362ae4b768487f7c45894d9a01610b68a0f225fbea9de795a558"
     },
     "react-server-components": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/react-server-components/SKILL.md",
-      "computedHash": "07f2b7eb04e1f9e62ec65af9ade59ae1d9ee2b147c6374474d564d3752976de5"
+      "computedHash": "70be66951b8fa4a1db6076bc2aa5c2f6ed4ace354f0975c9d8da9b7d90c57dc4"
     },
     "render-props-pattern": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/render-props-pattern/SKILL.md",
-      "computedHash": "752afa0d8feca7416aa7ea098e0f888764e95f2e57361ea6b802faf1d5d2e261"
+      "computedHash": "f8fbdbd13fab1fb5029bfdfa1613cdce775a469c8f349d273703aa2e69b28e9a"
     },
     "server-side-rendering": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/server-side-rendering/SKILL.md",
-      "computedHash": "8108798ea15f11699b866049d817d10ad8fcc0ed3ad0bca6edacae69480976c6"
+      "computedHash": "fa84291cbc4bf4ccd704ed242a23a1590721db8324cd3bc5b8133c1b0116a4cd"
     },
     "shadcn": {
       "source": "shadcn/ui",
       "sourceType": "github",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "b864a958765563321f485a96f4d59c0bb6539f4286ab6d8b8b66895b7ebd302d"
+      "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8"
     },
     "static-rendering": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/static-rendering/SKILL.md",
-      "computedHash": "5de9b721e0e5dce84f66d6e6f56c5f61a4e2a6d812ba073df7bae0c38c0aa5d2"
+      "computedHash": "6dabdb6a3b44dd007a9a0feb2b20db2ae7b898bfc9c0cb6aee9641dfcd9417b2"
     },
     "streaming-ssr": {
       "source": "PatternsDev/skills",
       "sourceType": "github",
       "skillPath": "react/streaming-ssr/SKILL.md",
-      "computedHash": "015fd290c1fc0fc14c4ab99439abb3b508dcf11593a302d7caef6fa6cb91ede8"
+      "computedHash": "c086efe68b77a92d2635e5e4b0ed972af6af488e5d1c950d8027e60c9dcd33f8"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "e59ff376a41f7ca47b7541ad5c116495cbade3ee",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "9700c4f6c9460810a4158f3a6d3238d8ee58bc682e0aa7190c2c333cf6c666b1"
     }
   }
 }

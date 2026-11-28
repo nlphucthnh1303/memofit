@@ -15,6 +15,7 @@
     "test:profile": "playwright test specs/06-profile-and-streak-heatmap.spec.ts",
     "test:payment": "playwright test specs/07-subscription-payos-checkout.spec.ts",
     "test:admin": "playwright test specs/08-admin-crm-and-cms.spec.ts",
+    "test:api": "playwright test specs/09-api-access-control.spec.ts",
     "report": "playwright show-report"
   },
   "devDependencies": {

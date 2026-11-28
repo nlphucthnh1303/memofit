@@ -2,7 +2,7 @@
 id: features-srs-feat-srs-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-SRS-002", "TASK-P4-02", "memofit-web", "system_configurations", "user_vocabulary_progress", "/api/v1/client/srs/review.", "/api/v1/srs/review", "phien", "tap", "ngat", "quang", "srs", "due", "words", "danh", "gia", "nho", "web"]
-related_code: ["memofit-web/src/features/srs/SRSReviewSession.tsx", "memofit-web/src/features/srs/RecallRatingBar.tsx"]
+related_code: ["memofit-web/src/features/srs/SrsReviewView.tsx", "memofit-web/src/features/srs/SrsFlashcardSession.tsx"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/srs/review` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-SRS-002` |
-| `GET` | `POST /api/v1/srs/review` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/user-vocabulary-progress/review` | Mọi tài khoản đăng nhập (`auth`) | Thực thi chức năng cốt lõi của tính năng `FEAT-SRS-002` |
+| `GET` | `GET /api/v1/user-vocabulary-progress/due` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-SRS-002 Phien On tap Ngat quang SRS Due Words
 
@@ -91,7 +91,7 @@ sequenceDiagram
     participant UI as Presentation (Flashcard SRS Session View (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as SpacedRepetitionService
-    participant DB as PostgreSQL (user_vocabulary_progress, srs_reviews)
+    participant DB as PostgreSQL (user_vocabulary_progress, user_streak_history)
 
     Actor->>UI: Thao tác giao diện [Phien On tap Ngat quang SRS Due Words va Danh gia Do nho WEB-SRS-01 WEB-SRS-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -120,8 +120,8 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `SM2_EASE_FACTOR_DEFAULT` | `Decimal` | `2.5` | Hệ số dễ dàng Ease Factor khởi tạo ban đầu cho từ mới |
-| `SM2_EASE_FACTOR_MIN` | `Decimal` | `1.3` | Ngưỡng chặn dưới của Ease Factor ngăn khoảng thời gian co về 0 |
+| `SM2_MASTERED_INTERVAL_DAYS` | `Integer` | `21` | Khoảng cách (ngày) để coi một từ là đã thuộc (`status = mastered`); EF khởi tạo 2.5 là hằng số trong `memofit-api/src/services/sm2.service.js:6`, không đọc từ cấu hình |
+| `SRS_MAX_INTERVAL_DAYS` | `Integer` | `365` | Trần khoảng cách ôn tập; EF tối thiểu 1.3 là hằng số trong `sm2.service.js:7`, không đọc từ cấu hình |
 
 ---
 

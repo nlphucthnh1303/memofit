@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-AI-001", "TASK-P2-07", "memofit-api", "questions", "system_configurations", "/api/v1/admin/ai/generate-passage", "/api/v1/admin/ai/generate-questions.", "/api/v1/ai/generate-passage", "/api/v1/ai/generate-questions", "dich", "gemini", "sinh", "noi", "dung", "bai", "doc", "cau", "hoi", "dong", "api"]
-related_code: ["memofit-api/src/services/gemini.service.js", "memofit-api/src/services/ai-generator.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.routes.js"]
+related_code: ["memofit-api/src/services/ai.service.js", "memofit-api/src/services/question.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.route.js"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-001` |
-| `GET` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/ai/generate-questions` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-001` |
+| `POST` | `POST /api/v1/ai/generate-passage` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-AI-001 Dich vu Gemini AI Sinh Noi dung Bai
 
@@ -94,7 +94,7 @@ sequenceDiagram
     participant UI as Presentation (AI Tutor Assistant Drawer (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as AIService & GeminiAdapter
-    participant DB as PostgreSQL (questions, ai_generation_logs)
+    participant DB as PostgreSQL (questions, reading_passages)
 
     Actor->>UI: Thao tác giao diện [Dich vu Gemini AI Sinh Noi dung Bai doc va Cau hoi Tu dong API-GEM-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -124,14 +124,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `AI_REQUEST_TIMEOUT_MS` | `Integer` | `8000` | Thời gian tối đa chờ phản hồi từ Gemini trước khi fallback |
+| Không có | | | Code không đặt thời gian chờ và không có fallback; lỗi Gemini trả 503 `AI_UNAVAILABLE` (`memofit-api/src/services/ai.service.js`); khóa `AI_REQUEST_TIMEOUT_MS` không tồn tại |
 
 ---
 
 ## Smart Links · FEAT-AI-001 Dich vu Gemini AI Sinh Noi dung Bai
 
 - Kiểm thử FEAT-AI-001: 10 test case `TC-FEAT-AI-001-01`…`TC-FEAT-AI-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/test-spec|FEAT-AI-001 · test-spec]]).
-- Lịch sử FEAT-AI-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/changelog|FEAT-AI-001 · changelog]]).
+- Lịch sử FEAT-AI-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/changelog|FEAT-AI-001 · changelog]]).
 - Bảng dữ liệu FEAT-AI-001: `questions`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/goals", "/api/v1/user-profiles/dashboard", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
-related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx", "memofit-web/src/features/profile/GoalSelectorPills.tsx", "memofit-web/src/features/profile/ReminderTimePicker.tsx"]
+keywords: ["FEAT-UIWEB-025", "TASK-UIWEB-25", "memofit-web", "system_configurations", "/api/v1/users/me/study-goals", "cai", "dat", "muc", "tieu", "nhac", "nho", "hoc", "tap", "study", "goals", "modal"]
+related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx"]
 ai_links: []
 ---
 

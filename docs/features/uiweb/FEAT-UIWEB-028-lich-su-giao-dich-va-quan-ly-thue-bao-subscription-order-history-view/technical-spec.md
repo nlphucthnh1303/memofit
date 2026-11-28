@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/users/orders", "/api/v1/user-profiles/dashboard", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
-related_code: ["memofit-web/src/features/payment/OrderHistoryView.tsx", "memofit-web/src/features/payment/OrderHistoryRow.tsx"]
+keywords: ["FEAT-UIWEB-028", "TASK-UIWEB-28", "memofit-web", "system_configurations", "/api/v1/subscriptions/orders/my", "lich", "giao", "dich", "quan", "thue", "bao", "subscription", "order", "history", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `OrderHistoryDTO, GET /api/v1/users/orders, invoice cards`.
+- **Hợp đồng dữ liệu kế thừa**: `OrderHistoryDTO, GET /api/v1/subscriptions/orders/my, invoice cards`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-028` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/subscriptions/orders/my` | JWT học viên | Đơn hàng của học viên, mới nhất trước (PaymentModal.tsx:58) |
+| `GET` | `/api/v1/subscriptions/my` | JWT học viên | Gói đang dùng; có trong subscriptionService.ts:62-65 nhưng chưa màn nào gọi |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-028 Lich Su Giao Dich va Quan Ly Thue
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

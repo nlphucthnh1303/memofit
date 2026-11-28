@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementExamShellView.tsx", "memofit-web/src/features/exam/QuestionPalette.tsx", "memofit-web/src/features/exam/MultipleChoiceCard.tsx"]
+keywords: ["FEAT-UIWEB-021", "TASK-UIWEB-21", "memofit-web", "questions", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "lam", "bai", "thi", "xep", "lop", "placement", "exam", "shell", "view"]
+related_code: ["memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links: []
 ---
 

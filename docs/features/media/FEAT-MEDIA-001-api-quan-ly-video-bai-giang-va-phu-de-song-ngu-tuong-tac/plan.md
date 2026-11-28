@@ -2,7 +2,7 @@
 id: features-media-feat-media-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac-plan
 layer: 2-spoke
 keywords: ["FEAT-MEDIA-001", "TASK-P4-07", "memofit-api", "interactive_videos", "system_configurations", "/api/v1/videos", "/api/v1/videos/:id/subtitles.", "/api/v1/media/videos", "/api/v1/media/upload", "api", "quan", "video", "bai", "giang", "phu", "song", "ngu", "tuong", "tac"]
-related_code: ["memofit-api/src/services/video.service.js", "memofit-api/src/controllers/video.controller.js", "memofit-api/src/routes/video.routes.js"]
+related_code: ["memofit-api/src/routes/media.route.js", "memofit-api/src/controllers/media.controller.js", "memofit-api/src/middleware/upload.middleware.js"]
 ai_links:
   - target: "[[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-MEDIA-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-ADM-05 (riêng phần tải tệp), BR-SYS-02
+> - Chênh lệch với đặc tả: Video bài giảng song ngữ không có trong đặc tả; web không còn render trình phát (`memofit-web/src/features/video/VideoView.tsx` không được import trong `src/App.tsx`), FEAT-MEDIA-003 đã xóa. `POST /api/v1/media/upload` phục vụ BR-ADM-05 nhưng chỉ nhận ảnh, chưa nhận tệp âm thanh Listening.
+> - Sai lệch với code: Không có `video.service.js`, `video.controller.js`, `video.routes.js`, `/api/v1/videos`, `/api/v1/videos/:id/subtitles`, bảng `media_files`, biến `UPLOAD_DIR`, `MAX_FILE_SIZE_MB`, khóa `IMAGE_WEBP_QUALITY`. Code thật: `memofit-api/src/routes/media.route.js:16-23`, `src/controllers/media.controller.js`, bảng `interactive_videos`, `video_subtitles` (`prisma/schema.prisma:572-594`). Upload chỉ jpg/jpeg/png/webp ≤ 2 MB, trường `image`, quyền `STAFF_CONTENT`, trả `{ url }` (`src/middleware/upload.middleware.js:21-44`, `media.controller.js:5-13`), không nhận mp3 và không mở cho LEARNER. DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`). Mục changelog 2026-11-15 chép nội dung đề thi, "Hoàn thành" chưa được kiểm chứng.
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -71,14 +78,14 @@ Triển khai chức năng `API Quan ly Video Bai giang va Phu de Song ngu Tuong 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/video.service.js` | Tạo mới | CRUD interactive_videos, upload video, parse phụ đề VTT |
-| `memofit-api/src/controllers/video.controller.js` | Tạo mới | Endpoints quản lý và phát video bài giảng |
-| `memofit-api/src/routes/video.routes.js` | Tạo mới | Routes /api/v1/videos kèm Swagger specs |
+| `memofit-api/src/routes/media.route.js` | Hiện có | Routes /api/v1/media/upload và /api/v1/media/videos |
+| `memofit-api/src/controllers/media.controller.js` | Hiện có | CRUD interactive_videos, ghi đè video_subtitles, trả URL ảnh tải lên |
+| `memofit-api/src/middleware/upload.middleware.js` | Hiện có | Multer lưu ảnh vào `uploads/`, giới hạn 2 MB |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-MEDIA-001 API Quan ly Video Bai giang va Phu
-- **Tầng Dữ Liệu**: GET /api/v1/videos, GET /api/v1/videos/:id/subtitles. Đầy đủ trên Swagger UI.
+- **Tầng Dữ Liệu**: GET /api/v1/media/videos, GET /api/v1/media/videos/:id (kèm subtitles), POST/PUT/DELETE /api/v1/media/videos, POST /api/v1/media/videos/:id/subtitles, POST /api/v1/media/upload. Có trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +93,7 @@ Triển khai chức năng `API Quan ly Video Bai giang va Phu de Song ngu Tuong 
 
 ## Smart Links · FEAT-MEDIA-001 API Quan ly Video Bai giang va Phu
 
-- Đặc tả kỹ thuật FEAT-MEDIA-001: endpoint `GET /api/v1/videos`, `GET /api/v1/videos/:id/subtitles.`; bảng `interactive_videos`, `system_configurations`; file chính `memofit-api/src/services/video.service.js`, `memofit-api/src/controllers/video.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-MEDIA-001] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/technical-spec|FEAT-MEDIA-001 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-MEDIA-001: endpoint `GET /api/v1/media/videos/:id`, `POST /api/v1/media/videos/:id/subtitles`, `POST /api/v1/media/upload`; bảng `interactive_videos`, `video_subtitles`; file chính `memofit-api/src/routes/media.route.js`, `memofit-api/src/controllers/media.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-MEDIA-001] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/technical-spec|FEAT-MEDIA-001 · technical-spec]]).
 - Kiểm thử FEAT-MEDIA-001: 10 test case `TC-FEAT-MEDIA-001-01`…`TC-FEAT-MEDIA-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-MEDIA-001] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/test-spec|FEAT-MEDIA-001 · test-spec]]).
-- Lịch sử FEAT-MEDIA-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/changelog|FEAT-MEDIA-001 · changelog]]).
+- Lịch sử FEAT-MEDIA-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/changelog|FEAT-MEDIA-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

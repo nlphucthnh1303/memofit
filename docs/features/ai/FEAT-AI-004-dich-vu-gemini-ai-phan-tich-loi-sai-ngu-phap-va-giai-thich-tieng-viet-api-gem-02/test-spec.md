@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02-test-spec
 layer: 3-leaf
 keywords: ["FEAT-AI-004", "TASK-P3-07", "memofit-api", "questions", "system_configurations", "/api/v1/client/ai/analyze-grammar", "/api/v1/ai/explain-error", "/api/v1/ai/generate-distractors", "dich", "gemini", "phan", "tich", "loi", "sai", "ngu", "phap", "giai", "thich", "tieng", "viet"]
-related_code: ["memofit-api/src/services/grammar-analyzer.service.js", "memofit-api/src/controllers/ai.controller.js"]
+related_code: ["memofit-api/src/services/ai.service.js", "memofit-api/src/controllers/ai.controller.js"]
 ai_links: []
 ---
 
@@ -43,7 +43,7 @@ Bảng ma trận phối hợp đa chiều giữa các biến cố đầu vào, t
 | :---: | :--- | :--- | :---: | :--- | :---: |
 | `R-01` | Gửi danh sách 5 từ vựng hợp lệ | `Gemini API phản hồi 200 JSON` | `CONTENT_EDITOR` | **Sinh bài đọc + 3 câu hỏi trắc nghiệm nháp** | `200 OK (is_approved=false)` |
 | `R-02` | Gemini API timeout quá 15 giây | `Mạng chập chờn / Quota limit` | `CONTENT_EDITOR` | **Báo lỗi kết nối AI trung thực, không bịa text** | `504 Gateway Timeout (Retry button)` |
-| `R-03` | Học viên nhập câu sai ở bước 3 | `quiz_sessions đang active` | `LEARNER` | **Gemini phân tích lỗi ngữ pháp tiếng Việt** | `200 OK (Grammar Diff Shown)` |
+| `R-03` | Học viên trả lời sai câu Reading rồi mở Gia sư AI (luồng học 3 bước cũ đã bị gỡ) | `questions` có bản ghi theo `questionId` | `USER` | **Gemini phân tích lỗi sai bằng tiếng Việt qua `POST /api/v1/ai/analyze-error`** | `200 OK` |
 | `R-04` | Biên tập viên bấm Duyệt câu hỏi AI | `questions.is_approved=false` | `CONTENT_EDITOR` | **Chuyển is_approved=true, đưa vào ngân hàng** | `200 OK (Question Approved)` |
 
 ---
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-AI-004 Dich vu Gemini AI Phan tich Loi sai
 - **Kịch bản tích hợp**: `Gửi câu sai của học viên kèm câu chuẩn, nhận phân tích giải thích lỗi ngắn gọn bằng tiếng Việt`
-- **Hợp đồng kế thừa**: `POST /api/v1/ai/explain-error, Gemini grammar tutor prompt`
+- **Hợp đồng kế thừa**: `POST /api/v1/ai/analyze-error, Gemini grammar tutor prompt`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-AI-004 Dich vu Gemini AI Phan tich Loi sai

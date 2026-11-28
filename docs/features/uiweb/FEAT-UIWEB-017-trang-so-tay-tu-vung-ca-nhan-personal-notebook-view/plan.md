@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "/api/v1/users/notebook", "/api/v1/user-profiles/dashboard", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebookView.tsx", "memofit-web/src/features/notebook/NotebookWordCard.tsx", "memofit-web/src/features/notebook/NotebookTagFilter.tsx"]
+keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "user_saved_vocabularies", "/api/v1/vocabularies/saved", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-017"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả (thiếu BR-RDG-06)
+> - Quy tắc liên quan: BR-RDG-06, BR-FND-05
+> - Chênh lệch với đặc tả: BR-RDG-06 yêu cầu nhấn một từ trên bài đọc để xem nghĩa và lưu về sổ từ vựng của Nền tảng; tài liệu không có lối vào này và `ReadingView.tsx` không có tra / lưu từ. Hiện chỉ lưu được từ ở thẻ từ Nền tảng (FoundationView.tsx:138-149) và phần nhận xét Writing (WritingFeedbackPane.tsx:67).
+> - Sai lệch với code: Màn sổ tay `VocabularyNotebookModal.tsx` có trong code nhưng không được import hay render ở đâu: học viên lưu được từ mà không mở được sổ. Modal lọc theo từ loại chứ không theo tag, không debounce, nuốt lỗi tải / xóa / sửa ghi chú (VocabularyNotebookModal.tsx:24-34,50-55,72-80). Không có PersonalNotebookView / NotebookWordCard / NotebookTagFilter, không có `GET /api/v1/users/notebook`; bảng `user_vocabularies` không tồn tại (thật: `user_saved_vocabularies`, API `/api/v1/vocabularies/saved`, vocabularies.route.js:46-54). Changelog cũ ghi đã triển khai và kiểm thử (đã ghi chú sửa). Đã sửa đường dẫn file, endpoint, tên bảng.
+> - Điểm chờ chốt: Không. Đề xuất OQ mới: sổ từ vựng đặt trong tab Nền tảng hay là màn riêng.
 
 ---
 
@@ -70,9 +77,8 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang So Tay Tu Vung Ca N
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/notebook/PersonalNotebookView.tsx` | Tạo mới | Trang sổ tay từ vựng cá nhân |
-| `memofit-web/src/features/notebook/NotebookWordCard.tsx` | Tạo mới | Thẻ từ vựng đã lưu kèm ô chỉnh sửa ghi chú nhanh |
-| `memofit-web/src/features/notebook/NotebookTagFilter.tsx` | Tạo mới | Thanh lọc các thẻ tags cá nhân |
+| `memofit-web/src/features/notebook/VocabularyNotebookModal.tsx` | Đã có | Danh sách từ đã lưu, tìm kiếm, lọc theo từ loại, sửa ghi chú, gỡ từ (hiện không được render ở đâu) |
+| `memofit-web/src/services/vocabularyService.ts` | Đã có | getSavedVocabularies, saveVocabulary, personalSaveVocabulary, updateSavedVocabularyNote, removeSavedVocabulary |
 
 ---
 
@@ -85,7 +91,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang So Tay Tu Vung Ca N
 
 ## Smart Links · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal
 
-- Đặc tả kỹ thuật FEAT-UIWEB-017: endpoint `GET /api/v1/users/notebook`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/notebook/PersonalNotebookView.tsx`, `memofit-web/src/features/notebook/NotebookWordCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-017] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/technical-spec|FEAT-UIWEB-017 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-017: endpoint `GET /api/v1/vocabularies/saved`, `POST /api/v1/vocabularies/saved`, `POST /api/v1/vocabularies/personal-save`, `PUT / DELETE /api/v1/vocabularies/saved/:vocabId`; bảng `user_saved_vocabularies`; file chính `memofit-web/src/features/notebook/VocabularyNotebookModal.tsx`, `memofit-web/src/services/vocabularyService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-017] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/technical-spec|FEAT-UIWEB-017 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-017: 10 test case `TC-FEAT-UIWEB-017-01`…`TC-FEAT-UIWEB-017-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-017] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/test-spec|FEAT-UIWEB-017 · test-spec]]).
-- Lịch sử FEAT-UIWEB-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/changelog|FEAT-UIWEB-017 · changelog]]).
+- Lịch sử FEAT-UIWEB-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/changelog|FEAT-UIWEB-017 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

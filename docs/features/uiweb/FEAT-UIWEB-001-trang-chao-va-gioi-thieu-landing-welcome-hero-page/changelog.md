@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-001", "TASK-UIWEB-01", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "trang", "chao", "gioi", "thieu", "landing", "welcome", "hero", "page"]
-related_code: ["memofit-web/src/features/landing/LandingView.tsx", "memofit-web/src/features/landing/HeroSection.tsx", "memofit-web/src/features/landing/FeatureHighlights.tsx"]
+keywords: ["FEAT-UIWEB-001", "TASK-UIWEB-01", "memofit-web", "system_configurations", "trang", "chao", "gioi", "thieu", "landing", "welcome", "hero", "page"]
+related_code: ["memofit-web/src/features/landing/LandingHeroView.tsx", "memofit-web/src/components/brand/BrandMark.tsx"]
 ai_links: []
 ---
 
@@ -17,3 +17,9 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UIWEB-001 Trang Chao va Gioi thieu Landing Welcome Hero
+- Triển khai LandingHeroView tối giản chuẩn Linear/Apple với các khối tính năng và CTAs.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

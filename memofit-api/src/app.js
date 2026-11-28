@@ -57,6 +57,9 @@ const mediaRoute = require('./routes/media.route');
 const curriculumRoute = require('./routes/curriculum.route');
 const aiRoute = require('./routes/ai.route');
 const analyticsRoute = require('./routes/analytics.route');
+const writingPromptsRoute = require('./routes/writing-prompts.route');
+const writingSubmissionsRoute = require('./routes/writing-submissions.route');
+const toeicRoute = require('./routes/toeic.route');
 
 const registerRoutes = (prefix) => {
   app.use(`${prefix}/auth`, authRoute);
@@ -79,6 +82,9 @@ const registerRoutes = (prefix) => {
   app.use(`${prefix}/curriculum`, curriculumRoute);
   app.use(`${prefix}/ai`, aiRoute);
   app.use(`${prefix}/analytics`, analyticsRoute);
+  app.use(`${prefix}/writing-prompts`, writingPromptsRoute);
+  app.use(`${prefix}/writing-submissions`, writingSubmissionsRoute);
+  app.use(`${prefix}/toeic`, toeicRoute);
 };
 
 registerRoutes('/api/v1');

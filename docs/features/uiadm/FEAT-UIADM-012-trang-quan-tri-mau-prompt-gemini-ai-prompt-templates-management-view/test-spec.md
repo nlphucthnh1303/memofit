@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-012", "TASK-UIADM-12", "memofit-admin", "ai_prompt_templates", "system_configurations", "/api/v1/admin/ai/prompts", "/api/v1/admin/ai/prompts/:id..", "/api/v1/ai/prompt-templates", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "mau", "prompt", "gemini", "templates", "management", "view"]
-related_code: ["memofit-admin/src/app/components/ai-studio/prompt-template-list.component.ts", "memofit-admin/src/app/components/ai-studio/prompt-template-list.component.html"]
+related_code: ["memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.ts", "memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-012 Trang Quan Tri Mau Prompt Gemini AI Prompt
 - **Kịch bản tích hợp**: `Chỉnh sửa prompt system và temperature cho Gemini, lưu lại và kiểm tra lượt sinh tiếp theo áp dụng prompt mới`
-- **Hợp đồng kế thừa**: `PromptTemplateDTO, GET/PUT /api/v1/ai/prompt-templates`
+- **Hợp đồng kế thừa**: `PromptTemplate {id, title, model, temperature, system_prompt}`, `GET/PUT /api/ai/prompt-templates`, `system_configurations.AI_PROMPT_TEMPLATES`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-012 Trang Quan Tri Mau Prompt Gemini AI Prompt

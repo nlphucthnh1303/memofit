@@ -108,4 +108,43 @@ test.describe('Admin CMS, CRM & PayOS Reconciliation Flow', () => {
     expect(storageData.sessionToken).toBeNull();
     expect(storageData.sessionUser).toBeNull();
   });
+
+  test('Admin accesses TOEIC 4-Skills Studio, Reference Templates, and Layer 1-2 AI Question Generator', async ({ page }) => {
+    const adminUrl = getAdminUrl();
+    await page.goto(`${adminUrl}/login`);
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+    await page.reload();
+
+    await page.locator('#email').fill('admin@memofit.vn');
+    await page.locator('#password').fill('Admin@123456');
+    await page.getByRole('button', { name: 'Đăng nhập vào hệ thống' }).click();
+    await page.waitForURL((url) => url.pathname.startsWith('/dashboard'));
+
+    await page.getByRole('link', { name: /TOEIC 4 Kỹ Năng/ }).click();
+    await page.waitForURL((url) => url.pathname === '/dashboard/toeic-studio');
+    await expect(page.locator('h1')).toContainText('Quản Trị TOEIC 4 Kỹ Năng & Nền Tảng');
+    await expect(page.getByText('Unit 1 · Giao tiếp & Vận hành Công sở').first()).toBeVisible();
+    await expect(page.getByText('Lesson 1.1 · Cuộc họp & Thông báo Nội bộ').first()).toBeVisible();
+    await expect(page.getByText('agenda', { exact: true }).first()).toBeVisible();
+
+    await page.getByRole('tab', { name: /Template Chuẩn Lớp 1/ }).click();
+    await expect(page.getByRole('heading', { name: 'Tạo Template chuẩn Lớp 1' })).toBeVisible();
+
+    await page.getByRole('tab', { name: /Speaking Prompts/ }).click();
+    await expect(page.getByText(/Airport Boarding Notice/)).toBeVisible();
+
+    await page.getByRole('tab', { name: /Writing Prompts/ }).click();
+    await expect(page.getByText(/Mô tả cuộc họp văn phòng/)).toBeVisible();
+
+    await page.getByRole('link', { name: /AI Question Gen/ }).click();
+    await page.waitForURL((url) => url.pathname === '/dashboard/ai-studio/question-generator');
+    await expect(page.getByText('Sinh đồng dạng từ Template Chuẩn')).toBeVisible();
+
+    await page.getByRole('link', { name: /Ngân Hàng Câu Hỏi/ }).click();
+    await page.waitForURL((url) => url.pathname === '/dashboard/question-bank');
+    await expect(page.getByRole('tab', { name: 'Template Chuẩn' })).toBeVisible();
+  });
 });

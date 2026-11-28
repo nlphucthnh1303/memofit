@@ -24,6 +24,8 @@ ACTIVE_RULES = "rules/active-rules.md"
 DATA_FLOWS = "architecture/system-flows/system-architecture-and-data-flows.md"
 SRS_FLOW = "architecture/system-flows/unit-progress-and-srs-flow.md"
 ECOSYSTEM_SPEC = "architecture/multi-project-ecosystem-specification.md"
+TOEIC_ARCH = "architecture/toeic-4skills-system-architecture.md"
+TABS_MAP = "architecture/project-tabs-and-features-map.md"
 MASTER_INDEX = "features/master-feature-index.md"
 FEATURE_MATRIX = "features/system-database-and-feature-matrix.md"
 DB_OPTIMIZATION = "architecture/database-optimization-analysis.md"
@@ -66,6 +68,17 @@ STANDALONE = {
     ECOSYSTEM_SPEC: ("Ecosystem Spec", [
         (DB_SPEC, "READ-IF: thay đổi cột, quan hệ hoặc migration Prisma", "Schema chuẩn: " + SUMMARY_DB),
         (ENV_DICTIONARY, "AUTO-SKIP", "Cấu hình: " + SUMMARY_ENV),
+    ]),
+    TOEIC_ARCH: ("TOEIC 4-Skills Architecture", [
+        (TABS_MAP, "READ-IF: cần bảng đối chiếu toàn bộ tab Web, Admin và endpoint API", "Bản đồ tab & màn hình 3 project: 9 tab `memofit-web`, 18 route `memofit-admin`, endpoint `/api/v1/toeic/*`"),
+        (DB_SPEC, "READ-IF: thay đổi cột, quan hệ hoặc migration Prisma", "Schema chuẩn: " + SUMMARY_DB),
+        (API_STANDARDS, "AUTO-SKIP", "Chuẩn API: " + SUMMARY_API),
+        (ACTIVE_RULES, "AUTO-SKIP", "Quy tắc lõi: " + SUMMARY_RULES),
+    ]),
+    TABS_MAP: ("3-Repo Tabs & Features Map", [
+        (DB_SPEC, "AUTO-SKIP", "Schema chuẩn: " + SUMMARY_DB),
+        (API_STANDARDS, "AUTO-SKIP", "Chuẩn API: " + SUMMARY_API),
+        (ACTIVE_RULES, "AUTO-SKIP", "Quy tắc lõi: " + SUMMARY_RULES),
     ]),
     "architecture/clean-learning-database-specification.md": ("Clean DB 18 Bảng", []),
     "architecture/system-architecture-and-api-spec.md": ("System API Spec", [

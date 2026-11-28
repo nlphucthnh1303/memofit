@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-ANALYTICS-001", "TASK-P4-04", "memofit-api", "system_configurations", "user_streak_history", "/api/v1/client/analytics/streak.", "/api/v1/analytics/streak", "/api/v1/analytics/heatmap", "aggregation", "analytics", "engine", "thong", "streak", "hieu", "suat", "api", "stat"]
-related_code: ["memofit-api/src/services/streak.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.routes.js"]
+related_code: ["memofit-api/src/services/analytics.service.js", "memofit-api/src/services/analytics.service.js", "memofit-api/src/controllers/analytics.controller.js", "memofit-api/src/routes/analytics.route.js"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-ANALYTICS-001 Aggregation Analytics Engine Thong ke Streak va Hieu
 - **Kịch bản tích hợp**: `Học viên hoàn thành bài học, tự động tăng streak count, ghi log học và tính toán ma trận 365 ngày`
-- **Hợp đồng kế thừa**: `GET /api/v1/analytics/streak, streaks, daily_study_logs tables`
+- **Hợp đồng kế thừa**: `GET /api/v1/analytics/streak, users (current_streak, longest_streak), user_streak_history tables`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-ANALYTICS-001 Aggregation Analytics Engine Thong ke Streak va Hieu

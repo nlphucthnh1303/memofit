@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-012", "TASK-UIADM-12", "memofit-admin", "ai_prompt_templates", "system_configurations", "/api/v1/admin/ai/prompts", "/api/v1/admin/ai/prompts/:id..", "/api/v1/ai/prompt-templates", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "mau", "prompt", "gemini", "templates", "management", "view"]
-related_code: ["memofit-admin/src/app/components/ai-studio/prompt-template-list.component.ts", "memofit-admin/src/app/components/ai-studio/prompt-template-list.component.html"]
+related_code: ["memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.ts", "memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `PromptTemplateDTO, GET/PUT /api/v1/ai/prompt-templates`.
+- **Hợp đồng dữ liệu kế thừa**: `PromptTemplate {id, title, model, temperature, system_prompt}`, `GET/PUT /api/ai/prompt-templates`, `system_configurations.AI_PROMPT_TEMPLATES`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-012` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/ai/prompt-templates` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Đọc mẫu prompt (mặc định nếu chưa lưu) |
+| `PUT` | `/api/ai/prompt-templates` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Ghi đè cả danh sách mẫu prompt |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-012 Trang Quan Tri Mau Prompt Gemini AI Prompt
 
@@ -126,7 +126,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-012 Trang Quan Tri Mau Prompt Gemini AI Prompt
 
 - Kiểm thử FEAT-UIADM-012: 10 test case `TC-FEAT-UIADM-012-01`…`TC-FEAT-UIADM-012-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/test-spec|FEAT-UIADM-012 · test-spec]]).
-- Lịch sử FEAT-UIADM-012: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/changelog|FEAT-UIADM-012 · changelog]]).
-- Bảng dữ liệu FEAT-UIADM-012: `ai_prompt_templates`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-UIADM-012: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/changelog|FEAT-UIADM-012 · changelog]]).
+- Bảng dữ liệu FEAT-UIADM-012: `system_configurations` (khóa `AI_PROMPT_TEMPLATES`; bảng `ai_prompt_templates` có trong schema nhưng không được dùng) thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UIADM-009", "TASK-UIADM-09", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/admin/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/dashboard/admin-summary", "man", "hinh", "nhap", "hang", "loat", "vung", "excel", "json", "bulk", "import", "wizard"]
-related_code: ["memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.ts", "memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts", "memofit-admin/src/app/models/vocabulary-import.model.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Angular 21 Standalone Components, Angular Signals State Management, Material Design Data Grids.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/vocabularies/bulk-import, multipart/form-data upload`.
+- **Hợp đồng dữ liệu kế thừa**: `VocabularyImportRow` (memofit-admin/src/app/models/vocabulary-import.model.ts), `confirmImportSchema`, `POST /api/vocabularies/import/preview` (multipart/form-data).
 
 ---
 
@@ -33,8 +33,9 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIADM-009` |
-| `GET` | `GET /api/v1/dashboard/admin-summary` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/vocabularies/import/template` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Tải file Excel mẫu |
+| `POST` | `/api/vocabularies/import/preview` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Đọc file, trả từng dòng kèm lỗi |
+| `POST` | `/api/vocabularies/import/confirm` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Ghi các dòng hợp lệ vào bộ sưu tập |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
 
@@ -126,7 +127,7 @@ sequenceDiagram
 ## Smart Links · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
 
 - Kiểm thử FEAT-UIADM-009: 10 test case `TC-FEAT-UIADM-009-01`…`TC-FEAT-UIADM-009-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/test-spec|FEAT-UIADM-009 · test-spec]]).
-- Lịch sử FEAT-UIADM-009: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/changelog|FEAT-UIADM-009 · changelog]]).
+- Lịch sử FEAT-UIADM-009: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/changelog|FEAT-UIADM-009 · changelog]]).
 - Bảng dữ liệu FEAT-UIADM-009: `system_configurations`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

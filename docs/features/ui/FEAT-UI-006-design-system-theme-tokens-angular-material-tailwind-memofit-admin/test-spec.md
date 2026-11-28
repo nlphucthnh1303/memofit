@@ -2,7 +2,7 @@
 id: features-ui-feat-ui-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UI-006", "TASK-UI-06", "memofit-admin", "system_configurations", "design", "system", "theme", "tokens", "angular", "material", "tailwind", "memofit", "admin"]
-related_code: ["memofit-admin/src/styles/theme-tokens.scss", "memofit-admin/src/styles/tailwind.css", "memofit-admin/src/app/shared/theme.service.ts"]
+related_code: ["memofit-admin/src/styles/theme-tokens.css", "memofit-admin/src/styles/ui.css", "memofit-admin/src/styles.css", "memofit-admin/src/app/shared/theme.service.ts"]
 ai_links: []
 ---
 

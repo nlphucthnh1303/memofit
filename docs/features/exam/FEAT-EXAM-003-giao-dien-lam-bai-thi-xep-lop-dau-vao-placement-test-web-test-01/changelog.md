@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01-changelog
 layer: 3-leaf
 keywords: ["FEAT-EXAM-003", "TASK-P4-12", "memofit-web", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement/submit", "giao", "dien", "lam", "bai", "thi", "xep", "lop", "dau", "vao", "placement", "test", "web"]
-related_code: ["memofit-web/src/features/exam/PlacementTestView.tsx", "memofit-web/src/features/exam/ExamTimer.tsx", "memofit-web/src/features/exam/ExamResultCard.tsx"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx", "memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/features/exam/ExamResultView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links: []
 ---
 

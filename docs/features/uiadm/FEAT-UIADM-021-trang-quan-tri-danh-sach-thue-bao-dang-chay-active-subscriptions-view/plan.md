@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-021", "TASK-UIADM-21", "memofit-admin", "system_configurations", "/api/v1/admin/subscriptions/active", "/api/v1/admin/subscriptions/:id/extend..", "/api/v1/billing/subscriptions", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "thue", "bao", "dang", "chay", "active", "subscriptions", "view"]
-related_code: ["memofit-admin/src/app/components/billing/active-subscription-table.component.ts", "memofit-admin/src/app/components/billing/active-subscription-table.component.html", "memofit-admin/src/app/components/billing/extend-subscription-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts", "memofit-admin/src/app/components/billing/subscriptions/subscriptions.html"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-021"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-10, BR-ADM-12, BR-PAY-08, BR-LIM-04
+> - Chênh lệch với đặc tả: không trái BR; chưa mô tả kích hoạt thủ công cho học viên chưa có gói và mã kích hoạt (BR-ADM-12). Các phần này gom về [AUTO-SKIP] [[features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/plan|FEAT-TOEIC-012 · plan]].
+> - Sai lệch với code: file thật `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts` (route `/dashboard/billing/subscriptions`, `memofit-admin/src/app/app.routes.ts:58`); `GET /api/subscriptions/admin/active` chỉ trả thuê bao ACTIVE (`memofit-api/src/services/subscription.service.js:253-289`), không có EXPIRED; **không có gia hạn thủ công** (không có route `/extend`, `memofit-api/src/routes/subscription.route.js:27-41`), không có badge sắp hết hạn; có nút "Quét thuê bao hết hạn" gọi `POST /api/subscriptions/admin/cron-expire` (hạ role về USER, `subscription.service.js:334-366`); `limit=15` nhưng không có điều khiển phân trang (`subscriptions.ts:27-28`).
+> - Điểm chờ chốt: OQ-17
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-021 Trang Quan Tri Danh Sach Thue Bao Dang
-- Tương tác với State Management: GET /api/v1/admin/subscriptions/active, POST /api/v1/admin/subscriptions/:id/extend..
+- Tương tác với State Management: `GET /api/subscriptions/admin/active` (chỉ thuê bao ACTIVE, có `search`), `POST /api/subscriptions/admin/cron-expire`; không có API gia hạn.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-021 Trang Quan Tri Danh Sach Thue Bao Dang
@@ -70,22 +77,22 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/billing/active-subscription-table.component.ts` | Tạo mới | Bảng quản lý thuê bao học viên |
-| `memofit-admin/src/app/components/billing/active-subscription-table.component.html` | Tạo mới | Template bảng thuê bao có nút Gia hạn thủ công |
-| `memofit-admin/src/app/components/billing/extend-subscription-dialog.component.ts` | Tạo mới | Dialog chọn số ngày gia hạn thêm (7, 30, 90 ngày) |
+| `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts` | Đã có | Bảng quản lý thuê bao học viên |
+| `memofit-admin/src/app/components/billing/subscriptions/subscriptions.html` | Đã có | Template bảng thuê bao có nút Gia hạn thủ công |
+| `memofit-admin/src/app/components/billing/extend-subscription-dialog.component.ts` | Chưa có trong code (chưa có chức năng gia hạn thủ công) | Dialog chọn số ngày gia hạn thêm (7, 30, 90 ngày) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-021 Trang Quan Tri Danh Sach Thue Bao Dang
 - **Tầng Trình Diễn**: Các thuê bao sắp hết hạn trong 3 ngày có badge màu vàng cảnh báo..
-- **Tầng Logic & State**: GET /api/v1/admin/subscriptions/active, POST /api/v1/admin/subscriptions/:id/extend..
+- **Tầng Logic & State**: `GET /api/subscriptions/admin/active` (chỉ thuê bao ACTIVE, có `search`), `POST /api/subscriptions/admin/cron-expire`; không có API gia hạn.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-021 Trang Quan Tri Danh Sach Thue Bao Dang
 
-- Đặc tả kỹ thuật FEAT-UIADM-021: endpoint `GET /api/v1/admin/subscriptions/active`, `POST /api/v1/admin/subscriptions/:id/extend..`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/billing/active-subscription-table.component.ts`, `memofit-admin/src/app/components/billing/active-subscription-table.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-021] [[features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/technical-spec|FEAT-UIADM-021 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-021: endpoint `GET /api/subscriptions/admin/active` (chỉ thuê bao ACTIVE, có `search`), `POST /api/subscriptions/admin/cron-expire`; không có API gia hạn; bảng `user_subscriptions`, `users`, `subscription_plans`; file chính `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts`, `memofit-admin/src/app/components/billing/subscriptions/subscriptions.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-021] [[features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/technical-spec|FEAT-UIADM-021 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-021: 10 test case `TC-FEAT-UIADM-021-01`…`TC-FEAT-UIADM-021-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-021] [[features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/test-spec|FEAT-UIADM-021 · test-spec]]).
 - Lịch sử FEAT-UIADM-021: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/changelog|FEAT-UIADM-021 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

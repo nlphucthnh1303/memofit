@@ -44,7 +44,7 @@ const userVocabularyProgressPaths = {
           'application/json': {
             schema: {
               type: 'object',
-              required: ['user_id', 'vocabulary_id'],
+              required: ['vocabulary_id'],
               properties: {
                 user_id: { type: 'integer', example: 2 },
                 vocabulary_id: { type: 'integer', example: 1 },

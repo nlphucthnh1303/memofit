@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01-plan
 layer: 2-spoke
 keywords: ["FEAT-AI-001", "TASK-P2-07", "memofit-api", "questions", "system_configurations", "/api/v1/admin/ai/generate-passage", "/api/v1/admin/ai/generate-questions.", "/api/v1/ai/generate-passage", "/api/v1/ai/generate-questions", "dich", "gemini", "sinh", "noi", "dung", "bai", "doc", "cau", "hoi", "dong", "api"]
-related_code: ["memofit-api/src/services/gemini.service.js", "memofit-api/src/services/ai-generator.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.routes.js"]
+related_code: ["memofit-api/src/services/ai.service.js", "memofit-api/src/services/question.service.js", "memofit-api/src/controllers/ai.controller.js", "memofit-api/src/routes/ai.route.js"]
 ai_links:
   - target: "[[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AI-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-ADM-06, BR-ADM-07, BR-ADM-09, BR-LIM-02, BR-SYS-03, BR-ADM-13
+> - Chênh lệch với đặc tả: sinh bài đọc và câu hỏi tự do từ danh sách từ vựng, không lấy đề gốc đã kiểm chứng làm khuôn (BR-ADM-06/07, BR-LIM-02); luồng đúng đặc tả là sinh đồng dạng ở FEAT-TOEIC-010. Bài đọc AI được lưu thẳng vào `reading_passages`, bảng không có trạng thái nháp/duyệt (`memofit-api/prisma/schema.prisma:270-281`), trái BR-ADM-07/09. technical-spec từng nêu "fallback" khi hết thời gian chờ, trái BR-LIM-02 và quy tắc Zero-Fallback (đã sửa dòng cấu hình). Tài liệu không có hạn mức và log lượt gọi AI (BR-SYS-03, BR-ADM-13).
+> - Sai lệch với code: không có `gemini.service.js`, `ai-generator.service.js`, `ai.routes.js`; thật là `memofit-api/src/services/ai.service.js`, `services/question.service.js`, `controllers/ai.controller.js`, `routes/ai.route.js` (đã sửa). Endpoint thật `POST /api/v1/ai/generate-passage`, `POST /api/v1/ai/generate-questions` (STAFF_CONTENT, `ai.route.js:9-10`) và `POST /api/v1/questions/generate-ai`; không có `/admin/ai/*`, `/ai/generate-distractors`. Không có retry/backoff, rate limiter, timeout, bảng `ai_generation_logs`; lỗi AI ném 503 `AI_UNAVAILABLE`, không sinh nội dung giả (`ai.service.js:58-63`). `generate-questions` với `autoSave` lưu `is_approved=false` (`ai.controller.js:55-70`), nhưng `POST /questions` và `POST /questions/multiple` cho staff gửi `is_ai_generated=true` kèm `is_approved=true` trong một lần (`questions.controller.js:108-109,189-190`), và cột `questions.is_approved` mặc định `true` (`schema.prisma:417`). Model mặc định `gemini-2.5-flash` (`ai.service.js:5`), `.env.example` ghi `gemini-1.5-pro`. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-06, OQ-05
 
 ---
 
@@ -71,15 +78,15 @@ Triển khai chức năng `Dich vu Gemini AI Sinh Noi dung Bai doc va Cau hoi Tu
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/gemini.service.js` | Tạo mới | SDK Gemini 2.5 wrapper, retry logic, structured JSON output |
-| `memofit-api/src/services/ai-generator.service.js` | Tạo mới | Dịch vụ sinh bài đọc B1 và sinh câu hỏi trắc nghiệm |
+| `memofit-api/src/services/ai.service.js` | Tạo mới | SDK `@google/generative-ai`, model mặc định `gemini-2.5-flash`, output JSON; chưa có retry |
+| `memofit-api/src/services/question.service.js` | Tạo mới | `processAiQuestions` cho `POST /api/v1/questions/generate-ai`; hàm sinh bài đọc và câu hỏi nằm trong `ai.service.js` |
 | `memofit-api/src/controllers/ai.controller.js` | Tạo mới | Endpoints sinh nội dung AI cho admin |
-| `memofit-api/src/routes/ai.routes.js` | Tạo mới | Routes /api/v1/admin/ai/generate-passage và /generate-questions kèm Swagger |
+| `memofit-api/src/routes/ai.route.js` | Tạo mới | Routes /api/v1/ai/generate-passage và /api/v1/ai/generate-questions (STAFF_CONTENT) kèm Swagger |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-AI-001 Dich vu Gemini AI Sinh Noi dung Bai
-- **Tầng Dữ Liệu**: POST /api/v1/admin/ai/generate-passage, POST /api/v1/admin/ai/generate-questions. Đầy đủ trên Swagger UI.
+- **Tầng Dữ Liệu**: POST /api/v1/ai/generate-passage, POST /api/v1/ai/generate-questions. Đầy đủ trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -87,7 +94,7 @@ Triển khai chức năng `Dich vu Gemini AI Sinh Noi dung Bai doc va Cau hoi Tu
 
 ## Smart Links · FEAT-AI-001 Dich vu Gemini AI Sinh Noi dung Bai
 
-- Đặc tả kỹ thuật FEAT-AI-001: endpoint `POST /api/v1/admin/ai/generate-passage`, `POST /api/v1/admin/ai/generate-questions.`; bảng `questions`, `system_configurations`; file chính `memofit-api/src/services/gemini.service.js`, `memofit-api/src/services/ai-generator.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AI-001] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/technical-spec|FEAT-AI-001 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-AI-001: endpoint `POST /api/v1/ai/generate-passage`, `POST /api/v1/ai/generate-questions`; bảng `questions`, `system_configurations`; file chính `memofit-api/src/services/ai.service.js`, `memofit-api/src/services/question.service.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AI-001] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/technical-spec|FEAT-AI-001 · technical-spec]]).
 - Kiểm thử FEAT-AI-001: 10 test case `TC-FEAT-AI-001-01`…`TC-FEAT-AI-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AI-001] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/test-spec|FEAT-AI-001 · test-spec]]).
-- Lịch sử FEAT-AI-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/changelog|FEAT-AI-001 · changelog]]).
+- Lịch sử FEAT-AI-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/changelog|FEAT-AI-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

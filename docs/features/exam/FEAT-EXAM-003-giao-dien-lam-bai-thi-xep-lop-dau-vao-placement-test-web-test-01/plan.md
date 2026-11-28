@@ -2,7 +2,7 @@
 id: features-exam-feat-exam-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01-plan
 layer: 2-spoke
 keywords: ["FEAT-EXAM-003", "TASK-P4-12", "memofit-web", "exam_questions", "exams", "system_configurations", "/api/v1/exams/placement/submit", "giao", "dien", "lam", "bai", "thi", "xep", "lop", "dau", "vao", "placement", "test", "web"]
-related_code: ["memofit-web/src/features/exam/PlacementTestView.tsx", "memofit-web/src/features/exam/ExamTimer.tsx", "memofit-web/src/features/exam/ExamResultCard.tsx"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx", "memofit-web/src/features/exam/ExamRunnerView.tsx", "memofit-web/src/features/exam/ExamResultView.tsx", "memofit-web/src/services/examService.ts"]
 ai_links:
   - target: "[[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-SYS-01, BR-GRD-01, BR-LIM-03
+> - Chênh lệch với đặc tả: Đặc tả không có thi thử / xếp lớp. Tab web ghi "Thi thử TOEIC" (`memofit-web/src/components/layout/navItems.ts:31`) nhưng màn hình là "Kiểm tra xếp lớp CEFR" (`src/features/exam/ExamView.tsx:95`) và trả cấp độ CEFR (OQ-05).
+> - Sai lệch với code: Không có `PlacementTestView.tsx`, `ExamTimer.tsx`, `ExamResultCard.tsx`, `/api/v1/exams/placement`. Code thật: `ExamView.tsx`, `ExamIntroView.tsx`, `ExamRunnerView.tsx`, `ExamResultView.tsx`, `src/services/examService.ts:45-62`. Đồng hồ chỉ chạy trên trình duyệt (mặc định 30 phút, `ExamRunnerView.tsx:20`); tự nộp khi hết giờ gọi `handleSubmit` của lần render đầu nên gửi danh sách đáp án rỗng (`ExamRunnerView.tsx:24-37,54-61`), trái test-spec R-02 (chưa chạy thử). DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`). Trùng phạm vi với FEAT-UIWEB-020/021/022 (ghi tên file khác).
+> - Điểm chờ chốt: OQ-19, OQ-05
 
 ---
 
@@ -71,14 +78,16 @@ Triển khai chức năng `Giao dien Lam Bai thi Xep lop Dau vao Placement Test 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/exam/PlacementTestView.tsx` | Tạo mới/Sửa | Màn hình thi trắc nghiệm đa kỹ năng |
-| `memofit-web/src/features/exam/ExamTimer.tsx` | Tạo mới | Đồng hồ đếm ngược thời gian thi |
-| `memofit-web/src/features/exam/ExamResultCard.tsx` | Tạo mới | Hiển thị kết quả điểm số và cấp độ CEFR được xếp |
+| `memofit-web/src/features/exam/ExamView.tsx` | Hiện có | Tab `exam` ("Thi thử TOEIC"): danh sách đề, điều phối giới thiệu → làm bài → kết quả |
+| `memofit-web/src/features/exam/ExamIntroView.tsx` | Hiện có | Màn giới thiệu đề |
+| `memofit-web/src/features/exam/ExamRunnerView.tsx` | Hiện có | Làm bài trắc nghiệm, đồng hồ đếm ngược nằm trong component (không có `ExamTimer.tsx`) |
+| `memofit-web/src/features/exam/ExamResultView.tsx` | Hiện có | Kết quả % đúng và cấp độ CEFR |
+| `memofit-web/src/services/examService.ts` | Hiện có | Gọi `/api/v1/exams`, `/api/v1/exams/:id`, `/api/v1/exams/:id/submit` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-EXAM-003 Giao dien Lam Bai thi Xep lop Dau
-- **Tầng Dữ Liệu**: Gọi API /api/v1/exams/placement và /api/v1/exams/:id/submit. Zero Mock Data.
+- **Tầng Dữ Liệu**: Gọi API /api/v1/exams, /api/v1/exams/:id và /api/v1/exams/:id/submit (không có /api/v1/exams/placement). Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -86,7 +95,7 @@ Triển khai chức năng `Giao dien Lam Bai thi Xep lop Dau vao Placement Test 
 
 ## Smart Links · FEAT-EXAM-003 Giao dien Lam Bai thi Xep lop Dau
 
-- Đặc tả kỹ thuật FEAT-EXAM-003: endpoint `POST /api/v1/exams/placement/submit`; bảng `exam_questions`, `exams`, `system_configurations`; file chính `memofit-web/src/features/exam/PlacementTestView.tsx`, `memofit-web/src/features/exam/ExamTimer.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-003] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/technical-spec|FEAT-EXAM-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-EXAM-003: endpoint `GET /api/v1/exams/:id`, `POST /api/v1/exams/:id/submit`; bảng `exams`, `exam_questions`, `quiz_sessions`, `quiz_results`; file chính `memofit-web/src/features/exam/ExamView.tsx`, `memofit-web/src/features/exam/ExamRunnerView.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-EXAM-003] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/technical-spec|FEAT-EXAM-003 · technical-spec]]).
 - Kiểm thử FEAT-EXAM-003: 10 test case `TC-FEAT-EXAM-003-01`…`TC-FEAT-EXAM-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-EXAM-003] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/test-spec|FEAT-EXAM-003 · test-spec]]).
 - Lịch sử FEAT-EXAM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/changelog|FEAT-EXAM-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

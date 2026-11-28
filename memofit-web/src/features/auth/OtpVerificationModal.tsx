@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal } from '../../components/ui/Modal';
-import { Button } from '../../components/ui/Button';
+import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../stores/authStore';
@@ -150,7 +150,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
               value={digit}
               onChange={(e) => handleChange(idx, e.target.value)}
               onKeyDown={(e) => handleKeyDown(idx, e)}
-              className="w-full min-w-0 h-14 text-center text-2xl font-extrabold rounded-2xl border-2 border-line bg-sunken text-ink focus:border-brand focus:bg-surface outline-none transition-colors"
+              className="w-full min-w-0 h-12 text-center text-xl font-semibold rounded-lg border border-line-strong bg-sunken text-ink focus:border-brand focus:bg-surface outline-none transition-colors"
             />
           ))}
         </div>

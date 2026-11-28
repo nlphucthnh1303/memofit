@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Key-Value Dynamic Configuration Store, Hot-Reload Cache Provider.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET/PUT /api/v1/system-configurations, system_configurations table`.
+- **Hợp đồng dữ liệu kế thừa**: `GET/PUT/DELETE /api/v1/system-configurations, system_configurations table`.
 
 ---
 
@@ -33,15 +33,17 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `PUT /api/v1/system-configurations/:configKey` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-CONFIG-001` |
-| `GET` | `PUT /api/v1/system-configurations/:configKey` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/system-configurations` | Mọi tài khoản đăng nhập (chỉ thấy `is_public` nếu không phải `ADMIN`/`SUPER_ADMIN`) | Danh sách cấu hình |
+| `GET` | `/api/v1/system-configurations/:configKey` | `ADMIN`, `SUPER_ADMIN` | Đọc một cấu hình |
+| `PUT` | `/api/v1/system-configurations/:configKey` | `ADMIN`, `SUPER_ADMIN` | Tạo mới hoặc cập nhật (upsert) |
+| `DELETE` | `/api/v1/system-configurations/:configKey` | `SUPER_ADMIN` | Xóa cấu hình |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-CONFIG-001 API Quan ly Cau hinh He thong Dong
 
 ```typescript
 export interface UpdateConfigValueDTO {
   // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  configKey: string (UPPER_SNAKE_CASE, required);\n  configValue: string (JSON stringified, required);\n  description: string
+  configKey: string (tham số đường dẫn);\n  config_value: string (required);\n  data_type: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'JSON';\n  description: string | null;\n  is_public: boolean
 }
 ```
 
@@ -51,9 +53,9 @@ export interface UpdateConfigValueDTO {
 {
     "success": true,
     "data": {
-      "configKey": "SM2_EASE_FACTOR_DEFAULT",
-      "configValue": "2.5",
-      "dataType": "DECIMAL",
+      "config_key": "SM2_MASTERED_INTERVAL_DAYS",
+      "config_value": "21",
+      "data_type": "NUMBER",
       "updatedAt": "2026-11-10T15:00:00.000Z"
     },
     "timestamp": "2026-11-10T15:00:00.000Z"
@@ -118,14 +120,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `CONFIG_SYNC_INTERVAL_SECONDS` | `Integer` | `60` | Chu kỳ đồng bộ tham số mới giữa các worker threads |
+| `CONFIG_SYNC_INTERVAL_SECONDS` | `Integer` | `60` | Chu kỳ đồng bộ tham số mới giữa các worker threads (chưa có trong seed; code không có cache hay đồng bộ) |
 
 ---
 
 ## Smart Links · FEAT-CONFIG-001 API Quan ly Cau hinh He thong Dong
 
 - Kiểm thử FEAT-CONFIG-001: 10 test case `TC-FEAT-CONFIG-001-01`…`TC-FEAT-CONFIG-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/test-spec|FEAT-CONFIG-001 · test-spec]]).
-- Lịch sử FEAT-CONFIG-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/changelog|FEAT-CONFIG-001 · changelog]]).
-- Bảng dữ liệu FEAT-CONFIG-001: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-CONFIG-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/changelog|FEAT-CONFIG-001 · changelog]]).
+- Bảng dữ liệu FEAT-CONFIG-001: `system_configurations` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

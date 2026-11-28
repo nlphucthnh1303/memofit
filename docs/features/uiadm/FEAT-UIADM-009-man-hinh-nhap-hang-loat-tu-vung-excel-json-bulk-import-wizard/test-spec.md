@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-009", "TASK-UIADM-09", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/admin/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/dashboard/admin-summary", "man", "hinh", "nhap", "hang", "loat", "vung", "excel", "json", "bulk", "import", "wizard"]
-related_code: ["memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.ts", "memofit-admin/src/app/components/vocabulary/bulk-import-wizard.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts", "memofit-admin/src/app/models/vocabulary-import.model.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel
 - **Kịch bản tích hợp**: `Upload file Excel qua wizard UI, hiển thị thanh tiến trình nạp và kết quả số bản ghi thành công`
-- **Hợp đồng kế thừa**: `POST /api/v1/vocabularies/bulk-import, multipart/form-data upload`
+- **Hợp đồng kế thừa**: `VocabularyImportRow` (memofit-admin/src/app/models/vocabulary-import.model.ts), `confirmImportSchema`, `POST /api/vocabularies/import/preview` (multipart/form-data)
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-009 Man Hinh Nhap Hang Loat Tu Vung Excel

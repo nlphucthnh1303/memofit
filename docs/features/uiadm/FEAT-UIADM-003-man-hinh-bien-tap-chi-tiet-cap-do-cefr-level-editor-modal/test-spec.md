@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-003", "TASK-UIADM-03", "memofit-admin", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/paths/:id..", "/api/v1/curriculum/levels", "/api/v1/dashboard/admin-summary", "man", "hinh", "bien", "tap", "chi", "tiet", "cap", "cefr", "level", "editor", "modal"]
-related_code: ["memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.ts", "memofit-admin/src/app/components/curriculum/cefr-level-dialog.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do
 - **Kịch bản tích hợp**: `Lưu cấp độ CEFR mới qua modal form, reload bảng và chuyển tiếp vào quản lý Units FEAT-UIADM-004`
-- **Hợp đồng kế thừa**: `CreateCefrLevelDTO, POST /api/v1/curriculum/levels`
+- **Hợp đồng kế thừa**: `createPathSchema`/`updatePathSchema` (memofit-api/src/validators/admin.validators.js), `POST/PUT /api/curriculum/paths`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-003 Man Hinh Bien Tap Chi Tiet Cap Do

@@ -2,7 +2,7 @@
 id: architecture-api-standards
 layer: 3-leaf
 keywords: ["api", "standards", "api-standards", "/api/v1/"]
-related_code: ["memofit-api/src/docs/openapi-spec.json", "memofit-api/src/server.ts"]
+related_code: ["memofit-api/src/docs/index.js", "memofit-api/src/app.js", "memofit-api/src/utils/apiResponse.js"]
 ai_links: []
 ---
 
@@ -11,6 +11,13 @@ ai_links: []
 > **Mục tiêu**: Chuẩn hóa 100% các API Contracts trong hệ sinh thái Memofit (`memofit-api`), đảm bảo tính nhất quán, minh bạch, dễ dàng kiểm thử và tích hợp giữa Frontend (React Web, Angular Admin) và Backend.  
 > **Cam kết**: 100% Zero-Comment Policy trong mã nguồn logic, tuân thủ nghiêm ngặt chuẩn quốc tế RFC 7807 Problem Details và OpenAPI 3.0.  
 > **Tài liệu liên quan**: Sơ Đồ Luồng Dữ Liệu Toàn Cục · Từ Điển Biến Môi Trường · Lộ Trình WBS Mạng Nơ-ron
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả (chuẩn kỹ thuật, không mô tả nghiệp vụ trái BR)
+> - Quy tắc liên quan: BR-SYS-03, BR-PAY-01
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: đây là chuẩn mục tiêu, code chưa theo ở các điểm: lỗi trả `{ success: false, error: { code, message, details? }, timestamp }` kiểu `application/json`, không phải RFC 7807 (`memofit-api/src/utils/apiResponse.js:27-40`); lỗi validate trả 400 `VALIDATION_ERROR`, không phải 422 (`src/middleware/validate.js:39`); phân trang trả `meta: { page, limit, total, totalPages }`, `limit` mặc định 100 (`src/utils/pagination.js:3-45`); không có rate limit 429 (không có thư viện rate-limit trong `package.json`); route vẫn đăng ký song song ở `/api` và `/api/v1` (`src/app.js:90-91`); đã sửa đường dẫn Swagger, entrypoint và cổng
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -148,11 +155,11 @@ Hệ thống tài liệu hóa API vận hành trực tiếp tại endpoint `/api
 
 ### 4.1. Kiến Trúc Tích Hợp (Zero-Comment Compliant) · API Standards
 Để tuân thủ tuyệt đối **Zero-Comment Policy** (cấm chèn comment rác vào controllers/services), cấu hình Swagger được tách riêng biệt:
-- File đặc tả OpenAPI: `memofit-api/src/docs/openapi-spec.json` (hoặc module hóa tại `src/docs/routes/*.json`).
-- Entrypoint khởi chạy: `memofit-api/src/server.ts` tích hợp `swagger-ui-express`.
+- File đặc tả OpenAPI: module JS theo tài nguyên tại `memofit-api/src/docs/*.js`, gom bởi `src/docs/index.js` (`swagger-jsdoc`).
+- Entrypoint khởi chạy: `memofit-api/src/app.js` tích hợp `swagger-ui-express` (`/api-docs`, bản JSON tại `/api-docs.json`).
 
 ### 4.2. Quy Trình Xác Thực Trên Swagger UI (Try It Out) · API Standards
-1. Truy cập máy chủ Local: `http://localhost:5000/api-docs` (hoặc Staging: `https://dev-api.memofit.vn/api-docs`).
+1. Truy cập máy chủ Local: `http://localhost:3000/api-docs` (hoặc Staging: `https://dev-api.memofit.vn/api-docs`).
 2. Nhấn nút **Authorize (Hình ổ khóa)** ở góc trên bên phải.
 3. Nhập chuỗi Bearer Token: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI...`
 4. Chọn endpoint cần kiểm thử (ví dụ: `POST /api/v1/auth/otp/verify`).

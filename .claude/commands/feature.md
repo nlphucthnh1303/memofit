@@ -1,15 +1,8 @@
 ---
-description: Guide the planning, design, implementation, verification, and documentation of a new system feature while preserving stability and quality.
-argument-hint: <feature specification or user story>
+description: Phát triển tính năng mới cho dự án theo quy trình chuẩn AI Development Framework.
+argument-hint: <tên tính năng>
 ---
 
-Read and follow, in order:
-
-1. `../../WORKSPACE.md`
-2. `../../AI-FRAMEWORK/.ai/core/AGENT_PROTOCOL.md`
-3. `../../AI-FRAMEWORK/.ai/core/MODES.md`
-4. `../../AI-FRAMEWORK/.ai/workflows/feature.md`
-
-Identify the active repository and read its `PROJECT.md` before doing any work.
+Follow instructions in `.agents/skills/feature/SKILL.md`.
 
 Target: $ARGUMENTS

@@ -1,13 +1,8 @@
 ---
-description: Tra cứu nhanh mã định danh tính năng. Bắt buộc CHỈ TRẢ VỀ DUY NHẤT MÃ TÍNH NĂNG (hoặc NOT_FOUND), không kèm bất kỳ giải thích nào.
-argument-hint: <tên hoặc mô tả tính năng>
+description: Tra cứu nhanh mã định danh duy nhất (Feature Code) của tính năng.
+argument-hint: <tên tính năng hoặc file/API>
 ---
 
-Read and follow, in order:
-
-1. `../../WORKSPACE.md`
-2. `../../.agents/skills/feature-code/SKILL.md`
-
-Identify the active repository and read its `PROJECT.md` before doing any work.
+Follow instructions in `.agents/skills/feature-code/SKILL.md`.
 
 Target: $ARGUMENTS

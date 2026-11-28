@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-022-man-hinh-bao-cao-xep-lop-placement-result-score-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementResultView.tsx", "memofit-web/src/features/exam/CefrLevelBadge.tsx", "memofit-web/src/features/exam/SkillBreakdownCard.tsx"]
+keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
+related_code: ["memofit-web/src/features/exam/ExamResultView.tsx"]
 ai_links: []
 ---
 
@@ -101,7 +101,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 - 📑 **Đặc tả Kỹ thuật**: Technical Spec: FEAT-UIWEB-022
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
-- **Kịch bản tích hợp**: `Hiển thị điểm số và cấp độ gợi ý (Ví dụ: B1), bấm Vào Lộ Trình cập nhật Saga Map bắt đầu từ chặng B1`
+- **Kịch bản tích hợp**: `Hiển thị % đúng và cấp độ CEFR gợi ý (Ví dụ: B1), bấm 'Khám phá lộ trình Band B1' chuyển sang tab Nền tảng (không lưu cấp độ)`
 - **Hợp đồng kế thừa**: `ExamResultDTO, CEFR Badge, Level Recommendation`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 

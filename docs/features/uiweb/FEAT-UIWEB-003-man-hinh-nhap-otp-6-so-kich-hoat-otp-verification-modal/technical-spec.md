@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/user-profiles/dashboard", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
-related_code: ["memofit-web/src/features/auth/OtpVerificationView.tsx", "memofit-web/src/components/ui/OtpInput.tsx", "memofit-web/src/hooks/useCountdown.ts"]
+keywords: ["FEAT-UIWEB-003", "TASK-UIWEB-03", "memofit-web", "system_configurations", "/api/v1/auth/otp/verify", "/api/v1/auth/otp/send", "man", "hinh", "nhap", "otp", "kich", "hoat", "verification", "modal"]
+related_code: ["memofit-web/src/features/auth/OtpVerificationModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-003` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/auth/otp/verify` | Công khai | Xác thực OTP; với `REGISTER` trả `accessToken` / `refreshToken` và web đăng nhập ngay (OtpVerificationModal.tsx:92-96) |
+| `POST` | `/api/v1/auth/otp/send` | Công khai | Gửi lại mã |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
 
@@ -121,14 +121,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-003 Man hinh Nhap OTP 6 So Kich Hoat
 
 - Kiểm thử FEAT-UIWEB-003: 10 test case `TC-FEAT-UIWEB-003-01`…`TC-FEAT-UIWEB-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/test-spec|FEAT-UIWEB-003 · test-spec]]).
-- Lịch sử FEAT-UIWEB-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/changelog|FEAT-UIWEB-003 · changelog]]).
+- Lịch sử FEAT-UIWEB-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/changelog|FEAT-UIWEB-003 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-003: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

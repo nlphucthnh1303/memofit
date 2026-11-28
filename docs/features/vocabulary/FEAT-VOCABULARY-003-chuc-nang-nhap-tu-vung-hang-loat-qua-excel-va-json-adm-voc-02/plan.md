@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02-plan
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-003", "TASK-P2-06", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/vocabularies", "chuc", "nang", "nhap", "vung", "hang", "loat", "qua", "excel", "json", "adm", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html"]
 ai_links:
   - target: "[[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-003"
@@ -20,6 +20,13 @@ ai_links:
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-02, BR-FND-01
+> - Chênh lệch với đặc tả: Không trái BR. Mẫu nhập chỉ có word, pos, ipa, meaning, example_sentence, example_meaning; thiếu audio và collocation mà BR-ADM-02, BR-FND-01 yêu cầu quản lý.
+> - Sai lệch với code: chỉ nhập Excel `.xlsx/.xls`, không có JSON (`memofit-admin/src/app/components/vocabulary/vocabulary.html:142`); file được parse ở server bằng ExcelJS (`memofit-api/src/controllers/vocabularies.controller.js:429-479`), không parse phía client. Endpoint thật `GET /api/v1/vocabularies/import/template`, `POST /import/preview` (multipart, giới hạn cứng 5 MB), `POST /import/confirm` (`vocabularies.route.js:21,60-62`); không có `/vocabularies/batch`, `/bulk-import` (đã sửa). UI nhập là modal 3 bước trong `components/vocabulary/vocabulary.ts`, không có `vocabulary-import.component.*`. Confirm không bọc transaction, bỏ qua từ trùng im lặng (`vocabularies.controller.js:501-503`) và tạo `user_vocabulary_progress` cho `user_id` gửi lên, tức tài khoản admin đang nhập (`:545`; `vocabulary.ts:338-342`). `MAX_FILE_SIZE_MB` trong `.env.example` không được dùng. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: Không
+
 ---
 
 ### 🎯 KHUYẾN NGHỊ CHẾ ĐỘ THỰC THI (TOKEN ECONOMY) · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
@@ -32,7 +39,7 @@ ai_links:
 ## 1. Kiến Trúc & Design Pattern Áp Dụng · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
 - **Backend Pattern**: N/A (Frontend Admin)
 - **Frontend Pattern**: Batch Processor Pattern, Worker / Streaming Parser Pattern
-- **Lý do lựa chọn & Cách áp dụng**: Xử lý file bảng tính client-side để kiểm tra lỗi định dạng trước khi đẩy lên server, tránh làm nghẽn API.
+- **Lý do lựa chọn & Cách áp dụng**: File được gửi lên API, API parse bằng ExcelJS và trả kết quả kiểm tra từng dòng trước khi xác nhận nhập (không parse phía client).
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Chuc nang Nhap Tu vung Hang loat qua Excel va JSON AD
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts` | Tạo mới | Xử lý tải file, parse bảng tính và preview dữ liệu |
-| `memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html` | Tạo mới | UI xem trước danh sách từ hợp lệ/lỗi |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.ts` | Sửa đổi | Modal nhập 3 bước: tải file mẫu, gửi file lên API kiểm tra, xác nhận nhập |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.html` | Sửa đổi | UI xem trước danh sách từ hợp lệ/lỗi (chỉ nhận .xlsx, .xls) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
-- **Tầng Dữ Liệu**: POST /api/v1/vocabularies/batch (body: mảng vocabularies). Xuất hiện trên Swagger UI.
+- **Tầng Dữ Liệu**: GET /api/v1/vocabularies/import/template, POST /api/v1/vocabularies/import/preview (multipart, file .xlsx tối đa 5 MB), POST /api/v1/vocabularies/import/confirm. Xuất hiện trên Swagger UI.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Chuc nang Nhap Tu vung Hang loat qua Excel va JSON AD
 
 ## Smart Links · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
 
-- Đặc tả kỹ thuật FEAT-VOCABULARY-003: endpoint `POST /api/v1/vocabularies/batch`, `POST /api/v1/vocabularies/bulk-import`; bảng `system_configurations`, `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-003] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/technical-spec|FEAT-VOCABULARY-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-VOCABULARY-003: endpoint `POST /api/v1/vocabularies/import/preview`, `POST /api/v1/vocabularies/import/confirm`; bảng `system_configurations`, `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-003] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/technical-spec|FEAT-VOCABULARY-003 · technical-spec]]).
 - Kiểm thử FEAT-VOCABULARY-003: 10 test case `TC-FEAT-VOCABULARY-003-01`…`TC-FEAT-VOCABULARY-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-VOCABULARY-003] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/test-spec|FEAT-VOCABULARY-003 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/changelog|FEAT-VOCABULARY-003 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/changelog|FEAT-VOCABULARY-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

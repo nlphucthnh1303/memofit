@@ -2,7 +2,7 @@
 id: features-curriculum-feat-curriculum-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02-plan
 layer: 2-spoke
 keywords: ["FEAT-CURRICULUM-003", "TASK-P2-03", "memofit-admin", "system_configurations", "/api/v1/curriculum/units/:unitId", "giao", "dien", "quan", "tri", "chang", "hoc", "units", "noi", "dung", "bai", "doc", "adm", "path"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-editor.component.ts", "memofit-admin/src/app/components/curriculum/stage-editor.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links:
   - target: "[[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-CURRICULUM-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-RDG-02, BR-RDG-03 (kho bài đọc dùng chung)
+> - Chênh lệch với đặc tả: "Ải học" thuộc OQ-19; admin gắn nhãn "Ải & Bài Đọc (Legacy)" (`memofit-admin/src/app/components/sidebar/sidebar.ts:125`). Riêng kho `reading_passages` vẫn được câu hỏi Reading Part 6/7 dùng qua `questions.passage_id`, cần tách quyết định khi gỡ ải học.
+> - Sai lệch với code: component thật `components/curriculum/stages/stages.ts|html`, không có `stage-editor.component.*` (đã sửa); sắp xếp bằng ô số `order_index` (`stages.ts:39`), không có kéo thả. Endpoint thật `/api/v1/curriculum/stages`, `/api/v1/curriculum/reading-passages`; không có `/admin/stages`. DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-19 (FEAT-TOEIC-001 Q4)
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Giao dien Quan tri Chang hoc Units va Noi dung Bai do
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/curriculum/stage-editor.component.ts` | Tạo mới | Biên tập thông tin Unit và bài đọc kèm theo |
-| `memofit-admin/src/app/components/curriculum/stage-editor.component.html` | Tạo mới | Form nhập liệu Unit chuẩn UI Guardrails |
+| `memofit-admin/src/app/components/curriculum/stages/stages.ts` | Tạo mới | Biên tập thông tin Unit và bài đọc kèm theo |
+| `memofit-admin/src/app/components/curriculum/stages/stages.html` | Tạo mới | Form nhập liệu Unit chuẩn UI Guardrails |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-CURRICULUM-003 Giao dien Quan tri Chang hoc Units va
-- **Tầng Dữ Liệu**: Kết nối API /api/v1/admin/stages. Zero Mock Data.
+- **Tầng Dữ Liệu**: Kết nối API /api/v1/curriculum/stages và /api/v1/curriculum/reading-passages. Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Giao dien Quan tri Chang hoc Units va Noi dung Bai do
 
 ## Smart Links · FEAT-CURRICULUM-003 Giao dien Quan tri Chang hoc Units va
 
-- Đặc tả kỹ thuật FEAT-CURRICULUM-003: endpoint `GET /api/v1/curriculum/units/:unitId`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/curriculum/stage-editor.component.ts`, `memofit-admin/src/app/components/curriculum/stage-editor.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-CURRICULUM-003] [[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/technical-spec|FEAT-CURRICULUM-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-CURRICULUM-003: endpoint `POST /api/v1/curriculum/stages`, `PUT /api/v1/curriculum/stages/:id`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/curriculum/stages/stages.ts`, `memofit-admin/src/app/components/curriculum/stages/stages.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-CURRICULUM-003] [[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/technical-spec|FEAT-CURRICULUM-003 · technical-spec]]).
 - Kiểm thử FEAT-CURRICULUM-003: 10 test case `TC-FEAT-CURRICULUM-003-01`…`TC-FEAT-CURRICULUM-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-CURRICULUM-003] [[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/test-spec|FEAT-CURRICULUM-003 · test-spec]]).
-- Lịch sử FEAT-CURRICULUM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/changelog|FEAT-CURRICULUM-003 · changelog]]).
+- Lịch sử FEAT-CURRICULUM-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/changelog|FEAT-CURRICULUM-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

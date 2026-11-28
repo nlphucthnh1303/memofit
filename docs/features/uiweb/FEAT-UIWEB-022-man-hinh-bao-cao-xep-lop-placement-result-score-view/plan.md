@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-022-man-hinh-bao-cao-xep-lop-placement-result-score-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementResultView.tsx", "memofit-web/src/features/exam/CefrLevelBadge.tsx", "memofit-web/src/features/exam/SkillBreakdownCard.tsx"]
+keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
+related_code: ["memofit-web/src/features/exam/ExamResultView.tsx"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-022"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-GRD-01
+> - Chênh lệch với đặc tả: Như FEAT-UIWEB-020. Kết quả quy ra CEFR A1–C2 theo % đúng kèm `estimated_toeic` cố định theo bậc (exams.controller.js:212-232), không có căn cứ ETS (OQ-05).
+> - Sai lệch với code: Không có PlacementResultView / CefrLevelBadge / SkillBreakdownCard; `features/exam/ExamResultView.tsx` chỉ có cấp CEFR, % đúng, số câu đúng; không có phân tích Từ vựng / Ngữ pháp / Đọc hiểu, không hiện `estimated_toeic`. Nút "Khám phá lộ trình Band X" chỉ chuyển sang tab Nền tảng, không lưu cấp độ (ExamView.tsx:84-87); Saga Map / lộ trình đã bị gỡ. Đã sửa đường dẫn file, kịch bản test-spec mục 5.2.
+> - Điểm chờ chốt: OQ-19, OQ-05
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Bao Cao Xep Lop 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
-- Tương tác với State Management: Result payload: score, total, cefrLevel ('A1'|'A2'|'B1'|'B2'|'C1'|'C2'), breakdown..
+- Tương tác với State Management: Result payload từ POST /api/v1/exams/:id/submit: score_percent, correct_count, total_questions, cefr_level ('A1'…'C2'), estimated_toeic; không có breakdown.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
@@ -70,22 +77,20 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Bao Cao Xep Lop 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/exam/PlacementResultView.tsx` | Tạo mới | Trang kết quả bài thi xếp lớp |
-| `memofit-web/src/features/exam/CefrLevelBadge.tsx` | Tạo mới | Huy hiệu cấp độ CEFR to bản với màu sắc tương ứng |
-| `memofit-web/src/features/exam/SkillBreakdownCard.tsx` | Tạo mới | Phân tích điểm Từ vựng, Ngữ pháp, Đọc hiểu |
+| `memofit-web/src/features/exam/ExamResultView.tsx` | Đã có | Cấp CEFR, % đúng, số câu đúng, nút chuyển sang tab Nền tảng |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
 - **Tầng Trình Diễn**: Huy hiệu CEFR có animation xoay nhẹ khi xuất hiện, nút 'Bắt đầu học ngay' dẫn thẳng vào lộ trình..
-- **Tầng Logic & State**: Result payload: score, total, cefrLevel ('A1'|'A2'|'B1'|'B2'|'C1'|'C2'), breakdown..
+- **Tầng Logic & State**: Result payload từ POST /api/v1/exams/:id/submit: score_percent, correct_count, total_questions, cefr_level ('A1'…'C2'), estimated_toeic; không có breakdown.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
 
-- Đặc tả kỹ thuật FEAT-UIWEB-022: endpoint `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/exam/PlacementResultView.tsx`, `memofit-web/src/features/exam/CefrLevelBadge.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-022] [[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/technical-spec|FEAT-UIWEB-022 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-022: endpoint `POST /api/v1/exams/:id/submit`; bảng `exams`, `exam_questions`, `questions`, `quiz_sessions`, `quiz_results`; file chính `memofit-web/src/features/exam/ExamResultView.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-022] [[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/technical-spec|FEAT-UIWEB-022 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-022: 10 test case `TC-FEAT-UIWEB-022-01`…`TC-FEAT-UIWEB-022-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-022] [[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/test-spec|FEAT-UIWEB-022 · test-spec]]).
-- Lịch sử FEAT-UIWEB-022: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/changelog|FEAT-UIWEB-022 · changelog]]).
+- Lịch sử FEAT-UIWEB-022: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/changelog|FEAT-UIWEB-022 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

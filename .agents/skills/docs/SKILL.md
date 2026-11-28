@@ -1,26 +1,40 @@
 ---
 name: docs
-description: Cổng đồng bộ và kiểm tra toàn diện cây tài liệu docs/, đảm bảo tính nhất quán của features-db.json và không có tài liệu mồ côi.
+description: Cập nhật và đồng bộ tài liệu dự án vào thư mục tài liệu gốc docs/. Tham chiếu đến quy chuẩn cây tài liệu /write-docs. Dùng khi người dùng gõ /docs hoặc yêu cầu cập nhật tài liệu.
 ---
 
-# Skill `/docs` — Quản Lý & Đồng Bộ Cây Tài Liệu Dự Án
+# Skill `/docs` — Cập Nhật & Đồng Bộ Tài Liệu (Documentation Management)
 
-## 1. Mục Đích
-Quét kiểm tra, đồng bộ và xác minh tính toàn vẹn của toàn bộ cây tài liệu `docs/`, liên kết với cơ sở dữ liệu `docs/features/features-db.json` và phát hiện các file tài liệu mồ côi ngoài cấu trúc quy chuẩn.
+Lệnh `/docs` là cổng đồng bộ tài liệu toàn diện của dự án, tuân thủ cấu trúc cây thư mục tài liệu chuẩn tại `docs/`.
+
+> 💡 **Khuyến nghị**: Đối với tài liệu gắn với từng tính năng cụ thể hoặc chuẩn hóa hệ thống, ưu tiên sử dụng cú pháp chuẩn:
+> ```bash
+> /write-docs [feature-code | system]
+> ```
+> Tham chiếu quy chuẩn: .agents/skills/write-docs/SKILL.md.
 
 ---
 
-## 2. Quy Trình Thực Thi
-1. **Kiểm tra Cây Thư Mục Quy Chuẩn**:
-   - `docs/architecture/system-flows/`
-   - `docs/features/features-db.json`
-   - `docs/features/[module]/[code]-[slug]/`
-   - `docs/rules/active-rules.md`
-   - `docs/summaries/`
-2. **Đối Chiếu Cơ Sở Dữ Liệu**:
-   - Đảm bảo mọi bản ghi trong `docs/features/features-db.json` đều có thư mục và các file `plan.md`, `technical-spec.md`, `changelog.md` tồn tại thực tế.
-3. **Phát Hiện File Mồ Côi**:
-   - Tìm kiếm các file markdown nằm rải rác ngoài cây thư mục `docs/` và đề xuất dọn dẹp hoặc di chuyển về đúng vị trí.
-4. **Báo Cáo Sức Khỏe Tài Liệu**:
-   - Tổng số tính năng đã lập kế hoạch / hoàn thành.
-   - Trạng thái đồng bộ giữa DB và files thực tế.
+## 1. Cấu Trúc Thư Mục Tài Liệu Chuẩn (`/docs`)
+
+```
+docs/
+├── architecture/
+│   └── system-flows/
+├── features/
+│   └── [module-name]/
+│       └── [feature-code]-[feature-slug]/
+│           ├── plan.md
+│           ├── technical-spec.md
+│           └── changelog.md
+├── rules/
+│   └── active-rules.md
+└── summaries/
+    └── [session-date]-[session-id].md
+```
+
+## 2. Quy Trình Đồng Bộ
+1. Xác định nội dung thay đổi (`git status`, `git diff`).
+2. Định vị file tài liệu tương ứng theo cấu trúc chuẩn.
+3. Cập nhật nội dung có cấu trúc rõ ràng, giữ nguyên lịch sử cũ.
+4. Báo cáo kết quả kèm Markdown hyperlink `file://`.

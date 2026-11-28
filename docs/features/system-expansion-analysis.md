@@ -1,7 +1,7 @@
 ---
 id: features-system-expansion-analysis
 layer: 2-spoke
-keywords: ["expansion", "analysis", "system-expansion-analysis", "questions", "reading_passages", "users", "vocabularies"]
+keywords: ["expansion", "analysis", "system-expansion-analysis", "questions", "reading_passages", "users", "vocabularies", "writing_submissions"]
 related_code: ["memofit-api", "memofit-web", "memofit-admin"]
 ai_links: []
 ---
@@ -9,6 +9,13 @@ ai_links: []
 # PHÂN TÍCH MỞ RỘNG TÍNH NĂNG TOÀN DIỆN (DATABASE -> BACKEND -> WEB -> ADMIN)
 
 Tài liệu này liệt kê và giải thích chi tiết các tính năng có thể mở rộng cho toàn bộ hệ sinh thái Memofit, phân bổ từ tầng Cơ sở dữ liệu (Database), API Backend, Ứng dụng Học viên (memofit-web) đến Cổng Quản trị (memofit-admin).
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (danh sách ý tưởng lịch sử: Tim, Gems, cửa hàng, nhiệm vụ, giải đấu, kết bạn, chatbot nhập vai; game hóa đã bị loại bỏ theo `clean-learning-database-specification.md`)
+> - Quy tắc liên quan: BR-TUT-04, BR-LIM-02, BR-ONB-04, BR-RDG-06
+> - Chênh lệch với đặc tả: chatbot nhập vai tự do (2.3) trái BR-TUT-04 (trợ giảng khóa ngữ cảnh); "AI Tự động tạo Unit" để Admin lưu thẳng (4.1) phải qua bước Bản nháp và duyệt (BR-ADM-07..09, BR-LIM-02); thi xếp lớp thuộc OQ-19. Một số ý tưởng đã có BR tương ứng: tra và lưu từ trên bài đọc (BR-RDG-06), biểu đồ điểm yếu kỹ năng (BR-ONB-04)
+> - Sai lệch với code: chỉ `writing_submissions` và `reading_passages` đã được hiện thực (cột khác đề xuất); không có bảng/endpoint game hóa, xã hội, `/api/ai/roleplay-chat`, `/api/analytics/skill-radar`; `schema.prisma` có 36 model
+> - Điểm chờ chốt: OQ-19
 
 ---
 
@@ -171,4 +178,4 @@ Tài liệu này liệt kê và giải thích chi tiết các tính năng có th
 ## Smart Links · Expansion Analysis
 
 - Phân tích lịch sử rút gọn 42 → 26 bảng, gộp bảng lookup thành ENUM/cấu hình ([AUTO-SKIP] [[architecture/database-optimization-analysis|database-optimization-analysis]]).
-- Schema chuẩn hiện hành: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Thiết kế cũ 28 bảng chia 7 phân hệ; `schema.prisma` hiện có 36 model (30 đã commit + 6 bảng TOEIC chưa commit) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).

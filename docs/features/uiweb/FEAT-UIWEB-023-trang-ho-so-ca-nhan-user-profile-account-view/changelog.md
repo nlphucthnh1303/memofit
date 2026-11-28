@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-023-trang-ho-so-ca-nhan-user-profile-account-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/profile", "/api/v1/user-profiles/dashboard", "trang", "nhan", "user", "profile", "account", "view"]
-related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/features/profile/ProfileHeaderCard.tsx", "memofit-web/src/features/profile/AccountActionsList.tsx"]
+keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/me", "trang", "nhan", "user", "profile", "account", "view"]
+related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/services/analyticsService.ts"]
 ai_links: []
 ---
 

@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-023-trang-ho-so-ca-nhan-user-profile-account-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/profile", "/api/v1/user-profiles/dashboard", "trang", "nhan", "user", "profile", "account", "view"]
-related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/features/profile/ProfileHeaderCard.tsx", "memofit-web/src/features/profile/AccountActionsList.tsx"]
+keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/me", "trang", "nhan", "user", "profile", "account", "view"]
+related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/services/analyticsService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
 - **Kịch bản tích hợp**: `Hiển thị hồ sơ cá nhân, ngày gia nhập, gói cước hiện tại và nút mở thiết lập mục tiêu`
-- **Hợp đồng kế thừa**: `UserProfileDTO, GET /api/v1/users/profile, PRO Status Badge`
+- **Hợp đồng kế thừa**: `UserProfileDTO, GET /api/v1/users/me, PRO Status Badge`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account

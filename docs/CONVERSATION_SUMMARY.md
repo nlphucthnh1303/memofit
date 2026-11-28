@@ -10,6 +10,13 @@ ai_links: []
 
 > **Ngày tạo:** 2026-10-25 | **Trạng thái:** Hoàn thành
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (tài liệu lịch sử về thiết lập công cụ AI ngày 2026-10-25, không mô tả nghiệp vụ; giữ nguyên nội dung)
+> - Quy tắc liên quan: Không áp dụng
+> - Chênh lệch với đặc tả: Không áp dụng
+> - Sai lệch với code: bối cảnh đã thay đổi: `back-end/`, `front-end/` và symlink `AI-FRAMEWORK` không còn ở gốc workspace; các repo hiện là `memofit-api`, `memofit-web` (React), `memofit-admin` (Angular 21). "Trạng thái: Hoàn thành" chỉ đúng cho phiên thiết lập ngày đó
+> - Điểm chờ chốt: Không
+
 ---
 
 ## 1. TÓM TẮT BỐI CẢNH & YÊU CẦU CỦA NGƯỜI DÙNG (CONTEXT & REQUESTS) · Session Summary Multi-Repo

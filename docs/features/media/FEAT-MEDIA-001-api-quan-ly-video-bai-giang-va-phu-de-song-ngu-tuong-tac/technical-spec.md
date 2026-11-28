@@ -2,7 +2,7 @@
 id: features-media-feat-media-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-MEDIA-001", "TASK-P4-07", "memofit-api", "interactive_videos", "system_configurations", "/api/v1/videos", "/api/v1/videos/:id/subtitles.", "/api/v1/media/videos", "/api/v1/media/upload", "api", "quan", "video", "bai", "giang", "phu", "song", "ngu", "tuong", "tac"]
-related_code: ["memofit-api/src/services/video.service.js", "memofit-api/src/controllers/video.controller.js", "memofit-api/src/routes/video.routes.js"]
+related_code: ["memofit-api/src/routes/media.route.js", "memofit-api/src/controllers/media.controller.js", "memofit-api/src/middleware/upload.middleware.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Multer Storage Engine, Sharp Image Compression, HTTP Range Audio Streaming.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET/POST /api/v1/media/videos, videos, subtitles tables (bilingual synchronized cues)`.
+- **Hợp đồng dữ liệu kế thừa**: `GET/POST /api/v1/media/videos`, `POST /api/v1/media/videos/:id/subtitles`; bảng `interactive_videos`, `video_subtitles`.
 
 ---
 
@@ -33,8 +33,11 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/media/upload` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-MEDIA-001` |
-| `GET` | `POST /api/v1/media/upload` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/media/upload` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Tải 1 ảnh (trường `image`, jpg/jpeg/png/webp, tối đa 2 MB), trả `{ url }` |
+| `GET` | `/api/v1/media/videos`, `/api/v1/media/videos/:id` | Không bắt buộc đăng nhập (`optionalAuth`) | Danh sách video, chi tiết kèm `subtitles` |
+| `POST`, `PUT` | `/api/v1/media/videos`, `/api/v1/media/videos/:id` | `STAFF_CONTENT` | Tạo, sửa video (nhập `video_url`, không tải tệp video) |
+| `DELETE` | `/api/v1/media/videos/:id` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Xóa mềm video |
+| `POST` | `/api/v1/media/videos/:id/subtitles` | `STAFF_CONTENT` | Ghi đè toàn bộ phụ đề (`start_time < end_time`) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-MEDIA-001 API Quan ly Video Bai giang va Phu
 
@@ -90,8 +93,8 @@ sequenceDiagram
     actor Actor as Admin / Học Viên
     participant UI as Presentation (Media Uploader / Audio Player (memofit-web / memofit-admin))
     participant Guard as Middleware & Security Guards
-    participant Service as MediaStorageService
-    participant DB as PostgreSQL (media_files)
+    participant Service as media.controller.js
+    participant DB as PostgreSQL (interactive_videos, video_subtitles); tệp ảnh lưu đĩa uploads/
 
     Actor->>UI: Thao tác giao diện [API Quan ly Video Bai giang va Phu de Song ngu Tuong tac]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -114,21 +117,20 @@ sequenceDiagram
 
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| `UPLOAD_DIR` | `memofit-api` | `String` | Không | `uploads/` | Thư mục lưu trữ media trên máy chủ |
-| `MAX_FILE_SIZE_MB` | `memofit-api` | `Number` | Không | `10` | Dung lượng tối đa của tệp tải lên (10 MB) |
+| Không có | `memofit-api` | - | - | - | Code không đọc `UPLOAD_DIR`, `MAX_FILE_SIZE_MB`; thư mục cố định `memofit-api/uploads`, giới hạn 2 MB (`memofit-api/src/middleware/upload.middleware.js:5,41-43`) |
 
 ### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-MEDIA-001 API Quan ly Video Bai giang va Phu
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `IMAGE_WEBP_QUALITY` | `Integer` | `85` | Tỷ lệ nén ảnh WebP tối ưu hóa băng thông |
+| Không có | - | - | Không có khóa `IMAGE_WEBP_QUALITY`; ảnh tải lên được lưu nguyên bản, không nén |
 
 ---
 
 ## Smart Links · FEAT-MEDIA-001 API Quan ly Video Bai giang va Phu
 
 - Kiểm thử FEAT-MEDIA-001: 10 test case `TC-FEAT-MEDIA-001-01`…`TC-FEAT-MEDIA-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/test-spec|FEAT-MEDIA-001 · test-spec]]).
-- Lịch sử FEAT-MEDIA-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/changelog|FEAT-MEDIA-001 · changelog]]).
-- Bảng dữ liệu FEAT-MEDIA-001: `interactive_videos`, `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-MEDIA-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/changelog|FEAT-MEDIA-001 · changelog]]).
+- Bảng dữ liệu FEAT-MEDIA-001: `interactive_videos`, `video_subtitles` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

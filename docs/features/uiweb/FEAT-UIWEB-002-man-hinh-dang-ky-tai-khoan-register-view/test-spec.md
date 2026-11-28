@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-002-man-hinh-dang-ky-tai-khoan-register-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-002", "TASK-UIWEB-02", "memofit-web", "system_configurations", "/api/v1/auth/register", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "tai", "khoan", "register", "view"]
-related_code: ["memofit-web/src/features/auth/RegisterView.tsx", "memofit-web/src/features/auth/RegisterForm.tsx", "memofit-web/src/hooks/useRegisterValidation.ts"]
+keywords: ["FEAT-UIWEB-002", "TASK-UIWEB-02", "memofit-web", "system_configurations", "/api/v1/auth/register", "/api/v1/auth/otp/send", "man", "hinh", "dang", "tai", "khoan", "register", "view"]
+related_code: ["memofit-web/src/features/auth/RegisterModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links: []
 ---
 

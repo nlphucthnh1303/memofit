@@ -12,6 +12,13 @@ ai_links: []
 > **Nguyên tắc**: 12-Factor App (Config in Environment), Fail-Fast Bootstrap (dừng khởi động máy chủ nếu thiếu biến bắt buộc), Zero-Hardcode Policy.  
 > **Tài liệu liên quan**: Sơ Đồ Luồng Dữ Liệu Toàn Cục · Chuẩn Hóa API RESTful · Lộ Trình WBS Mạng Nơ-ron
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả (mục 4 thiếu tham số hạn mức AI; phần biến môi trường là kỹ thuật)
+> - Quy tắc liên quan: BR-PAY-05, BR-PAY-06, BR-ADM-11, BR-LIM-04
+> - Chênh lệch với đặc tả: đặc tả cần hạn mức AI theo tính năng và gói (OQ-06 đề xuất lưu trong `system_configurations`); hiện chỉ có một khóa `FREE_DAILY_AI_CREDITS`, khóa này cũng không có trong bảng mục 4
+> - Sai lệch với code: mục 4 liệt kê 7 khóa **không tồn tại** trong code/seed (`SM2_EASE_FACTOR_DEFAULT`, `SM2_EASE_FACTOR_MIN`, `FREE_TIER_DAILY_VOCAB_LIMIT`, `PRO_SUBSCRIPTION_DAYS`, `OTP_EXPIRATION_SECONDS`, `OTP_MAX_RETRY_ATTEMPTS`, `STREAK_RESET_GRACE_HOURS`); khóa thực tế: `FREE_DAILY_AI_CREDITS`, `SM2_MASTERED_INTERVAL_DAYS`, `SRS_MAX_INTERVAL_DAYS`, `DAILY_STUDY_TARGET_MINUTES`, `GEMINI_MODEL_DEFAULT`, `AI_PROMPT_TEMPLATES`, `PRISMA_POOL_SIZE`. Thiếu biến bắt buộc `OTP_TTL_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_RESEND_COOLDOWN_SECONDS` (`memofit-api/src/services/email.service.js:25`, `otp.service.js:19-21`) và `VITE_PAYOS_CANCEL_URL` (`memofit-web/.env.example`). Đã sửa trong bài: tính bắt buộc của `JWT_EXPIRES_IN`/`REFRESH_TOKEN_EXPIRES_IN`, model Gemini mặc định, số bảng, các biến không được code đọc
+> - Điểm chờ chốt: OQ-06
+
 ---
 
 ## 1. PHÂN HỆ BACKEND (`memofit-api`) · Env Dictionary
@@ -31,23 +38,23 @@ Tất cả các biến môi trường của `memofit-api` được lưu tại fi
 
 | Tên Biến Môi Trường | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu (Dev) | Mô Tả Kỹ Thuật & Phạm Vi Sử Dụng |
 | :--- | :---: | :---: | :--- | :--- |
-| `DATABASE_URL` | String (URI) | Có (Secret) | `postgresql://postgres:postgres@localhost:5432/memofit_db?schema=public` | Chuỗi kết nối CSDL PostgreSQL 28 bảng chuẩn hóa 3NF, phục vụ Prisma ORM và Prisma Migrations. |
+| `DATABASE_URL` | String (URI) | Có (Secret) | `postgresql://postgres:postgres@localhost:5432/memofit_db?schema=public` | Chuỗi kết nối CSDL PostgreSQL (36 model trong `schema.prisma`), phục vụ Prisma ORM và Prisma Migrations. |
 
 ### 1.3. Bảo Mật & Xác Thực (Authentication & Security) · Env Dictionary
 
 | Tên Biến Môi Trường | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu (Dev) | Mô Tả Kỹ Thuật & Phạm Vi Sử Dụng |
 | :--- | :---: | :---: | :--- | :--- |
 | `JWT_SECRET` | String | Có (Secret) | `memofit_ultra_secret_key_change_in_production_32chars` | Khóa bí mật dùng để ký và giải mã Access Token (JWT Bearer Token, HMAC-SHA256). |
-| `JWT_EXPIRES_IN` | String | Không | `1d` | Thời hạn hiệu lực của Access Token (ví dụ: `15m`, `1d`, `7d`). |
+| `JWT_EXPIRES_IN` | String | Có (dừng khởi động nếu thiếu, `jwt.service.js:21`) | `1d` | Thời hạn hiệu lực của Access Token (ví dụ: `15m`, `1d`, `7d`). |
 | `REFRESH_TOKEN_SECRET` | String | Có (Secret) | `memofit_refresh_secret_key_production_32chars` | Khóa bí mật dùng cho Refresh Token độc lập với Access Token. |
-| `REFRESH_TOKEN_EXPIRES_IN` | String | Không | `30d` | Thời hạn sống của Refresh Token (mặc định 30 ngày). |
+| `REFRESH_TOKEN_EXPIRES_IN` | String | Có (dừng khởi động nếu thiếu, `jwt.service.js:22`) | `30d` | Thời hạn sống của Refresh Token (không có giá trị mặc định trong code). |
 
 ### 1.4. Dịch Vụ Gửi Thư Điện Tử (SMTP / Email OTP) · Env Dictionary
 
 | Tên Biến Môi Trường | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu (Dev) | Mô Tả Kỹ Thuật & Phạm Vi Sử Dụng |
 | :--- | :---: | :---: | :--- | :--- |
-| `EMAIL_HOST` | String | Không | `smtp.gmail.com` | Địa chỉ máy chủ SMTP (Nodemailer Transport). |
-| `EMAIL_PORT` | Number | Không | `587` | Cổng kết nối SMTP (`587` cho STARTTLS, `465` cho SSL). |
+| `EMAIL_HOST` | String | Không | `smtp.gmail.com` | Code hiện không đọc biến này: Nodemailer dùng `service: 'gmail'` (`email.service.js:26-27`). |
+| `EMAIL_PORT` | Number | Không | `587` | Code hiện không đọc biến này (xem `EMAIL_HOST`). |
 | `EMAIL_USER` | String (Email) | Có (Secret) | `noreply.memofit@gmail.com` | Tài khoản hòm thư gửi mã OTP xác nhận đăng ký và khôi phục mật khẩu. |
 | `EMAIL_PASS` | String | Có (Secret) | `xxxx yyyy zzzz wwww` | Mật khẩu ứng dụng (Google App Password 16 chữ cái) hoặc API Secret của SendGrid/Amazon SES. |
 
@@ -64,14 +71,14 @@ Tất cả các biến môi trường của `memofit-api` được lưu tại fi
 | Tên Biến Môi Trường | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu (Dev) | Mô Tả Kỹ Thuật & Phạm Vi Sử Dụng |
 | :--- | :---: | :---: | :--- | :--- |
 | `GEMINI_API_KEY` | String | Có (Secret) | `AIzaSyD-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX` | Khóa API Google Generative AI dùng để sinh câu hỏi trắc nghiệm, tạo thẻ từ vựng và chấm phát âm/ngữ pháp. |
-| `GEMINI_MODEL_NAME` | String | Không | `gemini-1.5-pro` | Tên model Gemini chỉ định (mặc định `gemini-1.5-pro` hoặc `gemini-1.5-flash`). |
+| `GEMINI_MODEL_NAME` | String | Không | `gemini-2.5-flash` | Tên model Gemini chỉ định (mặc định trong code `gemini-2.5-flash`, `ai.service.js:5`). |
 
 ### 1.7. Lưu Trữ Tệp Tin Tĩnh (File Uploads & Media) · Env Dictionary
 
 | Tên Biến Môi Trường | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu (Dev) | Mô Tả Kỹ Thuật & Phạm Vi Sử Dụng |
 | :--- | :---: | :---: | :--- | :--- |
-| `UPLOAD_DIR` | String | Không | `uploads/` | Thư mục lưu trữ hình ảnh minh họa từ vựng, âm thanh MP3 và file Excel import. |
-| `MAX_FILE_SIZE_MB` | Number | Không | `10` | Kích thước file tối đa cho phép upload (10 MB). |
+| `UPLOAD_DIR` | String | Không | `uploads/` | Code hiện không đọc biến này: thư mục cố định `memofit-api/uploads` (`upload.middleware.js:5`). |
+| `MAX_FILE_SIZE_MB` | Number | Không | `10` | Code hiện không đọc biến này: giới hạn cố định 2 MB (`upload.middleware.js:42`). |
 
 ---
 

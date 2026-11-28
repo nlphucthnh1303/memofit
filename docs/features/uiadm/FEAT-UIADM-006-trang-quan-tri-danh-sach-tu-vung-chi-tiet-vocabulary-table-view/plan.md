@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view-plan
 layer: 2-spoke
 keywords: ["FEAT-UIADM-006", "TASK-UIADM-06", "memofit-admin", "system_configurations", "/api/v1/admin/vocabularies", "/api/v1/vocabularies", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "danh", "sach", "vung", "chi", "tiet", "vocabulary", "table", "view"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-table.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-table.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/services/vocabularies.service.ts"]
 ai_links:
   - target: "[[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-006"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-02, BR-FND-01
+> - Chênh lệch với đặc tả: Không (thiếu mô tả quyền theo vai trò và cột audio phát âm)
+> - Sai lệch với code: màn thật là `components/vocabulary/vocabulary.ts|html`, route `/dashboard/vocabulary/:id` (memofit-admin/src/app/app.routes.ts:63), dữ liệu `GET /api/vocabularies/detail/collection/:collection_id` (memofit-admin/src/app/services/vocabularies.service.ts:40-42); tìm kiếm và phân trang 10 dòng chạy ở client (vocabulary.ts:39, 56-62, 212-227); không có lọc loại từ, lọc tag, badge đếm bộ lọc; không có `GET /api/v1/admin/vocabularies`; vai trò `LEARNER / USER` sai
+> - Điểm chờ chốt: OQ-18
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
-- Tương tác với State Management: GET /api/v1/admin/vocabularies (params: page, limit, q, part_of_speech)..
+- Tương tác với State Management: `GET /api/vocabularies/detail/collection/:collection_id`; tìm theo từ/nghĩa và phân trang 10 dòng ở client.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
@@ -70,21 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Quan Tri Danh Sach 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/vocabulary/vocabulary-table.component.ts` | Tạo mới/Sửa | Bảng quản lý từ vựng phân trang với Angular Signals |
-| `memofit-admin/src/app/components/vocabulary/vocabulary-table.component.html` | Tạo mới/Sửa | Template bảng từ vựng tuân thủ Strict UI Filter Rules |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.ts` | Hiện có | Bảng từ vựng theo bộ sưu tập, tìm kiếm và phân trang ở client |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.html` | Hiện có | Header có nút Thêm từ vựng và Nhập từ file, bảng từ vựng |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
 - **Tầng Trình Diễn**: Nút 'Thêm Từ Mới' cố định trên Header. Thanh Toolbar có badge đếm số bộ lọc..
-- **Tầng Logic & State**: GET /api/v1/admin/vocabularies (params: page, limit, q, part_of_speech)..
+- **Tầng Logic & State**: `GET /api/vocabularies/detail/collection/:collection_id`; tìm theo từ/nghĩa và phân trang 10 dòng ở client.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIADM-006 Trang Quan Tri Danh Sach Tu Vung Chi
 
-- Đặc tả kỹ thuật FEAT-UIADM-006: endpoint `GET /api/v1/admin/vocabularies`, `GET /api/v1/vocabularies`; bảng `system_configurations`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary-table.component.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary-table.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-006] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/technical-spec|FEAT-UIADM-006 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIADM-006: endpoint `GET /api/vocabularies/detail/collection/:collection_id`, `DELETE /api/vocabularies/:id`; bảng `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIADM-006] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/technical-spec|FEAT-UIADM-006 · technical-spec]]).
 - Kiểm thử FEAT-UIADM-006: 10 test case `TC-FEAT-UIADM-006-01`…`TC-FEAT-UIADM-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIADM-006] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/test-spec|FEAT-UIADM-006 · test-spec]]).
-- Lịch sử FEAT-UIADM-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/changelog|FEAT-UIADM-006 · changelog]]).
+- Lịch sử FEAT-UIADM-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/changelog|FEAT-UIADM-006 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

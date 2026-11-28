@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-015", "TASK-UIWEB-15", "memofit-web", "system_configurations", "/api/v1/srs/due-words", "/api/v1/user-profiles/dashboard", "trang", "trung", "tam", "tap", "ngat", "quang", "srs", "review", "center", "view"]
-related_code: ["memofit-web/src/features/srs/SrsReviewCenterView.tsx", "memofit-web/src/features/srs/DueWordsHeroCard.tsx", "memofit-web/src/features/srs/MemoryLevelBreakdown.tsx"]
+keywords: ["FEAT-UIWEB-015", "TASK-UIWEB-15", "memofit-web", "system_configurations", "/api/v1/user-vocabulary-progress/due", "user_vocabulary_progress", "trang", "trung", "tam", "tap", "ngat", "quang", "srs", "review", "center", "view"]
+related_code: ["memofit-web/src/features/srs/SrsReviewView.tsx", "memofit-web/src/services/srsService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-015"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-FND-02, BR-ONB-03
+> - Chênh lệch với đặc tả: Màn giới thiệu và tính lịch theo SM-2 với 4 mức (SrsReviewView.tsx:11-16,60-63; tab tên "Ôn tập SM-2", navItems.ts:30), trái 3 mức Quên / Khó nhớ / Đã thuộc và chu kỳ 3 → 7 → 14 ngày của BR-FND-02. Bản làm lại dự kiến: FEAT-TOEIC-014 (đang Planned).
+> - Sai lệch với code: Không có SrsReviewCenterView / DueWordsHeroCard / MemoryLevelBreakdown; màn thật `features/srs/SrsReviewView.tsx` chỉ có số thẻ đến hạn và bảng giải thích, không có số từ đã thuộc hay phân bố mức nhớ. Dữ liệu từ `GET /api/v1/user-vocabulary-progress/due`, không có `/api/v1/srs/due-words`. Dưới 1024px không có lối vào tab `srs` (Sidebar.tsx:39 `hidden lg:flex`, BottomNav.tsx:8 chỉ lấy nhóm skills), trong khi test-spec mục 3 lấy 375px / 768px làm giá trị kiểm thử. Đã sửa đường dẫn file, endpoint, tham số cấu hình.
+> - Điểm chờ chốt: OQ-02
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Trung Tam On Tap Ng
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS
-- Tương tác với State Management: Tải dữ liệu từ /api/v1/client/srs/due-words count và memory stats..
+- Tương tác với State Management: Tải danh sách thẻ đến hạn từ GET /api/v1/user-vocabulary-progress/due (tối đa 30 thẻ); không có thống kê mức nhớ.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Trung Tam On Tap Ng
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/srs/SrsReviewCenterView.tsx` | Tạo mới | Trang trung tâm ôn tập từ vựng |
-| `memofit-web/src/features/srs/DueWordsHeroCard.tsx` | Tạo mới | Thẻ chính hiển thị số từ cần ôn hôm nay và nút bắt đầu |
-| `memofit-web/src/features/srs/MemoryLevelBreakdown.tsx` | Tạo mới | Biểu đồ thanh phân bố các từ theo cấp độ nhớ (Mới, Đang nhớ, Đã thuộc) |
+| `memofit-web/src/features/srs/SrsReviewView.tsx` | Đã có | Số thẻ đến hạn, nút bắt đầu phiên, bảng giải thích 4 mức đánh giá |
+| `memofit-web/src/services/srsService.ts` | Đã có | getDueReviews |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS
 - **Tầng Trình Diễn**: Khi không có từ nào cần ôn (0 từ due), hiển thị thông điệp chúc mừng 'Tuyệt vời! Bạn đã hoàn thành hết bài ôn hôm nay'..
-- **Tầng Logic & State**: Tải dữ liệu từ /api/v1/client/srs/due-words count và memory stats..
+- **Tầng Logic & State**: Tải danh sách thẻ đến hạn từ GET /api/v1/user-vocabulary-progress/due (tối đa 30 thẻ); không có thống kê mức nhớ.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-015 Trang Trung Tam On Tap Ngat Quang SRS
 
-- Đặc tả kỹ thuật FEAT-UIWEB-015: endpoint `GET /api/v1/srs/due-words`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/srs/SrsReviewCenterView.tsx`, `memofit-web/src/features/srs/DueWordsHeroCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-015] [[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/technical-spec|FEAT-UIWEB-015 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-015: endpoint `GET /api/v1/user-vocabulary-progress/due`; bảng `user_vocabulary_progress`, `system_configurations`; file chính `memofit-web/src/features/srs/SrsReviewView.tsx`, `memofit-web/src/services/srsService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-015] [[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/technical-spec|FEAT-UIWEB-015 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-015: 10 test case `TC-FEAT-UIWEB-015-01`…`TC-FEAT-UIWEB-015-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-015] [[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/test-spec|FEAT-UIWEB-015 · test-spec]]).
-- Lịch sử FEAT-UIWEB-015: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/changelog|FEAT-UIWEB-015 · changelog]]).
+- Lịch sử FEAT-UIWEB-015: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/changelog|FEAT-UIWEB-015 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

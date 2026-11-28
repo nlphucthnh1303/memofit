@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-023-trang-ho-so-ca-nhan-user-profile-account-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/profile", "/api/v1/user-profiles/dashboard", "trang", "nhan", "user", "profile", "account", "view"]
-related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/features/profile/ProfileHeaderCard.tsx", "memofit-web/src/features/profile/AccountActionsList.tsx"]
+keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/me", "trang", "nhan", "user", "profile", "account", "view"]
+related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/services/analyticsService.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `UserProfileDTO, GET /api/v1/users/profile, PRO Status Badge`.
+- **Hợp đồng dữ liệu kế thừa**: `UserProfileDTO, GET /api/v1/users/me, PRO Status Badge`.
 
 ---
 
@@ -33,8 +33,9 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-023` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/users/me` | JWT học viên | Hồ sơ kèm `studyGoals`, `activeSubscription` (analyticsService.ts:77) |
+| `GET` | `/api/v1/analytics/streak` | JWT học viên | Chuỗi hiện tại, kỷ lục, tổng ngày, tổng từ |
+| `GET` | `/api/v1/analytics/heatmap?year=YYYY` | JWT học viên | Dữ liệu biểu đồ nhiệt (FEAT-UIWEB-024) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
 
@@ -121,7 +122,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

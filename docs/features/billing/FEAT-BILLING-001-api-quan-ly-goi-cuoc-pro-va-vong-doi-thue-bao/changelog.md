@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao-changelog
 layer: 3-leaf
 keywords: ["FEAT-BILLING-001", "TASK-P5-01", "memofit-api", "subscription_plans", "system_configurations", "user_subscriptions", "users", "/api/v1/subscriptions/plans", "/api/v1/client/subscriptions/my-status.", "/api/v1/billing/plans", "/api/v1/billing/subscriptions", "api", "quan", "goi", "cuoc", "pro", "vong", "doi", "thue", "bao"]
-related_code: ["memofit-api/src/services/subscription-plan.service.js", "memofit-api/src/services/user-subscription.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.routes.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/services/subscriptionGuard.service.js", "memofit-api/src/controllers/subscription.controller.js", "memofit-api/src/routes/subscription.route.js"]
 ai_links: []
 ---
 

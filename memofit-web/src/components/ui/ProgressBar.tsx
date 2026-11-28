@@ -1,34 +1,23 @@
 import React from 'react';
+import { Progress } from './progress';
+import { cn } from 'cn';
 
 export interface ProgressBarProps {
   value: number;
-  tone?: 'brand' | 'accent';
+  tone?: 'brand' | 'accent' | 'primary';
   size?: 'sm' | 'md' | 'lg';
   label?: string;
   className?: string;
 }
 
-const heights = { sm: 'h-2.5', md: 'h-4', lg: 'h-5' };
+const heights = { sm: '[&_[data-slot=progress-track]]:h-2', md: '[&_[data-slot=progress-track]]:h-3', lg: '[&_[data-slot=progress-track]]:h-4' };
+const tones = {
+  primary: '[&_[data-slot=progress-indicator]]:bg-primary',
+  brand: '[&_[data-slot=progress-indicator]]:bg-brand',
+  accent: '[&_[data-slot=progress-indicator]]:bg-accent'
+};
 
-export const ProgressBar: React.FC<ProgressBarProps> = ({ value, tone = 'brand', size = 'md', label, className = '' }) => {
+export const ProgressBar: React.FC<ProgressBarProps> = ({ value, tone = 'primary', size = 'md', label, className = '' }) => {
   const clamped = Math.max(0, Math.min(100, value));
-  return (
-    <div
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(clamped)}
-      aria-label={label}
-      className={`relative w-full overflow-hidden rounded-full bg-sunken ${heights[size]} ${className}`}
-    >
-      <div
-        className={`h-full rounded-full transition-[width] duration-500 ease-out ${tone === 'brand' ? 'bg-brand' : 'bg-accent'}`}
-        style={{ width: `${clamped}%` }}
-      >
-        {clamped > 6 && size !== 'sm' && (
-          <span className="block mx-2.5 mt-[3px] h-[3px] rounded-full bg-white/30" />
-        )}
-      </div>
-    </div>
-  );
+  return <Progress value={clamped} aria-label={label} className={cn(heights[size], tones[tone], className)} />;
 };

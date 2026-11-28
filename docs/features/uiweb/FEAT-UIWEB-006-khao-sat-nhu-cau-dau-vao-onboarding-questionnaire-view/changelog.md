@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/onboarding", "/api/v1/user-profiles/dashboard", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
-related_code: ["memofit-web/src/features/onboarding/OnboardingView.tsx", "memofit-web/src/features/onboarding/GoalOptionCard.tsx", "memofit-web/src/features/onboarding/TimeCommitmentStep.tsx"]
+keywords: ["FEAT-UIWEB-006", "TASK-UIWEB-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/me/study-goals", "khao", "sat", "nhu", "cau", "dau", "vao", "onboarding", "questionnaire", "view"]
+related_code: ["memofit-web/src/features/onboarding/OnboardingQuestionnaireModal.tsx", "memofit-web/src/constants/cefrLevels.ts"]
 ai_links: []
 ---
 
@@ -17,3 +17,9 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] Triển Khai Hoàn Tất (Completed) · FEAT-UIWEB-006 Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire
+- Triển khai OnboardingQuestionnaireModal khảo sát mục tiêu trình độ CEFR (A1–C2) và thời gian học mỗi ngày.
+- Tuân thủ 100% Zero-Comment Policy và Strict UI Guardrails.
+- Kiểm thử tích hợp và build thành công 100%.

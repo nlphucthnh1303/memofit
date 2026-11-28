@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-026-trang-bang-gia-goi-pro-pricing-table-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/billing/plans/public", "/api/v1/user-profiles/dashboard", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
-related_code: ["memofit-web/src/features/payment/PricingTableView.tsx", "memofit-web/src/features/payment/PricingPlanCard.tsx", "memofit-web/src/features/payment/BillingCycleToggle.tsx"]
+keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/subscriptions/plans", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-026 Trang Bang Gia Goi PRO Pricing Table View
 - **Kịch bản tích hợp**: `Xem bảng so sánh gói FREE vs PRO, chọn gói 1 Năm bấm Nâng Cấp mở modal QR FEAT-UIWEB-027`
-- **Hợp đồng kế thừa**: `PricingTableDTO, GET /api/v1/billing/plans/public, PlanToggle (1M/1Y)`
+- **Hợp đồng kế thừa**: `PricingTableDTO, GET /api/v1/subscriptions/plans, PlanToggle (1M/1Y)`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-026 Trang Bang Gia Goi PRO Pricing Table View

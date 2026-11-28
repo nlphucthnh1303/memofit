@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02-changelog
 layer: 3-leaf
 keywords: ["FEAT-VOCABULARY-003", "TASK-P2-06", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/vocabularies", "chuc", "nang", "nhap", "vung", "hang", "loat", "qua", "excel", "json", "adm", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html"]
 ai_links: []
 ---
 
@@ -15,3 +15,8 @@ ai_links: []
   - Backend: `N/A (Frontend Admin)`
   - Frontend: `Batch Processor Pattern, Worker / Streaming Parser Pattern`
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] - Ghi nhận triển khai (chưa kiểm chứng) Sprint 2 · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
+- Rà soát 2026-11-27: chỉ có nhập Excel, không có JSON; chưa có bằng chứng chạy thật (`memofit-api` không có test, `package.json:7`).
+- Tuân thủ Zero-Comment Policy, Strict UI Guardrails và chuẩn Art Direction design-taste-frontend.

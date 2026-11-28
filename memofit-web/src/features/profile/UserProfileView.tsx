@@ -11,8 +11,8 @@ import { type ApiError } from '../../services/apiClient';
 import { StreakHeatmap } from './StreakHeatmap';
 import { StudyGoalsModal } from './StudyGoalsModal';
 import { useAuthStore } from '../../stores/authStore';
-import { Button } from '../../components/ui/Button';
-import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
 import { Skeleton } from '../../components/feedback/Skeleton';
 import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 
@@ -29,15 +29,15 @@ interface StatTileProps {
 }
 
 const StatTile: React.FC<StatTileProps> = ({ label, value, unit, icon, testId }) => (
-  <div data-testid={testId} className="rounded-2xl border-2 border-line p-4 flex items-start gap-3 min-w-0">
-    <span className="shrink-0 mt-0.5">{icon}</span>
+  <div data-testid={testId} className="p-4 flex items-start justify-between gap-3 min-w-0">
     <div className="min-w-0">
-      <div className="text-[26px] leading-none font-extrabold text-ink">
+      <div className="text-xs font-medium text-ink-muted whitespace-nowrap">{label}</div>
+      <div className="mt-1.5 text-2xl leading-none font-semibold text-ink tabular-nums">
         {value !== null ? value : '—'}
-        {value !== null && <span className="ml-1 text-sm font-semibold text-ink-muted">{unit}</span>}
+        {value !== null && <span className="ml-1 text-xs font-normal text-ink-muted">{unit}</span>}
       </div>
-      <div className="mt-1.5 text-sm font-semibold text-ink-soft whitespace-nowrap">{label}</div>
     </div>
+    <span className="shrink-0 mt-0.5 text-ink-muted">{icon}</span>
   </div>
 );
 
@@ -96,14 +96,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
   if (isLoading) {
     return (
       <div className="w-full flex flex-col gap-6" aria-busy="true">
-        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-28 w-full" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-24" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
+          <Skeleton className="h-20" />
         </div>
-        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-52 w-full" />
       </div>
     );
   }
@@ -121,35 +121,35 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
         <ErrorAlert title="Một phần hồ sơ chưa tải được" message={loadErrors.join(' · ')} onRetry={loadProfileData} />
       )}
 
-      <section className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <section className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-5 border-b border-line">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-20 h-20 shrink-0 rounded-full bg-brand-soft text-brand-ink flex items-center justify-center text-[32px] font-extrabold">
+          <div className="w-16 h-16 shrink-0 rounded-2xl bg-brand-soft border border-brand-line text-brand-ink flex items-center justify-center text-2xl font-semibold">
             {username.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-ink truncate">{username}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-ink truncate">{username}</h1>
               {isPro && (
                 <Badge variant="accent">
-                  <Crown className="w-3.5 h-3.5" strokeWidth={2.5} /> PRO
+                  <Crown className="w-3.5 h-3.5" strokeWidth={2} /> PRO
                 </Badge>
               )}
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-ink-soft">
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
               {email && (
                 <span className="inline-flex items-center gap-1.5 min-w-0">
-                  <Mail className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                  <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                   <span className="truncate">{email}</span>
                 </span>
               )}
               {profile?.createdAt && (
                 <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="w-4 h-4 shrink-0" strokeWidth={2.25} />
+                  <CalendarDays className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                   Tham gia {new Date(profile.createdAt).toLocaleDateString('vi-VN')}
                 </span>
               )}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               {goals ? (
                 <>
                   <Badge variant="brand">Mục tiêu {goals.target_band}</Badge>
@@ -163,14 +163,14 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
-          <Button variant="secondary" onClick={() => setIsGoalsModalOpen(true)}>
-            <Target className="w-5 h-5" strokeWidth={2.25} />
+        <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+          <Button variant="secondary" size="sm" onClick={() => setIsGoalsModalOpen(true)}>
+            <Target className="w-4 h-4" strokeWidth={2} />
             <span>Cài đặt mục tiêu</span>
           </Button>
           {onOpenPayment && (
-            <Button variant="accent" onClick={onOpenPayment}>
-              <Crown className="w-5 h-5" strokeWidth={2.25} />
+            <Button variant="primary" size="sm" onClick={onOpenPayment}>
+              <Crown className="w-4 h-4" strokeWidth={2} />
               <span>{isPro ? 'Quản lý thuê bao' : 'Nâng cấp PRO'}</span>
             </Button>
           )}
@@ -178,32 +178,32 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
       </section>
 
       <section aria-labelledby="stats-title" className="flex flex-col gap-3">
-        <h2 id="stats-title" className="text-lg font-extrabold text-ink">Thống kê</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <h2 id="stats-title" className="text-sm font-semibold text-ink">Thống kê học tập</h2>
+        <div className="rounded-xl border border-line bg-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line overflow-hidden">
           <StatTile
             testId="stat-current-streak"
             label="Chuỗi hiện tại"
             value={streakInfo ? streakInfo.currentStreak : null}
             unit="ngày"
-            icon={<Flame className="w-7 h-7 text-accent fill-accent" strokeWidth={2} />}
+            icon={<Flame className="w-4 h-4 text-accent" strokeWidth={2} />}
           />
           <StatTile
             label="Kỷ lục chuỗi"
             value={streakInfo ? streakInfo.longestStreak : null}
             unit="ngày"
-            icon={<Trophy className="w-7 h-7 text-accent" strokeWidth={2.25} />}
+            icon={<Trophy className="w-4 h-4 text-accent" strokeWidth={2} />}
           />
           <StatTile
             label="Ngày đã học"
             value={streakInfo ? streakInfo.totalActiveDays : null}
             unit="ngày"
-            icon={<CalendarCheck className="w-7 h-7 text-brand" strokeWidth={2.25} />}
+            icon={<CalendarCheck className="w-4 h-4 text-brand" strokeWidth={2} />}
           />
           <StatTile
             label="Từ vựng đã nạp"
             value={streakInfo ? streakInfo.totalWords : null}
             unit="từ"
-            icon={<BookOpen className="w-7 h-7 text-brand" strokeWidth={2.25} />}
+            icon={<BookOpen className="w-4 h-4 text-brand" strokeWidth={2} />}
           />
         </div>
       </section>
@@ -211,15 +211,15 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
       <StreakHeatmap records={heatmapDays} year={currentYear} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section aria-labelledby="plan-title" className="rounded-2xl border-2 border-line p-5 sm:p-6 flex flex-col gap-3">
+        <section aria-labelledby="plan-title" className="rounded-xl border border-line bg-surface p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="plan-title" className="text-lg font-extrabold text-ink">Gói tài khoản</h2>
+            <h2 id="plan-title" className="text-base font-semibold text-ink">Gói tài khoản</h2>
             <Badge variant={isPro ? 'accent' : 'neutral'}>{isPro ? 'PRO' : 'Miễn phí'}</Badge>
           </div>
-          <p className="text-[15px] text-ink-soft leading-relaxed">
+          <p className="text-sm text-ink-soft leading-relaxed">
             {isPro && profile?.activeSubscription?.end_date
               ? `Hạn dùng đến ngày ${new Date(profile.activeSubscription.end_date).toLocaleDateString('vi-VN')}`
-              : 'Nâng cấp để mở khóa toàn bộ bài kiểm tra và trợ lý gia sư AI.'}
+              : 'Nâng cấp để mở khóa toàn bộ bài kiểm tra và trợ lý chấm bài AI không giới hạn.'}
           </p>
           {onOpenPayment && (
             <Button variant="secondary" size="sm" className="self-start mt-1" onClick={onOpenPayment}>
@@ -228,20 +228,20 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
           )}
         </section>
 
-        <section aria-labelledby="account-title" className="rounded-2xl border-2 border-line p-5 sm:p-6 flex flex-col gap-3">
-          <h2 id="account-title" className="text-lg font-extrabold text-ink">Thông tin tài khoản</h2>
-          <dl className="flex flex-col gap-2.5 text-[15px]">
+        <section aria-labelledby="account-title" className="rounded-xl border border-line bg-surface p-5 flex flex-col gap-3">
+          <h2 id="account-title" className="text-base font-semibold text-ink">Thông tin tài khoản</h2>
+          <dl className="flex flex-col gap-2 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">Trạng thái</dt>
-              <dd className="font-bold text-ink">{statusText}</dd>
+              <dd className="font-medium text-ink">{statusText}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">Vai trò</dt>
-              <dd className="font-bold text-ink">{roleText}</dd>
+              <dd className="font-medium text-ink">{roleText}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">Khung tham chiếu</dt>
-              <dd className="font-bold text-brand-ink">CEFR</dd>
+              <dd className="font-medium text-brand-ink">CEFR</dd>
             </div>
           </dl>
         </section>

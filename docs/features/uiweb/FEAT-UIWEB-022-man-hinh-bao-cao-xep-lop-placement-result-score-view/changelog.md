@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-022-man-hinh-bao-cao-xep-lop-placement-result-score-view-changelog
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementResultView.tsx", "memofit-web/src/features/exam/CefrLevelBadge.tsx", "memofit-web/src/features/exam/SkillBreakdownCard.tsx"]
+keywords: ["FEAT-UIWEB-022", "TASK-UIWEB-22", "memofit-web", "system_configurations", "/api/v1/exams/:id/submit", "man", "hinh", "bao", "cao", "xep", "lop", "placement", "result", "score", "view"]
+related_code: ["memofit-web/src/features/exam/ExamResultView.tsx"]
 ai_links: []
 ---
 
@@ -17,3 +17,8 @@ ai_links: []
   - Header Action Placement & Filter Bar Standardization.
   - Bộ kịch bản kiểm thử chống gian lận trong `test-spec.md`.
 - Xuất bản bộ 4 tài liệu đặc tả chuẩn hóa: `plan.md`, `technical-spec.md`, `test-spec.md`, `changelog.md`.
+
+
+## [2026-11-15] - Hoàn thành triển khai Sprint 6 · FEAT-UIWEB-022 Man hinh Bao Cao Xep Lop Placement Result
+- Hoàn thiện module FEAT-UIWEB-022: Triển khai hệ thống đề thi đánh giá xếp lớp CEFR, chấm điểm tự động, quản lý video bài giảng tương tác với phụ đề song ngữ và trình soạn đề thi. Rà soát 2026-11-27: phần video bài giảng không đúng hiện trạng web, `features/video/VideoView.tsx` không được render.
+- Tuân thủ Zero-Comment Policy, Strict UI Guardrails và chuẩn Art Direction design-taste-frontend.

@@ -12,6 +12,13 @@ ai_links:
 **Phiên bản:** Chuẩn Doanh Nghiệp & Tối Giản Hiện Đại (Không Game Hóa)  
 **Kiến trúc:** 28 Bảng chuẩn hóa 3NF, 100% Cấu hình động qua Metadata.
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả (ma trận thời bản đồ ải học; chức năng học viên đã được thay thế bởi FEAT-TOEIC-002..010)
+> - Quy tắc liên quan: BR-SYS-01..03, BR-ONB-01..04, BR-ADP-01, BR-PAY-08, BR-ADM-13
+> - Chênh lệch với đặc tả: nhóm "Lộ trình & Unit 3 Bước" (WEB-PATH-01, WEB-UNIT-01..06) và API-UNIT-01 không có trong đặc tả; WEB-VID-01, WEB-TEST-01, ADM-USER-02 (CRM 360°), ADM-DASH-01 (doanh thu), ADM-PATH-01/02, ADM-VID-01 Ngoài phạm vi (OQ-19); thiếu chức năng Dashboard, sổ lỗi, 4 kỹ năng theo Part, hạn mức AI, mã kích hoạt
+> - Sai lệch với code: `schema.prisma` có **36 model**: ma trận thiếu `quiz_results`, `video_subtitles` (đã có trong migration baseline) và 6 bảng TOEIC chưa commit (`writing_submissions`, `speaking_prompts`, `speaking_submissions`, `user_error_logs`, `foundation_units`, `foundation_lessons`); `questions` không còn dùng `step_number` ở web; `quiz_sessions` không lưu AI feedback; WEB-PATH-01, WEB-UNIT-01..06 đã gỡ khỏi web (RoadmapView/LessonModal); API-RBAC-01 không đọc `admin_permissions`; API-CRON-01 không chạy tự động
+> - Điểm chờ chốt: OQ-02, OQ-05, OQ-06, OQ-19
+
 ---
 
 ## 1. MA TRẬN 28 BẢNG CƠ SỞ DỮ LIỆU (DATABASE MATRIX) · Feature DB Matrix
@@ -77,4 +84,4 @@ ai_links:
 
 ## Smart Links · Feature DB Matrix
 
-- Schema chuẩn: 28 bảng Prisma chia 7 phân hệ (RBAC & AI, CRM, thuê bao PayOS, lộ trình, từ vựng, đề thi, tiến trình SM-2) ([READ-IF: cần định nghĩa cột chi tiết của một bảng] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Thiết kế cũ 28 bảng chia 7 phân hệ; `schema.prisma` hiện có 36 model (30 đã commit + 6 bảng TOEIC chưa commit) ([READ-IF: cần định nghĩa cột chi tiết của một bảng] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).

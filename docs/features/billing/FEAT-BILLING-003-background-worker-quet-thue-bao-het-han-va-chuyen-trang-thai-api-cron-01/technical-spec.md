@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-BILLING-003", "TASK-P5-05", "memofit-api", "subscription_plans", "system_configurations", "user_subscriptions", "users", "/api/v1/billing/subscriptions/my", "background", "worker", "quet", "thue", "bao", "het", "han", "chuyen", "trang", "thai", "api", "cron"]
-related_code: ["memofit-api/src/workers/subscription-expiry.worker.js", "memofit-api/src/workers/index.js"]
+related_code: ["memofit-api/src/services/subscription.service.js", "memofit-api/src/routes/subscription.route.js", "memofit-api/src/services/subscriptionGuard.service.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Subscription Lifecycle State Machine, Expiration Background Cron Worker.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `Node-cron / BullMQ Worker, Daily Check Expired Subscriptions`.
+- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/subscriptions/admin/cron-expire` (kích hoạt tay); chưa có node-cron hay BullMQ; bảng `user_subscriptions`, `users`.
 
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-BILLING-003` |
-| `GET` | `GET /api/v1/billing/subscriptions/my` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/subscriptions/admin/cron-expire` | `STAFF_ADMIN` (SUPER_ADMIN, ADMIN) | Quét thuê bao `ACTIVE` có `end_date < now`, đặt `EXPIRED`, hạ `role` về `USER`; trả `{ expiredCount }` |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-BILLING-003 Background Worker Quet Thue bao Het han va
 
@@ -90,8 +89,8 @@ sequenceDiagram
     actor Actor as Admin / Hệ Thống Cron
     participant UI as Presentation (Subscription Management View (memofit-admin))
     participant Guard as Middleware & Security Guards
-    participant Service as BillingService & SubscriptionCronWorker
-    participant DB as PostgreSQL (subscription_plans, subscriptions, users)
+    participant Service as subscription.service.js (không có cron worker)
+    participant DB as PostgreSQL (subscription_plans, user_subscriptions, users)
 
     Actor->>UI: Thao tác giao diện [Background Worker Quet Thue bao Het han va Chuyen trang thai API-CRON-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -120,8 +119,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PRO_SUBSCRIPTION_DAYS` | `Integer` | `365` | Số ngày hiệu lực của gói PRO khi đăng ký mới |
-| `FREE_TIER_DAILY_VOCAB_LIMIT` | `Integer` | `20` | Giới hạn số từ học đối với người dùng gói Free |
+| `FREE_DAILY_AI_CREDITS` | `Integer` | `5` (mặc định khi thiếu) | Hiện trạng code: một quỹ lượt AI chung mỗi ngày cho tài khoản Free, Pro không giới hạn (`memofit-api/src/services/subscriptionGuard.service.js:4-19,106-134`); lệch BR-PAY-05/06/07, chờ OQ-06. Không có khóa `PRO_SUBSCRIPTION_DAYS`, `FREE_TIER_DAILY_VOCAB_LIMIT`; thời hạn gói lấy từ `subscription_plans.duration_days` |
 
 ---
 
@@ -129,6 +127,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-BILLING-003: 10 test case `TC-FEAT-BILLING-003-01`…`TC-FEAT-BILLING-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/test-spec|FEAT-BILLING-003 · test-spec]]).
 - Lịch sử FEAT-BILLING-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/changelog|FEAT-BILLING-003 · changelog]]).
-- Bảng dữ liệu FEAT-BILLING-003: `subscription_plans`, `system_configurations`, `user_subscriptions`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-BILLING-003: `user_subscriptions`, `users` thuộc `memofit-api/prisma/schema.prisma` ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

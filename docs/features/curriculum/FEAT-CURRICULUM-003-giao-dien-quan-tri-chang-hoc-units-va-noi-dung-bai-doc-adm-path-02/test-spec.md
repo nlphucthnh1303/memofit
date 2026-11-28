@@ -2,7 +2,7 @@
 id: features-curriculum-feat-curriculum-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02-test-spec
 layer: 3-leaf
 keywords: ["FEAT-CURRICULUM-003", "TASK-P2-03", "memofit-admin", "system_configurations", "/api/v1/curriculum/units/:unitId", "giao", "dien", "quan", "tri", "chang", "hoc", "units", "noi", "dung", "bai", "doc", "adm", "path"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-editor.component.ts", "memofit-admin/src/app/components/curriculum/stage-editor.component.html"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links: []
 ---
 

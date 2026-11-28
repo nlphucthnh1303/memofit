@@ -1,5 +1,12 @@
 import { apiClient } from './apiClient';
 
+export interface StageWritingPromptSummary {
+  id: number;
+  title?: string | null;
+  level?: string | null;
+  target_keywords?: string[];
+}
+
 export interface Stage {
   id: number;
   path_id: number;
@@ -17,6 +24,7 @@ export interface Stage {
     level?: string;
     audio_url?: string;
   } | null;
+  writing_prompts?: StageWritingPromptSummary[];
   user_path_progress?: Array<{
     is_completed: boolean;
     score: number;

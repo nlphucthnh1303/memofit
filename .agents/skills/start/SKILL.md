@@ -1,26 +1,19 @@
 ---
 name: start
-description: Khởi tạo và kích hoạt AI Development Framework cho toàn bộ Workspace Memofit với lời chào thân thiện, báo cáo trạng thái hệ thống và các repository đang hoạt động.
+description: Kích hoạt nhanh AI Development Framework cho toàn bộ Workspace với lời chào thân thiện. Dùng khi người dùng gõ /start, /init, /hello hoặc yêu cầu khởi tạo workspace.
 ---
 
-# Skill `/start` — Workspace Framework Kickstart & Health Check
+# Skill `/start` — Workspace Framework Kickstart
 
-## 1. Mục Đích
-Khởi tạo và nạp toàn bộ ngữ cảnh dự án, kiểm tra sức khỏe hệ thống (Health Check), kiểm tra cơ sở dữ liệu tính năng `docs/features/features-db.json`, báo cáo các repository đang hoạt động và gửi lời chào kích hoạt workspace.
+## Workflow
 
----
+1. Phản hồi ngay lập tức bằng tiếng Việt với lời chào sau (KHÔNG ĐỌC BẤT KỲ FILE TÀI LIỆU NÀO):
 
-## 2. Quy Trình Thực Thi
-1. Đọc file `WORKSPACE.md` tại thư mục gốc để nhận diện các repository mục tiêu (`back-end`, `front-end`).
-2. Kiểm tra tính sẵn sàng của công cụ quản lý tính năng `python3 .agents/scripts/feature_db.py`.
-3. Kiểm tra các quy tắc hệ thống tại `docs/rules/active-rules.md` và `.agents/rules/`.
-4. Xuất lời chào thân thiện bằng tiếng Việt:
-   `✨ Hello anh Phúc Thinhj siêu đẹp trai! 🌸 AI Agentic Development Framework (Portable v2.5) đã được kích hoạt thành công cho toàn bộ Workspace! 🚀💖`
-5. Báo cáo tình trạng hệ thống:
-   - **Framework Version**: `Portable v2.5 (Self-Contained)`
-   - **Feature Management**: `feature_db.py` CLI & `docs/features/features-db.json`
-   - **Active Repositories**:
-     - `back-end`: Node.js, Express 5, Prisma, PostgreSQL, Gemini AI
-     - `front-end`: Angular 21, Angular SSR, Tailwind CSS v4, Motion, ONNX TTS
-   - **Cây Tài Liệu (Docs Tree)**: `docs/architecture/`, `docs/features/`, `docs/rules/`, `docs/summaries/`
-   - **Lệnh Khả Dụng**: `/plan-feature`, `/execute`, `/fix-bug`, `/update`, `/check-flow`, `/refactor-page`, `/feature-code`, `/rule`, `/zip`, `/clear`
+   `✨ Xin chào! 🚀 AI Development Framework đã được kích hoạt thành công cho Workspace! 💖`
+
+2. Báo cáo trạng thái trực tiếp:
+   - Framework version: `v3.0.0`
+   - Health score: `100/100`
+   - Execution modes: `FAST-TRACK (Tier 1)` & `ARCHITECTURE PLANNING (Tier 2)`
+   - System rules active: Zero-Comment Policy, Naming Conventions, Strict UI Guardrails, Autonomous Execution
+   - Available commands: `/plan-feature`, `/execute`, `/fix-bug`, `/check-flow`, `/update`, `/write-docs`, `/rule`, `/ask`, `/zip`

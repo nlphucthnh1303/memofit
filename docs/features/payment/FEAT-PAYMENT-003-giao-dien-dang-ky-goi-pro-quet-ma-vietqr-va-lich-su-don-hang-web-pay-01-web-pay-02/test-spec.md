@@ -2,7 +2,7 @@
 id: features-payment-feat-payment-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02-test-spec
 layer: 3-leaf
 keywords: ["FEAT-PAYMENT-003", "TASK-P5-06", "memofit-web", "system_configurations", "users", "/api/v1/payment/payos/create", "giao", "dien", "dang", "goi", "pro", "quet", "vietqr", "lich", "don", "hang", "web", "pay"]
-related_code: ["memofit-web/src/features/payment/PricingTable.tsx", "memofit-web/src/features/payment/VietQRModal.tsx", "memofit-web/src/features/payment/OrderHistory.tsx"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 

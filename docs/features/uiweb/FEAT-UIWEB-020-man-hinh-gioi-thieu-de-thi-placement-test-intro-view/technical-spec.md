@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams/placement/intro", "/api/v1/user-profiles/dashboard", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
-related_code: ["memofit-web/src/features/exam/PlacementIntroView.tsx", "memofit-web/src/features/exam/ExamRuleCard.tsx"]
+keywords: ["FEAT-UIWEB-020", "TASK-UIWEB-20", "memofit-web", "system_configurations", "/api/v1/exams", "man", "hinh", "gioi", "thieu", "thi", "placement", "test", "intro", "view"]
+related_code: ["memofit-web/src/features/exam/ExamView.tsx", "memofit-web/src/features/exam/ExamIntroView.tsx"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `ExamIntroDTO, GET /api/v1/exams/placement/intro`.
+- **Hợp đồng dữ liệu kế thừa**: `ExamIntroDTO, GET /api/v1/exams/:id`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-020` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/exams` | JWT học viên | Danh sách đề (examService.ts:47) |
+| `GET` | `/api/v1/exams/:id` | JWT học viên | Chi tiết đề; học viên không nhận `correct_answer`, `wrong_answers`, `explanation` (exams.controller.js:58-66) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
 
@@ -121,14 +121,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-020 Man hinh Gioi Thieu De Thi Placement Test
 
 - Kiểm thử FEAT-UIWEB-020: 10 test case `TC-FEAT-UIWEB-020-01`…`TC-FEAT-UIWEB-020-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/test-spec|FEAT-UIWEB-020 · test-spec]]).
-- Lịch sử FEAT-UIWEB-020: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/changelog|FEAT-UIWEB-020 · changelog]]).
+- Lịch sử FEAT-UIWEB-020: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/changelog|FEAT-UIWEB-020 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-020: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

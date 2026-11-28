@@ -27,6 +27,7 @@ import { OrdersComponent } from './components/billing/orders/orders';
 import { UsersCrmComponent } from './components/crm/users/users';
 import { UserProfile360Component } from './components/crm/user-detail/user-detail';
 import { ExecutiveAnalyticsComponent } from './components/analytics/executive-analytics';
+import { ToeicStudioComponent } from './components/toeic-studio/toeic-studio';
 import { Settings } from './components/settings/settings';
 
 export const routes: Routes = [
@@ -41,6 +42,7 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
       { path: 'overview', component: Overview, data: { headerTitle: 'Tổng Quan' } },
+      { path: 'toeic-studio', component: ToeicStudioComponent, data: { headerTitle: 'TOEIC 4 Kỹ Năng Studio' } },
       { path: 'roles', component: RolesComponent, data: { headerTitle: 'Vai Trò & Phân Quyền' } },
       { path: 'global-configs', component: GlobalConfigsComponent, data: { headerTitle: 'Cấu Hình Hệ Thống' } },
       { path: 'curriculum/paths', component: CurriculumPathsComponent, data: { headerTitle: 'Quản Lý Lộ Trình' } },

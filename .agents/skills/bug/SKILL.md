@@ -1,15 +1,15 @@
 ---
 name: bug
-description: Alias cho lệnh /fix-bug. Định vị nguyên nhân gốc rễ và sửa lỗi dứt điểm theo phân loại ui hoặc logic.
+description: Alias cho lệnh /fix-bug <ui | logic> <feature-code>. Sửa lỗi giao diện (ui) hoặc thuật toán/API/database (logic).
 ---
 
-# Skill `/bug` — Alias của `/fix-bug`
+# Skill `/bug` (Alias của `/fix-bug`)
 
-Xem hướng dẫn đầy đủ tại [.agents/skills/fix-bug/SKILL.md](../fix-bug/SKILL.md).
+Lệnh `/bug` là alias trực tiếp của lệnh `/fix-bug`. 
 
-## Cú Pháp
+Vui lòng thực thi theo quy trình của lệnh /fix-bug.
+
+Cú pháp sử dụng:
 ```bash
-/bug ui <feature-code>
-/bug logic <feature-code>
+/bug <ui | logic> <feature-code>
 ```
-Tuân thủ toàn bộ quy trình phân tích nguyên nhân gốc rễ, cấm vá lỗi đối phó, giữ nguyên cấu trúc UI và ghi nhận vào `changelog.md`.

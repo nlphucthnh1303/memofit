@@ -14,6 +14,20 @@ enum question_mode {
   SEE_MEANING_TYPE_WORD
   CLOZE_TEST
   MULTIPLE_CHOICE
+  COLLOCATION_MATCHING
+  SENTENCE_INSERTION
+  PARAPHRASE
+  SENTENCE_BUILDING
+  ERROR_CORRECTION
+  LISTEN_SELECT
+  DICTATION
+  GAP_FILL_AUDIO
+  SPEAK_READ_ALOUD
+  SPEAK_DESCRIBE_PICTURE
+  SPEAK_RESPOND_PROMPT
+  WRITE_PICTURE_SENTENCE
+  WRITE_EMAIL_RESPONSE
+  WRITE_OPINION_ESSAY
 }
 
 enum session_mode {
@@ -93,6 +107,8 @@ model users {
   status                   String                     @default("ACTIVE") @db.VarChar(20)
   current_streak           Int?                       @default(0)
   longest_streak           Int?                       @default(0)
+  ai_credits_remaining     Int                        @default(5)
+  ai_credits_reset_at      DateTime?                  @db.Timestamp(6)
   last_login_at            DateTime?                  @db.Timestamp(6)
   created_at               DateTime?                  @default(now()) @db.Timestamp(6)
   updated_at               DateTime?                  @updatedAt @db.Timestamp(6)
@@ -108,6 +124,9 @@ model users {
   user_streak_history      user_streak_history[]
   user_study_goals         user_study_goals[]
   user_saved_vocabularies  user_saved_vocabularies[]
+  writing_submissions      writing_submissions[]
+  speaking_submissions     speaking_submissions[]
+  user_error_logs          user_error_logs[]
 }
 
 model password_resets {
@@ -203,6 +222,8 @@ model learning_paths {
   id          Int           @id @default(autoincrement())
   title       String        @db.VarChar(255)
   target_band String        @db.VarChar(50)
+  track_type  String        @default("TOEIC") @db.VarChar(30)
+  access_tier String        @default("FREE") @db.VarChar(20)
   description String?
   order_index Int           @default(0)
   is_delete   String        @default("0") @db.Bit(1)
@@ -229,6 +250,9 @@ model path_stages {
   topic_id           Int?
   passage_id         Int?
   title              String               @db.VarChar(255)
+  skill              String?              @default("FOUNDATION") @db.VarChar(30)
+  toeic_part         String?              @db.VarChar(30)
+  access_tier        String               @default("FREE") @db.VarChar(20)
   order_index        Int                  @default(0)
   collection_id      Int?
   video_id           Int?
@@ -257,26 +281,71 @@ model reading_passages {
 }
 
 model collections {
-  id           Int            @id @default(autoincrement())
-  user_id      Int?
-  title        String         @db.VarChar(255)
-  description  String?
-  cover_image  String?        @db.VarChar(255)
-  is_system    Boolean        @default(true)
-  is_public    Boolean        @default(true)
-  created_at   DateTime?      @default(now()) @db.Timestamp(6)
-  is_delete    String         @default("0") @db.Bit(1)
-  users        users?         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  vocabularies vocabularies[]
+  id              Int               @id @default(autoincrement())
+  user_id         Int?
+  title           String            @db.VarChar(255)
+  description     String?
+  cover_image     String?           @db.VarChar(255)
+  skill_category  String?           @default("FOUNDATION") @db.VarChar(50)
+  cefr_level      String?           @default("A2") @db.VarChar(20)
+  access_tier     String            @default("FREE") @db.VarChar(20)
+  grammar_notes   Json?
+  is_system       Boolean           @default(true)
+  is_public       Boolean           @default(true)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  is_delete       String            @default("0") @db.Bit(1)
+  users            users?             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  vocabularies     vocabularies[]
+  questions        questions[]
+  writing_prompts  writing_prompts[]
+  speaking_prompts speaking_prompts[]
+  foundation_units foundation_units[]
+}
+
+model foundation_units {
+  id            Int                  @id @default(autoincrement())
+  collection_id Int?
+  unit_number   Int                  @default(1)
+  title         String               @db.VarChar(255)
+  description   String?              @db.Text
+  cefr_level    String?              @default("A2") @db.VarChar(20)
+  access_tier   String               @default("FREE") @db.VarChar(20)
+  image_url     String?              @db.VarChar(500)
+  order_index   Int                  @default(0)
+  is_delete     String               @default("0") @db.Bit(1)
+  created_at    DateTime?            @default(now()) @db.Timestamp(6)
+  collection    collections?         @relation(fields: [collection_id], references: [id], onDelete: SetNull)
+  lessons       foundation_lessons[]
+
+  @@index([order_index, is_delete])
+}
+
+model foundation_lessons {
+  id            Int              @id @default(autoincrement())
+  unit_id       Int
+  lesson_number Int              @default(1)
+  title         String           @db.VarChar(255)
+  topic_summary String?          @db.VarChar(500)
+  image_url     String?          @db.VarChar(500)
+  order_index   Int              @default(0)
+  access_tier   String           @default("FREE") @db.VarChar(20)
+  is_delete     String           @default("0") @db.Bit(1)
+  created_at    DateTime?        @default(now()) @db.Timestamp(6)
+  unit          foundation_units @relation(fields: [unit_id], references: [id], onDelete: Cascade)
+  vocabularies  vocabularies[]
+
+  @@index([unit_id, order_index, is_delete])
 }
 
 model vocabularies {
   id                       Int                        @id @default(autoincrement())
   collection_id            Int?
+  lesson_id                Int?
   word                     String                     @db.VarChar(255)
   pos                      String?                    @db.VarChar(50)
   ipa                      String?                    @db.VarChar(100)
   meaning                  String?
+  image_url                String?                    @db.VarChar(500)
   audio_url                String?                    @db.VarChar(500)
   example_sentence         String?
   example_meaning          String?
@@ -288,10 +357,13 @@ model vocabularies {
   user_vocabulary_progress user_vocabulary_progress[]
   user_saved_vocabularies  user_saved_vocabularies[]
   vocabulary_tags          vocabulary_tags[]
+  user_error_logs          user_error_logs[]
   collections              collections?               @relation(fields: [collection_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  lesson                   foundation_lessons?        @relation(fields: [lesson_id], references: [id], onDelete: SetNull)
 
   @@unique([word, pos, collection_id])
   @@index([collection_id], map: "idx_vocab_collection")
+  @@index([lesson_id], map: "idx_vocab_lesson")
 }
 
 model user_saved_vocabularies {
@@ -317,26 +389,46 @@ model vocabulary_tags {
 }
 
 model questions {
-  id              Int              @id @default(autoincrement())
+  id              Int               @id @default(autoincrement())
   stage_id        Int?
   passage_id      Int?
   vocabulary_id   Int?
-  step_number     Int?             @default(1)
+  collection_id   Int?
+  step_number     Int?              @default(1)
+  skill           String?           @default("READING") @db.VarChar(30)
+  toeic_part      String?           @db.VarChar(30)
+  cefr_level      String?           @default("B1") @db.VarChar(20)
+  grammar_point   String?           @db.VarChar(150)
+  vocabulary_tags Json?
+  audio_url       String?           @db.VarChar(500)
+  image_url       String?           @db.VarChar(500)
+  transcript      String?           @db.Text
+  metadata        Json?
+  is_reference    Boolean           @default(false)
+  template_id     Int?
+  access_tier     String            @default("FREE") @db.VarChar(20)
   question_type   question_mode
   question_text   String?
   options         Json?
   correct_answer  String?
   wrong_answers   Json?
-  explanation     String?          @db.Text
-  is_ai_generated Boolean?         @default(false)
-  is_approved     Boolean?         @default(true)
-  created_at      DateTime?        @default(now()) @db.Timestamp(6)
-  is_delete       String           @default("0") @db.Bit(1)
+  explanation     String?           @db.Text
+  is_ai_generated Boolean?          @default(false)
+  is_approved     Boolean?          @default(true)
+  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  is_delete       String            @default("0") @db.Bit(1)
   exam_questions  exam_questions[]
   quiz_results    quiz_results[]
-  vocabularies    vocabularies?    @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  stage           path_stages?     @relation(fields: [stage_id], references: [id], onDelete: SetNull)
+  user_error_logs user_error_logs[]
+  vocabularies    vocabularies?     @relation(fields: [vocabulary_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  collection      collections?      @relation(fields: [collection_id], references: [id], onDelete: SetNull)
+  stage           path_stages?      @relation(fields: [stage_id], references: [id], onDelete: SetNull)
   passage         reading_passages? @relation(fields: [passage_id], references: [id], onDelete: SetNull)
+  template        questions?        @relation("QuestionTemplates", fields: [template_id], references: [id], onDelete: SetNull)
+  variants        questions[]       @relation("QuestionTemplates")
+
+  @@index([skill, toeic_part, is_approved, is_delete])
+  @@index([is_reference, is_delete])
 }
 
 model exams {
@@ -364,13 +456,52 @@ model exam_questions {
 }
 
 model writing_prompts {
-  id              Int          @id @default(autoincrement())
-  stage_id        Int?
-  prompt_text     String       @db.Text
-  target_keywords Json?
-  model_answer    String?      @db.Text
-  created_at      DateTime?    @default(now()) @db.Timestamp(6)
-  stage           path_stages? @relation(fields: [stage_id], references: [id], onDelete: SetNull)
+  id                  Int                   @id @default(autoincrement())
+  stage_id            Int?
+  collection_id       Int?
+  title               String?               @db.VarChar(255)
+  level               String?               @default("B1") @db.VarChar(20)
+  toeic_part          String?               @default("WRITING_PART_3") @db.VarChar(30)
+  image_url           String?               @db.VarChar(500)
+  access_tier         String                @default("FREE") @db.VarChar(20)
+  is_reference        Boolean               @default(false)
+  prompt_text         String                @db.Text
+  target_keywords     Json?
+  outline_hints       Json?
+  model_answer        String?               @db.Text
+  min_words           Int                   @default(60)
+  max_words           Int                   @default(150)
+  is_delete           String                @default("0") @db.Bit(1)
+  created_at          DateTime?             @default(now()) @db.Timestamp(6)
+  stage               path_stages?          @relation(fields: [stage_id], references: [id], onDelete: SetNull)
+  collection          collections?          @relation(fields: [collection_id], references: [id], onDelete: SetNull)
+  writing_submissions writing_submissions[]
+}
+
+model writing_submissions {
+  id               Int              @id @default(autoincrement())
+  user_id          Int
+  prompt_id        Int?
+  title            String?          @db.VarChar(255)
+  content          String           @db.Text
+  word_count       Int              @default(0)
+  target_keywords  Json?
+  used_keywords    Json?
+  score            Int?
+  grammar_score    Int?
+  vocabulary_score Int?
+  coherence_score  Int?
+  ai_feedback      Json?
+  model_rewrite    String?          @db.Text
+  status           String           @default("DRAFT") @db.VarChar(30)
+  created_at       DateTime?        @default(now()) @db.Timestamp(6)
+  updated_at       DateTime?        @updatedAt @db.Timestamp(6)
+  is_delete        String           @default("0") @db.Bit(1)
+  user             users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  prompt           writing_prompts? @relation(fields: [prompt_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id, created_at])
+  @@index([prompt_id])
 }
 
 model user_path_progress {
@@ -460,4 +591,74 @@ model video_subtitles {
   text_vi    String?
   created_at DateTime?          @default(now()) @db.Timestamp(6)
   video      interactive_videos @relation(fields: [video_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model speaking_prompts {
+  id                   Int                    @id @default(autoincrement())
+  collection_id        Int?
+  toeic_part           String                 @default("SPEAKING_PART_1") @db.VarChar(30)
+  title                String                 @db.VarChar(255)
+  level                String                 @default("B1") @db.VarChar(20)
+  prompt_text          String                 @db.Text
+  context_text         String?                @db.Text
+  image_url            String?                @db.VarChar(500)
+  audio_url            String?                @db.VarChar(500)
+  prep_seconds         Int                    @default(30)
+  speak_seconds        Int                    @default(45)
+  target_keywords      Json?
+  sample_answer        String?                @db.Text
+  access_tier          String                 @default("PRO") @db.VarChar(20)
+  is_reference         Boolean                @default(false)
+  is_delete            String                 @default("0") @db.Bit(1)
+  created_at           DateTime?              @default(now()) @db.Timestamp(6)
+  collection           collections?           @relation(fields: [collection_id], references: [id], onDelete: SetNull)
+  speaking_submissions speaking_submissions[]
+
+  @@index([toeic_part, is_delete])
+}
+
+model speaking_submissions {
+  id                  Int              @id @default(autoincrement())
+  user_id             Int
+  prompt_id           Int?
+  transcript          String           @db.Text
+  duration_seconds    Int              @default(0)
+  target_keywords     Json?
+  used_keywords       Json?
+  score               Int?
+  fluency_score       Int?
+  pronunciation_score Int?
+  grammar_score       Int?
+  vocabulary_score    Int?
+  ai_feedback         Json?
+  suggested_response  String?          @db.Text
+  created_at          DateTime?        @default(now()) @db.Timestamp(6)
+  is_delete           String           @default("0") @db.Bit(1)
+  user                users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  prompt              speaking_prompts? @relation(fields: [prompt_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id, created_at])
+}
+
+model user_error_logs {
+  id               Int           @id @default(autoincrement())
+  user_id          Int
+  skill            String        @db.VarChar(30)
+  toeic_part       String?       @db.VarChar(30)
+  error_category   String        @db.VarChar(50)
+  error_pattern    String        @db.VarChar(255)
+  source_type      String        @db.VarChar(30)
+  source_id        Int?
+  question_id      Int?
+  vocabulary_id    Int?
+  detail           Json?
+  resolved         Boolean       @default(false)
+  occurrence_count Int           @default(1)
+  last_occurred_at DateTime      @default(now()) @db.Timestamp(6)
+  created_at       DateTime?     @default(now()) @db.Timestamp(6)
+  user             users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  question         questions?    @relation(fields: [question_id], references: [id], onDelete: SetNull)
+  vocabulary       vocabularies? @relation(fields: [vocabulary_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id, resolved, skill])
 }

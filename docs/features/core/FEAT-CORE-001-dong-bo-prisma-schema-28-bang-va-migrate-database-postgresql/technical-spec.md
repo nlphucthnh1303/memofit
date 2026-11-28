@@ -2,7 +2,7 @@
 id: features-core-feat-core-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-CORE-001", "TASK-P1-01", "memofit-api", "questions", "system_configurations", "users", "dong", "prisma", "schema", "bang", "migrate", "database", "postgresql"]
-related_code: ["memofit-api/prisma/schema.prisma", "memofit-api/prisma/migrations/", "memofit-api/prisma/seed.ts"]
+related_code: ["memofit-api/prisma/schema.prisma", "memofit-api/prisma/migrations/", "memofit-api/prisma/seed.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Data Mapper Pattern, Database Repository Pattern, ACID Transaction Guarantee, Schema 3NF.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `Prisma Schema 28 bảng chuẩn 3NF, PostgreSQL Migrations, Prisma Client DTOs`.
+- **Hợp đồng dữ liệu kế thừa**: `Prisma Schema 36 model (30 trong migration baseline đã commit + 6 trong 3 migration chưa commit), PostgreSQL Migrations, Prisma Client DTOs`.
 
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `Prisma Database Migration & Connection Pool` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-CORE-001` |
-| `GET` | `Prisma Database Migration & Connection Pool` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| — | Không có endpoint HTTP; thao tác qua `npx prisma migrate` và `node prisma/seed.js` | — | — |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-CORE-001 Dong bo Prisma Schema 28 bang va Migrate
 
@@ -88,7 +87,7 @@ sequenceDiagram
     participant UI as Presentation (Prisma Client ORM)
     participant Guard as Middleware & Security Guards
     participant Service as PrismaDatabaseClient
-    participant DB as PostgreSQL (28 PostgreSQL Tables)
+    participant DB as PostgreSQL (36 bảng)
 
     Actor->>UI: Thao tác giao diện [Dong bo Prisma Schema 28 bang va Migrate Database PostgreSQL]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -117,14 +116,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `PRISMA_POOL_SIZE` | `Integer` | `20` | Số lượng kết nối tối đa trong Connection Pool của Prisma |
+| `PRISMA_POOL_SIZE` | `Integer` | `20` | Số lượng kết nối tối đa trong Connection Pool của Prisma (được seed nhưng `src/lib/prisma.js` không đọc) |
 
 ---
 
 ## Smart Links · FEAT-CORE-001 Dong bo Prisma Schema 28 bang va Migrate
 
 - Kiểm thử FEAT-CORE-001: 10 test case `TC-FEAT-CORE-001-01`…`TC-FEAT-CORE-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/test-spec|FEAT-CORE-001 · test-spec]]).
-- Lịch sử FEAT-CORE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/changelog|FEAT-CORE-001 · changelog]]).
-- Bảng dữ liệu FEAT-CORE-001: `questions`, `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-CORE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/changelog|FEAT-CORE-001 · changelog]]).
+- Bảng dữ liệu FEAT-CORE-001: `questions`, `system_configurations`, `users` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

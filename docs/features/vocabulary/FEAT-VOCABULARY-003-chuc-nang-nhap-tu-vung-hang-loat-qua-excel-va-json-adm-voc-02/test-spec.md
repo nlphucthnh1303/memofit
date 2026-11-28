@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02-test-spec
 layer: 3-leaf
 keywords: ["FEAT-VOCABULARY-003", "TASK-P2-06", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/vocabularies", "chuc", "nang", "nhap", "vung", "hang", "loat", "qua", "excel", "json", "adm", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
 - **Kịch bản tích hợp**: `Upload file Excel 500 từ vựng mẫu, kiểm tra parse transaction atomic và rollback khi có lỗi dòng`
-- **Hợp đồng kế thừa**: `POST /api/v1/vocabularies/bulk-import, excel/json parser stream`
+- **Hợp đồng kế thừa**: `POST /api/v1/vocabularies/import/preview, POST /api/v1/vocabularies/import/confirm, ExcelJS (chỉ .xlsx)`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua

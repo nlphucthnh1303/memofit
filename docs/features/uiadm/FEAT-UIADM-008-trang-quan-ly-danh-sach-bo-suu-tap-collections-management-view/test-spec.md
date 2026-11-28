@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-008-trang-quan-ly-danh-sach-bo-suu-tap-collections-management-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-008", "TASK-UIADM-08", "memofit-admin", "collections", "system_configurations", "/api/v1/admin/collections", "/api/v1/admin/collections..", "/api/v1/topics", "/api/v1/dashboard/admin-summary", "trang", "quan", "danh", "sach", "suu", "tap", "management", "view"]
-related_code: ["memofit-admin/src/app/components/collection/collection-grid.component.ts", "memofit-admin/src/app/components/collection/collection-grid.component.html"]
+related_code: ["memofit-admin/src/app/components/collection/collection.ts", "memofit-admin/src/app/components/collection/collection.html", "memofit-admin/src/app/services/collections.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-008 Trang Quan Ly Danh Sach Bo Suu Tap
 - **Kịch bản tích hợp**: `Tạo chủ đề từ vựng mới (IELTS, Business, Travel) và gán từ vựng vào bộ sưu tập`
-- **Hợp đồng kế thừa**: `TopicsTableDTO, GET/POST /api/v1/topics`
+- **Hợp đồng kế thừa**: `createCollectionSchema`/`updateCollectionSchema` (memofit-api/src/validators/content.validators.js), `/api/collections`, bảng `collections`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-008 Trang Quan Ly Danh Sach Bo Suu Tap

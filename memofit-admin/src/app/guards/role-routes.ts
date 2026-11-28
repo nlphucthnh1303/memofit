@@ -4,6 +4,7 @@ export type StaffRole = typeof STAFF_ROLES[number];
 export const ROLE_ALLOWED_ROUTE_PREFIXES: Record<string, string[]> = {
   ADMIN: [
     '/dashboard/overview',
+    '/dashboard/toeic-studio',
     '/dashboard/roles',
     '/dashboard/global-configs',
     '/dashboard/curriculum',
@@ -19,6 +20,7 @@ export const ROLE_ALLOWED_ROUTE_PREFIXES: Record<string, string[]> = {
   ],
   SUPER_ADMIN: [
     '/dashboard/overview',
+    '/dashboard/toeic-studio',
     '/dashboard/roles',
     '/dashboard/global-configs',
     '/dashboard/curriculum',
@@ -34,6 +36,7 @@ export const ROLE_ALLOWED_ROUTE_PREFIXES: Record<string, string[]> = {
   ],
   MODERATOR: [
     '/dashboard/overview',
+    '/dashboard/toeic-studio',
     '/dashboard/curriculum',
     '/dashboard/ai-studio',
     '/dashboard/question-bank',

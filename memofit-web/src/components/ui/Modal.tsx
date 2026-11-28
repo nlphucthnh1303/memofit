@@ -17,7 +17,7 @@ const maxWidthClass = {
   sm: 'sm:max-w-[420px]',
   md: 'sm:max-w-[520px]',
   lg: 'sm:max-w-[600px]',
-  xl: 'sm:max-w-[680px]'
+  xl: 'sm:max-w-[720px]'
 };
 
 export const Modal: React.FC<ModalProps> = ({
@@ -62,36 +62,36 @@ export const Modal: React.FC<ModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
-            initial={{ opacity: 0, y: 32 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 32 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[92dvh] flex flex-col bg-surface rounded-t-3xl sm:rounded-3xl border-2 border-line shadow-float`}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[92dvh] flex flex-col bg-surface rounded-t-2xl sm:rounded-2xl border border-line shadow-float`}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-2">
+              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3 border-b border-line">
                 <div className="min-w-0">
                   {title && (
-                    <h2 id={titleId} className="text-xl font-bold tracking-tight text-ink">
+                    <h2 id={titleId} className="text-lg font-semibold tracking-tight text-ink">
                       {title}
                     </h2>
                   )}
-                  {description && <p className="text-[15px] text-ink-soft mt-1 leading-relaxed">{description}</p>}
+                  {description && <p className="text-sm text-ink-soft mt-1 leading-relaxed">{description}</p>}
                 </div>
                 {showCloseButton && (
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Đóng"
-                    className="shrink-0 -mr-2 -mt-1 w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
+                    className="shrink-0 -mr-1.5 -mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
                   >
-                    <X className="w-5 h-5" strokeWidth={2.5} />
+                    <X className="w-4 h-4" strokeWidth={2} />
                   </button>
                 )}
               </div>
             )}
-            <div className="px-6 pb-6 pt-2 overflow-y-auto">{children}</div>
-            {footer && <div className="px-6 py-4 border-t-2 border-line">{footer}</div>}
+            <div className="px-6 py-5 overflow-y-auto">{children}</div>
+            {footer && <div className="px-6 py-4 border-t border-line bg-sunken/50 rounded-b-2xl">{footer}</div>}
           </motion.div>
         </div>
       )}

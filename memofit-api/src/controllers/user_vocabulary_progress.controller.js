@@ -7,6 +7,15 @@ const {
   INITIAL_EASE_FACTOR
 } = require('../services/sm2.service');
 const { sendSuccess, notFound, badRequest } = require('../utils/apiResponse');
+const { STAFF_ADMIN } = require('../middleware/rbac.middleware');
+
+const resolveRequesterId = (req) => Number(req.user.id || req.user.userId);
+const isStaffAdmin = (req) => STAFF_ADMIN.includes(req.user.role);
+const buildOwnedProgressWhere = (req, id) => ({
+  id,
+  is_delete: '0',
+  ...(isStaffAdmin(req) ? {} : { user_id: resolveRequesterId(req) })
+});
 
 const isSameLocalDay = (first, second) => first.getFullYear() === second.getFullYear()
   && first.getMonth() === second.getMonth()
@@ -127,7 +136,7 @@ exports.getUserVocabularyProgress = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const progress = await prisma.user_vocabulary_progress.findFirst({
-      where: { id, is_delete: '0' }
+      where: buildOwnedProgressWhere(req, id)
     });
 
     if (!progress) {
@@ -154,7 +163,7 @@ exports.createUserVocabularyProgress = async (req, res, next) => {
 
     const created = await prisma.user_vocabulary_progress.create({
       data: {
-        user_id: Number(data.user_id),
+        user_id: data.user_id && isStaffAdmin(req) ? Number(data.user_id) : resolveRequesterId(req),
         vocabulary_id: Number(data.vocabulary_id),
         repetitions: data.repetitions !== undefined ? Number(data.repetitions) : 0,
         interval_days: data.interval_days !== undefined ? Number(data.interval_days) : 0,
@@ -175,7 +184,7 @@ exports.updateUserVocabularyProgress = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await prisma.user_vocabulary_progress.findFirst({
-      where: { id, is_delete: '0' }
+      where: buildOwnedProgressWhere(req, id)
     });
 
     if (!existing) {
@@ -205,7 +214,7 @@ exports.deleteUserVocabularyProgress = async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const existing = await prisma.user_vocabulary_progress.findFirst({
-      where: { id, is_delete: '0' }
+      where: buildOwnedProgressWhere(req, id)
     });
 
     if (!existing) {

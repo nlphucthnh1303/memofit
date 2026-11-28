@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02-test-spec
 layer: 3-leaf
 keywords: ["FEAT-ANALYTICS-003", "TASK-P5-09", "memofit-admin", "system_configurations", "/api/v1/admin/analytics/revenue", "/api/v1/admin/analytics/learning.", "/api/v1/analytics/executive", "/api/v1/analytics/heatmap", "dashboard", "thong", "doanh", "thu", "payos", "tien", "hoc", "tap", "adm", "dash"]
-related_code: ["memofit-admin/src/app/components/dashboard/dashboard.component.ts", "memofit-admin/src/app/components/dashboard/dashboard.component.html", "memofit-admin/src/app/services/dashboard.service.ts"]
+related_code: ["memofit-admin/src/app/components/overview/overview.ts", "memofit-admin/src/app/components/analytics/executive-analytics.ts", "memofit-admin/src/app/services/analytics.service.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-ANALYTICS-003 Dashboard Thong ke Doanh thu PayOS va Tien
 - **Kịch bản tích hợp**: `Tính toán chỉ số KPI doanh thu PayOS theo tháng và tỷ lệ chuyển đổi từ Free sang PRO`
-- **Hợp đồng kế thừa**: `GET /api/v1/analytics/executive, daily revenue, conversion rate metrics`
+- **Hợp đồng kế thừa**: `GET /api/v1/analytics/executive (chỉ số tổng; chưa có doanh thu theo ngày và tỷ lệ chuyển đổi)`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-ANALYTICS-003 Dashboard Thong ke Doanh thu PayOS va Tien

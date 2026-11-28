@@ -6,9 +6,13 @@ import { OtpVerificationModal } from './features/auth/OtpVerificationModal';
 import { LoginModal } from './features/auth/LoginModal';
 import { ForgotPasswordModal } from './features/auth/ForgotPasswordModal';
 import { OnboardingQuestionnaireModal } from './features/onboarding/OnboardingQuestionnaireModal';
-import { RoadmapView } from './features/roadmap/RoadmapView';
+import { FoundationView } from './features/foundation/FoundationView';
+import { ListeningView } from './features/listening/ListeningView';
+import { ReadingView } from './features/reading/ReadingView';
+import { SpeakingView } from './features/speaking/SpeakingView';
+import { WritingView } from './features/writing/WritingView';
+import { AdaptiveView } from './features/adaptive/AdaptiveView';
 import { ExamView } from './features/exam/ExamView';
-import { LessonModal } from './features/lesson/LessonModal';
 import { PaymentModal } from './features/payment/PaymentModal';
 import { SrsReviewView } from './features/srs/SrsReviewView';
 import { UserProfileView } from './features/profile/UserProfileView';
@@ -21,7 +25,6 @@ export function App() {
   const { isAuthenticated } = useAuthStore();
   const { showToast } = useToast();
 
-  const [activeLesson, setActiveLesson] = useState<{ id: string; title: string } | null>(null);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 
   const [authModal, setAuthModal] = useState<'LOGIN' | 'REGISTER' | 'OTP' | 'FORGOT' | 'ONBOARDING' | null>(null);
@@ -102,7 +105,7 @@ export function App() {
           isOpen={authModal === 'ONBOARDING'}
           onClose={() => setAuthModal(null)}
           onCompleted={() => {
-            showToast('Chào mừng bạn đến với lộ trình học Memofit', 'success');
+            showToast('Chào mừng bạn đến với lộ trình TOEIC 4 kỹ năng Memofit', 'success');
             setAuthModal(null);
           }}
         />
@@ -111,20 +114,17 @@ export function App() {
   }
 
   return (
-    <AppShell
-      onOpenPayment={() => setIsPaymentOpen(true)}
-    >
-      <div className="flex flex-col items-center w-full">
-        {activeTab === 'learn' && (
-          <RoadmapView
-            onStartLesson={(id, title) => setActiveLesson({ id, title })}
-          />
-        )}
+    <AppShell onOpenPayment={() => setIsPaymentOpen(true)}>
+      <div className="flex flex-col w-full">
+        {activeTab === 'foundation' && <FoundationView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {activeTab === 'listening' && <ListeningView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {activeTab === 'reading' && <ReadingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {activeTab === 'speaking' && <SpeakingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {activeTab === 'writing' && <WritingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {activeTab === 'adaptive' && <AdaptiveView />}
         {activeTab === 'srs' && <SrsReviewView />}
         {activeTab === 'exam' && <ExamView />}
-        {activeTab === 'profile' && (
-          <UserProfileView onOpenPayment={() => setIsPaymentOpen(true)} />
-        )}
+        {activeTab === 'profile' && <UserProfileView onOpenPayment={() => setIsPaymentOpen(true)} />}
       </div>
 
       {authModal === 'ONBOARDING' && (
@@ -132,23 +132,13 @@ export function App() {
           isOpen={true}
           onClose={() => setAuthModal(null)}
           onCompleted={() => {
-            showToast('Chào mừng bạn đến với lộ trình học Memofit', 'success');
+            showToast('Chào mừng bạn đến với lộ trình TOEIC 4 kỹ năng Memofit', 'success');
             setAuthModal(null);
           }}
         />
       )}
 
-      {activeLesson && (
-        <LessonModal
-          nodeId={activeLesson.id}
-          title={activeLesson.title}
-          onClose={() => setActiveLesson(null)}
-        />
-      )}
-
-      {isPaymentOpen && (
-        <PaymentModal onClose={() => setIsPaymentOpen(false)} />
-      )}
+      {isPaymentOpen && <PaymentModal onClose={() => setIsPaymentOpen(false)} />}
     </AppShell>
   );
 }

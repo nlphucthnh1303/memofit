@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-016", "TASK-UIWEB-16", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "danh", "gia", "nho", "vung", "flashcard", "session", "view"]
-related_code: ["memofit-web/src/features/srs/SrsFlashcardSessionView.tsx", "memofit-web/src/features/srs/RecallRatingBar.tsx", "memofit-web/src/features/srs/SrsProgressCounter.tsx"]
+keywords: ["FEAT-UIWEB-016", "TASK-UIWEB-16", "memofit-web", "system_configurations", "/api/v1/user-vocabulary-progress/review", "man", "hinh", "danh", "gia", "nho", "vung", "flashcard", "session", "view"]
+related_code: ["memofit-web/src/features/srs/SrsFlashcardSession.tsx", "memofit-web/src/services/srsService.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-016` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/user-vocabulary-progress/review` | JWT học viên | Body `vocabulary_id`, `rating` (web gửi 1 / 2 / 3 / 5); tính SM-2, ghi `user_streak_history` (user_vocabulary_progress.controller.js:61-133) |
+| `GET` | `/api/v1/analytics/streak` | JWT học viên | Làm mới chuỗi ngày học sau mỗi thẻ (SrsFlashcardSession.tsx:70-75) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-016 Man hinh Danh Gia Do Nho Tu Vung
 
@@ -121,14 +121,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| `SRS_MAX_INTERVAL_DAYS`, `SM2_MASTERED_INTERVAL_DAYS` | `Int` | theo seed | Trần chu kỳ ôn và ngưỡng "mastered" của SM-2 (memofit-api/src/services/sm2.service.js:10-51); `VITE_ENABLE_MOCK` không tồn tại trong code |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-016 Man hinh Danh Gia Do Nho Tu Vung
 
 - Kiểm thử FEAT-UIWEB-016: 10 test case `TC-FEAT-UIWEB-016-01`…`TC-FEAT-UIWEB-016-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/test-spec|FEAT-UIWEB-016 · test-spec]]).
-- Lịch sử FEAT-UIWEB-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/changelog|FEAT-UIWEB-016 · changelog]]).
+- Lịch sử FEAT-UIWEB-016: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/changelog|FEAT-UIWEB-016 · changelog]]).
 - Bảng dữ liệu FEAT-UIWEB-016: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

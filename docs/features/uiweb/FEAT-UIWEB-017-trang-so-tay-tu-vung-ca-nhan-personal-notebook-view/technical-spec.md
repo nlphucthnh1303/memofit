@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "/api/v1/users/notebook", "/api/v1/user-profiles/dashboard", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebookView.tsx", "memofit-web/src/features/notebook/NotebookWordCard.tsx", "memofit-web/src/features/notebook/NotebookTagFilter.tsx"]
+keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "user_saved_vocabularies", "/api/v1/vocabularies/saved", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `PersonalNotebookDTO, GET /api/v1/users/notebook, user_vocabularies table`.
+- **Hợp đồng dữ liệu kế thừa**: `PersonalNotebookDTO, GET /api/v1/vocabularies/saved, user_saved_vocabularies table`.
 
 ---
 
@@ -33,8 +33,10 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-017` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/vocabularies/saved` | JWT học viên | Danh sách từ đã lưu (`user_saved_vocabularies`) |
+| `POST` | `/api/v1/vocabularies/saved` | JWT học viên | Lưu từ có sẵn (gọi từ FoundationView.tsx:141) |
+| `POST` | `/api/v1/vocabularies/personal-save` | JWT học viên | Lưu từ tự nhập (gọi từ WritingFeedbackPane.tsx:67) |
+| `PUT / DELETE` | `/api/v1/vocabularies/saved/:vocabId` | JWT học viên | Sửa ghi chú / gỡ từ (vocabularies.route.js:52-54) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal
 
@@ -121,14 +123,14 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 
 ## Smart Links · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal
 
 - Kiểm thử FEAT-UIWEB-017: 10 test case `TC-FEAT-UIWEB-017-01`…`TC-FEAT-UIWEB-017-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/test-spec|FEAT-UIWEB-017 · test-spec]]).
-- Lịch sử FEAT-UIWEB-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/changelog|FEAT-UIWEB-017 · changelog]]).
-- Bảng dữ liệu FEAT-UIWEB-017: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-UIWEB-017: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/changelog|FEAT-UIWEB-017 · changelog]]).
+- Bảng dữ liệu FEAT-UIWEB-017: `system_configurations`, `user_saved_vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

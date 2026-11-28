@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-020", "TASK-UIADM-20", "memofit-admin", "system_configurations", "/api/v1/admin/subscriptions/plans", "/api/v1/admin/subscriptions/plans/:id..", "/api/v1/billing/plans", "/api/v1/dashboard/admin-summary", "trang", "quan", "tri", "goi", "cuoc", "pro", "subscription", "plans", "management", "view"]
-related_code: ["memofit-admin/src/app/components/billing/plan-management.component.ts", "memofit-admin/src/app/components/billing/plan-management.component.html", "memofit-admin/src/app/components/billing/plan-edit-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/plans/plans.ts", "memofit-admin/src/app/components/billing/plans/plans.html"]
 ai_links: []
 ---
 

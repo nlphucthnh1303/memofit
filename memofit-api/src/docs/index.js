@@ -18,6 +18,8 @@ const mediaPaths = require('./media');
 const curriculumPaths = require('./curriculum');
 const aiPaths = require('./ai');
 const analyticsPaths = require('./analytics');
+const writingPaths = require('./writing');
+const toeicPaths = require('./toeic');
 
 const mergePaths = (...modules) => {
   const merged = {};
@@ -51,7 +53,9 @@ const paths = mergePaths(
   mediaPaths,
   curriculumPaths,
   aiPaths,
-  analyticsPaths
+  analyticsPaths,
+  writingPaths,
+  toeicPaths
 );
 
 const openApiSpec = {
@@ -83,6 +87,8 @@ const openApiSpec = {
     { name: 'subscriptions', description: 'Gói dịch vụ và thanh toán PayOS' },
     { name: 'media', description: 'Quản lý video, phụ đề và tải lên tệp' },
     { name: 'ai', description: 'Tính năng sinh nội dung tự động bằng AI' },
+    { name: 'writing', description: 'Luyện viết đoạn văn và phân tích bài viết' },
+    { name: 'toeic', description: 'Kiến trúc 5 trụ cột TOEIC 4 kỹ năng, Adaptive Loop & Isomorphic AI' },
     { name: 'rbac', description: 'Phân quyền vai trò quản trị hệ thống' },
     { name: 'system-configurations', description: 'Cấu hình hệ thống động' },
     { name: 'notifications', description: 'Thông báo và nhắc nhở học tập' },

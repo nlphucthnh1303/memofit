@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-022-trang-quan-ly-don-hang-va-doi-soat-payos-orders-reconciliation-view-changelog
 layer: 3-leaf
 keywords: ["FEAT-UIADM-022", "TASK-UIADM-22", "memofit-admin", "system_configurations", "/api/v1/admin/orders", "/api/v1/payment/orders", "/api/v1/dashboard/admin-summary", "trang", "quan", "don", "hang", "doi", "soat", "payos", "orders", "reconciliation", "view"]
-related_code: ["memofit-admin/src/app/components/billing/payos-order-reconciliation.component.ts", "memofit-admin/src/app/components/billing/payos-order-reconciliation.component.html", "memofit-admin/src/app/components/billing/order-detail-drawer.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/orders/orders.ts", "memofit-admin/src/app/components/billing/orders/orders.html"]
 ai_links: []
 ---
 

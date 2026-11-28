@@ -2,14 +2,14 @@
 id: features-ui-feat-ui-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-UI-006", "TASK-UI-06", "memofit-admin", "system_configurations", "design", "system", "theme", "tokens", "angular", "material", "tailwind", "memofit", "admin"]
-related_code: ["memofit-admin/src/styles/theme-tokens.scss", "memofit-admin/src/styles/tailwind.css", "memofit-admin/src/app/shared/theme.service.ts"]
+related_code: ["memofit-admin/src/styles/theme-tokens.css", "memofit-admin/src/styles/ui.css", "memofit-admin/src/styles.css", "memofit-admin/src/app/shared/theme.service.ts"]
 ai_links: []
 ---
 
 # Technical Specification: [FEAT-UI-006] - Design System Theme Tokens Angular Material Tailwind memofit-admin
 
 - **Mã tính năng**: `FEAT-UI-006`
-- **Phân hệ**: `memofit-web / memofit-admin` | **Sprint**: `Sprint 0: Nền Tảng Kỹ Thuật & Design System`
+- **Phân hệ**: `memofit-admin` | **Sprint**: `Sprint 0: Nền Tảng Kỹ Thuật & Design System`
 - **Đường găng**: 🔴 **[CRITICAL PATH]** | **Bán kính tác động**: **`HIGH`**
 - **Ngày tạo / Cập nhật**: 2026-11-10
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `N/A (Client Design System Primitive)` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UI-006` |
-| `GET` | `N/A (Client Design System Primitive)` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| — | Không có endpoint (thành phần giao diện dùng chung) | — | — |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UI-006 Design System Theme Tokens Angular Material Tailwind memofit-admin
 
@@ -107,7 +106,6 @@ sequenceDiagram
 
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| `VITE_API_URL` | `memofit-web` | `URL` | Có | `http://localhost:3000/api/v1` | Base API kết nối Presentation layer |
 | `apiUrl` | `memofit-admin` | `URL` | Có | `http://localhost:3000/api` | Base API phía Admin Portal |
 
 ### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-UI-006 Design System Theme Tokens Angular Material Tailwind memofit-admin
@@ -121,6 +119,6 @@ sequenceDiagram
 ## Smart Links · FEAT-UI-006 Design System Theme Tokens Angular Material Tailwind memofit-admin
 
 - Kiểm thử FEAT-UI-006: 10 test case `TC-FEAT-UI-006-01`…`TC-FEAT-UI-006-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/test-spec|FEAT-UI-006 · test-spec]]).
-- Lịch sử FEAT-UI-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/changelog|FEAT-UI-006 · changelog]]).
+- Lịch sử FEAT-UI-006: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/changelog|FEAT-UI-006 · changelog]]).
 - Bảng dữ liệu FEAT-UI-006: `system_configurations` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

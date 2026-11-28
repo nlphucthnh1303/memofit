@@ -1,8 +1,8 @@
 ---
 id: features-profile-feat-profile-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02-plan
 layer: 2-spoke
-keywords: ["FEAT-PROFILE-001", "TASK-P4-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/client/profile/goals", "/api/v1/client/profile/goals.", "/api/v1/user-profiles/goals", "thiet", "lap", "muc", "tieu", "hoc", "tap", "nhan", "gio", "nhac", "nho", "web", "prof"]
-related_code: ["memofit-web/src/features/profile/StudyGoalSettings.tsx", "memofit-web/src/features/profile/DailyProgressRing.tsx"]
+keywords: ["FEAT-PROFILE-001", "TASK-P4-06", "memofit-web", "system_configurations", "user_study_goals", "/api/v1/users/me/study-goals", "/api/v1/users/me/study-goals", "/api/v1/users/me/study-goals", "thiet", "lap", "muc", "tieu", "hoc", "tap", "nhan", "gio", "nhac", "nho", "web", "prof"]
+related_code: ["memofit-web/src/features/profile/StudyGoalsModal.tsx", "memofit-web/src/features/profile/DailyProgressRing.tsx"]
 ai_links:
   - target: "[[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-PROFILE-001"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P1`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (OQ-19)
+> - Quy tắc liên quan: BR-ONB-01
+> - Chênh lệch với đặc tả: Mục tiêu phút/từ mỗi ngày và giờ nhắc thuộc nhóm "nhắc mục tiêu học" (OQ-19). Mục tiêu trình độ dùng CEFR A1–C2 (`memofit-api/src/validators/admin.validators.js:152-157`) thay cho thang điểm TOEIC (OQ-05); hồ sơ không có Hệ 2 / Hệ 4 kỹ năng (BR-ONB-01).
+> - Sai lệch với code: Trạng thái `Planned`; phần mục tiêu đã có code, phần giờ nhắc chưa có (bảng `user_study_goals` không có cột, API không nhận trường). Endpoint thật `GET/PUT /api/v1/users/me/study-goals` (`src/routes/users.route.js:33-34`), trường `dailyTargetMinutes` (5–240), `dailyWordsTarget` (1–200), `targetBand`; component thật `memofit-web/src/features/profile/StudyGoalsModal.tsx`; GET trả giá trị mặc định đặt cứng khi chưa có bản ghi (`src/controllers/users.controller.js:387-393`). Đã sửa endpoint, DTO, tên file, bảng.
+> - Điểm chờ chốt: OQ-01, OQ-05, OQ-19
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Thiet lap Muc tieu Hoc tap Ca nhan va Gio Nhac nho WE
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-PROFILE-001 Thiet lap Muc tieu Hoc tap Ca nhan
 1. **Phân hệ trực tiếp**: `memofit-web`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Thiet lap Muc tieu Hoc tap Ca nhan va Gio Nhac nho WE
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/profile/StudyGoalSettings.tsx` | Tạo mới | Form chọn mục tiêu học tập và giờ thông báo |
-| `memofit-web/src/features/profile/DailyProgressRing.tsx` | Tạo mới | Vòng tròn tiến độ hoàn thành mục tiêu ngày |
+| `memofit-web/src/features/profile/StudyGoalsModal.tsx` | Tạo mới | Form chọn mục tiêu học tập (chưa có giờ thông báo) |
+| `memofit-web/src/features/profile/DailyProgressRing.tsx` | Tạo mới | Vòng tròn tiến độ hoàn thành mục tiêu ngày (file chưa tồn tại) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-PROFILE-001 Thiet lap Muc tieu Hoc tap Ca nhan
-- **Tầng Dữ Liệu**: GET /api/v1/client/profile/goals, PUT /api/v1/client/profile/goals. Zero Mock Data.
+- **Tầng Dữ Liệu**: GET /api/v1/users/me/study-goals, PUT /api/v1/users/me/study-goals Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Thiet lap Muc tieu Hoc tap Ca nhan va Gio Nhac nho WE
 
 ## Smart Links · FEAT-PROFILE-001 Thiet lap Muc tieu Hoc tap Ca nhan
 
-- Đặc tả kỹ thuật FEAT-PROFILE-001: endpoint `GET /api/v1/client/profile/goals`, `PUT /api/v1/client/profile/goals.`; bảng `system_configurations`, `user_study_goals`; file chính `memofit-web/src/features/profile/StudyGoalSettings.tsx`, `memofit-web/src/features/profile/DailyProgressRing.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PROFILE-001] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/technical-spec|FEAT-PROFILE-001 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-PROFILE-001: endpoint `GET /api/v1/users/me/study-goals`, `PUT /api/v1/users/me/study-goals`; bảng `system_configurations`, `user_study_goals`; file chính `memofit-web/src/features/profile/StudyGoalsModal.tsx`, `memofit-web/src/features/profile/DailyProgressRing.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-PROFILE-001] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/technical-spec|FEAT-PROFILE-001 · technical-spec]]).
 - Kiểm thử FEAT-PROFILE-001: 10 test case `TC-FEAT-PROFILE-001-01`…`TC-FEAT-PROFILE-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-PROFILE-001] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/test-spec|FEAT-PROFILE-001 · test-spec]]).
 - Lịch sử FEAT-PROFILE-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/changelog|FEAT-PROFILE-001 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

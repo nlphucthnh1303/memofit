@@ -1,0 +1,1136 @@
+{
+  "FEAT-AUTH-001": {
+    "title": "Xác thực người dùng",
+    "module": "AUTH",
+    "status": "Rework",
+    "plan": "docs/02-features/feat-auth-001-xac-thuc-nguoi-dung/01-plan.md",
+    "doc": "docs/02-features/feat-auth-001-xac-thuc-nguoi-dung/02-flow.md",
+    "test": "docs/02-features/feat-auth-001-xac-thuc-nguoi-dung/test-spec.md",
+    "log": "docs/02-features/feat-auth-001-xac-thuc-nguoi-dung/03-changelog.md"
+  },
+  "FEAT-SYSTEM-001": {
+    "title": "Tai cau truc he sinh thai 3 project va khoi tao nen tang hoc tieng Anh",
+    "module": "SYSTEM",
+    "status": "Superseded",
+    "plan": "docs/features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/plan.md",
+    "doc": "docs/features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/technical-spec.md",
+    "test": "docs/features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/test-spec.md",
+    "log": "docs/features/system/FEAT-SYSTEM-001-tai-cau-truc-he-sinh-thai-3-project-va-khoi-tao-nen-tang-hoc-tieng-anh/changelog.md"
+  },
+  "FEAT-CORE-001": {
+    "title": "Dong bo Prisma Schema 28 bang va Migrate Database PostgreSQL",
+    "module": "CORE",
+    "status": "Rework",
+    "plan": "docs/features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/plan.md",
+    "doc": "docs/features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/technical-spec.md",
+    "test": "docs/features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/test-spec.md",
+    "log": "docs/features/core/FEAT-CORE-001-dong-bo-prisma-schema-28-bang-va-migrate-database-postgresql/changelog.md"
+  },
+  "FEAT-AUTH-002": {
+    "title": "Dich vu OTP Email va Quan ly Ma Xac Nhan API-AUTH-02",
+    "module": "AUTH",
+    "status": "Unverified",
+    "plan": "docs/features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/plan.md",
+    "doc": "docs/features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/technical-spec.md",
+    "test": "docs/features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/test-spec.md",
+    "log": "docs/features/auth/FEAT-AUTH-002-dich-vu-otp-email-va-quan-ly-ma-xac-nhan-api-auth-02/changelog.md"
+  },
+  "FEAT-AUTH-003": {
+    "title": "Dich vu Cap Phat va Xac Thuc JWT Stateless API-AUTH-01",
+    "module": "AUTH",
+    "status": "Unverified",
+    "plan": "docs/features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/plan.md",
+    "doc": "docs/features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/technical-spec.md",
+    "test": "docs/features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/test-spec.md",
+    "log": "docs/features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/changelog.md"
+  },
+  "FEAT-RBAC-001": {
+    "title": "Dynamic RBAC Guard Middleware va Ma Tran Phan Quyen API-RBAC-01",
+    "module": "RBAC",
+    "status": "Unverified",
+    "plan": "docs/features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/plan.md",
+    "doc": "docs/features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/technical-spec.md",
+    "test": "docs/features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/test-spec.md",
+    "log": "docs/features/rbac/FEAT-RBAC-001-dynamic-rbac-guard-middleware-va-ma-tran-phan-quyen-api-rbac-01/changelog.md"
+  },
+  "FEAT-RBAC-002": {
+    "title": "Giao dien Quan tri Nhan vien va Ma tran Phan quyen RBAC ADM-RBAC-01",
+    "module": "RBAC",
+    "status": "OutOfScope",
+    "plan": "docs/features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/plan.md",
+    "doc": "docs/features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/technical-spec.md",
+    "test": "docs/features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/test-spec.md",
+    "log": "docs/features/rbac/FEAT-RBAC-002-giao-dien-quan-tri-nhan-vien-va-ma-tran-phan-quyen-rbac-adm-rbac-01/changelog.md"
+  },
+  "FEAT-AUTH-004": {
+    "title": "Xac thuc Dang nhap Admin va Phan quyen Routing Guard",
+    "module": "AUTH",
+    "status": "Unverified",
+    "plan": "docs/features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/plan.md",
+    "doc": "docs/features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/technical-spec.md",
+    "test": "docs/features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/test-spec.md",
+    "log": "docs/features/auth/FEAT-AUTH-004-xac-thuc-dang-nhap-admin-va-phan-quyen-routing-guard/changelog.md"
+  },
+  "FEAT-AUTH-005": {
+    "title": "Giao dien va Luong Xac thuc Hoc vien React WEB-AUTH-01 WEB-AUTH-02",
+    "module": "AUTH",
+    "status": "Rework",
+    "plan": "docs/features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/plan.md",
+    "doc": "docs/features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/technical-spec.md",
+    "test": "docs/features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/test-spec.md",
+    "log": "docs/features/auth/FEAT-AUTH-005-giao-dien-va-luong-xac-thuc-hoc-vien-react-web-auth-01-web-auth-02/changelog.md"
+  },
+  "FEAT-CONFIG-001": {
+    "title": "API Quan ly Cau hinh He thong Dong system_configurations",
+    "module": "CONFIG",
+    "status": "Unverified",
+    "plan": "docs/features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/plan.md",
+    "doc": "docs/features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/technical-spec.md",
+    "test": "docs/features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/test-spec.md",
+    "log": "docs/features/config/FEAT-CONFIG-001-api-quan-ly-cau-hinh-he-thong-dong-system-configurations/changelog.md"
+  },
+  "FEAT-CONFIG-002": {
+    "title": "Giao dien Quan tri Cau hinh He thong Toan cuc ADM-CFG-01",
+    "module": "CONFIG",
+    "status": "Unverified",
+    "plan": "docs/features/config/FEAT-CONFIG-002-giao-dien-quan-tri-cau-hinh-he-thong-toan-cuc-adm-cfg-01/plan.md",
+    "doc": "docs/features/config/FEAT-CONFIG-002-giao-dien-quan-tri-cau-hinh-he-thong-toan-cuc-adm-cfg-01/technical-spec.md",
+    "test": "docs/features/config/FEAT-CONFIG-002-giao-dien-quan-tri-cau-hinh-he-thong-toan-cuc-adm-cfg-01/test-spec.md",
+    "log": "docs/features/config/FEAT-CONFIG-002-giao-dien-quan-tri-cau-hinh-he-thong-toan-cuc-adm-cfg-01/changelog.md"
+  },
+  "FEAT-CURRICULUM-001": {
+    "title": "API CRUD Lo trinh Hoc va Chang hoc CEFR",
+    "module": "CURRICULUM",
+    "status": "OutOfScope",
+    "plan": "docs/features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/plan.md",
+    "doc": "docs/features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/technical-spec.md",
+    "test": "docs/features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/test-spec.md",
+    "log": "docs/features/curriculum/FEAT-CURRICULUM-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr/changelog.md"
+  },
+  "FEAT-CURRICULUM-002": {
+    "title": "Giao dien Quan tri Khung Lo trinh CEFR ADM-PATH-01",
+    "module": "CURRICULUM",
+    "status": "OutOfScope",
+    "plan": "docs/features/curriculum/FEAT-CURRICULUM-002-giao-dien-quan-tri-khung-lo-trinh-cefr-adm-path-01/plan.md",
+    "doc": "docs/features/curriculum/FEAT-CURRICULUM-002-giao-dien-quan-tri-khung-lo-trinh-cefr-adm-path-01/technical-spec.md",
+    "test": "docs/features/curriculum/FEAT-CURRICULUM-002-giao-dien-quan-tri-khung-lo-trinh-cefr-adm-path-01/test-spec.md",
+    "log": "docs/features/curriculum/FEAT-CURRICULUM-002-giao-dien-quan-tri-khung-lo-trinh-cefr-adm-path-01/changelog.md"
+  },
+  "FEAT-CURRICULUM-003": {
+    "title": "Giao dien Quan tri Chang hoc Units va Noi dung Bai doc ADM-PATH-02",
+    "module": "CURRICULUM",
+    "status": "OutOfScope",
+    "plan": "docs/features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/plan.md",
+    "doc": "docs/features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/technical-spec.md",
+    "test": "docs/features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/test-spec.md",
+    "log": "docs/features/curriculum/FEAT-CURRICULUM-003-giao-dien-quan-tri-chang-hoc-units-va-noi-dung-bai-doc-adm-path-02/changelog.md"
+  },
+  "FEAT-VOCABULARY-001": {
+    "title": "API CRUD Kho Tu Vung va Bo Suu Tap",
+    "module": "VOCABULARY",
+    "status": "Rework",
+    "plan": "docs/features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/plan.md",
+    "doc": "docs/features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/technical-spec.md",
+    "test": "docs/features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/test-spec.md",
+    "log": "docs/features/vocabulary/FEAT-VOCABULARY-001-api-crud-kho-tu-vung-va-bo-suu-tap/changelog.md"
+  },
+  "FEAT-VOCABULARY-002": {
+    "title": "Giao dien Quan ly Bo suu tap va Tu dien Tu vung Chi tiet ADM-COL-01 ADM-VOC-01",
+    "module": "VOCABULARY",
+    "status": "Unverified",
+    "plan": "docs/features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/plan.md",
+    "doc": "docs/features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/technical-spec.md",
+    "test": "docs/features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/test-spec.md",
+    "log": "docs/features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/changelog.md"
+  },
+  "FEAT-VOCABULARY-003": {
+    "title": "Chuc nang Nhap Tu vung Hang loat qua Excel va JSON ADM-VOC-02",
+    "module": "VOCABULARY",
+    "status": "Unverified",
+    "plan": "docs/features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/plan.md",
+    "doc": "docs/features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/technical-spec.md",
+    "test": "docs/features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/test-spec.md",
+    "log": "docs/features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/changelog.md"
+  },
+  "FEAT-AI-001": {
+    "title": "Dich vu Gemini AI Sinh Noi dung Bai doc va Cau hoi Tu dong API-GEM-01",
+    "module": "AI",
+    "status": "Rework",
+    "plan": "docs/features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/plan.md",
+    "doc": "docs/features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/technical-spec.md",
+    "test": "docs/features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/test-spec.md",
+    "log": "docs/features/ai/FEAT-AI-001-dich-vu-gemini-ai-sinh-noi-dung-bai-doc-va-cau-hoi-tu-dong-api-gem-01/changelog.md"
+  },
+  "FEAT-AI-002": {
+    "title": "AI Studio Soan Bai doc va Tu dong Sinh Cau hoi Trac nghiem ADM-AI-01 ADM-AI-02",
+    "module": "AI",
+    "status": "Rework",
+    "plan": "docs/features/ai/FEAT-AI-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02/plan.md",
+    "doc": "docs/features/ai/FEAT-AI-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02/technical-spec.md",
+    "test": "docs/features/ai/FEAT-AI-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02/test-spec.md",
+    "log": "docs/features/ai/FEAT-AI-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02/changelog.md"
+  },
+  "FEAT-AI-003": {
+    "title": "Quan tri AI Prompt Templates va Ngan hang Cau hoi Kiem duyet ADM-AI-03 ADM-QUES-01",
+    "module": "AI",
+    "status": "Rework",
+    "plan": "docs/features/ai/FEAT-AI-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01/plan.md",
+    "doc": "docs/features/ai/FEAT-AI-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01/technical-spec.md",
+    "test": "docs/features/ai/FEAT-AI-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01/test-spec.md",
+    "log": "docs/features/ai/FEAT-AI-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01/changelog.md"
+  },
+  "FEAT-LEARNING-001": {
+    "title": "Unit Session Orchestrator Engine Dieu phoi Phien hoc 3 Buoc API-UNIT-01",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-001-unit-session-orchestrator-engine-dieu-phoi-phien-hoc-3-buoc-api-unit-01/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-001-unit-session-orchestrator-engine-dieu-phoi-phien-hoc-3-buoc-api-unit-01/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-001-unit-session-orchestrator-engine-dieu-phoi-phien-hoc-3-buoc-api-unit-01/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-001-unit-session-orchestrator-engine-dieu-phoi-phien-hoc-3-buoc-api-unit-01/changelog.md"
+  },
+  "FEAT-LEARNING-002": {
+    "title": "Ban do Lo trinh Saga Map Mo khoa Chang hoc WEB-PATH-01",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-002-ban-do-lo-trinh-saga-map-mo-khoa-chang-hoc-web-path-01/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-002-ban-do-lo-trinh-saga-map-mo-khoa-chang-hoc-web-path-01/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-002-ban-do-lo-trinh-saga-map-mo-khoa-chang-hoc-web-path-01/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-002-ban-do-lo-trinh-saga-map-mo-khoa-chang-hoc-web-path-01/changelog.md"
+  },
+  "FEAT-LEARNING-003": {
+    "title": "Buoc 1 Flashcard Tu vung Tuong tac 3D Framer Motion WEB-UNIT-01",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-003-buoc-1-flashcard-tu-vung-tuong-tac-3d-framer-motion-web-unit-01/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-003-buoc-1-flashcard-tu-vung-tuong-tac-3d-framer-motion-web-unit-01/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-003-buoc-1-flashcard-tu-vung-tuong-tac-3d-framer-motion-web-unit-01/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-003-buoc-1-flashcard-tu-vung-tuong-tac-3d-framer-motion-web-unit-01/changelog.md"
+  },
+  "FEAT-LEARNING-004": {
+    "title": "Buoc 2 Doc hieu Tuong tac Popover Tra tu Nhanh WEB-UNIT-02",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-004-buoc-2-doc-hieu-tuong-tac-popover-tra-tu-nhanh-web-unit-02/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-004-buoc-2-doc-hieu-tuong-tac-popover-tra-tu-nhanh-web-unit-02/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-004-buoc-2-doc-hieu-tuong-tac-popover-tra-tu-nhanh-web-unit-02/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-004-buoc-2-doc-hieu-tuong-tac-popover-tra-tu-nhanh-web-unit-02/changelog.md"
+  },
+  "FEAT-LEARNING-005": {
+    "title": "Buoc 3 Sap xep Tu vung Ghep cau Hoan chinh Scramble WEB-UNIT-03",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-005-buoc-3-sap-xep-tu-vung-ghep-cau-hoan-chinh-scramble-web-unit-03/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-005-buoc-3-sap-xep-tu-vung-ghep-cau-hoan-chinh-scramble-web-unit-03/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-005-buoc-3-sap-xep-tu-vung-ghep-cau-hoan-chinh-scramble-web-unit-03/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-005-buoc-3-sap-xep-tu-vung-ghep-cau-hoan-chinh-scramble-web-unit-03/changelog.md"
+  },
+  "FEAT-LEARNING-006": {
+    "title": "Buoc 3 Dich cau Co goi y Ren luyen Phan xa Output WEB-UNIT-04",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-006-buoc-3-dich-cau-co-goi-y-ren-luyen-phan-xa-output-web-unit-04/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-006-buoc-3-dich-cau-co-goi-y-ren-luyen-phan-xa-output-web-unit-04/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-006-buoc-3-dich-cau-co-goi-y-ren-luyen-phan-xa-output-web-unit-04/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-006-buoc-3-dich-cau-co-goi-y-ren-luyen-phan-xa-output-web-unit-04/changelog.md"
+  },
+  "FEAT-AI-004": {
+    "title": "Dich vu Gemini AI Phan tich Loi sai Ngu phap va Giai thich Tieng Viet API-GEM-02",
+    "module": "AI",
+    "status": "Superseded",
+    "plan": "docs/features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/plan.md",
+    "doc": "docs/features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/technical-spec.md",
+    "test": "docs/features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/test-spec.md",
+    "log": "docs/features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/changelog.md"
+  },
+  "FEAT-AI-005": {
+    "title": "AI Feedback Gia su Ngu phap Truc quan khi Lam sai WEB-UNIT-05",
+    "module": "AI",
+    "status": "Removed",
+    "plan": "docs/features/ai/FEAT-AI-005-ai-feedback-gia-su-ngu-phap-truc-quan-khi-lam-sai-web-unit-05/plan.md",
+    "doc": "docs/features/ai/FEAT-AI-005-ai-feedback-gia-su-ngu-phap-truc-quan-khi-lam-sai-web-unit-05/technical-spec.md",
+    "test": "docs/features/ai/FEAT-AI-005-ai-feedback-gia-su-ngu-phap-truc-quan-khi-lam-sai-web-unit-05/test-spec.md",
+    "log": "docs/features/ai/FEAT-AI-005-ai-feedback-gia-su-ngu-phap-truc-quan-khi-lam-sai-web-unit-05/changelog.md"
+  },
+  "FEAT-LEARNING-007": {
+    "title": "Man hinh Hoan thanh Bai hoc Victory Animation Toi gian WEB-UNIT-06",
+    "module": "LEARNING",
+    "status": "Removed",
+    "plan": "docs/features/learning/FEAT-LEARNING-007-man-hinh-hoan-thanh-bai-hoc-victory-animation-toi-gian-web-unit-06/plan.md",
+    "doc": "docs/features/learning/FEAT-LEARNING-007-man-hinh-hoan-thanh-bai-hoc-victory-animation-toi-gian-web-unit-06/technical-spec.md",
+    "test": "docs/features/learning/FEAT-LEARNING-007-man-hinh-hoan-thanh-bai-hoc-victory-animation-toi-gian-web-unit-06/test-spec.md",
+    "log": "docs/features/learning/FEAT-LEARNING-007-man-hinh-hoan-thanh-bai-hoc-victory-animation-toi-gian-web-unit-06/changelog.md"
+  },
+  "FEAT-SRS-001": {
+    "title": "Thuat toan Spaced Repetition SM-2 Engine Tinh Chu ky On tap API-SM2-01",
+    "module": "SRS",
+    "status": "Rework",
+    "plan": "docs/features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/plan.md",
+    "doc": "docs/features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/technical-spec.md",
+    "test": "docs/features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/test-spec.md",
+    "log": "docs/features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/changelog.md"
+  },
+  "FEAT-SRS-002": {
+    "title": "Phien On tap Ngat quang SRS Due Words va Danh gia Do nho WEB-SRS-01 WEB-SRS-02",
+    "module": "SRS",
+    "status": "Rework",
+    "plan": "docs/features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/plan.md",
+    "doc": "docs/features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/technical-spec.md",
+    "test": "docs/features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/test-spec.md",
+    "log": "docs/features/srs/FEAT-SRS-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02/changelog.md"
+  },
+  "FEAT-VOCABULARY-004": {
+    "title": "So tay Tu vung Ca nhan Bookmark va Ghi chu Rieng WEB-NOTE-01",
+    "module": "VOCABULARY",
+    "status": "Rework",
+    "plan": "docs/features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/plan.md",
+    "doc": "docs/features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/technical-spec.md",
+    "test": "docs/features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/test-spec.md",
+    "log": "docs/features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/changelog.md"
+  },
+  "FEAT-ANALYTICS-001": {
+    "title": "Aggregation Analytics Engine Thong ke Streak va Hieu suat He thong API-STAT-01",
+    "module": "ANALYTICS",
+    "status": "OutOfScope",
+    "plan": "docs/features/analytics/FEAT-ANALYTICS-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01/plan.md",
+    "doc": "docs/features/analytics/FEAT-ANALYTICS-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01/technical-spec.md",
+    "test": "docs/features/analytics/FEAT-ANALYTICS-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01/test-spec.md",
+    "log": "docs/features/analytics/FEAT-ANALYTICS-001-aggregation-analytics-engine-thong-ke-streak-va-hieu-suat-he-thong-api-stat-01/changelog.md"
+  },
+  "FEAT-ANALYTICS-002": {
+    "title": "Bieu do Nhiet Heatmap Streak 365 Ngay Phong cach GitHub WEB-STRK-01",
+    "module": "ANALYTICS",
+    "status": "OutOfScope",
+    "plan": "docs/features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/plan.md",
+    "doc": "docs/features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/technical-spec.md",
+    "test": "docs/features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/test-spec.md",
+    "log": "docs/features/analytics/FEAT-ANALYTICS-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01/changelog.md"
+  },
+  "FEAT-PROFILE-001": {
+    "title": "Thiet lap Muc tieu Hoc tap Ca nhan va Gio Nhac nho WEB-PROF-02",
+    "module": "PROFILE",
+    "status": "OutOfScope",
+    "plan": "docs/features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/plan.md",
+    "doc": "docs/features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/technical-spec.md",
+    "test": "docs/features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/test-spec.md",
+    "log": "docs/features/profile/FEAT-PROFILE-001-thiet-lap-muc-tieu-hoc-tap-ca-nhan-va-gio-nhac-nho-web-prof-02/changelog.md"
+  },
+  "FEAT-MEDIA-001": {
+    "title": "API Quan ly Video Bai giang va Phu de Song ngu Tuong tac",
+    "module": "MEDIA",
+    "status": "OutOfScope",
+    "plan": "docs/features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/plan.md",
+    "doc": "docs/features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/technical-spec.md",
+    "test": "docs/features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/test-spec.md",
+    "log": "docs/features/media/FEAT-MEDIA-001-api-quan-ly-video-bai-giang-va-phu-de-song-ngu-tuong-tac/changelog.md"
+  },
+  "FEAT-MEDIA-002": {
+    "title": "Giao dien Quan tri Video Bai giang va Bien tap Phu de Song ngu ADM-VID-01",
+    "module": "MEDIA",
+    "status": "OutOfScope",
+    "plan": "docs/features/media/FEAT-MEDIA-002-giao-dien-quan-tri-video-bai-giang-va-bien-tap-phu-de-song-ngu-adm-vid-01/plan.md",
+    "doc": "docs/features/media/FEAT-MEDIA-002-giao-dien-quan-tri-video-bai-giang-va-bien-tap-phu-de-song-ngu-adm-vid-01/technical-spec.md",
+    "test": "docs/features/media/FEAT-MEDIA-002-giao-dien-quan-tri-video-bai-giang-va-bien-tap-phu-de-song-ngu-adm-vid-01/test-spec.md",
+    "log": "docs/features/media/FEAT-MEDIA-002-giao-dien-quan-tri-video-bai-giang-va-bien-tap-phu-de-song-ngu-adm-vid-01/changelog.md"
+  },
+  "FEAT-MEDIA-003": {
+    "title": "Trinh phat Video Tuong tac Click Tra tu tren Phu de WEB-VID-01",
+    "module": "MEDIA",
+    "status": "Removed",
+    "plan": "docs/features/media/FEAT-MEDIA-003-trinh-phat-video-tuong-tac-click-tra-tu-tren-phu-de-web-vid-01/plan.md",
+    "doc": "docs/features/media/FEAT-MEDIA-003-trinh-phat-video-tuong-tac-click-tra-tu-tren-phu-de-web-vid-01/technical-spec.md",
+    "test": "docs/features/media/FEAT-MEDIA-003-trinh-phat-video-tuong-tac-click-tra-tu-tren-phu-de-web-vid-01/test-spec.md",
+    "log": "docs/features/media/FEAT-MEDIA-003-trinh-phat-video-tuong-tac-click-tra-tu-tren-phu-de-web-vid-01/changelog.md"
+  },
+  "FEAT-EXAM-001": {
+    "title": "API Quan ly De thi Danh gia Nang luc va Cham diem Tu dong",
+    "module": "EXAM",
+    "status": "OutOfScope",
+    "plan": "docs/features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/plan.md",
+    "doc": "docs/features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/technical-spec.md",
+    "test": "docs/features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/test-spec.md",
+    "log": "docs/features/exam/FEAT-EXAM-001-api-quan-ly-de-thi-danh-gia-nang-luc-va-cham-diem-tu-dong/changelog.md"
+  },
+  "FEAT-EXAM-002": {
+    "title": "Giao dien Quan tri Ngan hang De thi Placement Test va Ky thi ADM-EXAM-01",
+    "module": "EXAM",
+    "status": "OutOfScope",
+    "plan": "docs/features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/plan.md",
+    "doc": "docs/features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/technical-spec.md",
+    "test": "docs/features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/test-spec.md",
+    "log": "docs/features/exam/FEAT-EXAM-002-giao-dien-quan-tri-ngan-hang-de-thi-placement-test-va-ky-thi-adm-exam-01/changelog.md"
+  },
+  "FEAT-EXAM-003": {
+    "title": "Giao dien Lam Bai thi Xep lop Dau vao Placement Test WEB-TEST-01",
+    "module": "EXAM",
+    "status": "OutOfScope",
+    "plan": "docs/features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/plan.md",
+    "doc": "docs/features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/technical-spec.md",
+    "test": "docs/features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/test-spec.md",
+    "log": "docs/features/exam/FEAT-EXAM-003-giao-dien-lam-bai-thi-xep-lop-dau-vao-placement-test-web-test-01/changelog.md"
+  },
+  "FEAT-BILLING-001": {
+    "title": "API Quan ly Goi cuoc PRO va Vong doi Thue bao",
+    "module": "BILLING",
+    "status": "Rework",
+    "plan": "docs/features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/plan.md",
+    "doc": "docs/features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/technical-spec.md",
+    "test": "docs/features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/test-spec.md",
+    "log": "docs/features/billing/FEAT-BILLING-001-api-quan-ly-goi-cuoc-pro-va-vong-doi-thue-bao/changelog.md"
+  },
+  "FEAT-BILLING-002": {
+    "title": "Giao dien Quan tri Goi cuoc PRO va Cau hinh Gia tien ADM-PLAN-01",
+    "module": "BILLING",
+    "status": "Rework",
+    "plan": "docs/features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/plan.md",
+    "doc": "docs/features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/technical-spec.md",
+    "test": "docs/features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/test-spec.md",
+    "log": "docs/features/billing/FEAT-BILLING-002-giao-dien-quan-tri-goi-cuoc-pro-va-cau-hinh-gia-tien-adm-plan-01/changelog.md"
+  },
+  "FEAT-PAYMENT-001": {
+    "title": "Tich hop Khoi tao Cong Thanh toan VietQR PayOS API-PAY-01",
+    "module": "PAYMENT",
+    "status": "OutOfScope",
+    "plan": "docs/features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/plan.md",
+    "doc": "docs/features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/technical-spec.md",
+    "test": "docs/features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/test-spec.md",
+    "log": "docs/features/payment/FEAT-PAYMENT-001-tich-hop-khoi-tao-cong-thanh-toan-vietqr-payos-api-pay-01/changelog.md"
+  },
+  "FEAT-PAYMENT-002": {
+    "title": "PayOS Webhook Receiver Xac thuc Chu ky HMAC va Doi soat API-PAY-02",
+    "module": "PAYMENT",
+    "status": "OutOfScope",
+    "plan": "docs/features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/plan.md",
+    "doc": "docs/features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/technical-spec.md",
+    "test": "docs/features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/test-spec.md",
+    "log": "docs/features/payment/FEAT-PAYMENT-002-payos-webhook-receiver-xac-thuc-chu-ky-hmac-va-doi-soat-api-pay-02/changelog.md"
+  },
+  "FEAT-BILLING-003": {
+    "title": "Background Worker Quet Thue bao Het han va Chuyen trang thai API-CRON-01",
+    "module": "BILLING",
+    "status": "Rework",
+    "plan": "docs/features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/plan.md",
+    "doc": "docs/features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/technical-spec.md",
+    "test": "docs/features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/test-spec.md",
+    "log": "docs/features/billing/FEAT-BILLING-003-background-worker-quet-thue-bao-het-han-va-chuyen-trang-thai-api-cron-01/changelog.md"
+  },
+  "FEAT-PAYMENT-003": {
+    "title": "Giao dien Dang ky Goi PRO Quet ma VietQR va Lich su Don hang WEB-PAY-01 WEB-PAY-02",
+    "module": "PAYMENT",
+    "status": "Rework",
+    "plan": "docs/features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/plan.md",
+    "doc": "docs/features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/technical-spec.md",
+    "test": "docs/features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/test-spec.md",
+    "log": "docs/features/payment/FEAT-PAYMENT-003-giao-dien-dang-ky-goi-pro-quet-ma-vietqr-va-lich-su-don-hang-web-pay-01-web-pay-02/changelog.md"
+  },
+  "FEAT-CRM-001": {
+    "title": "CRM Quan tri Hoc vien va Ho so 360 Do ADM-USER-01 ADM-USER-02",
+    "module": "CRM",
+    "status": "Rework",
+    "plan": "docs/features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/plan.md",
+    "doc": "docs/features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/technical-spec.md",
+    "test": "docs/features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/test-spec.md",
+    "log": "docs/features/crm/FEAT-CRM-001-crm-quan-tri-hoc-vien-va-ho-so-360-do-adm-user-01-adm-user-02/changelog.md"
+  },
+  "FEAT-BILLING-004": {
+    "title": "Giao dien Quan ly Thue bao Hoc vien va Doi soat Don hang PayOS ADM-SUB-01 ADM-PAY-01",
+    "module": "BILLING",
+    "status": "Rework",
+    "plan": "docs/features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/plan.md",
+    "doc": "docs/features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/technical-spec.md",
+    "test": "docs/features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/test-spec.md",
+    "log": "docs/features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/changelog.md"
+  },
+  "FEAT-ANALYTICS-003": {
+    "title": "Dashboard Thong ke Doanh thu PayOS va Tien do Hoc tap ADM-DASH-01 ADM-DASH-02",
+    "module": "ANALYTICS",
+    "status": "OutOfScope",
+    "plan": "docs/features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/plan.md",
+    "doc": "docs/features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/technical-spec.md",
+    "test": "docs/features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/test-spec.md",
+    "log": "docs/features/analytics/FEAT-ANALYTICS-003-dashboard-thong-ke-doanh-thu-payos-va-tien-do-hoc-tap-adm-dash-01-adm-dash-02/changelog.md"
+  },
+  "FEAT-UI-001": {
+    "title": "Design System Color Tokens Typography va CSS Variables memofit-web",
+    "module": "UI",
+    "status": "Removed",
+    "plan": "docs/features/ui/FEAT-UI-001-design-system-color-tokens-typography-va-css-variables-memofit-web/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-001-design-system-color-tokens-typography-va-css-variables-memofit-web/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-001-design-system-color-tokens-typography-va-css-variables-memofit-web/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-001-design-system-color-tokens-typography-va-css-variables-memofit-web/changelog.md"
+  },
+  "FEAT-UI-002": {
+    "title": "Bo Thu Vien Base UI Primitives Button Input Badge Modal memofit-web",
+    "module": "UI",
+    "status": "Removed",
+    "plan": "docs/features/ui/FEAT-UI-002-bo-thu-vien-base-ui-primitives-button-input-badge-modal-memofit-web/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-002-bo-thu-vien-base-ui-primitives-button-input-badge-modal-memofit-web/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-002-bo-thu-vien-base-ui-primitives-button-input-badge-modal-memofit-web/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-002-bo-thu-vien-base-ui-primitives-button-input-badge-modal-memofit-web/changelog.md"
+  },
+  "FEAT-UI-003": {
+    "title": "App Shell Responsive Sidebar Header va Bottom Navigation memofit-web",
+    "module": "UI",
+    "status": "Removed",
+    "plan": "docs/features/ui/FEAT-UI-003-app-shell-responsive-sidebar-header-va-bottom-navigation-memofit-web/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-003-app-shell-responsive-sidebar-header-va-bottom-navigation-memofit-web/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-003-app-shell-responsive-sidebar-header-va-bottom-navigation-memofit-web/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-003-app-shell-responsive-sidebar-header-va-bottom-navigation-memofit-web/changelog.md"
+  },
+  "FEAT-UI-004": {
+    "title": "Framer Motion Animation Presets va Page Transition Orchestration memofit-web",
+    "module": "UI",
+    "status": "Removed",
+    "plan": "docs/features/ui/FEAT-UI-004-framer-motion-animation-presets-va-page-transition-orchestration-memofit-web/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-004-framer-motion-animation-presets-va-page-transition-orchestration-memofit-web/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-004-framer-motion-animation-presets-va-page-transition-orchestration-memofit-web/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-004-framer-motion-animation-presets-va-page-transition-orchestration-memofit-web/changelog.md"
+  },
+  "FEAT-UI-005": {
+    "title": "Feedback Feedback States Skeleton Loading EmptyState ErrorAlert Toast memofit-web",
+    "module": "UI",
+    "status": "Removed",
+    "plan": "docs/features/ui/FEAT-UI-005-feedback-feedback-states-skeleton-loading-emptystate-erroralert-toast-memofit-web/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-005-feedback-feedback-states-skeleton-loading-emptystate-erroralert-toast-memofit-web/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-005-feedback-feedback-states-skeleton-loading-emptystate-erroralert-toast-memofit-web/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-005-feedback-feedback-states-skeleton-loading-emptystate-erroralert-toast-memofit-web/changelog.md"
+  },
+  "FEAT-UI-006": {
+    "title": "Design System Theme Tokens Angular Material Tailwind memofit-admin",
+    "module": "UI",
+    "status": "Unverified",
+    "plan": "docs/features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-006-design-system-theme-tokens-angular-material-tailwind-memofit-admin/changelog.md"
+  },
+  "FEAT-UI-007": {
+    "title": "Chuan Hoa DataTable Toolbar Filter Bar va Primary Action Header memofit-admin",
+    "module": "UI",
+    "status": "Unverified",
+    "plan": "docs/features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/changelog.md"
+  },
+  "FEAT-UI-008": {
+    "title": "Chuan Hoa Form Controls Clean Labels No Unsolicited helperText memofit-admin",
+    "module": "UI",
+    "status": "Unverified",
+    "plan": "docs/features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/plan.md",
+    "doc": "docs/features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/technical-spec.md",
+    "test": "docs/features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/test-spec.md",
+    "log": "docs/features/ui/FEAT-UI-008-chuan-hoa-form-controls-clean-labels-no-unsolicited-helpertext-memofit-admin/changelog.md"
+  },
+  "FEAT-UIWEB-001": {
+    "title": "Trang Chao va Gioi thieu Landing Welcome Hero Page",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-001-trang-chao-va-gioi-thieu-landing-welcome-hero-page/changelog.md"
+  },
+  "FEAT-UIWEB-002": {
+    "title": "Man hinh Dang ky Tai khoan Register View",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-002-man-hinh-dang-ky-tai-khoan-register-view/changelog.md"
+  },
+  "FEAT-UIWEB-003": {
+    "title": "Man hinh Nhap OTP 6 So Kich Hoat OTP Verification Modal",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-003-man-hinh-nhap-otp-6-so-kich-hoat-otp-verification-modal/changelog.md"
+  },
+  "FEAT-UIWEB-004": {
+    "title": "Man hinh Dang Nhap Login View",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-004-man-hinh-dang-nhap-login-view/changelog.md"
+  },
+  "FEAT-UIWEB-005": {
+    "title": "Man hinh Quen va Cap Lai Mat Khau Forgot Reset Password View",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/changelog.md"
+  },
+  "FEAT-UIWEB-006": {
+    "title": "Khao Sat Nhu Cau Dau Vao Onboarding Questionnaire View",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-006-khao-sat-nhu-cau-dau-vao-onboarding-questionnaire-view/changelog.md"
+  },
+  "FEAT-UIWEB-007": {
+    "title": "Trang Ban Do Lo Trinh Saga Map Roadmap View",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-007-trang-ban-do-lo-trinh-saga-map-roadmap-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-007-trang-ban-do-lo-trinh-saga-map-roadmap-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-007-trang-ban-do-lo-trinh-saga-map-roadmap-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-007-trang-ban-do-lo-trinh-saga-map-roadmap-view/changelog.md"
+  },
+  "FEAT-UIWEB-008": {
+    "title": "Khung Phien Hoc Unit Shell Layout Progress Stepper",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-008-khung-phien-hoc-unit-shell-layout-progress-stepper/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-008-khung-phien-hoc-unit-shell-layout-progress-stepper/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-008-khung-phien-hoc-unit-shell-layout-progress-stepper/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-008-khung-phien-hoc-unit-shell-layout-progress-stepper/changelog.md"
+  },
+  "FEAT-UIWEB-009": {
+    "title": "Man hinh Buoc 1 Flashcard Deck View 3D Flip Audio",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-009-man-hinh-buoc-1-flashcard-deck-view-3d-flip-audio/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-009-man-hinh-buoc-1-flashcard-deck-view-3d-flip-audio/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-009-man-hinh-buoc-1-flashcard-deck-view-3d-flip-audio/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-009-man-hinh-buoc-1-flashcard-deck-view-3d-flip-audio/changelog.md"
+  },
+  "FEAT-UIWEB-010": {
+    "title": "Man hinh Buoc 2 Interactive Reading View Popover Tra Tu",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-010-man-hinh-buoc-2-interactive-reading-view-popover-tra-tu/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-010-man-hinh-buoc-2-interactive-reading-view-popover-tra-tu/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-010-man-hinh-buoc-2-interactive-reading-view-popover-tra-tu/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-010-man-hinh-buoc-2-interactive-reading-view-popover-tra-tu/changelog.md"
+  },
+  "FEAT-UIWEB-011": {
+    "title": "Man hinh Buoc 3A Word Scramble View Sap Xep Tu Framer Motion",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-011-man-hinh-buoc-3a-word-scramble-view-sap-xep-tu-framer-motion/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-011-man-hinh-buoc-3a-word-scramble-view-sap-xep-tu-framer-motion/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-011-man-hinh-buoc-3a-word-scramble-view-sap-xep-tu-framer-motion/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-011-man-hinh-buoc-3a-word-scramble-view-sap-xep-tu-framer-motion/changelog.md"
+  },
+  "FEAT-UIWEB-012": {
+    "title": "Man hinh Buoc 3B Sentence Output Translation View Dich Cau Goi Y",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-012-man-hinh-buoc-3b-sentence-output-translation-view-dich-cau-goi-y/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-012-man-hinh-buoc-3b-sentence-output-translation-view-dich-cau-goi-y/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-012-man-hinh-buoc-3b-sentence-output-translation-view-dich-cau-goi-y/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-012-man-hinh-buoc-3b-sentence-output-translation-view-dich-cau-goi-y/changelog.md"
+  },
+  "FEAT-UIWEB-013": {
+    "title": "Drawer Giai Thich Loi Sai Ngu Phap Gemini AI Tutor Feedback",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-013-drawer-giai-thich-loi-sai-ngu-phap-gemini-ai-tutor-feedback/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-013-drawer-giai-thich-loi-sai-ngu-phap-gemini-ai-tutor-feedback/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-013-drawer-giai-thich-loi-sai-ngu-phap-gemini-ai-tutor-feedback/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-013-drawer-giai-thich-loi-sai-ngu-phap-gemini-ai-tutor-feedback/changelog.md"
+  },
+  "FEAT-UIWEB-014": {
+    "title": "Man hinh Tong Ket Hoan Thanh Bai Hoc Lesson Victory Summary View",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-014-man-hinh-tong-ket-hoan-thanh-bai-hoc-lesson-victory-summary-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-014-man-hinh-tong-ket-hoan-thanh-bai-hoc-lesson-victory-summary-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-014-man-hinh-tong-ket-hoan-thanh-bai-hoc-lesson-victory-summary-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-014-man-hinh-tong-ket-hoan-thanh-bai-hoc-lesson-victory-summary-view/changelog.md"
+  },
+  "FEAT-UIWEB-015": {
+    "title": "Trang Trung Tam On Tap Ngat Quang SRS Review Center View",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-015-trang-trung-tam-on-tap-ngat-quang-srs-review-center-view/changelog.md"
+  },
+  "FEAT-UIWEB-016": {
+    "title": "Man hinh Danh Gia Do Nho Tu Vung SM-2 Flashcard Session View",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-016-man-hinh-danh-gia-do-nho-tu-vung-sm-2-flashcard-session-view/changelog.md"
+  },
+  "FEAT-UIWEB-017": {
+    "title": "Trang So Tay Tu Vung Ca Nhan Personal Notebook View",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view/changelog.md"
+  },
+  "FEAT-UIWEB-018": {
+    "title": "Trang Danh Sach Video Bai Giang Video Library View",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-018-trang-danh-sach-video-bai-giang-video-library-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-018-trang-danh-sach-video-bai-giang-video-library-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-018-trang-danh-sach-video-bai-giang-video-library-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-018-trang-danh-sach-video-bai-giang-video-library-view/changelog.md"
+  },
+  "FEAT-UIWEB-019": {
+    "title": "Trang Trinh Phat Video Tuong Tac Interactive Video Player View",
+    "module": "UIWEB",
+    "status": "Removed",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-019-trang-trinh-phat-video-tuong-tac-interactive-video-player-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-019-trang-trinh-phat-video-tuong-tac-interactive-video-player-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-019-trang-trinh-phat-video-tuong-tac-interactive-video-player-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-019-trang-trinh-phat-video-tuong-tac-interactive-video-player-view/changelog.md"
+  },
+  "FEAT-UIWEB-020": {
+    "title": "Man hinh Gioi Thieu De Thi Placement Test Intro View",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-020-man-hinh-gioi-thieu-de-thi-placement-test-intro-view/changelog.md"
+  },
+  "FEAT-UIWEB-021": {
+    "title": "Man hinh Lam Bai Thi Xep Lop Placement Exam Shell View",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-021-man-hinh-lam-bai-thi-xep-lop-placement-exam-shell-view/changelog.md"
+  },
+  "FEAT-UIWEB-022": {
+    "title": "Man hinh Bao Cao Xep Lop Placement Result Score View",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-022-man-hinh-bao-cao-xep-lop-placement-result-score-view/changelog.md"
+  },
+  "FEAT-UIWEB-023": {
+    "title": "Trang Ho So Ca Nhan User Profile Account View",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/changelog.md"
+  },
+  "FEAT-UIWEB-024": {
+    "title": "Bieu Do Nhiet Streak 365 Ngay Streak Heatmap Dashboard",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-024-bieu-do-nhiet-streak-365-ngay-streak-heatmap-dashboard/changelog.md"
+  },
+  "FEAT-UIWEB-025": {
+    "title": "Cai Dat Muc Tieu va Nhac Nho Hoc Tap Study Goals Modal",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-025-cai-dat-muc-tieu-va-nhac-nho-hoc-tap-study-goals-modal/changelog.md"
+  },
+  "FEAT-UIWEB-026": {
+    "title": "Trang Bang Gia Goi PRO Pricing Table View",
+    "module": "UIWEB",
+    "status": "Rework",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-026-trang-bang-gia-goi-pro-pricing-table-view/changelog.md"
+  },
+  "FEAT-UIWEB-027": {
+    "title": "Modal Quet Ma VietQR Thanh Toan PayOS VietQR Checkout Modal",
+    "module": "UIWEB",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal/changelog.md"
+  },
+  "FEAT-UIWEB-028": {
+    "title": "Lich Su Giao Dich va Quan Ly Thue Bao Subscription Order History View",
+    "module": "UIWEB",
+    "status": "Unverified",
+    "plan": "docs/features/uiweb/FEAT-UIWEB-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view/plan.md",
+    "doc": "docs/features/uiweb/FEAT-UIWEB-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view/technical-spec.md",
+    "test": "docs/features/uiweb/FEAT-UIWEB-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view/test-spec.md",
+    "log": "docs/features/uiweb/FEAT-UIWEB-028-lich-su-giao-dich-va-quan-ly-thue-bao-subscription-order-history-view/changelog.md"
+  },
+  "FEAT-UIADM-001": {
+    "title": "Trang Dang Nhap Quan Tri Admin Login View",
+    "module": "UIADM",
+    "status": "Unverified",
+    "plan": "docs/features/uiadm/FEAT-UIADM-001-trang-dang-nhap-quan-tri-admin-login-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-001-trang-dang-nhap-quan-tri-admin-login-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-001-trang-dang-nhap-quan-tri-admin-login-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-001-trang-dang-nhap-quan-tri-admin-login-view/changelog.md"
+  },
+  "FEAT-UIADM-002": {
+    "title": "Trang Quan Tri Khung Lo Trinh CEFR Paths Management Table View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-002-trang-quan-tri-khung-lo-trinh-cefr-paths-management-table-view/changelog.md"
+  },
+  "FEAT-UIADM-003": {
+    "title": "Man Hinh Bien Tap Chi Tiet Cap Do CEFR Level Editor Modal",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-003-man-hinh-bien-tap-chi-tiet-cap-do-cefr-level-editor-modal/changelog.md"
+  },
+  "FEAT-UIADM-004": {
+    "title": "Trang Quan Tri Danh Sach Chang Hoc Unit Stages Management View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-004-trang-quan-tri-danh-sach-chang-hoc-unit-stages-management-view/changelog.md"
+  },
+  "FEAT-UIADM-005": {
+    "title": "Trinh Soan Thao Chang Hoc Unit va Bai Doc Stage Content Editor View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view/changelog.md"
+  },
+  "FEAT-UIADM-006": {
+    "title": "Trang Quan Tri Danh Sach Tu Vung Chi Tiet Vocabulary Table View",
+    "module": "UIADM",
+    "status": "Unverified",
+    "plan": "docs/features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-006-trang-quan-tri-danh-sach-tu-vung-chi-tiet-vocabulary-table-view/changelog.md"
+  },
+  "FEAT-UIADM-007": {
+    "title": "Modal Them Chinh Sua Tu Vung Vocabulary Form Dialog",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-007-modal-them-chinh-sua-tu-vung-vocabulary-form-dialog/changelog.md"
+  },
+  "FEAT-UIADM-008": {
+    "title": "Trang Quan Ly Danh Sach Bo Suu Tap Collections Management View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-008-trang-quan-ly-danh-sach-bo-suu-tap-collections-management-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-008-trang-quan-ly-danh-sach-bo-suu-tap-collections-management-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-008-trang-quan-ly-danh-sach-bo-suu-tap-collections-management-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-008-trang-quan-ly-danh-sach-bo-suu-tap-collections-management-view/changelog.md"
+  },
+  "FEAT-UIADM-009": {
+    "title": "Man Hinh Nhap Hang Loat Tu Vung Excel JSON Bulk Import Wizard",
+    "module": "UIADM",
+    "status": "Unverified",
+    "plan": "docs/features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-009-man-hinh-nhap-hang-loat-tu-vung-excel-json-bulk-import-wizard/changelog.md"
+  },
+  "FEAT-UIADM-010": {
+    "title": "Khong Gian AI Studio Soan Bai Doc Tu Dong AI Passage Generator View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-010-khong-gian-ai-studio-soan-bai-doc-tu-dong-ai-passage-generator-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-010-khong-gian-ai-studio-soan-bai-doc-tu-dong-ai-passage-generator-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-010-khong-gian-ai-studio-soan-bai-doc-tu-dong-ai-passage-generator-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-010-khong-gian-ai-studio-soan-bai-doc-tu-dong-ai-passage-generator-view/changelog.md"
+  },
+  "FEAT-UIADM-011": {
+    "title": "Khong Gian AI Studio Sinh Cau Hoi Trac Nghiem AI Question Generator View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-011-khong-gian-ai-studio-sinh-cau-hoi-trac-nghiem-ai-question-generator-view/changelog.md"
+  },
+  "FEAT-UIADM-012": {
+    "title": "Trang Quan Tri Mau Prompt Gemini AI Prompt Templates Management View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-012-trang-quan-tri-mau-prompt-gemini-ai-prompt-templates-management-view/changelog.md"
+  },
+  "FEAT-UIADM-013": {
+    "title": "Trang Ngan Hang Cau Hoi va Phe Duyet Question Bank Approval Table View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-013-trang-ngan-hang-cau-hoi-va-phe-duyet-question-bank-approval-table-view/changelog.md"
+  },
+  "FEAT-UIADM-014": {
+    "title": "Trang Quan Tri Danh Sach Video Bai Giang Video Library CMS View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-014-trang-quan-tri-danh-sach-video-bai-giang-video-library-cms-view/changelog.md"
+  },
+  "FEAT-UIADM-015": {
+    "title": "Trinh Bien Tap Phu De Song Ngu Video Timeline Subtitle Editor View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view/changelog.md"
+  },
+  "FEAT-UIADM-016": {
+    "title": "Trang Quan Tri De Thi Placement Test va Ky Thi Exam Management View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-016-trang-quan-tri-de-thi-placement-test-va-ky-thi-exam-management-view/changelog.md"
+  },
+  "FEAT-UIADM-017": {
+    "title": "Trinh Dung De Thi va Chon Cau Hoi Exam Builder Stepper View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-017-trinh-dung-de-thi-va-chon-cau-hoi-exam-builder-stepper-view/changelog.md"
+  },
+  "FEAT-UIADM-018": {
+    "title": "Trang CRM Quan Tri Hoc Vien Learner CRM Table View",
+    "module": "UIADM",
+    "status": "Unverified",
+    "plan": "docs/features/uiadm/FEAT-UIADM-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-018-trang-crm-quan-tri-hoc-vien-learner-crm-table-view/changelog.md"
+  },
+  "FEAT-UIADM-019": {
+    "title": "Ho So Hoc Vien 360 Do Learner 360 Degree Profile View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-019-ho-so-hoc-vien-360-do-learner-360-degree-profile-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-019-ho-so-hoc-vien-360-do-learner-360-degree-profile-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-019-ho-so-hoc-vien-360-do-learner-360-degree-profile-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-019-ho-so-hoc-vien-360-do-learner-360-degree-profile-view/changelog.md"
+  },
+  "FEAT-UIADM-020": {
+    "title": "Trang Quan Tri Goi Cuoc PRO Subscription Plans Management View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-020-trang-quan-tri-goi-cuoc-pro-subscription-plans-management-view/changelog.md"
+  },
+  "FEAT-UIADM-021": {
+    "title": "Trang Quan Tri Danh Sach Thue Bao Dang Chay Active Subscriptions View",
+    "module": "UIADM",
+    "status": "Unverified",
+    "plan": "docs/features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-021-trang-quan-tri-danh-sach-thue-bao-dang-chay-active-subscriptions-view/changelog.md"
+  },
+  "FEAT-UIADM-022": {
+    "title": "Trang Quan Ly Don Hang va Doi Soat PayOS Orders Reconciliation View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-022-trang-quan-ly-don-hang-va-doi-soat-payos-orders-reconciliation-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-022-trang-quan-ly-don-hang-va-doi-soat-payos-orders-reconciliation-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-022-trang-quan-ly-don-hang-va-doi-soat-payos-orders-reconciliation-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-022-trang-quan-ly-don-hang-va-doi-soat-payos-orders-reconciliation-view/changelog.md"
+  },
+  "FEAT-UIADM-023": {
+    "title": "Trang Quan Tri Vai Tro va Ma Tran Phan Quyen Roles Permission Matrix View",
+    "module": "UIADM",
+    "status": "OutOfScope",
+    "plan": "docs/features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-023-trang-quan-tri-vai-tro-va-ma-tran-phan-quyen-roles-permission-matrix-view/changelog.md"
+  },
+  "FEAT-UIADM-024": {
+    "title": "Trang Cau Hinh Tham So Toan Cuc System Global Configurations View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-024-trang-cau-hinh-tham-so-toan-cuc-system-global-configurations-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-024-trang-cau-hinh-tham-so-toan-cuc-system-global-configurations-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-024-trang-cau-hinh-tham-so-toan-cuc-system-global-configurations-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-024-trang-cau-hinh-tham-so-toan-cuc-system-global-configurations-view/changelog.md"
+  },
+  "FEAT-UIADM-025": {
+    "title": "Dashboard Bao Cao Doanh Thu va Chi So Van Hanh Executive Analytics View",
+    "module": "UIADM",
+    "status": "Rework",
+    "plan": "docs/features/uiadm/FEAT-UIADM-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view/plan.md",
+    "doc": "docs/features/uiadm/FEAT-UIADM-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view/technical-spec.md",
+    "test": "docs/features/uiadm/FEAT-UIADM-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view/test-spec.md",
+    "log": "docs/features/uiadm/FEAT-UIADM-025-dashboard-bao-cao-doanh-thu-va-chi-so-van-hanh-executive-analytics-view/changelog.md"
+  },
+  "FEAT-WRITING-001": {
+    "title": "Studio Hoc Tu Vung va Luyen Viet Doan Van Editorial UI",
+    "module": "WRITING",
+    "status": "Removed",
+    "plan": "docs/features/writing/feat-writing-001-studio-hoc-tu-vung-va-luyen-viet-doan-van-editorial-ui/plan.md",
+    "doc": "docs/features/writing/feat-writing-001-studio-hoc-tu-vung-va-luyen-viet-doan-van-editorial-ui/technical-spec.md",
+    "test": "",
+    "log": "docs/features/writing/feat-writing-001-studio-hoc-tu-vung-va-luyen-viet-doan-van-editorial-ui/changelog.md"
+  },
+  "FEAT-TOEIC-001": {
+    "title": "Ke hoach Xac minh va Chot ban Tai cau truc TOEIC 4 Ky nang",
+    "module": "TOEIC",
+    "status": "Planned",
+    "plan": "docs/features/toeic/feat-toeic-001-ke-hoach-xac-minh-va-chot-ban-tai-cau-truc-toeic-4-ky-nang/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-001-ke-hoach-xac-minh-va-chot-ban-tai-cau-truc-toeic-4-ky-nang/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-001-ke-hoach-xac-minh-va-chot-ban-tai-cau-truc-toeic-4-ky-nang/changelog.md"
+  },
+  "FEAT-TOEIC-002": {
+    "title": "Khung Dieu huong 9 Tab va Bo UI shadcn memofit-web",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-002-khung-dieu-huong-9-tab-va-bo-ui-shadcn-memofit-web/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-002-khung-dieu-huong-9-tab-va-bo-ui-shadcn-memofit-web/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-002-khung-dieu-huong-9-tab-va-bo-ui-shadcn-memofit-web/changelog.md"
+  },
+  "FEAT-TOEIC-003": {
+    "title": "Kiem soat Truy cap Free Pro va AI Credits hang ngay",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-003-kiem-soat-truy-cap-free-pro-va-ai-credits-hang-ngay/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-003-kiem-soat-truy-cap-free-pro-va-ai-credits-hang-ngay/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-003-kiem-soat-truy-cap-free-pro-va-ai-credits-hang-ngay/changelog.md"
+  },
+  "FEAT-TOEIC-004": {
+    "title": "Nen tang TOEIC Unit Lesson Tu vung va Ngu phap",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-004-nen-tang-toeic-unit-lesson-tu-vung-va-ngu-phap/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-004-nen-tang-toeic-unit-lesson-tu-vung-va-ngu-phap/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-004-nen-tang-toeic-unit-lesson-tu-vung-va-ngu-phap/changelog.md"
+  },
+  "FEAT-TOEIC-005": {
+    "title": "Listening TOEIC Part 1-4 va Chep chinh ta Dictation Levenshtein",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-005-listening-toeic-part-1-4-va-chep-chinh-ta-dictation-levenshtein/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-005-listening-toeic-part-1-4-va-chep-chinh-ta-dictation-levenshtein/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-005-listening-toeic-part-1-4-va-chep-chinh-ta-dictation-levenshtein/changelog.md"
+  },
+  "FEAT-TOEIC-006": {
+    "title": "Reading TOEIC Part 5-7 va Gia su AI Socratic khoa ngu canh",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-006-reading-toeic-part-5-7-va-gia-su-ai-socratic-khoa-ngu-canh/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-006-reading-toeic-part-5-7-va-gia-su-ai-socratic-khoa-ngu-canh/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-006-reading-toeic-part-5-7-va-gia-su-ai-socratic-khoa-ngu-canh/changelog.md"
+  },
+  "FEAT-TOEIC-007": {
+    "title": "Speaking TOEIC Part 1-5 va AI cham Transcript",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-007-speaking-toeic-part-1-5-va-ai-cham-transcript/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-007-speaking-toeic-part-1-5-va-ai-cham-transcript/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-007-speaking-toeic-part-1-5-va-ai-cham-transcript/changelog.md"
+  },
+  "FEAT-TOEIC-008": {
+    "title": "Writing TOEIC Part 1-3 va Cham Rubric AI",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-008-writing-toeic-part-1-3-va-cham-rubric-ai/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-008-writing-toeic-part-1-3-va-cham-rubric-ai/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-008-writing-toeic-part-1-3-va-cham-rubric-ai/changelog.md"
+  },
+  "FEAT-TOEIC-009": {
+    "title": "Vong lap Thich ung theo Loi sai Error-Driven Adaptive Loop",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-009-vong-lap-thich-ung-theo-loi-sai-error-driven-adaptive-loop/changelog.md"
+  },
+  "FEAT-TOEIC-010": {
+    "title": "Template Bank 3 Lop va Sinh de Dong dang TOEIC Studio Admin",
+    "module": "TOEIC",
+    "status": "Unverified",
+    "plan": "docs/features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-010-template-bank-3-lop-va-sinh-de-dong-dang-toeic-studio-admin/changelog.md"
+  },
+  "FEAT-TOEIC-011": {
+    "title": "Onboarding chọn hệ kỹ năng, Dashboard tiến độ, Daily Mix và bản đồ điểm yếu",
+    "module": "TOEIC",
+    "status": "Planned",
+    "plan": "docs/features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-011-onboarding-he-ky-nang-dashboard-daily-mix-va-ban-do-diem-yeu/changelog.md"
+  },
+  "FEAT-TOEIC-012": {
+    "title": "Quản trị học viên, gói và hạn mức AI, duyệt nâng cấp, mã kích hoạt và thống kê vận hành",
+    "module": "TOEIC",
+    "status": "Planned",
+    "plan": "docs/features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-012-quan-tri-hoc-vien-goi-han-muc-ai-nang-cap-ma-kich-hoat-va-thong-ke/changelog.md"
+  },
+  "FEAT-TOEIC-013": {
+    "title": "Ngữ pháp cốt lõi TOEIC và bài kiểm tra nhanh 3-5 câu",
+    "module": "TOEIC",
+    "status": "Planned",
+    "plan": "docs/features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-013-ngu-phap-cot-loi-toeic-va-kiem-tra-nhanh/changelog.md"
+  },
+  "FEAT-TOEIC-014": {
+    "title": "Ôn tập ngắt quãng 3 mức Quên, Khó nhớ, Đã thuộc",
+    "module": "TOEIC",
+    "status": "Planned",
+    "plan": "docs/features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/plan.md",
+    "doc": "docs/features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/technical-spec.md",
+    "test": "",
+    "log": "docs/features/toeic/feat-toeic-014-on-tap-ngat-quang-3-muc-quen-kho-nho-da-thuoc/changelog.md"
+  }
+}

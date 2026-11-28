@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-015-trinh-bien-tap-phu-de-song-ngu-video-timeline-subtitle-editor-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-015", "TASK-UIADM-15", "memofit-admin", "system_configurations", "/api/v1/admin/videos/:id/subtitles", "/api/v1/admin/videos/:id/subtitles..", "/api/v1/media/videos/:id/subtitles", "/api/v1/dashboard/admin-summary", "trinh", "bien", "tap", "phu", "song", "ngu", "video", "timeline", "subtitle", "editor", "view"]
-related_code: ["memofit-admin/src/app/components/media/video-subtitle-editor.component.ts", "memofit-admin/src/app/components/media/video-subtitle-editor.component.html", "memofit-admin/src/app/components/media/subtitle-cue-row.component.ts"]
+related_code: ["memofit-admin/src/app/components/media/video-list/video-list.ts", "memofit-admin/src/app/components/media/video-list/video-list.html"]
 ai_links: []
 ---
 
@@ -18,7 +18,7 @@ ai_links: []
 ## 1. THIẾT LẬP TIỀN ĐIỀU KIỆN & TIỀN GIÁ TRỊ (PRE-CONDITIONS & DB FIXTURES) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
 
 ### 1.1. Trạng Thái Xác Thực & Phân Quyền (Auth & RBAC State) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video
-- **Vai trò bắt buộc (Required Role)**: `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)`
+- **Vai trò bắt buộc (Required Role)**: `MODERATOR`, `ADMIN`, `SUPER_ADMIN` (`memofit-api/src/routes/media.route.js:23`); học viên không vào được Admin Console
 - **Yêu cầu JWT Token**: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`
 - **Ngữ cảnh phiên làm việc**: Không được phép sử dụng token giả mạo, token phải được ký bằng `JWT_SECRET` hợp lệ của môi trường kiểm thử.
 
@@ -66,7 +66,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 | Test Case ID | Tên Kịch Bản | Tiền Giá Trị (Fixture State) | Dữ Liệu Đầu Vào (Input Data) | Kết Quả Kỳ Vọng (Expected Output) | Trạng Thái Sau Test (Post-condition DB/UI) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TC-FEAT-UIADM-015-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền `LEARNER (Giao diện Web) hoặc ADMIN (Giao diện Admin)` | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
+| `TC-FEAT-UIADM-015-01` | Thực thi nghiệp vụ thành công với dữ liệu chuẩn | DB chứa đầy đủ bản ghi tiền đề hợp lệ, quyền theo mục 1.1 | Payload hợp lệ, đầy đủ trường bắt buộc theo đặc tả DTO | Phản hồi `200 OK` hoặc `201 Created`, trả về JSON đúng schema | Bản ghi mới được tạo hoặc cập nhật đúng cột trong PostgreSQL, UI hiển thị thông báo thành công |
 | `TC-FEAT-UIADM-015-02` | Truy vấn và render danh sách phân trang | CSDL có sẵn ít nhất 20 bản ghi hoạt động | Query params: `page=1&limit=10&sortBy=created_at&order=desc` | Trả về đúng 10 bản ghi đầu tiên, kèm metadata `total_items`, `total_pages` | Bảng dữ liệu hiển thị đúng 10 dòng, thanh phân trang sáng số trang hiện tại |
 
 ### 4.2. Nhóm Kịch Bản Cận Biên & Dữ Liệu Bất Thường (Boundary & Edge Cases) · FEAT-UIADM-015 Trinh Bien Tap Phu De Song Ngu Video

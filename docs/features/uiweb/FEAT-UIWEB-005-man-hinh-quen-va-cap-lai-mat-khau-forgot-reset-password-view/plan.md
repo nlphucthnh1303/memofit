@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/password/reset", "/api/v1/user-profiles/dashboard", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
-related_code: ["memofit-web/src/features/auth/ForgotPasswordView.tsx", "memofit-web/src/features/auth/SendResetOtpStep.tsx", "memofit-web/src/features/auth/ResetPasswordStep.tsx"]
+keywords: ["FEAT-UIWEB-005", "TASK-UIWEB-05", "memofit-web", "system_configurations", "/api/v1/auth/reset-password", "/api/v1/auth/otp/send", "man", "hinh", "quen", "cap", "lai", "mat", "khau", "forgot", "reset", "password", "view"]
+related_code: ["memofit-web/src/features/auth/ForgotPasswordModal.tsx", "memofit-web/src/services/authService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-005"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-SYS-01
+> - Chênh lệch với đặc tả: Không.
+> - Sai lệch với code: Không có ForgotPasswordView / SendResetOtpStep / ResetPasswordStep; màn thật là `features/auth/ForgotPasswordModal.tsx` (bước EMAIL → RESET, dòng 22). Endpoint thật là `POST /api/v1/auth/otp/send` rồi `POST /api/v1/auth/reset-password` (authService.ts:28-38), không có `/api/v1/auth/password/reset`. Thành công thì mở lại modal Đăng nhập (App.tsx:97-100). Đã sửa đường dẫn file và endpoint.
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Quen va Cap Lai 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
-- Tương tác với State Management: Step state: 1 (send-otp) -> 2 (reset-pass). Quản lý qua local state trong ForgotPasswordView..
+- Tương tác với State Management: Step state: 'EMAIL' (gửi OTP) -> 'RESET' (nhập OTP và mật khẩu mới). Quản lý qua local state trong ForgotPasswordModal.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Man hinh Quen va Cap Lai 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/auth/ForgotPasswordView.tsx` | Tạo mới | Container điều phối luồng quên mật khẩu |
-| `memofit-web/src/features/auth/SendResetOtpStep.tsx` | Tạo mới | Bước 1: Nhập email nhận mã đặt lại mật khẩu |
-| `memofit-web/src/features/auth/ResetPasswordStep.tsx` | Tạo mới | Bước 2: Nhập OTP và mật khẩu mới |
+| `memofit-web/src/features/auth/ForgotPasswordModal.tsx` | Đã có | Hai bước EMAIL → RESET trong một modal |
+| `memofit-web/src/services/authService.ts` | Đã có | sendOtp(RESET_PASSWORD), resetPassword |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
 - **Tầng Trình Diễn**: Form tối giản, nút quay lại đăng nhập ở chân form..
-- **Tầng Logic & State**: Step state: 1 (send-otp) -> 2 (reset-pass). Quản lý qua local state trong ForgotPasswordView..
+- **Tầng Logic & State**: Step state: 'EMAIL' (gửi OTP) -> 'RESET' (nhập OTP và mật khẩu mới). Quản lý qua local state trong ForgotPasswordModal.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-005 Man hinh Quen va Cap Lai Mat Khau
 
-- Đặc tả kỹ thuật FEAT-UIWEB-005: endpoint `POST /api/v1/auth/password/reset`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/auth/ForgotPasswordView.tsx`, `memofit-web/src/features/auth/SendResetOtpStep.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-005] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/technical-spec|FEAT-UIWEB-005 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-005: endpoint `POST /api/v1/auth/otp/send`, `POST /api/v1/auth/reset-password`; bảng `users`, `password_resets`; file chính `memofit-web/src/features/auth/ForgotPasswordModal.tsx`, `memofit-web/src/services/authService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-005] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/technical-spec|FEAT-UIWEB-005 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-005: 10 test case `TC-FEAT-UIWEB-005-01`…`TC-FEAT-UIWEB-005-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-005] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/test-spec|FEAT-UIWEB-005 · test-spec]]).
-- Lịch sử FEAT-UIWEB-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/changelog|FEAT-UIWEB-005 · changelog]]).
+- Lịch sử FEAT-UIWEB-005: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-005-man-hinh-quen-va-cap-lai-mat-khau-forgot-reset-password-view/changelog|FEAT-UIWEB-005 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

@@ -1,28 +1,49 @@
 ---
 name: rule
-description: Thẩm định và nạp động quy tắc tùy chỉnh mới vào bộ nhớ active và ghi nhận vào docs/rules/active-rules.md. Từ chối nếu xung đột với 3 quy tắc cốt lõi bất biến.
+description: Cập nhật, mở rộng bộ quy tắc ứng xử và ràng buộc của Agent. Đảm bảo không mâu thuẫn với 3 quy tắc cốt lõi và tự động cập nhật vào docs/rules/active-rules.md. Dùng khi người dùng gõ /rule <Nội dung quy tắc mới>.
 ---
 
-# Skill `/rule` — Quản Lý & Nạp Động Quy Tắc Dự Án
+# Skill `/rule` — Cập Nhật & Mở Rộng Quy Tắc Hệ Thống (Agent Rule Management)
 
-## 1. Mục Đích
-Tiếp nhận, thẩm định và bổ sung quy tắc mới cho Agent trong dự án. Quy tắc được lưu trữ lâu dài tại `docs/rules/active-rules.md` và `.agents/rules/`.
+## 1. Mục Đích & Nguyên Tắc Hoạt Động
+Lệnh `/rule <Nội dung quy tắc mới>` cho phép người dùng định nghĩa, mở rộng hoặc siết chặt các ràng buộc kỹ thuật của AI Agent trong toàn bộ workspace.
+
+> ⚠️ **Quy tắc thẩm định bắt buộc**:
+> - Quy tắc mới **tuyệt đối không được mâu thuẫn** với 3 quy tắc cốt lõi ban đầu:
+>   1. Cấm viết comment trong code.
+>   2. Quy chuẩn đặt tên (`camelCase`, `PascalCase`, `kebab-case`).
+>   3. Cấm tùy tiện sửa đổi hoặc bổ sung UI.
+> - Nếu phát hiện có sự mâu thuẫn, Agent phải từ chối áp dụng và giải thích rõ xung đột cho người dùng.
 
 ---
 
-## 2. Cú Pháp
-```bash
-/rule <nội dung quy tắc cần thêm>
+## 2. Quy Trình Thực Thi Chi Tiết (Execution Workflow)
+
+```mermaid
+flowchart TD
+    A["Nhận lệnh /rule &lt;Nội dung quy tắc mới&gt;"] --> B["1. Thẩm định đối chiếu với 3 quy tắc cốt lõi"]
+    B --> C{"Có mâu thuẫn không?"}
+    C -->|CÓ| D["Báo cáo xung đột & Từ chối áp dụng"]
+    C -->|KHÔNG| E["2. Ghi nhận quy tắc vào bộ nhớ phiên làm việc (Active Memory)"]
+    E --> F["3. Tự động ghi vào file docs/rules/active-rules.md"]
+    F --> G["4. Phản hồi xác nhận thành công"]
 ```
 
----
+### Bước 1: Thẩm Định Nội Dung Quy Tắc
+- Kiểm tra xem quy tắc mới có yêu cầu viết comment trong code hay phá vỡ chuẩn đặt tên hay tự ý sửa UI hay không.
+- Nếu hợp lệ, chuyển sang Bước 2.
 
-## 3. Quy Trình Thẩm Định & Thực Thi
-1. **Thẩm Định Xung Đột (Conflict Evaluation)**:
-   - Kiểm tra xem quy tắc mới có mâu thuẫn với 3 Quy Tắc Cốt Lõi Bất Biến (Zero-Comment Policy, Strict Naming Conventions, Strict UI Guardrails) hay không.
-   - Nếu có xung đột: Từ chối áp dụng ngay lập tức và giải thích lý do vi phạm.
-2. **Ghi Nhận Vào Hệ Thống**:
-   - Nếu hợp lệ: Cập nhật quy tắc mới vào mục tương ứng trong file `docs/rules/active-rules.md`.
-   - Nếu là quy tắc hệ thống quan trọng, tạo file quy tắc riêng trong `.agents/rules/`.
-3. **Xác Nhận Kích Hoạt**:
-   - Báo cáo xác nhận quy tắc đã được nạp thành công và có hiệu lực ngay trong các tác vụ tiếp theo.
+### Bước 2: Kích Hoạt Tức Thì Vào Bộ Nhớ Phiên (Active Memory)
+- Agent ghi nhận quy tắc mới vào context hiện hành và tuân thủ ngay lập tức cho các tác vụ tiếp theo trong phiên.
+
+### Bước 3: Đồng Bộ Vào File Lưu Trữ
+- Mở file `docs/rules/active-rules.md`.
+- Thêm quy tắc mới vào phần tương ứng với tiêu đề, ngày giờ áp dụng và mô tả chi tiết:
+  ```markdown
+  ### [Quy Tắc Mới]: [Tên Quy Tắc] (Áp dụng: YYYY-MM-DD)
+  - Mô tả: ...
+  - Phạm vi áp dụng: ...
+  ```
+
+### Bước 4: Xác Nhận Với Người Dùng
+- Báo cáo quy tắc đã được kích hoạt thành công kèm đường dẫn trực tiếp đến file `docs/rules/active-rules.md`.

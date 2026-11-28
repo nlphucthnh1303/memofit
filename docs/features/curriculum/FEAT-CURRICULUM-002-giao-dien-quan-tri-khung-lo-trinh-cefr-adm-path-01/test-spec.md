@@ -2,7 +2,7 @@
 id: features-curriculum-feat-curriculum-002-giao-dien-quan-tri-khung-lo-trinh-cefr-adm-path-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-CURRICULUM-002", "TASK-P2-02", "memofit-admin", "system_configurations", "/api/v1/curriculum/units/:unitId", "giao", "dien", "quan", "tri", "khung", "trinh", "cefr", "adm", "path"]
-related_code: ["memofit-admin/src/app/components/curriculum/path-list.component.ts", "memofit-admin/src/app/components/curriculum/path-list.component.html", "memofit-admin/src/app/services/curriculum.service.ts"]
+related_code: ["memofit-admin/src/app/components/curriculum/paths/paths.ts", "memofit-admin/src/app/components/curriculum/paths/paths.html", "memofit-admin/src/app/services/curriculum.service.ts"]
 ai_links: []
 ---
 

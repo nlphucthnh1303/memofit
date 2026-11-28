@@ -1,13 +1,14 @@
 <div class="mf-page">
   <app-page-header
     title="Ngân Hàng Câu Hỏi & Kiểm Duyệt"
-    subtitle="Kiểm tra, phê duyệt và quản lý các câu hỏi bài học do giáo viên và Gemini AI khởi tạo"
+    subtitle="Quản lý Template Chuẩn Lớp 1, rà soát câu hỏi đồng dạng từ Gemini AI và phân loại gói FREE / PRO"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
     [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="loadQuestions()"
-    actionLabel="Duyệt tất cả câu hỏi chờ"
+    actionLabel="Duyệt tất cả câu chờ"
     actionIcon="done_all"
+    [actionDisabled]="pendingCount() === 0"
     (actionClick)="approveAllPending()">
   </app-page-header>
 
@@ -17,11 +18,49 @@
         <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'PENDING'" [attr.aria-selected]="activeFilter() === 'PENDING'" (click)="setFilter('PENDING')">Chờ phê duyệt</button>
         <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'APPROVED'" [attr.aria-selected]="activeFilter() === 'APPROVED'" (click)="setFilter('APPROVED')">Đã phê duyệt</button>
         <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'AI'" [attr.aria-selected]="activeFilter() === 'AI'" (click)="setFilter('AI')">Tạo bởi AI</button>
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'REFERENCE'" [attr.aria-selected]="activeFilter() === 'REFERENCE'" (click)="setFilter('REFERENCE')">Template Chuẩn</button>
         <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'ALL'" [attr.aria-selected]="activeFilter() === 'ALL'" (click)="setFilter('ALL')">Tất cả</button>
       </div>
       <div class="mf-tabs-summary">
         <span><b>{{ questions().length }}</b> câu hỏi</span>
       </div>
+    </div>
+
+    <div class="mf-filter-row">
+      <div class="mf-filter-field">
+        <label for="bankSkillFilter">Kỹ năng TOEIC</label>
+        <select id="bankSkillFilter" class="mf-select" [ngModel]="skillFilter()" (ngModelChange)="skillFilter.set($event); onMetadataFilterChange()">
+          @for (s of skillOptions; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="mf-filter-field">
+        <label for="bankTierFilter">Gói truy cập</label>
+        <select id="bankTierFilter" class="mf-select" [ngModel]="tierFilter()" (ngModelChange)="tierFilter.set($event); onMetadataFilterChange()">
+          @for (t of tierOptions; track t.value) {
+            <option [value]="t.value">{{ t.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="mf-filter-field">
+        <label for="bankCefrFilter">Trình độ CEFR</label>
+        <select id="bankCefrFilter" class="mf-select" [ngModel]="cefrFilter()" (ngModelChange)="cefrFilter.set($event); onMetadataFilterChange()">
+          <option value="">Tất cả trình độ</option>
+          @for (lvl of cefrOptions.slice(1); track lvl) {
+            <option [value]="lvl">{{ lvl }}</option>
+          }
+        </select>
+      </div>
+
+      @if (skillFilter() || tierFilter() || cefrFilter()) {
+        <button type="button" class="mf-btn mf-btn-outline mf-btn-sm" (click)="resetMetadataFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          <span>Xoá lọc</span>
+        </button>
+      }
     </div>
 
     <div class="mf-table-wrap">
@@ -30,9 +69,9 @@
           <tr>
             <th style="width: 64px">ID</th>
             <th>Nội dung câu hỏi</th>
-            <th>Dạng câu hỏi</th>
-            <th>Đáp án đúng</th>
-            <th>Nguồn gốc</th>
+            <th>Kỹ năng & Part</th>
+            <th>Dạng & Đáp án</th>
+            <th>Lớp & Gói</th>
             <th>Trạng thái</th>
             <th class="is-right">Thao tác</th>
           </tr>
@@ -63,20 +102,58 @@
             @for (q of questions(); track q.id) {
               <tr>
                 <td class="mf-code">#{{ q.id }}</td>
-                <td style="min-width: 260px; max-width: 420px">
+                <td style="min-width: 260px; max-width: 400px">
                   <div class="mf-entity">{{ q.question_text }}</div>
-                  @if (q.vocabularies) {
-                    <div class="mf-sub mt-0.5">Từ vựng: {{ q.vocabularies.word }} ({{ q.vocabularies.meaning }})</div>
-                  }
+                  <div class="flex flex-wrap gap-1.5 mt-1">
+                    @if (q.vocabularies) {
+                      <span class="mf-sub">Từ: {{ q.vocabularies.word }}</span>
+                    }
+                    @if (q.grammar_point) {
+                      <span class="mf-badge mf-badge-muted is-square">{{ q.grammar_point }}</span>
+                    }
+                    @if (q.collection) {
+                      <span class="mf-sub">{{ q.collection.title }}</span>
+                    }
+                  </div>
                 </td>
-                <td><span class="mf-badge mf-badge-info is-square">{{ q.question_type }}</span></td>
-                <td><span class="mf-badge mf-badge-success is-square is-wrap">{{ q.correct_answer }}</span></td>
                 <td>
-                  @if (q.is_ai_generated) {
-                    <span class="mf-badge mf-badge-violet">Gemini AI</span>
-                  } @else {
-                    <span class="mf-badge mf-badge-muted">Thủ công</span>
-                  }
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="mf-badge mf-badge-info is-square">{{ q.skill || 'READING' }}</span>
+                    @if (q.toeic_part) {
+                      <span class="mf-badge mf-badge-muted is-square">{{ q.toeic_part }}</span>
+                    }
+                    @if (q.cefr_level) {
+                      <span class="mf-badge mf-badge-primary is-square">{{ q.cefr_level }}</span>
+                    }
+                  </div>
+                </td>
+                <td style="max-width: 220px">
+                  <div class="flex flex-col gap-1 items-start">
+                    <span class="mf-badge mf-badge-info is-square">{{ q.question_type }}</span>
+                    <span class="mf-badge mf-badge-success is-square is-wrap">{{ q.correct_answer }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    @if (q.is_reference) {
+                      <span class="mf-badge mf-badge-gold">Template Chuẩn</span>
+                    } @else if (q.is_ai_generated) {
+                      <span class="mf-badge mf-badge-violet">
+                        AI @if (q.template_id) { · từ #{{ q.template_id }} }
+                      </span>
+                    } @else {
+                      <span class="mf-badge mf-badge-muted">Thủ công</span>
+                    }
+                    <button
+                      type="button"
+                      class="mf-badge cursor-pointer"
+                      [class.mf-badge-gold]="q.access_tier === 'PRO'"
+                      [class.mf-badge-muted]="q.access_tier !== 'PRO'"
+                      (click)="toggleAccessTier(q)"
+                      title="Đổi gói FREE / PRO">
+                      {{ q.access_tier || 'FREE' }}
+                    </button>
+                  </div>
                 </td>
                 <td>
                   @if (q.is_approved) {
@@ -87,6 +164,15 @@
                 </td>
                 <td class="is-right">
                   <div class="mf-row-actions">
+                    <button
+                      type="button"
+                      class="mf-icon-btn"
+                      [style.color]="q.is_reference ? 'var(--mf-accent-ink)' : null"
+                      (click)="toggleReferenceTemplate(q)"
+                      aria-label="Đánh dấu Template chuẩn"
+                      title="Gắn hoặc gỡ Template chuẩn Lớp 1">
+                      <mat-icon>{{ q.is_reference ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+                    </button>
                     @if (!q.is_approved) {
                       <button type="button" class="mf-icon-btn" (click)="approveQuestion(q)" aria-label="Duyệt" title="Duyệt">
                         <mat-icon>check_circle_outline</mat-icon>

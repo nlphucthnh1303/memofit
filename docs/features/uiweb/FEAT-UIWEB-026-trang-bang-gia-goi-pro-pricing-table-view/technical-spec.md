@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-026-trang-bang-gia-goi-pro-pricing-table-view-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/billing/plans/public", "/api/v1/user-profiles/dashboard", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
-related_code: ["memofit-web/src/features/payment/PricingTableView.tsx", "memofit-web/src/features/payment/PricingPlanCard.tsx", "memofit-web/src/features/payment/BillingCycleToggle.tsx"]
+keywords: ["FEAT-UIWEB-026", "TASK-UIWEB-26", "memofit-web", "subscription_plans", "system_configurations", "/api/v1/subscriptions/plans", "trang", "bang", "gia", "goi", "pro", "pricing", "table", "view"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: React 19 Client-Side Architecture, Framer Motion Choreography, Zustand Store, Axios BFF Interceptor.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `PricingTableDTO, GET /api/v1/billing/plans/public, PlanToggle (1M/1Y)`.
+- **Hợp đồng dữ liệu kế thừa**: `PricingTableDTO, GET /api/v1/subscriptions/plans, PlanToggle (1M/1Y)`.
 
 ---
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-026` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `GET` | `/api/v1/subscriptions/plans` | Công khai | Danh sách gói đang bán (`subscription_plans`, subscriptionService.ts:48) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-026 Trang Bang Gia Goi PRO Pricing Table View
 
@@ -121,7 +120,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

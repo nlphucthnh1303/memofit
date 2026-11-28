@@ -2,7 +2,7 @@
 id: features-curriculum-feat-curriculum-001-api-crud-lo-trinh-hoc-va-chang-hoc-cefr-test-spec
 layer: 3-leaf
 keywords: ["FEAT-CURRICULUM-001", "TASK-P2-01", "memofit-api", "learning_paths", "path_stages", "path_topics", "reading_passages", "system_configurations", "/api/v1/admin/paths", "/api/v1/admin/stages.", "/api/v1/curriculum/paths", "api", "crud", "trinh", "hoc", "chang", "cefr"]
-related_code: ["memofit-api/src/services/curriculum.service.js", "memofit-api/src/controllers/curriculum.controller.js", "memofit-api/src/routes/curriculum.routes.js"]
+related_code: ["memofit-api/src/services/curriculum.service.js", "memofit-api/src/controllers/curriculum.controller.js", "memofit-api/src/routes/curriculum.route.js"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-CURRICULUM-001 API CRUD Lo trinh Hoc va Chang hoc
 - **Kịch bản tích hợp**: `Tạo lộ trình CEFR A1 -> C2 và chặng Unit, kiểm tra tính toàn vẹn khóa ngoại và thứ tự sắp xếp sort_order`
-- **Hợp đồng kế thừa**: `GET/POST/PUT/DELETE /api/v1/curriculum/paths, /api/v1/curriculum/units, cefr_levels, units tables`
+- **Hợp đồng kế thừa**: `GET/POST/PUT/DELETE /api/v1/curriculum/paths, /api/v1/curriculum/stages, learning_paths, path_stages tables`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-CURRICULUM-001 API CRUD Lo trinh Hoc va Chang hoc

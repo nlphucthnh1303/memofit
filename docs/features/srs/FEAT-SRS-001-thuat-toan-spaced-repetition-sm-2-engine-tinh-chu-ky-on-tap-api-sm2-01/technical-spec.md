@@ -2,7 +2,7 @@
 id: features-srs-feat-srs-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-SRS-001", "TASK-P4-01", "memofit-api", "system_configurations", "user_vocabulary_progress", "/api/v1/client/srs/due-words", "/api/v1/client/srs/review.", "/api/v1/srs/due-words", "/api/v1/srs/review", "thuat", "toan", "spaced", "repetition", "engine", "tinh", "chu", "tap", "api", "sm2"]
-related_code: ["memofit-api/src/services/sm2.service.js", "memofit-api/src/services/srs-progress.service.js", "memofit-api/src/controllers/srs.controller.js", "memofit-api/src/routes/srs.routes.js"]
+related_code: ["memofit-api/src/services/sm2.service.js", "memofit-api/src/controllers/user_vocabulary_progress.controller.js", "memofit-api/src/validators/admin.validators.js", "memofit-api/src/routes/user_vocabulary_progress.route.js"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: SuperMemo-2 (SM-2) Spaced Repetition Engine, Next Review Queue Calculator.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/srs/due-words, POST /api/v1/srs/review, srs_reviews table (SM-2: interval, repetition, efactor)`.
+- **Hợp đồng dữ liệu kế thừa**: `GET /api/v1/user-vocabulary-progress/due, POST /api/v1/user-vocabulary-progress/review, user_vocabulary_progress table (SM-2: repetitions, interval_days, ease_factor)`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/srs/review` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-SRS-001` |
-| `GET` | `POST /api/v1/srs/review` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/user-vocabulary-progress/review` | Mọi tài khoản đăng nhập (`auth`) | Thực thi chức năng cốt lõi của tính năng `FEAT-SRS-001` |
+| `GET` | `GET /api/v1/user-vocabulary-progress/due` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-SRS-001 Thuat toan Spaced Repetition SM-2 Engine Tinh Chu
 
@@ -91,7 +91,7 @@ sequenceDiagram
     participant UI as Presentation (Flashcard SRS Session View (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as SpacedRepetitionService
-    participant DB as PostgreSQL (user_vocabulary_progress, srs_reviews)
+    participant DB as PostgreSQL (user_vocabulary_progress, user_streak_history)
 
     Actor->>UI: Thao tác giao diện [Thuat toan Spaced Repetition SM-2 Engine Tinh Chu ky On tap API-SM2-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -120,15 +120,15 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `SM2_EASE_FACTOR_DEFAULT` | `Decimal` | `2.5` | Hệ số dễ dàng Ease Factor khởi tạo ban đầu cho từ mới |
-| `SM2_EASE_FACTOR_MIN` | `Decimal` | `1.3` | Ngưỡng chặn dưới của Ease Factor ngăn khoảng thời gian co về 0 |
+| `SM2_MASTERED_INTERVAL_DAYS` | `Integer` | `21` | Khoảng cách (ngày) để coi một từ là đã thuộc (`status = mastered`); EF khởi tạo 2.5 là hằng số trong `memofit-api/src/services/sm2.service.js:6`, không đọc từ cấu hình |
+| `SRS_MAX_INTERVAL_DAYS` | `Integer` | `365` | Trần khoảng cách ôn tập; EF tối thiểu 1.3 là hằng số trong `sm2.service.js:7`, không đọc từ cấu hình |
 
 ---
 
 ## Smart Links · FEAT-SRS-001 Thuat toan Spaced Repetition SM-2 Engine Tinh Chu
 
 - Kiểm thử FEAT-SRS-001: 10 test case `TC-FEAT-SRS-001-01`…`TC-FEAT-SRS-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/test-spec|FEAT-SRS-001 · test-spec]]).
-- Lịch sử FEAT-SRS-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/changelog|FEAT-SRS-001 · changelog]]).
+- Lịch sử FEAT-SRS-001: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/srs/FEAT-SRS-001-thuat-toan-spaced-repetition-sm-2-engine-tinh-chu-ky-on-tap-api-sm2-01/changelog|FEAT-SRS-001 · changelog]]).
 - Bảng dữ liệu FEAT-SRS-001: `system_configurations`, `user_vocabulary_progress` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

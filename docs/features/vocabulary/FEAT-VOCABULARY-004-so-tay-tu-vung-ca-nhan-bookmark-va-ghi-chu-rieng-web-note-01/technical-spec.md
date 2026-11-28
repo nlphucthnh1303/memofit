@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-004", "TASK-P4-03", "memofit-web", "system_configurations", "vocabularies", "/api/v1/client/notebook/words", "/api/v1/client/notebook/bookmark.", "/api/v1/vocabularies", "tay", "vung", "nhan", "bookmark", "ghi", "chu", "rieng", "web", "note"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebook.tsx", "memofit-web/src/features/notebook/SavedWordCard.tsx"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-004` |
-| `GET` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/vocabularies/saved` | Mọi tài khoản đăng nhập (`auth`) | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-004` |
+| `GET` | `GET /api/v1/vocabularies/saved` | Mọi tài khoản đăng nhập (`auth`) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-VOCABULARY-004 So tay Tu vung Ca nhan Bookmark va
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Vocabulary Manager View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as VocabularyService & ExcelImportService
-    participant DB as PostgreSQL (vocabularies, vocabulary_definitions, personal_notebooks)
+    participant DB as PostgreSQL (vocabularies, collections, user_saved_vocabularies)
 
     Actor->>UI: Thao tác giao diện [So tay Tu vung Ca nhan Bookmark va Ghi chu Rieng WEB-NOTE-01]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -130,7 +130,7 @@ sequenceDiagram
 ## Smart Links · FEAT-VOCABULARY-004 So tay Tu vung Ca nhan Bookmark va
 
 - Kiểm thử FEAT-VOCABULARY-004: 10 test case `TC-FEAT-VOCABULARY-004-01`…`TC-FEAT-VOCABULARY-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/test-spec|FEAT-VOCABULARY-004 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/changelog|FEAT-VOCABULARY-004 · changelog]]).
-- Bảng dữ liệu FEAT-VOCABULARY-004: `system_configurations`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Lịch sử FEAT-VOCABULARY-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-004-so-tay-tu-vung-ca-nhan-bookmark-va-ghi-chu-rieng-web-note-01/changelog|FEAT-VOCABULARY-004 · changelog]]).
+- Bảng dữ liệu FEAT-VOCABULARY-004: `user_saved_vocabularies`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

@@ -1,100 +1,181 @@
 :root {
-  --mf-ground: #ffffff;
+  --background: #ffffff;
+  --foreground: #3c3c3c;
+  --card: #ffffff;
+  --card-foreground: #3c3c3c;
+  --popover: #ffffff;
+  --popover-foreground: #3c3c3c;
+  --primary: #137a75;
+  --primary-foreground: #ffffff;
+  --secondary: #17968f;
+  --secondary-foreground: #ffffff;
+  --muted: #f7f7f7;
+  --muted-foreground: #6b7280;
+  --accent: #ffc800;
+  --accent-foreground: #6e4800;
+  --destructive: #ff4b4b;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #d9dee3;
+  --ring: #137a75;
+  --radius: 0.875rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3c3c3c;
+  --sidebar-primary: #137a75;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3f3f2;
+  --sidebar-accent-foreground: #0d5753;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #137a75;
+
+  --chart-1: #137a75;
+  --chart-2: #17968f;
+  --chart-3: #ffc800;
+  --chart-4: #ff4b4b;
+  --chart-5: #ce82ff;
+
+  --mf-ground: #f7f8fa;
   --mf-surface: #ffffff;
-  --mf-sunken: #f4f7f7;
-  --mf-line: #e3e8e8;
-  --mf-line-strong: #cfd7d7;
+  --mf-sunken: #f3f5f8;
+  --mf-active: #ebebef;
+  --mf-line: #e5e5e5;
+  --mf-line-strong: #d0d5dd;
 
-  --mf-ink: #132221;
-  --mf-ink-soft: #46595a;
-  --mf-ink-muted: #6e8182;
+  --mf-ink: #3c3c3c;
+  --mf-ink-soft: #5c6370;
+  --mf-ink-muted: #777777;
 
-  --mf-brand: #0f766e;
-  --mf-brand-hover: #0d6b64;
-  --mf-brand-edge: #0a514c;
-  --mf-brand-soft: #e3f3f1;
-  --mf-brand-line: #9fd6cf;
-  --mf-brand-ink: #0a5c56;
+  --mf-primary: #137a75;
+  --mf-primary-hover: #0f6460;
+  --mf-primary-edge: #0a4c48;
+  --mf-primary-soft: #e3f3f2;
+  --mf-on-primary: #ffffff;
+
+  --mf-brand: #17968f;
+  --mf-brand-hover: #137a75;
+  --mf-brand-edge: #0d5753;
+  --mf-brand-soft: #e3f3f2;
+  --mf-brand-line: #8ad3cf;
+  --mf-brand-ink: #0d5753;
   --mf-on-brand: #ffffff;
 
-  --mf-accent: #f5a524;
-  --mf-accent-edge: #c47f0e;
-  --mf-accent-soft: #fef4e2;
-  --mf-accent-ink: #8a4b05;
-  --mf-on-accent: #3b2302;
+  --mf-accent: #ffc800;
+  --mf-accent-edge: #e5a400;
+  --mf-accent-soft: #fff7d6;
+  --mf-accent-ink: #7a5200;
+  --mf-on-accent: #6e4800;
 
-  --mf-success: #15803d;
-  --mf-success-soft: #e7f6ec;
-  --mf-success-line: #a7dcb9;
-  --mf-success-ink: #126b33;
+  --mf-success: #16a34a;
+  --mf-success-soft: #dcfce7;
+  --mf-success-line: #86efac;
+  --mf-success-ink: #166534;
 
-  --mf-danger: #dc2626;
-  --mf-danger-edge: #a51c1c;
-  --mf-danger-soft: #fdeeee;
-  --mf-danger-line: #f5b9b9;
-  --mf-danger-ink: #b42020;
+  --mf-danger: #ff4b4b;
+  --mf-danger-edge: #ea2b2b;
+  --mf-danger-soft: #ffe8e8;
+  --mf-danger-line: #fca5a5;
+  --mf-danger-ink: #b91c1c;
 
-  --mf-heat-0: #eef2f2;
-  --mf-heat-1: #c6e9e4;
-  --mf-heat-2: #7ccbc0;
-  --mf-heat-3: #2d9c90;
-  --mf-heat-4: #0a5c56;
+  --mf-heat-0: #ebedf0;
+  --mf-heat-1: #cce9e7;
+  --mf-heat-2: #6fc2bd;
+  --mf-heat-3: #137a75;
+  --mf-heat-4: #0a4c48;
 
-  --mf-scrim: rgba(10, 22, 21, 0.55);
-  --mf-float-shadow: 0 12px 32px rgba(10, 22, 21, 0.14);
+  --mf-scrim: rgba(15, 23, 42, 0.48);
+  --mf-float-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
 
-  --mf-font: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mf-font: "Nunito", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --mf-font-body: "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+  --mf-font-serif: "Nunito", "Be Vietnam Pro", sans-serif;
+  --mf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --mf-bottom-nav-h: 68px;
+  --mf-bottom-nav-h: 64px;
 
   color-scheme: light;
 }
 
 [data-theme="dark"],
 .dark {
-  --mf-ground: #0d1716;
-  --mf-surface: #132120;
-  --mf-sunken: #182827;
-  --mf-line: #233533;
-  --mf-line-strong: #314644;
+  --background: #131f24;
+  --foreground: #f1f5f9;
+  --card: #1a2a31;
+  --card-foreground: #f1f5f9;
+  --popover: #1a2a31;
+  --popover-foreground: #f1f5f9;
+  --primary: #137a75;
+  --primary-foreground: #ffffff;
+  --secondary: #1ca8a1;
+  --secondary-foreground: #ffffff;
+  --muted: #20323a;
+  --muted-foreground: #9fb2bd;
+  --accent: #ffc800;
+  --accent-foreground: #3f2b00;
+  --destructive: #ff5c5c;
+  --destructive-foreground: #ffffff;
+  --border: #2a3e48;
+  --input: #344c57;
+  --ring: #2dd4bf;
 
-  --mf-ink: #e9f2f1;
-  --mf-ink-soft: #a7b9b7;
-  --mf-ink-muted: #7f9492;
+  --sidebar: #131f24;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #1ca8a1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #103533;
+  --sidebar-accent-foreground: #5eead4;
+  --sidebar-border: #2a3e48;
 
-  --mf-brand: #2bb3a5;
-  --mf-brand-hover: #35c1b3;
-  --mf-brand-edge: #1a7d73;
-  --mf-brand-soft: #123532;
-  --mf-brand-line: #1f5c56;
-  --mf-brand-ink: #7fdcd1;
-  --mf-on-brand: #04201d;
+  --mf-ground: #0e171b;
+  --mf-surface: #1a2a31;
+  --mf-sunken: #142228;
+  --mf-active: #243841;
+  --mf-line: #2a3e48;
+  --mf-line-strong: #3c5460;
 
-  --mf-accent: #f7b544;
-  --mf-accent-edge: #b07815;
-  --mf-accent-soft: #33280f;
-  --mf-accent-ink: #fbd38a;
-  --mf-on-accent: #2a1802;
+  --mf-ink: #f1f5f9;
+  --mf-ink-soft: #cbd5e1;
+  --mf-ink-muted: #94a3b8;
 
-  --mf-success: #4ade80;
-  --mf-success-soft: #11301d;
-  --mf-success-line: #1e5a35;
+  --mf-primary: #137a75;
+  --mf-primary-hover: #189690;
+  --mf-primary-edge: #0a4c48;
+  --mf-primary-soft: #103533;
+  --mf-on-primary: #ffffff;
+
+  --mf-brand: #1ca8a1;
+  --mf-brand-hover: #25bfb7;
+  --mf-brand-edge: #0f6864;
+  --mf-brand-soft: #103533;
+  --mf-brand-line: #1b5e5a;
+  --mf-brand-ink: #5eead4;
+  --mf-on-brand: #ffffff;
+
+  --mf-accent: #ffc800;
+  --mf-accent-edge: #c29100;
+  --mf-accent-soft: #382c09;
+  --mf-accent-ink: #fde047;
+  --mf-on-accent: #3f2b00;
+
+  --mf-success: #22c55e;
+  --mf-success-soft: #133922;
+  --mf-success-line: #1f6037;
   --mf-success-ink: #86efac;
 
-  --mf-danger: #f87171;
-  --mf-danger-edge: #b33f3f;
-  --mf-danger-soft: #361718;
-  --mf-danger-line: #6b2a2a;
+  --mf-danger: #ff6b6b;
+  --mf-danger-edge: #c92a2a;
+  --mf-danger-soft: #3b171b;
+  --mf-danger-line: #6b262d;
   --mf-danger-ink: #fca5a5;
 
-  --mf-heat-0: #1b2c2b;
-  --mf-heat-1: #154b45;
-  --mf-heat-2: #1d7a70;
-  --mf-heat-3: #2bb3a5;
-  --mf-heat-4: #7fdcd1;
+  --mf-heat-0: #20323a;
+  --mf-heat-1: #103e3c;
+  --mf-heat-2: #156965;
+  --mf-heat-3: #1ca8a1;
+  --mf-heat-4: #5eead4;
 
-  --mf-scrim: rgba(0, 0, 0, 0.6);
-  --mf-float-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --mf-scrim: rgba(4, 10, 14, 0.72);
+  --mf-float-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
 
   color-scheme: dark;
 }

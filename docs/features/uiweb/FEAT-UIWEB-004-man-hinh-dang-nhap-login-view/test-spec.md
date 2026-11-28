@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-004-man-hinh-dang-nhap-login-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "man", "hinh", "dang", "nhap", "login", "view"]
-related_code: ["memofit-web/src/features/auth/LoginView.tsx", "memofit-web/src/features/auth/LoginForm.tsx", "memofit-web/src/features/auth/AuthLayout.tsx"]
+keywords: ["FEAT-UIWEB-004", "TASK-UIWEB-04", "memofit-web", "system_configurations", "/api/v1/auth/login", "man", "hinh", "dang", "nhap", "login", "view"]
+related_code: ["memofit-web/src/features/auth/LoginModal.tsx", "memofit-web/src/stores/authStore.ts"]
 ai_links: []
 ---
 
@@ -101,7 +101,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 - 📑 **Đặc tả Kỹ thuật**: Technical Spec: FEAT-UIWEB-004
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-004 Man hinh Dang Nhap Login View
-- **Kịch bản tích hợp**: `Đăng nhập tài khoản vừa tạo, lưu JWT hợp lệ và chuyển tiếp đến Onboarding hoặc Saga Map`
+- **Kịch bản tích hợp**: `Đăng nhập tài khoản đã xác thực, lưu JWT vào localStorage `memofit-web-auth` và vào tab mặc định Nền tảng (đăng nhập không mở khảo sát)`
 - **Hợp đồng kế thừa**: `LoginRequestDTO, LoginResponseDTO, localStorage JWT, AuthContext`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 

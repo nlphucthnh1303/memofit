@@ -9,7 +9,7 @@ ai_links: []
 # Technical Specification: [FEAT-UI-007] - Chuan Hoa DataTable Toolbar Filter Bar va Primary Action Header memofit-admin
 
 - **Mã tính năng**: `FEAT-UI-007`
-- **Phân hệ**: `memofit-web / memofit-admin` | **Sprint**: `Sprint 0: Nền Tảng Kỹ Thuật & Design System`
+- **Phân hệ**: `memofit-admin` | **Sprint**: `Sprint 0: Nền Tảng Kỹ Thuật & Design System`
 - **Đường găng**: 🔴 **[CRITICAL PATH]** | **Bán kính tác động**: **`HIGH`**
 - **Ngày tạo / Cập nhật**: 2026-11-10
 
@@ -33,8 +33,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `N/A (Client Design System Primitive)` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UI-007` |
-| `GET` | `N/A (Client Design System Primitive)` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| — | Không có endpoint (thành phần giao diện dùng chung) | — | — |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UI-007 Chuan Hoa DataTable Toolbar Filter Bar va Primary
 
@@ -107,7 +106,6 @@ sequenceDiagram
 
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| `VITE_API_URL` | `memofit-web` | `URL` | Có | `http://localhost:3000/api/v1` | Base API kết nối Presentation layer |
 | `apiUrl` | `memofit-admin` | `URL` | Có | `http://localhost:3000/api` | Base API phía Admin Portal |
 
 ### 4.2. Tham Số Cấu Hình Nghiệp Vụ Động (CSDL `system_configurations`) · FEAT-UI-007 Chuan Hoa DataTable Toolbar Filter Bar va Primary
@@ -121,6 +119,6 @@ sequenceDiagram
 ## Smart Links · FEAT-UI-007 Chuan Hoa DataTable Toolbar Filter Bar va Primary
 
 - Kiểm thử FEAT-UI-007: 10 test case `TC-FEAT-UI-007-01`…`TC-FEAT-UI-007-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/test-spec|FEAT-UI-007 · test-spec]]).
-- Lịch sử FEAT-UI-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/changelog|FEAT-UI-007 · changelog]]).
+- Lịch sử FEAT-UI-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/changelog|FEAT-UI-007 · changelog]]).
 - Bảng dữ liệu FEAT-UI-007: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

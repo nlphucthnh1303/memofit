@@ -1,56 +1,140 @@
 <div class="mf-page">
   <app-page-header
     title="AI Question Generator"
-    subtitle="Tự động sinh các bộ câu hỏi trắc nghiệm và điền từ vào chỗ trống từ kho từ vựng"
+    subtitle="Sinh câu hỏi đồng dạng Lớp 2 từ Template Chuẩn Lớp 1 hoặc tạo câu hỏi từ vựng theo chủ đề"
+    secondaryActionLabel="Ngân hàng câu hỏi"
+    secondaryActionIcon="fact_check"
+    secondaryActionLink="/dashboard/question-bank"
     actionLabel="Sinh câu hỏi AI"
     actionIcon="psychology"
     [actionDisabled]="isGenerating()"
     (actionClick)="onGenerate()">
   </app-page-header>
 
-  <div class="mf-split" style="grid-template-columns: minmax(0, 340px) minmax(0, 1fr)">
+  <section class="mf-card">
+    <div class="mf-tabs">
+      <div class="mf-tabs-list" role="tablist">
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="mode() === 'ISOMORPHIC'" (click)="setMode('ISOMORPHIC')">
+          Sinh đồng dạng từ Template Chuẩn
+        </button>
+        <button type="button" role="tab" class="mf-tab" [class.is-active]="mode() === 'VOCABULARY'" (click)="setMode('VOCABULARY')">
+          Sinh theo Bộ từ vựng
+        </button>
+      </div>
+      <div class="mf-tabs-summary">
+        <span><b>{{ templates().length }}</b> Template chuẩn sẵn sàng</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="mf-split" style="grid-template-columns: minmax(0, 360px) minmax(0, 1fr)">
     <section class="mf-card self-start">
       <div class="mf-card-header">
-        <h2 class="mf-card-title">Nguồn từ vựng & cấu hình</h2>
+        <h2 class="mf-card-title">
+          {{ mode() === 'ISOMORPHIC' ? 'Cấu hình Template Lớp 1 -> Lớp 2' : 'Nguồn từ vựng & cấu hình' }}
+        </h2>
       </div>
-      <form [formGroup]="genForm" (ngSubmit)="onGenerate()" class="mf-card-body flex flex-col gap-4">
-        <div class="mf-field">
-          <label for="collectionSelect" class="mf-label">Chọn bộ sưu tập từ vựng</label>
-          <select id="collectionSelect" formControlName="collection_id" (change)="onCollectionChange(genForm.value.collection_id)" class="mf-select">
-            @for (col of collections(); track col.id) {
-              <option [value]="col.id">{{ col.title }}</option>
-            }
-          </select>
-          <span class="mf-field-hint">Có {{ vocabularies().length }} từ vựng khả dụng trong bộ này</span>
-        </div>
-        <div class="mf-field">
-          <label for="questionTypeSelect" class="mf-label">Dạng câu hỏi mục tiêu</label>
-          <select id="questionTypeSelect" formControlName="question_type" class="mf-select">
-            @for (type of questionTypes; track type.id) {
-              <option [value]="type.id">{{ type.label }}</option>
-            }
-          </select>
-        </div>
-        <div class="mf-field">
-          <label for="questionCountInput" class="mf-label">Số lượng câu hỏi sinh</label>
-          <input id="questionCountInput" type="number" formControlName="count" class="mf-input" />
-        </div>
-        <button type="submit" class="mf-btn mf-btn-primary mf-btn-block" [disabled]="genForm.invalid || isGenerating() || vocabularies().length === 0">
-          @if (!isGenerating()) {
-            <mat-icon>psychology</mat-icon>
-            <span>Bắt đầu sinh câu hỏi</span>
-          } @else {
-            <span class="mf-spinner is-sm is-light"></span>
-            <span>Gemini đang sinh câu hỏi...</span>
+
+      @if (mode() === 'ISOMORPHIC') {
+        <form [formGroup]="isoForm" (ngSubmit)="onGenerate()" class="mf-card-body flex flex-col gap-4">
+          <div class="mf-field">
+            <label for="templateSelect" class="mf-label">Chọn Template chuẩn</label>
+            <select
+              id="templateSelect"
+              formControlName="template_id"
+              (change)="onTemplateSelectChange(isoForm.value.template_id)"
+              class="mf-select">
+              @for (tpl of templates(); track tpl.id) {
+                <option [value]="tpl.id">
+                  #{{ tpl.id }} · {{ tpl.skill || 'READING' }} {{ tpl.toeic_part || '' }} · {{ tpl.cefr_level || 'B1' }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (selectedTemplate(); as tpl) {
+            <div class="mf-card" style="padding: 12px 14px; background: var(--mf-bg-subtle)">
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <span class="mf-badge mf-badge-info is-square">{{ tpl.skill }}</span>
+                @if (tpl.toeic_part) {
+                  <span class="mf-badge mf-badge-primary is-square">{{ tpl.toeic_part }}</span>
+                }
+                <span class="mf-badge mf-badge-gold is-square">{{ tpl.access_tier || 'FREE' }}</span>
+                @if (tpl._count) {
+                  <span class="mf-badge mf-badge-muted">{{ tpl._count.variants }} biến thể</span>
+                }
+              </div>
+              <p class="text-xs font-semibold m-0" style="color: var(--mf-text-main)">{{ tpl.question_text }}</p>
+              @if (tpl.grammar_point) {
+                <p class="text-xs m-0 mt-1" style="color: var(--mf-text-muted)">Điểm ngữ pháp: {{ tpl.grammar_point }}</p>
+              }
+            </div>
           }
-        </button>
-      </form>
+
+          <div class="mf-field">
+            <label for="isoCollectionSelect" class="mf-label">Chủ đề từ vựng ghép vào ngữ cảnh</label>
+            <select id="isoCollectionSelect" formControlName="collection_id" class="mf-select">
+              <option [ngValue]="null">Giữ chủ đề gốc của Template</option>
+              @for (col of collections(); track col.id) {
+                <option [value]="col.id">{{ col.title }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mf-field">
+            <label for="isoCountInput" class="mf-label">Số biến thể AI sinh ra</label>
+            <input id="isoCountInput" type="number" formControlName="count" class="mf-input" min="1" max="10" />
+          </div>
+
+          <button type="submit" class="mf-btn mf-btn-brand mf-btn-block" [disabled]="isoForm.invalid || isGenerating() || templates().length === 0">
+            @if (!isGenerating()) {
+              <mat-icon>auto_awesome</mat-icon>
+              <span>Sinh biến thể đồng dạng</span>
+            } @else {
+              <span class="mf-spinner is-sm is-light"></span>
+              <span>Gemini đang sinh bản nháp...</span>
+            }
+          </button>
+        </form>
+      } @else {
+        <form [formGroup]="genForm" (ngSubmit)="onGenerate()" class="mf-card-body flex flex-col gap-4">
+          <div class="mf-field">
+            <label for="collectionSelect" class="mf-label">Chọn bộ sưu tập từ vựng</label>
+            <select id="collectionSelect" formControlName="collection_id" (change)="onCollectionChange(genForm.value.collection_id)" class="mf-select">
+              @for (col of collections(); track col.id) {
+                <option [value]="col.id">{{ col.title }}</option>
+              }
+            </select>
+          </div>
+          <div class="mf-field">
+            <label for="questionTypeSelect" class="mf-label">Dạng câu hỏi mục tiêu</label>
+            <select id="questionTypeSelect" formControlName="question_type" class="mf-select">
+              @for (type of questionTypes; track type.id) {
+                <option [value]="type.id">{{ type.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="mf-field">
+            <label for="questionCountInput" class="mf-label">Số lượng câu hỏi sinh</label>
+            <input id="questionCountInput" type="number" formControlName="count" class="mf-input" />
+          </div>
+          <button type="submit" class="mf-btn mf-btn-primary mf-btn-block" [disabled]="genForm.invalid || isGenerating() || vocabularies().length === 0">
+            @if (!isGenerating()) {
+              <mat-icon>psychology</mat-icon>
+              <span>Bắt đầu sinh câu hỏi</span>
+            } @else {
+              <span class="mf-spinner is-sm is-light"></span>
+              <span>Gemini đang sinh câu hỏi...</span>
+            }
+          </button>
+        </form>
+      }
     </section>
 
-    <section class="mf-card flex flex-col" style="min-height: 420px">
+    <section class="mf-card flex flex-col" style="min-height: 440px">
       <div class="mf-card-header">
         <div class="flex items-center gap-2">
-          <h2 class="mf-card-title">Danh sách câu hỏi vừa tạo</h2>
+          <h2 class="mf-card-title">Bản nháp câu hỏi vừa tạo</h2>
           @if (generatedQuestions().length > 0) {
             <span class="mf-badge mf-badge-primary">{{ generatedQuestions().length }} câu</span>
           }
@@ -58,7 +142,7 @@
         @if (generatedQuestions().length > 0) {
           <button type="button" class="mf-btn mf-btn-primary mf-btn-sm" (click)="saveAllToBank()" [disabled]="isSaving()">
             <mat-icon>save</mat-icon>
-            <span>{{ isSaving() ? 'Đang lưu...' : 'Lưu tất cả vào Ngân hàng' }}</span>
+            <span>{{ isSaving() ? 'Đang lưu...' : 'Lưu tất cả vào Ngân hàng chờ duyệt' }}</span>
           </button>
         }
       </div>
@@ -74,15 +158,15 @@
         @if (isGenerating()) {
           <div class="mf-loading flex-col" style="padding: 80px 24px">
             <span class="mf-spinner"></span>
-            <span>Gemini AI đang sinh câu hỏi ngữ cảnh và các đáp án bẫy...</span>
+            <span>Gemini AI đang sinh câu hỏi theo đúng khung TOEIC & đáp án nhiễu...</span>
           </div>
         } @else if (errorMessage()) {
           <app-error-state [message]="errorMessage()" (retry)="onGenerate()"></app-error-state>
         } @else if (generatedQuestions().length === 0 && !successMessage()) {
           <div class="mf-state" style="padding: 80px 24px">
             <div class="mf-state-icon"><mat-icon>quiz</mat-icon></div>
-            <p class="mf-state-title">Chưa có câu hỏi nào được sinh</p>
-            <p class="mf-state-text">Chọn bộ sưu tập và bấm "Bắt đầu sinh câu hỏi" để xem kết quả.</p>
+            <p class="mf-state-title">Chưa có bản nháp nào được sinh</p>
+            <p class="mf-state-text">Chọn Template chuẩn hoặc bộ từ vựng rồi nhấn nút sinh để AI tạo đề đồng dạng.</p>
           </div>
         }
 
@@ -90,27 +174,40 @@
           @for (q of generatedQuestions(); track $index; let idx = $index) {
             <div class="mf-card" style="padding: 14px 16px">
               <div class="flex items-start justify-between gap-3">
-                <span class="mf-entity">Câu {{ idx + 1 }}: {{ q.question_text }}</span>
+                <div class="flex flex-col gap-1">
+                  <span class="mf-entity">Câu {{ idx + 1 }}: {{ q.question_text }}</span>
+                  @if (q.grammar_point) {
+                    <span class="mf-badge mf-badge-info is-square self-start">{{ q.grammar_point }}</span>
+                  }
+                </div>
                 <button type="button" class="mf-icon-btn is-danger" (click)="removeQuestion(idx)" aria-label="Bỏ câu hỏi" title="Bỏ câu hỏi">
                   <mat-icon>close</mat-icon>
                 </button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3">
-                @for (opt of q.options; track $index) {
-                  <div
-                    class="flex items-center justify-between gap-2"
-                    style="padding: 8px 10px; border-radius: var(--mf-radius-md); border: 1px solid var(--mf-border)"
-                    [style.background-color]="opt === q.correct_answer ? 'var(--mf-badge-success-bg)' : 'var(--mf-bg-card)'"
-                    [style.color]="opt === q.correct_answer ? 'var(--mf-badge-success-text)' : 'var(--mf-text-sub)'"
-                    [style.font-weight]="opt === q.correct_answer ? 600 : 400"
-                  >
-                    <span>{{ opt }}</span>
-                    @if (opt === q.correct_answer) {
-                      <mat-icon class="mf-i-16">check</mat-icon>
-                    }
-                  </div>
-                }
-              </div>
+              @if (q.options && q.options.length > 0) {
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3">
+                  @for (opt of q.options; track $index) {
+                    <div
+                      class="flex items-center justify-between gap-2"
+                      style="padding: 8px 10px; border-radius: var(--mf-radius-md); border: 1px solid var(--mf-border)"
+                      [style.background-color]="opt === q.correct_answer ? 'var(--mf-badge-success-bg)' : 'var(--mf-bg-card)'"
+                      [style.color]="opt === q.correct_answer ? 'var(--mf-badge-success-text)' : 'var(--mf-text-sub)'"
+                      [style.font-weight]="opt === q.correct_answer ? 700 : 500">
+                      <span>{{ opt }}</span>
+                      @if (opt === q.correct_answer) {
+                        <mat-icon class="mf-i-16">check</mat-icon>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="mt-2">
+                  <span class="mf-badge mf-badge-success is-square">Đáp án chuẩn: {{ q.correct_answer }}</span>
+                </div>
+              }
+              @if (q.explanation) {
+                <p class="text-xs m-0 mt-2" style="color: var(--mf-text-muted)">{{ q.explanation }}</p>
+              }
             </div>
           }
         }

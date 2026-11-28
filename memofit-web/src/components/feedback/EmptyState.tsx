@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../ui/Button';
+import { Button } from '../ui/button';
 
 export interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -20,14 +20,16 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   actionIcon,
   className = ''
 }) => (
-  <div className={`flex flex-col items-center justify-center text-center px-6 py-10 rounded-2xl border-2 border-line bg-surface ${className}`}>
+  <div className={`flex flex-col items-center justify-center text-center px-6 py-10 rounded-xl border border-dashed border-line-strong bg-sunken/60 ${className}`}>
     {icon && (
-      <div className="w-16 h-16 rounded-full bg-sunken flex items-center justify-center text-ink-muted mb-4">{icon}</div>
+      <div className="w-12 h-12 rounded-xl bg-surface border border-line flex items-center justify-center text-ink-muted mb-3">
+        {icon}
+      </div>
     )}
-    <h3 className="text-lg font-bold text-ink">{title}</h3>
-    {description && <p className="text-[15px] text-ink-soft mt-1.5 max-w-sm leading-relaxed">{description}</p>}
+    <h3 className="text-base font-semibold text-ink">{title}</h3>
+    {description && <p className="text-sm text-ink-soft mt-1 max-w-md leading-relaxed">{description}</p>}
     {actionText && onAction && (
-      <Button variant="secondary" size="sm" onClick={onAction} className="mt-5">
+      <Button variant="secondary" size="sm" onClick={onAction} className="mt-4">
         {actionIcon}
         <span>{actionText}</span>
       </Button>

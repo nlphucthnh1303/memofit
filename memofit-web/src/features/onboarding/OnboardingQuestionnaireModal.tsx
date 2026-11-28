@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal } from '../../components/ui/Modal';
-import { Button } from '../../components/ui/Button';
+import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
 import { useAuthStore } from '../../stores/authStore';
 import { analyticsService } from '../../services/analyticsService';
@@ -49,13 +49,13 @@ export const OnboardingQuestionnaireModal: React.FC<OnboardingQuestionnaireModal
       isOpen={isOpen}
       onClose={onClose}
       title="Khảo sát mục tiêu học tập"
-      description="Giúp Memofit chọn bài học và nhịp ôn tập phù hợp với bạn"
+      description="Giúp Memofit chọn chủ đề từ vựng và bài luyện viết phù hợp với bạn"
       maxWidth="lg"
       showCloseButton={false}
     >
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <fieldset>
-          <legend className="text-[15px] font-bold text-ink mb-2.5">Bạn muốn đạt trình độ CEFR nào?</legend>
+          <legend className="text-sm font-semibold text-ink mb-2">Bạn muốn đạt trình độ CEFR nào?</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {CEFR_LEVELS.map((level) => {
               const isActive = targetBand === level.code;
@@ -65,18 +65,18 @@ export const OnboardingQuestionnaireModal: React.FC<OnboardingQuestionnaireModal
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setTargetBand(level.code)}
-                  className={`flex items-center gap-3 h-14 px-3 rounded-xl border-2 text-left transition-colors ${
-                    isActive ? 'bg-brand-soft border-brand' : 'bg-surface border-line hover:bg-sunken'
+                  className={`flex items-center gap-3 h-12 px-3 rounded-lg border text-left transition-colors ${
+                    isActive ? 'bg-brand-soft border-brand-line' : 'bg-surface border-line-strong hover:bg-sunken'
                   }`}
                 >
                   <span
-                    className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-sm font-extrabold ${
+                    className={`w-8 h-8 shrink-0 rounded-md flex items-center justify-center text-xs font-semibold ${
                       isActive ? 'bg-brand text-on-brand' : 'bg-sunken text-ink-soft'
                     }`}
                   >
                     {level.code}
                   </span>
-                  <span className={`text-[15px] font-bold ${isActive ? 'text-brand-ink' : 'text-ink'}`}>{level.descriptor}</span>
+                  <span className={`text-sm font-medium ${isActive ? 'text-brand-ink' : 'text-ink'}`}>{level.descriptor}</span>
                 </button>
               );
             })}
@@ -84,7 +84,7 @@ export const OnboardingQuestionnaireModal: React.FC<OnboardingQuestionnaireModal
         </fieldset>
 
         <fieldset>
-          <legend className="text-[15px] font-bold text-ink mb-2.5">Mỗi ngày bạn có thể dành bao lâu?</legend>
+          <legend className="text-sm font-semibold text-ink mb-2">Mỗi ngày bạn có thể dành bao lâu?</legend>
           <div className="grid grid-cols-3 gap-2">
             {timeGoals.map((t) => {
               const isActive = dailyMinutes === t.minutes;
@@ -94,12 +94,12 @@ export const OnboardingQuestionnaireModal: React.FC<OnboardingQuestionnaireModal
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setDailyMinutes(t.minutes)}
-                  className={`py-3 px-2 rounded-xl border-2 text-center transition-colors ${
-                    isActive ? 'bg-brand-soft border-brand' : 'bg-surface border-line hover:bg-sunken'
+                  className={`py-2.5 px-2 rounded-lg border text-center transition-colors ${
+                    isActive ? 'bg-brand-soft border-brand-line' : 'bg-surface border-line-strong hover:bg-sunken'
                   }`}
                 >
-                  <span className={`block text-base font-extrabold ${isActive ? 'text-brand-ink' : 'text-ink'}`}>{t.label}</span>
-                  <span className="block text-[13px] text-ink-muted mt-0.5">{t.sub}</span>
+                  <span className={`block text-sm font-semibold ${isActive ? 'text-brand-ink' : 'text-ink'}`}>{t.label}</span>
+                  <span className="block text-xs text-ink-muted mt-0.5">{t.sub}</span>
                 </button>
               );
             })}

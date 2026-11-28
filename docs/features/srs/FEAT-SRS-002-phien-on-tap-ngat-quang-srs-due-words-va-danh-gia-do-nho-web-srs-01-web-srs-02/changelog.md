@@ -2,7 +2,7 @@
 id: features-srs-feat-srs-002-phien-on-tap-ngat-quang-srs-due-words-va-danh-gia-do-nho-web-srs-01-web-srs-02-changelog
 layer: 3-leaf
 keywords: ["FEAT-SRS-002", "TASK-P4-02", "memofit-web", "system_configurations", "user_vocabulary_progress", "/api/v1/client/srs/review.", "/api/v1/srs/review", "phien", "tap", "ngat", "quang", "srs", "due", "words", "danh", "gia", "nho", "web"]
-related_code: ["memofit-web/src/features/srs/SRSReviewSession.tsx", "memofit-web/src/features/srs/RecallRatingBar.tsx"]
+related_code: ["memofit-web/src/features/srs/SrsReviewView.tsx", "memofit-web/src/features/srs/SrsFlashcardSession.tsx"]
 ai_links: []
 ---
 

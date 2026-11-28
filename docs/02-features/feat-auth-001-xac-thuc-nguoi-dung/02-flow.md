@@ -33,15 +33,18 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/auth/otp/verify` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-AUTH-001` |
-| `GET` | `POST /api/v1/auth/otp` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/auth/register` | Công khai | Tạo tài khoản trạng thái `PENDING_VERIFICATION` (không tự gửi OTP) |
+| `POST` | `/api/v1/auth/otp/send` (alias `/send-register-otp`, `/send-forgot-otp`) | Công khai | Gửi OTP 6 số qua email (`type` = `REGISTER` / `RESET_PASSWORD`) |
+| `POST` | `/api/v1/auth/otp/verify` (alias `/verify-otp`) | Công khai | Xác thực OTP; `REGISTER` kích hoạt tài khoản và trả token, `RESET_PASSWORD` trả `{ verified: true }` |
+| `POST` | `/api/v1/auth/login` | Công khai | Đăng nhập, trả `user`, `accessToken`, `refreshToken` |
+| `POST` | `/api/v1/auth/reset-password` | Công khai | Đặt lại mật khẩu bằng OTP `RESET_PASSWORD` |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-AUTH-001 Xác Thực Người Dùng
 
 ```typescript
 export interface VerifyOtpRequestDTO {
   // Khai báo kiểu dữ liệu đầu vào chuẩn hóa
-  email: string (format email, required);\n  otpCode: string (6 digits, required);\n  type: 'REGISTER' | 'RESET_PASSWORD'
+  email: string (format email, required);\n  otp: string (6 digits, required);\n  type: 'REGISTER' | 'RESET_PASSWORD'
 }
 ```
 
@@ -54,10 +57,10 @@ export interface VerifyOtpRequestDTO {
       "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
       "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
       "user": {
-        "id": "usr_991823",
+        "id": 101,
+        "username": "learner",
         "email": "learner@memofit.vn",
-        "role": "LEARNER",
-        "isVerified": true
+        "role": "USER"
       }
     },
     "timestamp": "2026-11-10T15:00:00.000Z"
@@ -93,7 +96,7 @@ sequenceDiagram
     participant UI as Presentation (React Auth Component (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as AuthService & OTPService
-    participant DB as PostgreSQL (users, verification_tokens)
+    participant DB as PostgreSQL (users, password_resets)
 
     Actor->>UI: Thao tác giao diện [Xác thực người dùng]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -116,10 +119,11 @@ sequenceDiagram
 
 | Tên Biến | Phân Hệ | Kiểu Dữ Liệu | Bắt Buộc | Giá Trị Mẫu | Mục Đích Sử Dụng Trong Task Này |
 | :--- | :---: | :---: | :---: | :--- | :--- |
-| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Chuỗi kết nối CSDL PostgreSQL truy vấn bảng users và verification_tokens |
+| `DATABASE_URL` | `memofit-api` | `URI` | Có (Secret) | `postgresql://user:pass@localhost:5432/memofit_db` | Chuỗi kết nối CSDL PostgreSQL truy vấn bảng users và password_resets |
 | `JWT_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_ultra_secret_key_32chars` | Khóa bí mật ký phát Access Token (HMAC SHA256) |
-| `JWT_EXPIRES_IN` | `memofit-api` | `String` | Không | `1d` | Thời hạn hiệu lực của Access Token |
+| `JWT_EXPIRES_IN` | `memofit-api` | `String` | Có | `1d` | Thời hạn hiệu lực của Access Token |
 | `REFRESH_TOKEN_SECRET` | `memofit-api` | `String` | Có (Secret) | `memofit_refresh_secret_key_32chars` | Khóa ký phát Refresh Token độc lập |
+| `REFRESH_TOKEN_EXPIRES_IN` | `memofit-api` | `String` | Có | `30d` | Thời hạn hiệu lực của Refresh Token |
 | `EMAIL_USER` | `memofit-api` | `Email` | Có (Secret) | `noreply.memofit@gmail.com` | Tài khoản hòm thư gửi mã OTP |
 | `EMAIL_PASS` | `memofit-api` | `String` | Có (Secret) | `xxxx yyyy zzzz wwww` | Mật khẩu ứng dụng SMTP Nodemailer |
 
@@ -127,8 +131,9 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `OTP_EXPIRATION_SECONDS` | `Integer` | `300` | Thời hạn tồn tại của mã OTP xác thực (5 phút) |
-| `OTP_MAX_RETRY_ATTEMPTS` | `Integer` | `3` | Số lần nhập sai OTP tối đa trước khi khóa tạm thời |
+| `OTP_TTL_SECONDS` (biến môi trường, không nằm trong `system_configurations`) | `Integer` | `300` | Thời hạn tồn tại của mã OTP xác thực (5 phút) |
+| `OTP_MAX_ATTEMPTS` (biến môi trường; `.env.example` đặt `5`) | `Integer` | `5` | Số lần nhập sai OTP tối đa trước khi phải yêu cầu mã mới |
+| `OTP_RESEND_COOLDOWN_SECONDS` (biến môi trường) | `Integer` | `60` | Thời gian chờ tối thiểu giữa hai lần gửi OTP |
 
 ---
 
@@ -136,6 +141,6 @@ sequenceDiagram
 
 - Kiểm thử FEAT-AUTH-001: 10 test case `TC-FEAT-AUTH-001-01`…`TC-FEAT-AUTH-001-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[02-features/feat-auth-001-xac-thuc-nguoi-dung/test-spec|FEAT-AUTH-001 · test-spec]]).
 - Lịch sử FEAT-AUTH-001: trạng thái `COMPLETED`, cập nhật gần nhất 2026-10-25 ([AUTO-SKIP] [[02-features/feat-auth-001-xac-thuc-nguoi-dung/03-changelog|FEAT-AUTH-001 · 03-changelog]]).
-- Bảng dữ liệu FEAT-AUTH-001: `system_configurations`, `users` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
+- Bảng dữ liệu FEAT-AUTH-001: `users`, `password_resets` thuộc schema Prisma hiện tại (36 bảng; tài liệu dưới đây còn ghi 28) ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

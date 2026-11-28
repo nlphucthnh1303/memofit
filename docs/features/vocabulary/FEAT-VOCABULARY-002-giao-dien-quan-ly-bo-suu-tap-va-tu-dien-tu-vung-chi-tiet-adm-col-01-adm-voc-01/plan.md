@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01-plan
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-002", "TASK-P2-05", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies", "giao", "dien", "quan", "suu", "tap", "vung", "chi", "tiet", "adm", "col", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.component.html", "memofit-admin/src/app/components/collection/collection.component.ts"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html", "memofit-admin/src/app/components/collection/collection.ts"]
 ai_links:
   - target: "[[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-002"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-ADM-01, BR-ADM-02, BR-FND-01
+> - Chênh lệch với đặc tả: Không trái BR. Thiếu so với đặc tả: quản lý audio phát âm và collocation (BR-ADM-02, BR-FND-01); ẩn/hiện và sắp xếp thứ tự học của chủ đề (BR-ADM-01); kho Cấu trúc ngữ pháp (BR-ADM-02, xem FEAT-TOEIC-013).
+> - Sai lệch với code: component thật là `memofit-admin/src/app/components/vocabulary/vocabulary.ts|html` và `components/collection/collection.ts` (đã sửa File Matrix), route `/dashboard/vocabulary`, `/dashboard/vocabulary/:id` (`app.routes.ts:63-64`). Form từ vựng chỉ có word, ipa, pos, collection_id, image_url, meaning, example_sentence (`vocabulary.html:271-314`), không có audio_url, collocations. Không có lọc theo loại từ; bộ sưu tập chỉ tìm kiếm và sắp xếp theo ngày tạo (`collection.ts:90-97`). DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-05, OQ-18
 
 ---
 
@@ -71,9 +78,9 @@ Triển khai chức năng `Giao dien Quan ly Bo suu tap va Tu dien Tu vung Chi t
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/vocabulary/vocabulary.component.ts` | Sửa đổi | Quản lý state bảng từ vựng, phân trang và filters |
-| `memofit-admin/src/app/components/vocabulary/vocabulary.component.html` | Sửa đổi | Bảng từ vựng tối giản, không helperText thừa |
-| `memofit-admin/src/app/components/collection/collection.component.ts` | Sửa đổi | Quản lý danh sách các bộ sưu tập từ vựng |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.ts` | Sửa đổi | Quản lý state bảng từ vựng, phân trang và filters |
+| `memofit-admin/src/app/components/vocabulary/vocabulary.html` | Sửa đổi | Bảng từ vựng tối giản, không helperText thừa |
+| `memofit-admin/src/app/components/collection/collection.ts` | Sửa đổi | Quản lý danh sách các bộ sưu tập từ vựng |
 
 ---
 
@@ -86,7 +93,7 @@ Triển khai chức năng `Giao dien Quan ly Bo suu tap va Tu dien Tu vung Chi t
 
 ## Smart Links · FEAT-VOCABULARY-002 Giao dien Quan ly Bo suu tap va
 
-- Đặc tả kỹ thuật FEAT-VOCABULARY-002: endpoint `POST /api/v1/vocabularies`; bảng `system_configurations`, `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.component.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-002] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/technical-spec|FEAT-VOCABULARY-002 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-VOCABULARY-002: endpoint `POST /api/v1/vocabularies`; bảng `system_configurations`, `vocabularies`; file chính `memofit-admin/src/app/components/vocabulary/vocabulary.ts`, `memofit-admin/src/app/components/vocabulary/vocabulary.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-VOCABULARY-002] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/technical-spec|FEAT-VOCABULARY-002 · technical-spec]]).
 - Kiểm thử FEAT-VOCABULARY-002: 10 test case `TC-FEAT-VOCABULARY-002-01`…`TC-FEAT-VOCABULARY-002-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-VOCABULARY-002] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/test-spec|FEAT-VOCABULARY-002 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/changelog|FEAT-VOCABULARY-002 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-002: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-002-giao-dien-quan-ly-bo-suu-tap-va-tu-dien-tu-vung-chi-tiet-adm-col-01-adm-voc-01/changelog|FEAT-VOCABULARY-002 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

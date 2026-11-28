@@ -1,5 +1,6 @@
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcrypt');
+const { seedToeicFourSkills } = require('./seed_toeic_4skills');
 const prisma = new PrismaClient();
 
 async function main() {
@@ -1019,6 +1020,176 @@ async function main() {
     }
   }
 
+  const writingPromptsData = [
+    {
+      band: 'A1',
+      stageOrder: 1,
+      title: 'My Healthy Morning Routine',
+      level: 'A1',
+      min_words: 45,
+      max_words: 90,
+      prompt_text: 'Viết một đoạn văn ngắn mô tả thói quen buổi sáng lành mạnh của bạn và bữa ăn sáng cùng gia đình.',
+      target_keywords: ['routine', 'breakfast', 'healthy', 'family'],
+      outline_hints: [
+        'Mở đầu: Giới thiệu giờ thức dậy và thói quen buổi sáng của bạn.',
+        'Thân đoạn: Kể về bữa sáng lành mạnh hoặc hoạt động cùng gia đình.',
+        'Kết đoạn: Cảm nhận về năng lượng cho một ngày mới.'
+      ],
+      model_answer: 'My morning routine starts at six thirty every day. After waking up, I drink a glass of water to keep my body healthy. Then I eat a warm breakfast with my family in the kitchen. We usually talk about our plans before work and school, which gives me positive energy.'
+    },
+    {
+      band: 'A1',
+      stageOrder: 2,
+      title: 'A Weekend Visit to the Local Market',
+      level: 'A1',
+      min_words: 45,
+      max_words: 90,
+      prompt_text: 'Kể về một buổi cuối tuần bạn đi chợ địa phương cùng người thân hoặc hàng xóm và thời tiết hôm đó.',
+      target_keywords: ['weekend', 'market', 'weather', 'neighbor', 'kitchen'],
+      outline_hints: [
+        'Mở đầu: Thời gian cuối tuần và thời tiết hôm đó ra sao.',
+        'Thân đoạn: Bạn đi chợ mua những gì và gặp ai.',
+        'Kết đoạn: Trở về căn bếp chuẩn bị bữa ăn ấm cúng.'
+      ],
+      model_answer: 'Last weekend, the weather was sunny and pleasant, so I walked to the local market with our friendly neighbor. We bought fresh vegetables and sweet fruit at reasonable prices. When we came home, we cooked a simple lunch together in our bright kitchen.'
+    },
+    {
+      band: 'A2',
+      stageOrder: 1,
+      title: 'A Convenient Train Journey',
+      level: 'A2',
+      min_words: 60,
+      max_words: 120,
+      prompt_text: 'Viết đoạn văn kể về một chuyến đi bằng phương tiện công cộng hoặc tàu hỏa, nêu rõ lịch trình và lý do chuyến đi thuận tiện.',
+      target_keywords: ['journey', 'schedule', 'passenger', 'luggage', 'convenient'],
+      outline_hints: [
+        'Mở đầu: Điểm đến và lý do bạn chọn chuyến tàu hoặc xe buýt.',
+        'Thân đoạn: Trải nghiệm kiểm tra lịch trình, hành lý và không gian hành khách.',
+        'Kết đoạn: Đánh giá sự tiện lợi của phương tiện này.'
+      ],
+      model_answer: 'Last month, I took a morning train journey to a coastal city. I checked the online schedule carefully so I arrived at the station on time with my light luggage. Every passenger had a comfortable seat and clear directions from the staff. Traveling by train is truly convenient because it avoids heavy traffic.'
+    },
+    {
+      band: 'A2',
+      stageOrder: 3,
+      title: 'Exploring a Traditional Town',
+      level: 'A2',
+      min_words: 60,
+      max_words: 120,
+      prompt_text: 'Mô tả trải nghiệm khám phá một thị trấn cổ truyền thống, món ăn hoặc món quà lưu niệm bạn muốn gợi ý cho bạn bè.',
+      target_keywords: ['explore', 'traditional', 'souvenir', 'recommend', 'direction'],
+      outline_hints: [
+        'Mở đầu: Tên địa điểm bạn đã đến khám phá.',
+        'Thân đoạn: Nét văn hóa truyền thống và món quà lưu niệm bạn mua.',
+        'Kết đoạn: Lời khuyên hoặc gợi ý cho những người đi sau.'
+      ],
+      model_answer: 'During my summer holiday, I had a chance to explore a quiet historic town by walking through small streets. A local guide gave me helpful directions to an old market full of traditional crafts. I bought a handmade ceramic cup as a souvenir for my sister. I strongly recommend this destination to anyone who loves local culture.'
+    },
+    {
+      band: 'B1',
+      stageOrder: 1,
+      title: 'Team Collaboration Under a Tight Deadline',
+      level: 'B1',
+      min_words: 80,
+      max_words: 150,
+      prompt_text: 'Viết một đoạn văn chia sẻ cách một nhóm làm việc hiệu quả để hoàn thành dự án đúng hạn chót thông qua hợp tác và phản hồi.',
+      target_keywords: ['collaborate', 'accomplish', 'deadline', 'efficiency', 'feedback'],
+      outline_hints: [
+        'Câu chủ đề: Khẳng định vai trò của tinh thần cộng tác khi dự án có thời hạn gấp.',
+        'Phát triển ý: Cách phân công công việc để tăng hiệu suất và trao đổi phản hồi xây dựng.',
+        'Kết luận: Kết quả đạt được khi cả nhóm cùng chủ động.'
+      ],
+      model_answer: 'Effective teamwork is essential when a group needs to accomplish an important project under a strict deadline. In our recent assignment, engineers and designers decided to collaborate daily through brief check-in meetings. This habit improved our overall efficiency because problems were identified early. Whenever someone finished a draft, constructive feedback from teammates helped refine the work quickly, allowing us to deliver the final product on time.'
+    },
+    {
+      band: 'B1',
+      stageOrder: 2,
+      title: 'Taking Initiative in Workplace Strategy',
+      level: 'B1',
+      min_words: 80,
+      max_words: 150,
+      prompt_text: 'Trình bày quan điểm của bạn về việc nhân viên chủ động đề xuất sáng kiến và lắng nghe góc nhìn mới trong chiến lược công ty.',
+      target_keywords: ['initiative', 'perspective', 'strategy', 'negotiate', 'presentation'],
+      outline_hints: [
+        'Câu chủ đề: Nêu tầm quan trọng của sự chủ động trong môi trường công sở hiện đại.',
+        'Phát triển ý: Lợi ích của việc chuẩn bị bài thuyết trình và lắng nghe góc nhìn đa chiều.',
+        'Kết luận: Tác động tích cực tới chiến lược dài hạn.'
+      ],
+      model_answer: 'Taking initiative at work demonstrates strong leadership potential and helps organizations adapt quickly. When employees share a fresh perspective during a team presentation, leaders can evaluate new ideas before updating the company strategy. Furthermore, learning how to negotiate realistic timelines with clients prevents burnout and keeps everyone aligned toward shared business goals.'
+    },
+    {
+      band: 'B2',
+      stageOrder: 1,
+      title: 'Investing in Sustainable Urban Infrastructure',
+      level: 'B2',
+      min_words: 100,
+      max_words: 180,
+      prompt_text: 'Phân tích lý do các thành phố lớn cần triển khai chiến lược đầu tư cơ sở hạ tầng bền vững và đổi mới công nghệ giao thông.',
+      target_keywords: ['sustainable', 'infrastructure', 'implement', 'innovation', 'demonstrate'],
+      outline_hints: [
+        'Luận điểm chính: Nêu nhu cầu cấp thiết của hạ tầng đô thị bền vững.',
+        'Phân tích & minh chứng: Vai trò của đổi mới công nghệ và chính sách thực thi.',
+        'Kết luận: Giá trị dài hạn đối với môi trường và chất lượng sống.'
+      ],
+      model_answer: 'Rapid urbanization compels modern cities to implement long-term plans for sustainable public infrastructure. Recent pilot projects clearly demonstrate that technological innovation, such as electric transit networks and smart traffic grids, can reduce carbon emissions while boosting economic productivity. Although initial capital costs remain substantial, subsequent gains in air quality and urban mobility justify prioritizing green investments.'
+    },
+    {
+      band: 'B2',
+      stageOrder: 2,
+      title: 'Analytical Evaluation for Organizational Resilience',
+      level: 'B2',
+      min_words: 100,
+      max_words: 180,
+      prompt_text: 'Bình luận về vai trò của nghiên cứu phân tích toàn diện và đánh giá có hệ thống trong việc xây dựng khả năng phục hồi của doanh nghiệp.',
+      target_keywords: ['comprehensive', 'analytical', 'evaluate', 'subsequent', 'resilience'],
+      outline_hints: [
+        'Luận điểm chính: Sự bất định của thị trường đòi hỏi tư duy phân tích sắc bén.',
+        'Phân tích: Kết hợp đánh giá dữ liệu toàn diện để phòng ngừa rủi ro.',
+        'Kết luận: Khả năng phục hồi bền vững dựa trên quyết định có cơ sở.'
+      ],
+      model_answer: 'In an unpredictable global economy, organizational resilience depends heavily on comprehensive risk assessment and strong analytical capabilities. Leaders who systematically evaluate supply chain vulnerabilities before disruptions occur are far better prepared to adapt. Moreover, reviewing subsequent performance data after each crisis enables companies to refine their operations and emerge stronger.'
+    }
+  ];
+
+  for (const wp of writingPromptsData) {
+    const col = collectionMap[wp.band];
+    const pathRow = await prisma.learning_paths.findFirst({
+      where: { target_band: wp.band, is_delete: '0' }
+    });
+    const stageRow = pathRow
+      ? await prisma.path_stages.findFirst({
+          where: { path_id: pathRow.id, order_index: wp.stageOrder, is_delete: '0' }
+        })
+      : null;
+
+    const existingPrompt = await prisma.writing_prompts.findFirst({
+      where: { title: wp.title, is_delete: '0' }
+    });
+
+    const promptData = {
+      title: wp.title,
+      level: wp.level,
+      prompt_text: wp.prompt_text,
+      target_keywords: wp.target_keywords,
+      outline_hints: wp.outline_hints,
+      model_answer: wp.model_answer,
+      min_words: wp.min_words,
+      max_words: wp.max_words,
+      collection_id: col ? col.id : null,
+      stage_id: stageRow ? stageRow.id : null,
+      is_delete: '0'
+    };
+
+    if (!existingPrompt) {
+      await prisma.writing_prompts.create({ data: promptData });
+    } else {
+      await prisma.writing_prompts.update({
+        where: { id: existingPrompt.id },
+        data: promptData
+      });
+    }
+  }
+
   const examTitle = 'Bài Thi Khảo Thí & Xếp Lớp CEFR / TOEIC Toàn Diện';
   let exam = await prisma.exams.findFirst({
     where: { title: examTitle, is_delete: '0' }
@@ -1237,6 +1408,8 @@ async function main() {
       }
     ]
   });
+
+  await seedToeicFourSkills(prisma, { learner, admin, plans });
 }
 
 if (require.main === module) {

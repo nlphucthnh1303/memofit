@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-003-quan-tri-ai-prompt-templates-va-ngan-hang-cau-hoi-kiem-duyet-adm-ai-03-adm-ques-01-changelog
 layer: 3-leaf
 keywords: ["FEAT-AI-003", "TASK-P2-09", "memofit-admin", "ai_prompt_templates", "questions", "system_configurations", "/api/v1/admin/questions/pending", "/api/v1/admin/questions/:id/approve.", "/api/v1/ai/generate-distractors", "quan", "tri", "prompt", "templates", "ngan", "hang", "cau", "hoi", "kiem", "duyet", "adm"]
-related_code: ["memofit-admin/src/app/components/ai-templates/ai-template-list.component.ts", "memofit-admin/src/app/components/questions/question-bank.component.ts"]
+related_code: ["memofit-admin/src/app/components/ai-studio/prompt-templates/prompt-templates.ts", "memofit-admin/src/app/components/question-bank/question-bank.ts"]
 ai_links: []
 ---
 

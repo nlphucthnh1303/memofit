@@ -2,7 +2,7 @@
 id: features-vocabulary-feat-vocabulary-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-VOCABULARY-003", "TASK-P2-06", "memofit-admin", "system_configurations", "vocabularies", "/api/v1/vocabularies/batch", "/api/v1/vocabularies/bulk-import", "/api/v1/vocabularies", "chuc", "nang", "nhap", "vung", "hang", "loat", "qua", "excel", "json", "adm", "voc"]
-related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary-import.component.ts", "memofit-admin/src/app/components/vocabulary/vocabulary-import.component.html"]
+related_code: ["memofit-admin/src/app/components/vocabulary/vocabulary.ts", "memofit-admin/src/app/components/vocabulary/vocabulary.html"]
 ai_links: []
 ---
 
@@ -23,7 +23,7 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 - **Kiến trúc áp dụng**: Repository Pattern, Stream Excel Parser (xlsx), Audio CDN Caching Layer.
 - **Quy chuẩn định tuyến / Endpoint**: RESTful `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
-- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/vocabularies/bulk-import, excel/json parser stream`.
+- **Hợp đồng dữ liệu kế thừa**: `POST /api/v1/vocabularies/import/preview, POST /api/v1/vocabularies/import/confirm, ExcelJS (chỉ .xlsx)`.
 
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-003` |
-| `GET` | `POST /api/v1/vocabularies` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/vocabularies/import/confirm` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-VOCABULARY-003` |
+| `POST` | `POST /api/v1/vocabularies/import/preview` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
 
@@ -92,7 +92,7 @@ sequenceDiagram
     participant UI as Presentation (Vocabulary Manager View (memofit-admin))
     participant Guard as Middleware & Security Guards
     participant Service as VocabularyService & ExcelImportService
-    participant DB as PostgreSQL (vocabularies, vocabulary_definitions, personal_notebooks)
+    participant DB as PostgreSQL (vocabularies, collections, user_saved_vocabularies)
 
     Actor->>UI: Thao tác giao diện [Chuc nang Nhap Tu vung Hang loat qua Excel va JSON ADM-VOC-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -130,7 +130,7 @@ sequenceDiagram
 ## Smart Links · FEAT-VOCABULARY-003 Chuc nang Nhap Tu vung Hang loat qua
 
 - Kiểm thử FEAT-VOCABULARY-003: 10 test case `TC-FEAT-VOCABULARY-003-01`…`TC-FEAT-VOCABULARY-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/test-spec|FEAT-VOCABULARY-003 · test-spec]]).
-- Lịch sử FEAT-VOCABULARY-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/changelog|FEAT-VOCABULARY-003 · changelog]]).
+- Lịch sử FEAT-VOCABULARY-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/vocabulary/FEAT-VOCABULARY-003-chuc-nang-nhap-tu-vung-hang-loat-qua-excel-va-json-adm-voc-02/changelog|FEAT-VOCABULARY-003 · changelog]]).
 - Bảng dữ liệu FEAT-VOCABULARY-003: `system_configurations`, `vocabularies` thuộc schema 28 bảng ([AUTO-SKIP] [[architecture/enterprise-crm-billing-database-spec|enterprise-crm-billing-database-spec]]).
 - Chuẩn API: endpoint `/api/v1/` kebab-case danh từ số nhiều, response envelope `{success, data, timestamp}`, lỗi RFC 7807 `application/problem+json` ([AUTO-SKIP] [[architecture/api-standards|api-standards]]).
 - Cấu hình: mọi secret và ngưỡng nghiệp vụ lấy từ `.env` (fail-fast khi thiếu) hoặc bảng `system_configurations`, cấm hardcode ([AUTO-SKIP] [[architecture/environment-variables-dictionary|environment-variables-dictionary]]).

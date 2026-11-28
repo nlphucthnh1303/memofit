@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-023-trang-ho-so-ca-nhan-user-profile-account-view-plan
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/profile", "/api/v1/user-profiles/dashboard", "trang", "nhan", "user", "profile", "account", "view"]
-related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/features/profile/ProfileHeaderCard.tsx", "memofit-web/src/features/profile/AccountActionsList.tsx"]
+keywords: ["FEAT-UIWEB-023", "TASK-UIWEB-23", "memofit-web", "system_configurations", "/api/v1/users/me", "trang", "nhan", "user", "profile", "account", "view"]
+related_code: ["memofit-web/src/features/profile/UserProfileView.tsx", "memofit-web/src/services/analyticsService.ts"]
 ai_links:
   - target: "[[features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-023"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-SYS-01, BR-ONB-01, BR-ONB-02, BR-PAY-05, BR-PAY-08
+> - Chênh lệch với đặc tả: OQ-01 đề xuất cho đổi hệ 2 / 4 kỹ năng trong Hồ sơ, màn chưa có. Hồ sơ không thay được Dashboard của BR-ONB-02 (không có mức hoàn thành theo Nền tảng và từng kỹ năng). Màn nhúng biểu đồ nhiệt (FEAT-UIWEB-024, ngoài phạm vi) và ghi Pro được "trợ lý chấm bài AI không giới hạn" (UserProfileView.tsx:222), trái BR-PAY-05 / BR-PAY-06.
+> - Sai lệch với code: Dữ liệu lấy từ `GET /api/v1/users/me`, `/api/v1/analytics/streak`, `/api/v1/analytics/heatmap` (UserProfileView.tsx:58-64), không phải authStore hay `/api/v1/users/profile`. Không có ProfileHeaderCard / AccountActionsList, không có đổi tên, đổi mật khẩu, điều khoản; đăng xuất nằm ở Header và không hỏi xác nhận (Header.tsx:116-124). Trạng thái Pro tự tính từ `activeSubscription` (UserProfileView.tsx:114), khác nguồn `isPro` của Header (gameStore.ts:58-63). Trên điện thoại vào được qua nút Hồ sơ ở Header (Header.tsx:96-104). Đã sửa đường dẫn file, endpoint.
+> - Điểm chờ chốt: OQ-01, OQ-05, OQ-06
 
 ---
 
@@ -47,7 +54,7 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Ho So Ca Nhan User 
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong mã nguồn).
 
 ### Tầng 2: Cây Phụ Thuộc & Tác Động Lan Truyền (Dependency Graph) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
-- Tương tác với State Management: Lấy thông tin từ authStore (user profile, subscription status)..
+- Tương tác với State Management: Lấy hồ sơ từ GET /api/v1/users/me (kèm studyGoals, activeSubscription), thống kê từ /api/v1/analytics/streak và /api/v1/analytics/heatmap; authStore chỉ dùng dự phòng tên / email.
 - Đảm bảo tính liên kết thông suốt giữa UI Component -> Store / Service -> API.
 
 ### Tầng 3: Giả Định Ngầm & Chống Đi Đường Tắt (Anti-Shortcut & Integrity) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
@@ -70,22 +77,21 @@ Xây dựng giao diện thực tế hoàn chỉnh cho `Trang Ho So Ca Nhan User 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-web/src/features/profile/UserProfileView.tsx` | Tạo mới | Trang hồ sơ cá nhân của học viên |
-| `memofit-web/src/features/profile/ProfileHeaderCard.tsx` | Tạo mới | Card hiển thị avatar, tên, email và badge gói cước |
-| `memofit-web/src/features/profile/AccountActionsList.tsx` | Tạo mới | Danh sách các nút: Đổi mật khẩu, Điều khoản, Đăng xuất |
+| `memofit-web/src/features/profile/UserProfileView.tsx` | Đã có | Chữ cái đại diện, tên, email, ngày tham gia, mục tiêu, 4 ô thống kê, biểu đồ nhiệt, gói tài khoản, thông tin tài khoản |
+| `memofit-web/src/services/analyticsService.ts` | Đã có | getUserProfile, getStreak, getHeatmap |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
 - **Tầng Trình Diễn**: Form đổi tên hiển thị modal gọn gàng, nút Đăng xuất có xác nhận trước khi thực hiện..
-- **Tầng Logic & State**: Lấy thông tin từ authStore (user profile, subscription status)..
+- **Tầng Logic & State**: Lấy hồ sơ từ GET /api/v1/users/me (kèm studyGoals, activeSubscription), thống kê từ /api/v1/analytics/streak và /api/v1/analytics/heatmap; authStore chỉ dùng dự phòng tên / email.
 - **Tầng Dữ Liệu**: Kết nối trực tiếp API Backend tương ứng. 100% dữ liệu thật từ PostgreSQL.
 
 ---
 
 ## Smart Links · FEAT-UIWEB-023 Trang Ho So Ca Nhan User Profile Account
 
-- Đặc tả kỹ thuật FEAT-UIWEB-023: endpoint `GET /api/v1/users/profile`, `GET /api/v1/user-profiles/dashboard`; bảng `system_configurations`; file chính `memofit-web/src/features/profile/UserProfileView.tsx`, `memofit-web/src/features/profile/ProfileHeaderCard.tsx` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-023] [[features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/technical-spec|FEAT-UIWEB-023 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-UIWEB-023: endpoint `GET /api/v1/users/me`, `GET /api/v1/analytics/streak`, `GET /api/v1/analytics/heatmap?year=YYYY`; bảng `users`, `user_study_goals`, `user_subscriptions`, `user_streak_history`; file chính `memofit-web/src/features/profile/UserProfileView.tsx`, `memofit-web/src/services/analyticsService.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UIWEB-023] [[features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/technical-spec|FEAT-UIWEB-023 · technical-spec]]).
 - Kiểm thử FEAT-UIWEB-023: 10 test case `TC-FEAT-UIWEB-023-01`…`TC-FEAT-UIWEB-023-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UIWEB-023] [[features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/test-spec|FEAT-UIWEB-023 · test-spec]]).
 - Lịch sử FEAT-UIWEB-023: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/uiweb/FEAT-UIWEB-023-trang-ho-so-ca-nhan-user-profile-account-view/changelog|FEAT-UIWEB-023 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

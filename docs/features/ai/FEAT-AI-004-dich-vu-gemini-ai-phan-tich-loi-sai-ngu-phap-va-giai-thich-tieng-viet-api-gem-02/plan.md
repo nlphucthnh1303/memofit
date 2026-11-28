@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02-plan
 layer: 2-spoke
 keywords: ["FEAT-AI-004", "TASK-P3-07", "memofit-api", "questions", "system_configurations", "/api/v1/client/ai/analyze-grammar", "/api/v1/ai/explain-error", "/api/v1/ai/generate-distractors", "dich", "gemini", "phan", "tich", "loi", "sai", "ngu", "phap", "giai", "thich", "tieng", "viet"]
-related_code: ["memofit-api/src/services/grammar-analyzer.service.js", "memofit-api/src/controllers/ai.controller.js"]
+related_code: ["memofit-api/src/services/ai.service.js", "memofit-api/src/controllers/ai.controller.js"]
 ai_links:
   - target: "[[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AI-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Đã được thay thế bởi FEAT-TOEIC-006
+> - Quy tắc liên quan: BR-TUT-01, BR-TUT-02, BR-TUT-03, BR-TUT-04, BR-PAY-06, BR-SYS-03, BR-ADP-01
+> - Chênh lệch với đặc tả: plan nêu "Fallback Response Gate" và cache LRU trả lời các lỗi phổ biến, tức trả nội dung không do AI phân tích cho đúng câu của học viên (trái BR-TUT-01, BR-LIM-02); code không có các cơ chế này. Tài liệu không có gợi mở theo nấc trước khi nộp (BR-TUT-02), không có ví dụ tương tự sau khi nộp (BR-TUT-03), không có hạn mức (BR-PAY-06). Luồng "cỗ máy học 3 bước" trong changelog và test-spec đã bị gỡ khỏi web (đã sửa).
+> - Sai lệch với code: không có `grammar-analyzer.service.js`; thật là `analyzeGrammarError` (`memofit-api/src/services/ai.service.js:222-296`) và `analyzeError` (`controllers/ai.controller.js:128-184`) (đã sửa). Endpoint thật `POST /api/v1/ai/analyze-error` (`ai.route.js:11`), body `questionText, userAnswer, correctAnswer, passageContent?, mode SOCRATIC|EXPLAIN, hintLevel 1–3, questionId?` (`validators/admin.validators.js:243-251`); không có `/client/ai/analyze-grammar`, `/ai/explain-error`, `user_sentence`. Endpoint không trừ AI credit (chỉ `writing.service.js:374`, `toeic.service.js:787,971` gọi `consumeAiCredit`). Web chỉ mở gia sư sau khi nộp sai và đã hiện đáp án (`memofit-web/src/features/reading/ReadingView.tsx:254-260`). DTO, JSON mẫu và định dạng lỗi RFC 7807 trong technical-spec là mẫu chung, không khớp code (lỗi thật: `{success:false,error:{code,message}}`, `memofit-api/src/utils/apiResponse.js:27-40`).
+> - Điểm chờ chốt: OQ-06, OQ-16
 
 ---
 
@@ -71,13 +78,13 @@ Triển khai chức năng `Dich vu Gemini AI Phan tich Loi sai Ngu phap va Giai 
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/grammar-analyzer.service.js` | Tạo mới | Gọi Gemini AI phân tích lỗi sai ngữ pháp và format kết quả |
-| `memofit-api/src/controllers/ai.controller.js` | Sửa đổi | Endpoint POST /api/v1/client/ai/analyze-grammar |
+| `memofit-api/src/services/ai.service.js` (`analyzeGrammarError`) | Sửa đổi | Gọi Gemini AI phân tích lỗi sai và format kết quả (không có cache, không có fallback) |
+| `memofit-api/src/controllers/ai.controller.js` | Sửa đổi | Endpoint POST /api/v1/ai/analyze-error (`analyzeError`) |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-AI-004 Dich vu Gemini AI Phan tich Loi sai
-- **Tầng Dữ Liệu**: POST /api/v1/client/ai/analyze-grammar (body: user_sentence, expected_meaning). Có Swagger specs.
+- **Tầng Dữ Liệu**: POST /api/v1/ai/analyze-error (body: questionText, userAnswer, correctAnswer, passageContent?, mode, hintLevel, questionId?). Có Swagger specs.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +92,7 @@ Triển khai chức năng `Dich vu Gemini AI Phan tich Loi sai Ngu phap va Giai 
 
 ## Smart Links · FEAT-AI-004 Dich vu Gemini AI Phan tich Loi sai
 
-- Đặc tả kỹ thuật FEAT-AI-004: endpoint `POST /api/v1/client/ai/analyze-grammar`, `POST /api/v1/ai/explain-error`; bảng `questions`, `system_configurations`; file chính `memofit-api/src/services/grammar-analyzer.service.js`, `memofit-api/src/controllers/ai.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AI-004] [[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/technical-spec|FEAT-AI-004 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-AI-004: endpoint `POST /api/v1/ai/analyze-error`; bảng `questions`, `system_configurations`; file chính `memofit-api/src/services/ai.service.js`, `memofit-api/src/controllers/ai.controller.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AI-004] [[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/technical-spec|FEAT-AI-004 · technical-spec]]).
 - Kiểm thử FEAT-AI-004: 10 test case `TC-FEAT-AI-004-01`…`TC-FEAT-AI-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AI-004] [[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/test-spec|FEAT-AI-004 · test-spec]]).
-- Lịch sử FEAT-AI-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/changelog|FEAT-AI-004 · changelog]]).
+- Lịch sử FEAT-AI-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ai/FEAT-AI-004-dich-vu-gemini-ai-phan-tich-loi-sai-ngu-phap-va-giai-thich-tieng-viet-api-gem-02/changelog|FEAT-AI-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

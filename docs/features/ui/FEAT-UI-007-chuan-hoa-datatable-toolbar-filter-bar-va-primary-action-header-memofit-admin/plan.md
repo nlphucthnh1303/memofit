@@ -20,6 +20,13 @@ ai_links:
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: Không có BR trực tiếp; liên quan BR-ADM-08 (nút chính đầu trang)
+> - Chênh lệch với đặc tả: Không
+> - Sai lệch với code: `PageHeaderComponent` có nút chính và nút phụ nhưng không có breadcrumbs (memofit-admin/src/app/shared/components/page-header/page-header.component.ts:12-26); `DataToolbarComponent` chỉ được dùng ở màn roles và global-configs, các màn vocabulary, paths, question-bank, collection tự viết toolbar riêng; phân trang không thuộc toolbar; ở Ngân hàng câu hỏi nút chính đầu trang là "Duyệt tất cả câu chờ" (question-bank.html:9-12); technical-spec mục 2 là mẫu sinh tự động; changelog ghi build 100% chưa có bằng chứng chạy
+> - Điểm chờ chốt: Không
+
 ---
 
 ### 🎯 KHUYẾN NGHỊ CHẾ ĐỘ THỰC THI (TOKEN ECONOMY) · FEAT-UI-007 Chuan Hoa DataTable Toolbar Filter Bar va Primary
@@ -88,5 +95,5 @@ Thiết lập nền tảng giao diện chuẩn mực cao cấp (Art Direction, S
 
 - Đặc tả kỹ thuật FEAT-UI-007: bảng `system_configurations`, `users`; file chính `memofit-admin/src/app/shared/components/page-header/page-header.component.ts`, `memofit-admin/src/app/shared/components/page-header/page-header.component.html` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-UI-007] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/technical-spec|FEAT-UI-007 · technical-spec]]).
 - Kiểm thử FEAT-UI-007: 10 test case `TC-FEAT-UI-007-01`…`TC-FEAT-UI-007-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-UI-007] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/test-spec|FEAT-UI-007 · test-spec]]).
-- Lịch sử FEAT-UI-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/changelog|FEAT-UI-007 · changelog]]).
+- Lịch sử FEAT-UI-007: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/ui/FEAT-UI-007-chuan-hoa-datatable-toolbar-filter-bar-va-primary-action-header-memofit-admin/changelog|FEAT-UI-007 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

@@ -2,7 +2,7 @@
 id: features-analytics-feat-analytics-002-bieu-do-nhiet-heatmap-streak-365-ngay-phong-cach-github-web-strk-01-test-spec
 layer: 3-leaf
 keywords: ["FEAT-ANALYTICS-002", "TASK-P4-05", "memofit-web", "system_configurations", "/api/v1/analytics/heatmap", "bieu", "nhiet", "heatmap", "streak", "365", "ngay", "phong", "cach", "github", "web", "strk"]
-related_code: ["memofit-web/src/features/streak/StreakHeatmap.tsx", "memofit-web/src/features/streak/StreakBadge.tsx"]
+related_code: ["memofit-web/src/features/profile/StreakHeatmap.tsx", "memofit-web/src/features/profile/UserProfileView.tsx"]
 ai_links: []
 ---
 

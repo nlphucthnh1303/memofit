@@ -2,7 +2,7 @@
 id: features-uiadm-feat-uiadm-005-trinh-soan-thao-chang-hoc-unit-va-bai-doc-stage-content-editor-view-test-spec
 layer: 3-leaf
 keywords: ["FEAT-UIADM-005", "TASK-UIADM-05", "memofit-admin", "reading_passages", "system_configurations", "/api/v1/admin/stages/:id/passages", "/api/v1/admin/stages/:id/vocabularies..", "/api/v1/curriculum/units/:id/content", "/api/v1/dashboard/admin-summary", "trinh", "soan", "thao", "chang", "hoc", "unit", "bai", "doc", "stage", "content", "editor"]
-related_code: ["memofit-admin/src/app/components/curriculum/stage-content-editor.component.ts", "memofit-admin/src/app/components/curriculum/stage-content-editor.component.html", "memofit-admin/src/app/components/curriculum/vocab-picker-dialog.component.ts"]
+related_code: ["memofit-admin/src/app/components/curriculum/stages/stages.ts", "memofit-admin/src/app/components/curriculum/stages/stages.html"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai
 - **Kịch bản tích hợp**: `Soạn bài đọc hiểu cho Unit, chọn danh sách từ vựng gán vào bài học và lưu thành công vào DB`
-- **Hợp đồng kế thừa**: `UpdateUnitContentDTO, PUT /api/v1/curriculum/units/:id/content, reading_passages table`
+- **Hợp đồng kế thừa**: `createReadingPassageSchema` (memofit-api/src/validators/admin.validators.js:55-60), `POST /api/curriculum/reading-passages`, bảng `reading_passages`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIADM-005 Trinh Soan Thao Chang Hoc Unit va Bai

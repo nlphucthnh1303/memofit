@@ -15,6 +15,13 @@ ai_links: []
 **Framework Version**: `v2.1.0` (Latest changelog: `v2.5.2`)  
 **Status**: VALIDATED & OPERATIONAL
 
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Ngoài phạm vi đặc tả (báo cáo lịch sử về framework AI ngày 2026-10-25, không mô tả nghiệp vụ; giữ nguyên nội dung)
+> - Quy tắc liên quan: Không áp dụng
+> - Chênh lệch với đặc tả: Không áp dụng
+> - Sai lệch với code: topology mục 2–3 đã lỗi thời: không còn `back-end/`, `front-end/`, `AI-FRAMEWORK/` ở gốc workspace; repo hiện là `memofit-api`, `memofit-web`, `memofit-admin`. Trạng thái "VALIDATED & OPERATIONAL" và các dòng PASS chỉ phản ánh thời điểm 2026-10-25, chưa được kiểm lại trong lần rà soát này
+> - Điểm chờ chốt: Không
+
 ---
 
 ## 1. EXECUTIVE SUMMARY · Multi-Repo Setup Report

@@ -18,10 +18,10 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 const toastIcons: Record<ToastType, React.ReactNode> = {
-  success: <CheckCircle2 className="w-5 h-5 text-success" strokeWidth={2.5} />,
-  error: <AlertCircle className="w-5 h-5 text-danger" strokeWidth={2.5} />,
-  warning: <AlertTriangle className="w-5 h-5 text-accent" strokeWidth={2.5} />,
-  info: <Info className="w-5 h-5 text-brand" strokeWidth={2.5} />
+  success: <CheckCircle2 className="w-4 h-4 text-success" strokeWidth={2} />,
+  error: <AlertCircle className="w-4 h-4 text-danger" strokeWidth={2} />,
+  warning: <AlertTriangle className="w-4 h-4 text-accent" strokeWidth={2} />,
+  info: <Info className="w-4 h-4 text-brand" strokeWidth={2} />
 };
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -55,11 +55,11 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               key={toast.id}
               role="status"
               layout
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.18 }}
-              className="pointer-events-auto w-full max-w-sm flex items-center gap-3 pl-4 pr-2 py-2.5 rounded-2xl bg-surface border-2 border-line shadow-float text-sm font-semibold text-ink"
+              transition={{ duration: 0.16 }}
+              className="pointer-events-auto w-full max-w-sm flex items-center gap-2.5 pl-3.5 pr-2 py-2.5 rounded-xl bg-surface border border-line shadow-float text-sm font-medium text-ink"
             >
               <span className="shrink-0">{toastIcons[toast.type]}</span>
               <span className="flex-1 min-w-0 break-words">{toast.message}</span>
@@ -67,9 +67,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Đóng thông báo"
-                className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
+                className="shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
               >
-                <X className="w-4 h-4" strokeWidth={2.5} />
+                <X className="w-3.5 h-3.5" strokeWidth={2} />
               </button>
             </motion.div>
           ))}

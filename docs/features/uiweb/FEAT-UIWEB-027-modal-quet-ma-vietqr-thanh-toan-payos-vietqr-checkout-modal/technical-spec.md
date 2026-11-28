@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-027-modal-quet-ma-vietqr-thanh-toan-payos-vietqr-checkout-modal-technical-spec
 layer: 2-spoke
-keywords: ["FEAT-UIWEB-027", "TASK-UIWEB-27", "memofit-web", "system_configurations", "/api/v1/user-profiles/dashboard", "modal", "quet", "vietqr", "thanh", "toan", "payos", "checkout"]
-related_code: ["memofit-web/src/features/payment/VietQrCheckoutModal.tsx", "memofit-web/src/features/payment/QrCodeDisplay.tsx", "memofit-web/src/features/payment/BankTransferDetails.tsx", "memofit-web/src/hooks/usePaymentPolling.ts"]
+keywords: ["FEAT-UIWEB-027", "TASK-UIWEB-27", "memofit-web", "system_configurations", "/api/v1/subscriptions/checkout", "modal", "quet", "vietqr", "thanh", "toan", "payos", "checkout"]
+related_code: ["memofit-web/src/features/payment/PaymentModal.tsx", "memofit-web/src/services/subscriptionService.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-UIWEB-027` |
-| `GET` | `GET /api/v1/user-profiles/dashboard` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `/api/v1/subscriptions/checkout` | JWT học viên | Body `planId`; tạo đơn `PENDING` và link PayOS; trả `orderId`, `orderCode`, `checkoutUrl`, `amount`, `plan`, không có `qrCode` (subscription.service.js:92-150) |
+| `POST` | `/api/v1/subscriptions/webhook` | Công khai, bắt buộc chữ ký PayOS | Web đang tự gọi với `{code:"00", orderCode}` không có chữ ký nên bị từ chối 400 (subscription.service.js:153-161) |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-UIWEB-027 Modal Quet Ma VietQR Thanh Toan PayOS VietQR
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `VITE_ENABLE_MOCK` | `Boolean` | `false` | Tuân thủ nghiêm ngặt Zero-Mock Policy |
+| (không có) | — | — | Màn này không đọc tham số nào từ `system_configurations`; `VITE_ENABLE_MOCK` không tồn tại trong code (rà soát 2026-11-27) |
 
 ---
 

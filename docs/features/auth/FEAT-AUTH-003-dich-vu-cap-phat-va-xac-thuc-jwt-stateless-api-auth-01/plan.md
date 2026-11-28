@@ -2,7 +2,7 @@
 id: features-auth-feat-auth-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01-plan
 layer: 2-spoke
 keywords: ["FEAT-AUTH-003", "TASK-P1-03", "memofit-api", "system_configurations", "users", "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh.", "/api/v1/auth/refresh", "dich", "cap", "phat", "xac", "thuc", "jwt", "stateless", "api", "auth"]
-related_code: ["memofit-api/src/services/auth.service.js", "memofit-api/src/middleware/auth.middleware.js", "memofit-api/src/controllers/auth.controller.js", "memofit-api/src/routes/auth.routes.js"]
+related_code: ["memofit-api/src/services/jwt.service.js", "memofit-api/src/middleware/auth.js", "memofit-api/src/controllers/auth.controller.js", "memofit-api/src/routes/auth.route.js"]
 ai_links:
   - target: "[[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-003"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Khớp đặc tả
+> - Quy tắc liên quan: BR-SYS-03, BR-PAY-01, BR-ADM-10
+> - Chênh lệch với đặc tả: Không. Middleware đọc lại `users` ở mỗi request và từ chối tài khoản khác `ACTIVE` (`memofit-api/src/middleware/auth.js:25-30`), nên khóa tài khoản (BR-ADM-10) có hiệu lực ngay.
+> - Sai lệch với code: Trạng thái `Planned` trong khi code đã có. Không có `services/auth.service.js`, `middleware/auth.middleware.js`, `routes/auth.routes.js` (thực tế `services/jwt.service.js`, `middleware/auth.js`, `routes/auth.route.js`); không có endpoint logout, refresh token không lưu và không thu hồi được; `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN` là bắt buộc (`jwt.service.js:21-22`); mục 2 của technical-spec từng chép từ đặc tả OTP. Đã sửa tên file, bảng endpoint, DTO.
+> - Điểm chờ chốt: Không
 
 ---
 
@@ -43,7 +50,7 @@ Triển khai chức năng `Dich vu Cap Phat va Xac Thuc JWT Stateless API-AUTH-0
 
 ### Tầng 1: Quét Toàn Diện Phạm Vi (Scope Audit) · FEAT-AUTH-003 Dich vu Cap Phat va Xac Thuc JWT
 1. **Phân hệ trực tiếp**: `memofit-api`.
-2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (28 bảng chuẩn hóa 3NF).
+2. **Cơ sở dữ liệu**: Tương tác trực tiếp với các bảng liên quan trong PostgreSQL (schema Prisma hiện tại 36 bảng).
 3. **API & Giao thức**: RESTful API chuẩn `kebab-case` danh từ số nhiều, tích hợp Swagger UI `/api-docs`.
 4. **Quy chuẩn Code**: Tuân thủ tuyệt đối **Zero-Comment Policy** (cấm mọi comment trong code).
 
@@ -71,10 +78,10 @@ Triển khai chức năng `Dich vu Cap Phat va Xac Thuc JWT Stateless API-AUTH-0
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-api/src/services/auth.service.js` | Tạo mới/Sửa | Logic đăng ký, đăng nhập bcrypt, phát hành accessToken và refreshToken |
-| `memofit-api/src/middleware/auth.middleware.js` | Tạo mới | Trích xuất Bearer token, verify chữ ký và gắn req.user |
-| `memofit-api/src/controllers/auth.controller.js` | Sửa đổi | Endpoints login, register, refresh-token, logout |
-| `memofit-api/src/routes/auth.routes.js` | Sửa đổi | Khai báo route JWT với Swagger docs |
+| `memofit-api/src/services/jwt.service.js` (không có `auth.service.js`; logic đăng ký/đăng nhập nằm trong `auth.controller.js`) | Tạo mới/Sửa | Logic đăng ký, đăng nhập bcrypt, phát hành accessToken và refreshToken |
+| `memofit-api/src/middleware/auth.js` | Tạo mới | Trích xuất Bearer token, verify chữ ký và gắn req.user |
+| `memofit-api/src/controllers/auth.controller.js` | Sửa đổi | Endpoints register, login, refresh, me (không có logout) |
+| `memofit-api/src/routes/auth.route.js` | Sửa đổi | Khai báo route JWT với Swagger docs |
 
 ---
 
@@ -87,7 +94,7 @@ Triển khai chức năng `Dich vu Cap Phat va Xac Thuc JWT Stateless API-AUTH-0
 
 ## Smart Links · FEAT-AUTH-003 Dich vu Cap Phat va Xac Thuc JWT
 
-- Đặc tả kỹ thuật FEAT-AUTH-003: endpoint `POST /api/v1/auth/login`, `POST /api/v1/auth/register`; bảng `system_configurations`, `users`; file chính `memofit-api/src/services/auth.service.js`, `memofit-api/src/middleware/auth.middleware.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-003] [[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/technical-spec|FEAT-AUTH-003 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-AUTH-003: endpoint `POST /api/v1/auth/login`, `POST /api/v1/auth/register`; bảng `system_configurations`, `users`; file chính `memofit-api/src/services/jwt.service.js`, `memofit-api/src/middleware/auth.js` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-AUTH-003] [[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/technical-spec|FEAT-AUTH-003 · technical-spec]]).
 - Kiểm thử FEAT-AUTH-003: 10 test case `TC-FEAT-AUTH-003-01`…`TC-FEAT-AUTH-003-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-AUTH-003] [[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/test-spec|FEAT-AUTH-003 · test-spec]]).
-- Lịch sử FEAT-AUTH-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/changelog|FEAT-AUTH-003 · changelog]]).
+- Lịch sử FEAT-AUTH-003: trạng thái `Planned`, cập nhật gần nhất 2026-11-15 ([AUTO-SKIP] [[features/auth/FEAT-AUTH-003-dich-vu-cap-phat-va-xac-thuc-jwt-stateless-api-auth-01/changelog|FEAT-AUTH-003 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).

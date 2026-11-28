@@ -2,7 +2,7 @@
 id: features-ai-feat-ai-002-ai-studio-soan-bai-doc-va-tu-dong-sinh-cau-hoi-trac-nghiem-adm-ai-01-adm-ai-02-technical-spec
 layer: 2-spoke
 keywords: ["FEAT-AI-002", "TASK-P2-08", "memofit-admin", "questions", "system_configurations", "/api/v1/ai/generate-distractors", "studio", "soan", "bai", "doc", "dong", "sinh", "cau", "hoi", "trac", "nghiem", "adm"]
-related_code: ["memofit-admin/src/app/components/generate-questions/generate-questions.component.ts", "memofit-admin/src/app/components/generate-questions/generate-questions.component.html", "memofit-admin/src/app/services/ai.service.ts"]
+related_code: ["memofit-admin/src/app/components/ai-studio/question-generator/question-generator.ts", "memofit-admin/src/app/components/ai-studio/question-generator/question-generator.html", "memofit-admin/src/app/services/ai.service.ts"]
 ai_links: []
 ---
 
@@ -33,8 +33,8 @@ Tài liệu này đặc tả chi tiết kiến trúc kỹ thuật, luồng xử 
 
 | Phương Thức | Endpoint URI | Phân Quyền Yêu Cầu | Mục Đích Nghiệp Vụ |
 | :---: | :--- | :---: | :--- |
-| `POST` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-002` |
-| `GET` | `POST /api/v1/ai/generate-distractors` | `LEARNER / USER` | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
+| `POST` | `POST /api/v1/ai/generate-questions` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Thực thi chức năng cốt lõi của tính năng `FEAT-AI-002` |
+| `POST` | `POST /api/v1/ai/generate-passage` | `STAFF_CONTENT` (SUPER_ADMIN, ADMIN, MODERATOR) | Truy vấn trạng thái bản ghi và tiến độ thực tế từ CSDL |
 
 ### 2.2. Đặc Tả DTO Request Schema (TypeScript & Zod) · FEAT-AI-002 AI Studio Soan Bai doc va Tu dong
 
@@ -94,7 +94,7 @@ sequenceDiagram
     participant UI as Presentation (AI Tutor Assistant Drawer (memofit-web))
     participant Guard as Middleware & Security Guards
     participant Service as AIService & GeminiAdapter
-    participant DB as PostgreSQL (questions, ai_generation_logs)
+    participant DB as PostgreSQL (questions, reading_passages)
 
     Actor->>UI: Thao tác giao diện [AI Studio Soan Bai doc va Tu dong Sinh Cau hoi Trac nghiem ADM-AI-01 ADM-AI-02]
     UI->>Guard: Gửi Request HTTP kèm JWT Bearer Token
@@ -124,7 +124,7 @@ sequenceDiagram
 
 | Mã Tham Số (`config_key`) | Kiểu Dữ Liệu | Giá Trị Chuẩn | Ý Nghĩa Nghiệp Vụ Cốt Lõi |
 | :--- | :---: | :---: | :--- |
-| `AI_REQUEST_TIMEOUT_MS` | `Integer` | `8000` | Thời gian tối đa chờ phản hồi từ Gemini trước khi fallback |
+| Không có | | | Code không đặt thời gian chờ và không có fallback; lỗi Gemini trả 503 `AI_UNAVAILABLE` (`memofit-api/src/services/ai.service.js`); khóa `AI_REQUEST_TIMEOUT_MS` không tồn tại |
 
 ---
 

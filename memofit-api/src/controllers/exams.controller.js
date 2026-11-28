@@ -63,7 +63,7 @@ exports.getExam = async (req, res) => {
         if (isStaff) {
           return eq;
         }
-        const { correct_answer, wrong_answers, explanation, ...sanitizedQuestion } = eq.questions;
+        const { correct_answer, wrong_answers, explanation, vocabularies, ...sanitizedQuestion } = eq.questions;
         return {
           ...eq,
           questions: sanitizedQuestion

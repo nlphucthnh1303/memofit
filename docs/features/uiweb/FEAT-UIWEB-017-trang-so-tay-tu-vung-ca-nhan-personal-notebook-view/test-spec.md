@@ -1,8 +1,8 @@
 ---
 id: features-uiweb-feat-uiweb-017-trang-so-tay-tu-vung-ca-nhan-personal-notebook-view-test-spec
 layer: 3-leaf
-keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "/api/v1/users/notebook", "/api/v1/user-profiles/dashboard", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
-related_code: ["memofit-web/src/features/notebook/PersonalNotebookView.tsx", "memofit-web/src/features/notebook/NotebookWordCard.tsx", "memofit-web/src/features/notebook/NotebookTagFilter.tsx"]
+keywords: ["FEAT-UIWEB-017", "TASK-UIWEB-17", "memofit-web", "system_configurations", "user_saved_vocabularies", "/api/v1/vocabularies/saved", "trang", "tay", "vung", "nhan", "personal", "notebook", "view"]
+related_code: ["memofit-web/src/features/notebook/VocabularyNotebookModal.tsx", "memofit-web/src/services/vocabularyService.ts"]
 ai_links: []
 ---
 
@@ -102,7 +102,7 @@ Kiểm tra nghiêm ngặt các giá trị cận biên cho các trường dữ li
 
 ### 5.2. Kịch Bản Tích Hợp Chuỗi Thực Tế (E2E Integration Scenario) · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal
 - **Kịch bản tích hợp**: `Xem danh sách từ vựng đã bookmark trong các bài học, lọc theo tag và click nghe audio phát âm`
-- **Hợp đồng kế thừa**: `PersonalNotebookDTO, GET /api/v1/users/notebook, user_vocabularies table`
+- **Hợp đồng kế thừa**: `PersonalNotebookDTO, GET /api/v1/vocabularies/saved, user_saved_vocabularies table`
 - **Tính toàn vẹn Transaction**: Toàn bộ luồng xử lý phải được bọc trong Prisma `$transaction`. Khi xảy ra lỗi ở bất kỳ bước nào trong chuỗi, toàn bộ trạng thái của các bảng liên quan phải tự động phục hồi về nguyên trạng.
 
 ### 5.3. Tiêu Chí Nghiệm Thu Chống Gian Lận (Anti-Cheat & Strict Guardrails) · FEAT-UIWEB-017 Trang So Tay Tu Vung Ca Nhan Personal

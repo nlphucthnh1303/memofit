@@ -2,7 +2,7 @@
 id: features-billing-feat-billing-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01-plan
 layer: 2-spoke
 keywords: ["FEAT-BILLING-004", "TASK-P5-08", "memofit-admin", "subscription_plans", "system_configurations", "users", "/api/v1/billing/subscriptions/my", "giao", "dien", "quan", "thue", "bao", "hoc", "vien", "doi", "soat", "don", "hang", "payos", "adm"]
-related_code: ["memofit-admin/src/app/components/billing/subscription-list.component.ts", "memofit-admin/src/app/components/billing/order-audit.component.ts"]
+related_code: ["memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts", "memofit-admin/src/app/components/billing/orders/orders.ts", "memofit-admin/src/app/services/billing.service.ts"]
 ai_links:
   - target: "[[features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/technical-spec]]"
     when: "viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-004"
@@ -19,6 +19,13 @@ ai_links:
 - **Mức độ ưu tiên**: `P0`
 - **Trạng thái**: `Planned`
 - **Ngày tạo**: 2026-11-09
+
+> **Đối chiếu đặc tả nghiệp vụ · rà soát 2026-11-27**
+> - Phân loại: Lệch đặc tả
+> - Quy tắc liên quan: BR-ADM-10, BR-ADM-12, BR-ADM-13, BR-LIM-04
+> - Chênh lệch với đặc tả: Admin chỉ xem đơn và thuê bao; không có duyệt đơn nâng cấp, kích hoạt thủ công, cấp/thu hồi mã kích hoạt (BR-ADM-12; không tìm thấy mã nào trong API, admin, web). Màn "Đối Soát PayOS" dựa trên cổng PayOS thật (OQ-19).
+> - Sai lệch với code: Không có `subscription-list.component.ts`, `order-audit.component.ts`, `/api/v1/admin/orders`, `/api/v1/admin/subscriptions`. Code thật: `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts`, `billing/orders/orders.ts`, gọi `/api/v1/subscriptions/admin/active`, `/admin/orders`, `/admin/cron-expire` (`src/app/services/billing.service.ts:33-51`). Không đối soát được theo mã tham chiếu ngân hàng: webhook không ghi `payment_transactions` (bảng chỉ có trong `memofit-api/prisma/schema.prisma:209-219`). Thẻ doanh thu cộng trên trang hiện tại (`orders.ts:61-76`). Danh sách "đang chạy" lọc `status = ACTIVE`, gồm cả thuê bao quá hạn chưa quét (`memofit-api/src/services/subscription.service.js:257-258`). DTO, response và mẫu lỗi RFC 7807 ở mục 2.2–2.4 technical-spec là mẫu chung, chưa khớp code (API trả `{ success: false, error: { code, message }, timestamp }`, `memofit-api/src/utils/apiResponse.js:28-39`).
+> - Điểm chờ chốt: OQ-19; duyệt nâng cấp và mã kích hoạt thuộc FEAT-TOEIC-012
 
 ---
 
@@ -71,13 +78,14 @@ Triển khai chức năng `Giao dien Quan ly Thue bao Hoc vien va Doi soat Don h
 
 | Đường dẫn file | Phân loại | Trách nhiệm chính |
 |---|---|---|
-| `memofit-admin/src/app/components/billing/subscription-list.component.ts` | Tạo mới | Quản lý danh sách các gói thuê bao học viên |
-| `memofit-admin/src/app/components/billing/order-audit.component.ts` | Tạo mới | Đối soát giao dịch ngân hàng PayOS theo mã tham chiếu |
+| `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts` (+ `.html`) | Hiện có | Thuê bao `ACTIVE`, tìm theo username/email, nút quét hết hạn (route `/dashboard/billing/subscriptions`) |
+| `memofit-admin/src/app/components/billing/orders/orders.ts` (+ `.html`) | Hiện có | Danh sách đơn lọc PAID/PENDING, thẻ tổng (route `/dashboard/billing/orders`) |
+| `memofit-admin/src/app/services/billing.service.ts` | Hiện có | Gọi `/api/v1/subscriptions/admin/*` |
 
 ---
 
 ## 4. Phương Án Kỹ Thuật (Data -> Logic -> UI) · FEAT-BILLING-004 Giao dien Quan ly Thue bao Hoc vien
-- **Tầng Dữ Liệu**: Kết nối API /api/v1/admin/orders và /api/v1/admin/subscriptions. Zero Mock Data.
+- **Tầng Dữ Liệu**: Kết nối API /api/v1/subscriptions/admin/active, /api/v1/subscriptions/admin/orders và POST /api/v1/subscriptions/admin/cron-expire (không có /api/v1/admin/orders, /api/v1/admin/subscriptions). Zero Mock Data.
 - **Tầng Nghiệp Vụ**: Áp dụng các Design Patterns tương ứng để đảm bảo Clean Architecture, tính đóng gói và dễ mở rộng.
 - **Tầng Trình Diễn**: Giao diện tối giản, thanh lịch, tuân thủ nghiêm ngặt **Strict UI Guardrails** (không unsolicited helperText, đồng bộ toolbar và bộ lọc).
 
@@ -85,7 +93,7 @@ Triển khai chức năng `Giao dien Quan ly Thue bao Hoc vien va Doi soat Don h
 
 ## Smart Links · FEAT-BILLING-004 Giao dien Quan ly Thue bao Hoc vien
 
-- Đặc tả kỹ thuật FEAT-BILLING-004: endpoint `GET /api/v1/billing/subscriptions/my`; bảng `subscription_plans`, `system_configurations`, `users`; file chính `memofit-admin/src/app/components/billing/subscription-list.component.ts`, `memofit-admin/src/app/components/billing/order-audit.component.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-004] [[features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/technical-spec|FEAT-BILLING-004 · technical-spec]]).
+- Đặc tả kỹ thuật FEAT-BILLING-004: endpoint `GET /api/v1/subscriptions/admin/active`, `GET /api/v1/subscriptions/admin/orders`; bảng `user_subscriptions`, `subscription_orders`, `users`; file chính `memofit-admin/src/app/components/billing/subscriptions/subscriptions.ts`, `memofit-admin/src/app/components/billing/orders/orders.ts` ([READ-IF: viết hoặc sửa code, API, DTO, DB của FEAT-BILLING-004] [[features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/technical-spec|FEAT-BILLING-004 · technical-spec]]).
 - Kiểm thử FEAT-BILLING-004: 10 test case `TC-FEAT-BILLING-004-01`…`TC-FEAT-BILLING-004-10` (Happy Path, Boundary, Negative/Security, Concurrency, Anti-Cheat) ([READ-IF: viết hoặc chạy test cho FEAT-BILLING-004] [[features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/test-spec|FEAT-BILLING-004 · test-spec]]).
 - Lịch sử FEAT-BILLING-004: trạng thái `Planned`, cập nhật gần nhất 2026-11-09 ([AUTO-SKIP] [[features/billing/FEAT-BILLING-004-giao-dien-quan-ly-thue-bao-hoc-vien-va-doi-soat-don-hang-payos-adm-sub-01-adm-pay-01/changelog|FEAT-BILLING-004 · changelog]]).
 - Quy tắc lõi: Zero-Comment, camelCase/PascalCase/kebab-case, cấm mock/hardcode/fallback giả, không tự thêm `helperText`, mọi endpoint có Swagger `/api-docs` ([AUTO-SKIP] [[rules/active-rules|active-rules]]).
