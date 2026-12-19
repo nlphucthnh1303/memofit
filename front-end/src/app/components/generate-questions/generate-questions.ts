@@ -26,7 +26,7 @@ import { ConfirmDialogComponent } from '../demo-ui/demo-ui';
 export class GenerateQuestions implements OnInit, OnDestroy {
   sourceType = signal<'collection' | 'words'>('collection');
 
-  questionCount = signal<number>(15);
+  questionCount = signal<number>(5);
   timeLimit = signal<number>(5);
 
   selectedCollectionId = signal<number | null>(null);
@@ -228,8 +228,11 @@ export class GenerateQuestions implements OnInit, OnDestroy {
       this.toastService.show('Không có từ vựng nào để tạo câu hỏi', 'warning');
       return;
     }
-    if (vocabList.length > this.questionCount()) {
-      vocabList = vocabList.sort(() => 0.5 - Math.random()).slice(0, this.questionCount());
+    if (vocabList.length < this.questionCount()) {
+      this.toastService.show('Số lượng câu hỏi yêu cầu vượt số lượng từ vựng ! Đã Tự động điều chỉnh', 'warning');
+      this.questionCount.set(Number(vocabList.length))
+      return;
+      // vocabList = vocabList.sort(() => 0.5 - Math.random()).slice(0, this.questionCount());
     }
 
     const config = {
