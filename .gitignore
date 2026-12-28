@@ -1,6 +1,8 @@
 .agents/docs_fts.db
 
 docs/
+e2e/
+memofit-api/tests/
 
 __pycache__/
 *.pyc
