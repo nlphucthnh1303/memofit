@@ -39,5 +39,9 @@ export const authService = {
 
   getMe: async () => {
     return await apiClient.get('/auth/me');
+  },
+
+  logout: async () => {
+    return await apiClient.post('/auth/logout');
   }
 };

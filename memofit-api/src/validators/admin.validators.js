@@ -52,26 +52,43 @@ const completeStageSessionSchema = z.object({
   studyTimeSeconds: z.number().int().min(0).optional()
 });
 
+const passageSectionSchema = z.object({
+  label: z.string().trim().max(100).optional(),
+  title: z.string().trim().max(255).optional(),
+  content: z.string().trim().min(1)
+});
+
 const createReadingPassageSchema = z.object({
   title: z.string().trim().min(1, 'Tiêu đề không được để trống'),
   content: z.string().trim().min(1, 'Nội dung không được để trống'),
   level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional().default('B1'),
-  audio_url: z.string().optional().nullable()
+  audio_url: z.string().optional().nullable(),
+  passage_type: z.enum(['SINGLE', 'DOUBLE', 'TRIPLE']).optional().default('SINGLE'),
+  sections: z.array(passageSectionSchema).optional().nullable(),
+  is_ai_generated: z.boolean().optional(),
+  is_approved: z.boolean().optional()
 });
 
 const updateReadingPassageSchema = z.object({
   title: z.string().trim().min(1).optional(),
   content: z.string().trim().min(1).optional(),
   level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
-  audio_url: z.string().optional().nullable()
+  audio_url: z.string().optional().nullable(),
+  passage_type: z.enum(['SINGLE', 'DOUBLE', 'TRIPLE']).optional(),
+  sections: z.array(passageSectionSchema).optional().nullable(),
+  is_ai_generated: z.boolean().optional(),
+  is_approved: z.boolean().optional()
 });
 
 const createPlanSchema = z.object({
   plan_code: z.string().trim().min(1, 'plan_code không được để trống'),
   name: z.string().trim().min(1, 'name không được để trống'),
   duration_days: z.number().int().positive('duration_days phải là số nguyên dương'),
+  billing_cycle: z.enum(['MONTHLY', 'QUARTERLY', 'YEARLY', 'LIFETIME']).optional().default('MONTHLY'),
   price: z.number().int().min(0, 'price phải lớn hơn hoặc bằng 0'),
   discount_price: z.number().int().min(0).optional().nullable(),
+  ai_daily_limit: z.number().int().min(0).optional().nullable(),
+  allowed_menus: z.array(z.string().trim().min(1)).optional().nullable(),
   features: z.array(z.string()).optional(),
   is_active: z.boolean().optional(),
   description: z.string().optional().nullable()
@@ -84,8 +101,11 @@ const updatePlanSchema = z.object({
   plan_code: z.string().trim().min(1).optional(),
   name: z.string().trim().min(1).optional(),
   duration_days: z.number().int().positive().optional(),
+  billing_cycle: z.enum(['MONTHLY', 'QUARTERLY', 'YEARLY', 'LIFETIME']).optional(),
   price: z.number().int().min(0).optional(),
   discount_price: z.number().int().min(0).optional().nullable(),
+  ai_daily_limit: z.number().int().min(0).optional().nullable(),
+  allowed_menus: z.array(z.string().trim().min(1)).optional().nullable(),
   features: z.array(z.string()).optional(),
   is_active: z.boolean().optional(),
   description: z.string().optional().nullable()
@@ -99,11 +119,48 @@ const checkoutSchema = z.object({
   clientUrl: z.string().optional()
 });
 
+const adminActivatePlanSchema = z.object({
+  userId: z.coerce.number().int().positive('userId phải là số nguyên dương'),
+  planId: z.coerce.number().int().positive('planId phải là số nguyên dương'),
+  durationDays: z.coerce.number().int().positive().optional()
+});
+
+const createActivationCodeSchema = z.object({
+  planId: z.coerce.number().int().positive('planId phải là số nguyên dương'),
+  durationDays: z.coerce.number().int().positive().optional(),
+  maxUses: z.coerce.number().int().positive().optional().default(1),
+  expiresAt: z.string().optional().nullable()
+});
+
+const redeemActivationCodeSchema = z.object({
+  code: z.string().trim().min(3, 'Mã kích hoạt không hợp lệ').max(40)
+});
+
 const updateConfigSchema = z.object({
   config_value: z.string({ required_error: 'config_value là bắt buộc' }),
-  data_type: z.enum(['STRING', 'NUMBER', 'BOOLEAN', 'JSON']).optional(),
+  data_type: z.enum(['STRING', 'NUMBER', 'INTEGER', 'BOOLEAN', 'JSON']).optional(),
   description: z.string().optional().nullable(),
   is_public: z.boolean().optional()
+});
+
+const createIntegrationSchema = z.object({
+  service_code: z.string().trim().min(1, 'service_code không được để trống'),
+  service_name: z.string().trim().min(1, 'service_name không được để trống'),
+  config_key: z.string().trim().regex(/^[A-Za-z0-9_]+$/, 'config_key chỉ gồm chữ, số và dấu gạch dưới'),
+  config_value: z.string().optional().default(''),
+  is_secret: z.boolean().optional().default(false),
+  is_enabled: z.boolean().optional().default(true),
+  description: z.string().optional().nullable()
+});
+
+const updateIntegrationSchema = z.object({
+  service_code: z.string().trim().min(1).optional(),
+  service_name: z.string().trim().min(1).optional(),
+  config_value: z.string().optional(),
+  is_secret: z.boolean().optional(),
+  is_enabled: z.boolean().optional(),
+  clear_secret: z.boolean().optional(),
+  description: z.string().optional().nullable()
 });
 
 const createRoleSchema = z.object({
@@ -111,6 +168,11 @@ const createRoleSchema = z.object({
   name: z.string().trim().min(1, 'name không được để trống'),
   description: z.string().optional().nullable(),
   is_system: z.boolean().optional()
+});
+
+const updateRoleSchema = z.object({
+  name: z.string().trim().min(1, 'name không được để trống').optional(),
+  description: z.string().optional().nullable()
 });
 
 const updateRolePermissionsSchema = z.object({
@@ -127,6 +189,7 @@ const createUserSchema = z.object({
   username: z.string().trim().min(1, 'username không được để trống'),
   password: z.string().min(8, 'Mật khẩu phải có ít nhất 8 ký tự'),
   role: z.enum(['USER', 'PRO_USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN']).optional(),
+  role_id: z.number().int().positive().nullable().optional(),
   status: z.enum(['ACTIVE', 'BANNED', 'PENDING_VERIFICATION']).optional(),
   phone_number: z.string().optional().nullable(),
   avatar_url: z.string().optional().nullable()
@@ -139,6 +202,7 @@ const updateUserSchema = z.object({
   email: z.string().email('Email không hợp lệ').optional(),
   username: z.string().trim().min(1).optional(),
   role: z.enum(['USER', 'PRO_USER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN']).optional(),
+  role_id: z.number().int().positive().nullable().optional(),
   status: z.enum(['ACTIVE', 'BANNED', 'PENDING_VERIFICATION']).optional(),
   phone_number: z.string().optional().nullable(),
   avatar_url: z.string().optional().nullable(),
@@ -154,8 +218,11 @@ const updateStudyGoalsSchema = z.object({
   dailyWordsTarget: z.number().int().min(1, 'dailyWordsTarget phải từ 1 đến 200').max(200, 'dailyWordsTarget phải từ 1 đến 200').optional(),
   targetBand: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], {
     errorMap: () => ({ message: 'targetBand phải là một trong A1, A2, B1, B2, C1, C2' })
+  }).optional(),
+  skillTrack: z.enum(['TWO_SKILLS', 'FOUR_SKILLS'], {
+    errorMap: () => ({ message: 'skillTrack phải là TWO_SKILLS hoặc FOUR_SKILLS' })
   }).optional()
-}).refine((data) => data.dailyTargetMinutes !== undefined || data.dailyWordsTarget !== undefined || data.targetBand !== undefined, {
+}).refine((data) => data.dailyTargetMinutes !== undefined || data.dailyWordsTarget !== undefined || data.targetBand !== undefined || data.skillTrack !== undefined, {
   message: 'Cần cung cấp ít nhất một mục tiêu học tập'
 });
 
@@ -268,8 +335,14 @@ module.exports = {
   createPlanSchema,
   updatePlanSchema,
   checkoutSchema,
+  adminActivatePlanSchema,
+  createActivationCodeSchema,
+  redeemActivationCodeSchema,
   updateConfigSchema,
+  createIntegrationSchema,
+  updateIntegrationSchema,
   createRoleSchema,
+  updateRoleSchema,
   updateRolePermissionsSchema,
   createUserSchema,
   updateUserSchema,

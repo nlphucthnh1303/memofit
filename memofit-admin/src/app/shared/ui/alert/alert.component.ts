@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { ButtonComponent } from '../button/button.component';
 
 export type AlertType = 'success' | 'error' | 'info' | 'warning';
 
 @Component({
   selector: 'app-alert',
   standalone: true,
-  imports: [MatIconModule],
+  imports: [MatIconModule, ButtonComponent],
   template: `
     @if (!closed) {
       <div role="alert" [class]="'mf-alert is-' + type">
@@ -20,9 +21,7 @@ export type AlertType = 'success' | 'error' | 'info' | 'warning';
           </div>
         </div>
         @if (dismissible) {
-          <button type="button" aria-label="Đóng" class="mf-icon-btn" (click)="onClose()">
-            <mat-icon>close</mat-icon>
-          </button>
+          <app-button [iconOnly]="true" size="sm" icon="close" title="Đóng" (click)="onClose()" />
         }
       </div>
     }

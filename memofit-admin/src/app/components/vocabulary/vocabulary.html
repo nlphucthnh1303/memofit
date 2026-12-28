@@ -1,12 +1,12 @@
 <div class="mf-page">
   <div class="flex flex-col gap-2">
-    <button type="button" class="mf-back-link" (click)="goBackToCollections()">
+    <a class="mf-back-link" routerLink="/dashboard/vocabulary">
       <mat-icon class="mf-i-16">arrow_back</mat-icon>
       <span>Bộ sưu tập</span>
-    </button>
+    </a>
     <app-page-header
-      [title]="currentCollectionTitle()"
-      subtitle="Quản lý và cập nhật danh sách từ vựng trong bộ sưu tập"
+      [title]="currentCollectionTitle() || 'Từ vựng'"
+      [subtitle]="currentCollection()?.description || 'Từ vựng trong bộ sưu tập này'"
       actionLabel="Thêm từ vựng"
       actionIcon="add"
       (actionClick)="openVocabularyModal()"
@@ -16,61 +16,107 @@
     />
   </div>
 
+  <div class="mf-stats">
+    <div class="mf-stat">
+      <p class="mf-stat-label">Tổng số từ</p>
+      <p class="mf-stat-value">{{ wordsList().length }}</p>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Loại từ</p>
+      <p class="mf-stat-value">{{ usedPartsOfSpeech().length }}</p>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Có hình minh họa</p>
+      <p class="mf-stat-value">{{ withImageCount() }}</p>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Có câu ví dụ</p>
+      <p class="mf-stat-value">{{ withExampleCount() }}</p>
+    </div>
+  </div>
+
   <section class="mf-card">
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <div class="mf-search">
-          <mat-icon>search</mat-icon>
-          <input type="search" [value]="searchKeyword()" (input)="onSearchInput($event)" placeholder="Tìm kiếm từ vựng..." aria-label="Tìm kiếm từ vựng" />
-        </div>
+    <div class="mf-filter-row">
+      <div class="mf-filter-field content-filter-search">
+        <label for="vocabSearch">Tìm kiếm</label>
+        <app-input
+          inputId="vocabSearch"
+          type="search"
+          size="sm"
+          icon="search"
+          placeholder="Từ vựng hoặc nghĩa"
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="setSearch($event)" />
       </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ vocabularies().length }}</b> từ vựng</span>
+      <div class="mf-filter-field">
+        <label for="vocabPosFilter">Loại từ</label>
+        <app-select inputId="vocabPosFilter" size="sm" [ngModel]="posFilter()" (ngModelChange)="setPosFilter($event)" [options]="posFilterOptions()" />
       </div>
+      <span class="mf-result-count content-filter-count"><b>{{ vocabularies().length }}</b> từ vựng</span>
     </div>
 
-    @if (errorMessage()) {
+    @if (isLoading()) {
+      <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải từ vựng...</span></div>
+    } @else if (errorMessage()) {
       <app-error-state [message]="errorMessage()" (retry)="onRetry()"></app-error-state>
+    } @else if (vocabularies().length === 0) {
+      <div class="mf-state">
+        <div class="mf-state-icon"><mat-icon>menu_book</mat-icon></div>
+        <p class="mf-state-text">
+          {{ wordsList().length === 0 ? 'Bộ sưu tập chưa có từ vựng. Thêm mới hoặc nhập từ file.' : 'Không có từ vựng nào khớp bộ lọc' }}
+        </p>
+      </div>
     } @else {
       <div class="mf-table-wrap">
-        <table class="mf-table" style="min-width: 760px">
+        <table class="mf-table is-wide">
           <thead>
             <tr>
-              <th style="width: 24%">Từ vựng</th>
-              <th style="width: 32%">Nghĩa</th>
-              <th style="width: 34%">Ví dụ</th>
-              <th class="is-right" style="width: 10%">Thao tác</th>
+              <th class="is-w-xs">Ảnh</th>
+              <th>Từ vựng</th>
+              <th>Loại từ</th>
+              <th>Nghĩa</th>
+              <th>Câu ví dụ</th>
+              <th class="is-right">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             @for (word of paginatedWords(); track word.id) {
               <tr>
+                <td class="is-w-xs">
+                  @if (resolveAssetUrl(word.image_url); as src) {
+                    <img class="mf-thumb" [src]="src" [alt]="word.word" />
+                  } @else {
+                    <span class="mf-faint">—</span>
+                  }
+                </td>
                 <td>
-                  <div class="mf-entity" style="font-size: 14px">{{ word.word }}</div>
-                  <div class="mf-sub">{{ word.ipa }} · {{ word.pos }}</div>
+                  <div class="mf-entity">{{ word.word }}</div>
+                  @if (word.ipa) {
+                    <div class="mf-sub">{{ word.ipa }}</div>
+                  }
+                </td>
+                <td>
+                  @if (word.pos) {
+                    <app-badge tone="neutral">{{ posLabel(word.pos) }}</app-badge>
+                  } @else {
+                    <span class="mf-faint">—</span>
+                  }
                 </td>
                 <td>{{ word.meaning }}</td>
-                <td>
-                  <span class="mf-muted" style="font-style: italic">{{ word.example_sentence }}</span>
+                <td class="is-w-lg">
+                  @if (word.example_sentence) {
+                    <div>{{ word.example_sentence }}</div>
+                    @if (word.example_meaning) {
+                      <div class="mf-sub">{{ word.example_meaning }}</div>
+                    }
+                  } @else {
+                    <span class="mf-faint">—</span>
+                  }
                 </td>
                 <td class="is-right">
                   <div class="mf-row-actions">
-                    <button type="button" class="mf-icon-btn" (click)="onEditWord(word)" title="Sửa" aria-label="Sửa từ vựng">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button type="button" class="mf-icon-btn is-danger" (click)="onDeleteWord(word?.id!)" title="Xóa" aria-label="Xóa từ vựng">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="4" class="is-state">
-                  <div class="mf-state">
-                    <div class="mf-state-icon"><mat-icon>menu_book</mat-icon></div>
-                    <p class="mf-state-title">Không tìm thấy dữ liệu</p>
-                    <p class="mf-state-text">Bộ sưu tập chưa có từ vựng phù hợp. Thêm mới hoặc nhập từ file để bắt đầu.</p>
+                    <app-button [iconOnly]="true" icon="edit" title="Sửa từ vựng" (click)="onEditWord(word)" />
+                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa từ vựng" (click)="onDeleteWord(word)" />
                   </div>
                 </td>
               </tr>
@@ -79,251 +125,200 @@
         </table>
       </div>
 
-      <div class="mf-pager">
-        <span>Trang <b>{{ currentPage() }}</b> / {{ totalPages() }}</span>
-        <div class="mf-pager-pages">
-          <button type="button" class="mf-pager-btn" (click)="prevPage()" [disabled]="currentPage() === 1" aria-label="Trang trước">
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-          @for (page of visiblePages(); track $index) {
-            @if (page === '...') {
-              <span class="mf-pager-btn" style="cursor: default">…</span>
-            } @else {
-              <button type="button" class="mf-pager-btn" [class.is-active]="currentPage() === page" (click)="goToPage(page)">{{ page }}</button>
-            }
-          }
-          <button type="button" class="mf-pager-btn" (click)="nextPage()" [disabled]="currentPage() === totalPages()" aria-label="Trang sau">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-        </div>
-      </div>
+      <app-content-pager
+        unit="từ vựng"
+        [page]="currentPage()"
+        [pageSize]="itemsPerPage() || vocabularies().length"
+        [total]="vocabularies().length"
+        [pageSizes]="options()?.pageSizes ?? []"
+        (pageChange)="currentPage.set($event)"
+        (pageSizeChange)="setPageSize($event)" />
     }
   </section>
 </div>
 
 @if (showImportModal()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <div class="mf-modal is-xl">
-      <div class="mf-modal-header">
-        <div>
-          <h2 class="mf-modal-title">Nhập từ vựng bằng file</h2>
-          <p class="mf-modal-subtitle">Thêm nhiều từ vựng cùng lúc qua file Excel.</p>
+  <app-modal heading="Nhập từ vựng bằng file" [subtitle]="currentCollectionTitle()" size="xl" (closed)="closeImportModal()">
+    <ol class="content-steps">
+      <li [class.is-current]="importStep() === 'UPLOAD'" [class.is-done]="importStep() === 'REVIEW'">1. Tải file lên</li>
+      <li [class.is-current]="importStep() === 'REVIEW'">2. Kiểm tra và nhập</li>
+    </ol>
+
+    @if (importStep() === 'UPLOAD') {
+      <div class="content-import-actions">
+        <div class="content-import-template">
+          <span>Dùng file Excel (.xlsx) đúng mẫu để hệ thống đọc được các cột.</span>
+          <app-button size="sm" variant="secondary" icon="download" (click)="downloadTemplate()">Tải file mẫu</app-button>
         </div>
-        <button type="button" class="mf-icon-btn" (click)="closeImportModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
+        <app-file-picker
+          accept=".xlsx, .xls"
+          label="Kéo thả file Excel vào đây"
+          [disabled]="isPreviewing()"
+          (picked)="onImportFilePicked($event)" />
+        @if (isPreviewing()) {
+          <div class="mf-loading"><span class="mf-spinner"></span><span>Đang kiểm tra file...</span></div>
+        }
+      </div>
+    } @else {
+      <div class="content-import-file">
+        <div class="min-w-0">
+          <div class="mf-entity truncate">{{ selectedFile()?.name }}</div>
+          <div class="mf-sub mf-num">{{ (selectedFile()?.size || 0) / 1024 | number:'1.0-2' }} KB</div>
+        </div>
+        <app-button size="sm" variant="secondary" icon="refresh" (click)="resetImport()">Chọn file khác</app-button>
       </div>
 
-      <div class="mf-modal-body">
-        <div class="import-steps">
-          <div class="import-step" [class.is-active]="importStep() >= 1">
-            <span class="import-step-dot">1</span>
-            <span>Tải file lên</span>
-          </div>
-          <span class="import-step-line"></span>
-          <div class="import-step" [class.is-active]="importStep() >= 2">
-            <span class="import-step-dot">2</span>
-            <span>Kiểm tra</span>
-          </div>
-          <span class="import-step-line"></span>
-          <div class="import-step" [class.is-active]="importStep() === 3">
-            <span class="import-step-dot">3</span>
-            <span>Hoàn tất</span>
-          </div>
+      <div class="mf-stats is-3">
+        <div class="mf-stat">
+          <p class="mf-stat-label">Tổng số dòng</p>
+          <p class="mf-stat-value">{{ stats().total }}</p>
         </div>
+        <div class="mf-stat">
+          <p class="mf-stat-label">Hợp lệ</p>
+          <p class="mf-stat-value">{{ stats().valid }}</p>
+        </div>
+        <div class="mf-stat">
+          <p class="mf-stat-label">Dòng lỗi</p>
+          <p class="mf-stat-value" [class.is-error]="stats().invalid > 0">{{ stats().invalid }}</p>
+        </div>
+      </div>
 
-        @if (importStep() === 1) {
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <button type="button" class="import-tile" (click)="downloadTemplate()">
-              <span class="mf-stat-icon"><mat-icon>download</mat-icon></span>
-              <span class="mf-entity">Tải file mẫu</span>
-              <span class="mf-sub">File Excel (.xlsx) định dạng chuẩn</span>
-              <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">Tải về máy <mat-icon class="mf-i-16">arrow_forward</mat-icon></span>
-            </button>
-            <div class="import-tile relative">
-              <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer z-10" aria-label="Chọn file dữ liệu" />
-              <span class="mf-stat-icon"><mat-icon>upload</mat-icon></span>
-              <span class="mf-entity">Tải file dữ liệu</span>
-              <span class="mf-sub">Kéo thả hoặc nhấn để chọn file</span>
-              <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">Chọn file từ máy <mat-icon class="mf-i-16">arrow_forward</mat-icon></span>
-            </div>
-          </div>
-        }
+      <div class="content-import-toolbar">
+        <span class="mf-result-count"><b>{{ filteredPreviewData().length }}</b> dòng đang hiển thị</span>
+        <app-switch [checked]="onlyShowErrors()" (checkedChange)="onlyShowErrors.set($event)">Chỉ hiện dòng lỗi</app-switch>
+      </div>
 
-        @if (importStep() === 2) {
-          <div class="mf-alert is-info" style="align-items: center">
-            <mat-icon>description</mat-icon>
-            <div class="flex-1 min-w-0">
-              <div class="font-semibold truncate">{{ selectedFile()?.name }}</div>
-              <div style="font-size: 12px">Kích thước: {{ (selectedFile()?.size || 0) / 1024 | number:'1.0-2' }} KB</div>
-            </div>
-            <div class="relative shrink-0">
-              <input type="file" (change)="onFileSelected($event)" accept=".xlsx, .xls" class="absolute inset-0 opacity-0 cursor-pointer z-10" aria-label="Chọn file khác" />
-              <button type="button" class="mf-btn mf-btn-secondary mf-btn-sm">
-                <mat-icon>refresh</mat-icon>
-                <span>Chọn file khác</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="mf-stats is-3">
-            <div class="mf-stat is-muted" style="min-height: 0">
-              <p class="mf-stat-label">Tổng số dòng</p>
-              <div class="mf-stat-value">{{ stats().total }}</div>
-            </div>
-            <div class="mf-stat is-success" style="min-height: 0">
-              <p class="mf-stat-label">Hợp lệ</p>
-              <div class="mf-stat-value">{{ stats().valid }}</div>
-            </div>
-            <div class="mf-stat is-error" style="min-height: 0">
-              <p class="mf-stat-label">Dòng lỗi</p>
-              <div class="mf-stat-value">{{ stats().invalid }}</div>
-            </div>
-          </div>
-
-          <div class="mf-card">
-            <div class="mf-card-header" style="padding: 12px 16px">
-              <h3 class="mf-card-title">Chi tiết dữ liệu</h3>
-              <button type="button" class="mf-filter-toggle" [class.is-open]="onlyShowErrors()" (click)="toggleErrorFilter()">
-                <mat-icon>filter_list</mat-icon>
-                <span>Chỉ hiện lỗi</span>
-              </button>
-            </div>
-            <div class="mf-table-wrap">
-              <table class="mf-table" style="min-width: 680px">
-                <thead>
-                  <tr>
-                    <th class="is-center" style="width: 64px">Dòng</th>
-                    <th>Từ vựng</th>
-                    <th>Nghĩa</th>
-                    <th>Thông tin khác</th>
-                    <th>Trạng thái</th>
-                    <th class="is-center">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of filteredPreviewData(); track $index) {
-                    <tr [style.background-color]="row.isValid ? null : 'var(--mf-error-soft)'">
-                      <td class="is-center mf-num">{{ row.row }}</td>
-                      <td>
-                        <div class="mf-entity" [style.color]="hasFieldError(row, 'Từ vựng') ? 'var(--mf-error)' : null">{{ row.data.word || '(Trống)' }}</div>
-                        <div class="mf-sub">{{ row.data.ipa }}</div>
-                      </td>
-                      <td>
-                        <span class="break-words" [style.color]="hasFieldError(row, 'Nghĩa') ? 'var(--mf-error)' : null">{{ row.data.meaning || '(Trống)' }}</span>
-                      </td>
-                      <td>
-                        @if (row.data.pos) {
-                          <span class="mf-badge mf-badge-muted is-square">{{ row.data.pos }}</span>
-                        }
-                      </td>
-                      <td>
-                        @if (row.isValid) {
-                          <span class="mf-badge mf-badge-success"><mat-icon>check_circle</mat-icon>Hợp lệ</span>
-                        } @else {
-                          <div class="flex flex-col gap-1">
-                            <span class="mf-badge mf-badge-error self-start"><mat-icon>warning</mat-icon>Lỗi</span>
-                            @for (err of row.errors; track err) {
-                              <span class="mf-sub" style="color: var(--mf-badge-error-text)">{{ err }}</span>
-                            }
-                          </div>
-                        }
-                      </td>
-                      <td class="is-center">
-                        <button type="button" class="mf-icon-btn is-danger" (click)="removePreviewRow($index)" aria-label="Bỏ dòng" title="Bỏ dòng">
-                          <mat-icon>delete_outline</mat-icon>
-                        </button>
-                      </td>
-                    </tr>
+      <div class="mf-table-wrap content-table-frame">
+        <table class="mf-table is-wide">
+          <thead>
+            <tr>
+              <th class="is-right is-w-xs">Dòng</th>
+              <th>Từ vựng</th>
+              <th>Loại từ</th>
+              <th>Nghĩa</th>
+              <th>Audio / Collocations</th>
+              <th>Kết quả kiểm tra</th>
+              <th class="is-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredPreviewData(); track row.row) {
+              <tr [class.content-row-error]="!row.isValid">
+                <td class="is-num">{{ row.row }}</td>
+                <td>
+                  <div class="mf-entity" [class.content-text-error]="hasFieldError(row, 'Từ vựng')">{{ row.data.word || '(Trống)' }}</div>
+                  @if (row.data.ipa) {
+                    <div class="mf-sub">{{ row.data.ipa }}</div>
                   }
-                </tbody>
-              </table>
-            </div>
-            <div class="mf-pager" style="justify-content: center">Hiển thị <b>{{ filteredPreviewData().length }}</b> dòng</div>
-          </div>
-        }
+                </td>
+                <td>{{ posLabel(row.data.pos) || '—' }}</td>
+                <td>
+                  <span [class.content-text-error]="hasFieldError(row, 'Nghĩa')">{{ row.data.meaning || '(Trống)' }}</span>
+                </td>
+                <td>
+                  @if (row.data.audio_url) {
+                    <div class="mf-sub mf-code">{{ row.data.audio_url }}</div>
+                  }
+                  @if (row.data.collocations?.length) {
+                    <div class="mf-sub">{{ formatCollocations(row.data.collocations) }}</div>
+                  }
+                  @if (!row.data.audio_url && !row.data.collocations?.length) {
+                    <span>—</span>
+                  }
+                </td>
+                <td>
+                  @if (row.isValid) {
+                    <app-badge tone="success">Hợp lệ</app-badge>
+                  } @else {
+                    <app-badge tone="danger">Lỗi</app-badge>
+                    <ul class="content-error-list">
+                      @for (err of row.errors; track err) {
+                        <li>{{ err }}</li>
+                      }
+                    </ul>
+                  }
+                </td>
+                <td class="is-right">
+                  <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Bỏ dòng này" (click)="removePreviewRow(row)" />
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="is-state">
+                  <div class="mf-state">
+                    <p class="mf-state-text">Không có dòng nào để hiển thị</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
+    }
 
-      <div class="mf-modal-footer">
-        <button type="button" class="mf-btn mf-btn-ghost" (click)="closeImportModal()">Hủy bỏ</button>
-        @if (importStep() === 2) {
-          <button type="button" class="mf-btn mf-btn-secondary" (click)="resetImport()">Làm lại</button>
-          <button type="button" class="mf-btn mf-btn-primary" (click)="confirmImport()" [disabled]="stats().valid === 0">
-            <span>Nhập {{ stats().valid }} từ hợp lệ</span>
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-        }
-      </div>
+    <div modalFooter>
+      <app-button variant="ghost" (click)="closeImportModal()">Hủy</app-button>
+      @if (importStep() === 'REVIEW') {
+        <app-button variant="primary" [loading]="isImporting()" [disabled]="stats().valid === 0" (click)="confirmImport()">
+          Nhập {{ stats().valid }} từ hợp lệ
+        </app-button>
+      }
     </div>
-  </div>
+  </app-modal>
 }
 
 @if (showVocabularyModal()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <form [formGroup]="vocabularyForm" (ngSubmit)="onSubmitVocabularyForm()" class="mf-modal is-lg">
-      <div class="mf-modal-header">
-        <h2 class="mf-modal-title">{{ isEditMode() ? 'Cập nhật từ vựng' : 'Thêm từ vựng mới' }}</h2>
-        <button type="button" class="mf-icon-btn" (click)="closeVocabularyModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
+  <app-modal [heading]="isEditMode() ? 'Sửa từ vựng' : 'Thêm từ vựng'" size="lg" (closed)="closeVocabularyModal()">
+    <form id="vocabularyForm" [formGroup]="vocabularyForm" (ngSubmit)="onSubmitVocabularyForm()" class="mf-form-grid">
+      <app-form-field label="Từ vựng" forId="vocWord" [required]="true" [control]="vocabularyForm.get('word')">
+        <app-input placeholder="Ví dụ: negotiate" inputId="vocWord" formControlName="word" [invalid]="isFieldInvalid('word')" />
+      </app-form-field>
+      <app-form-field label="Phiên âm IPA" forId="vocIpa">
+        <app-input placeholder="/nɪˈɡoʊʃieɪt/" inputId="vocIpa" formControlName="ipa" />
+      </app-form-field>
+      <app-form-field label="Loại từ" forId="vocPos">
+        <app-select inputId="vocPos" formControlName="pos" [options]="posOptions()" />
+      </app-form-field>
+      <app-form-field label="Bộ sưu tập" forId="vocCollectionId" [required]="true" [control]="vocabularyForm.get('collection_id')">
+        <app-select inputId="vocCollectionId" formControlName="collection_id" [searchable]="true" [invalid]="isFieldInvalid('collection_id')" placeholder="Chọn bộ sưu tập" [options]="collectionOptions()" />
+      </app-form-field>
+      <div class="mf-span-all">
+        <app-form-field label="Nghĩa tiếng Việt" forId="vocMeaning" [required]="true" [control]="vocabularyForm.get('meaning')">
+          <app-textarea placeholder="Ví dụ: đàm phán" inputId="vocMeaning" formControlName="meaning" [rows]="2" [invalid]="isFieldInvalid('meaning')" />
+        </app-form-field>
       </div>
-
-      <div class="mf-modal-body">
-        <div class="mf-form-grid">
-          <div class="mf-field">
-            <label for="vocWord" class="mf-label">Từ vựng (Word)<span class="mf-required">*</span></label>
-            <input type="text" id="vocWord" formControlName="word" class="mf-input" [class.is-invalid]="isFieldInvalid('word')" placeholder="Hello" />
-            @if (isFieldInvalid('word')) {
-              <span class="mf-field-error">Từ vựng không được bỏ trống</span>
-            }
-          </div>
-          <div class="mf-field">
-            <label for="vocIpa" class="mf-label">Phiên âm (IPA)</label>
-            <input type="text" id="vocIpa" formControlName="ipa" class="mf-input" placeholder="/həˈləʊ/" />
-          </div>
-          <div class="mf-field">
-            <label for="vocPos" class="mf-label">Từ loại (Part of speech)</label>
-            <select id="vocPos" formControlName="pos" class="mf-select">
-              <option value="Nouns" selected>Nouns (Danh từ)</option>
-              <option value="Verbs">Verbs (Động từ)</option>
-              <option value="Adjectives">Adjectives (Tính từ)</option>
-              <option value="Adverbs">Adverbs (Trạng từ)</option>
-            </select>
-          </div>
-          <div class="mf-field">
-            <label for="vocCollectionId" class="mf-label">Bộ sưu tập (Collection)<span class="mf-required">*</span></label>
-            <select id="vocCollectionId" formControlName="collection_id" class="mf-select" [class.is-invalid]="isFieldInvalid('collection_id')">
-              <option value="" disabled selected>-- Chọn bộ sưu tập --</option>
-              @for (col of collectionsList(); track col.id) {
-                <option [value]="col.id">{{ col.title }}</option>
-              }
-            </select>
-            @if (isFieldInvalid('collection_id')) {
-              <span class="mf-field-error">Vui lòng lựa chọn một bộ từ vựng</span>
-            }
-          </div>
-          <div class="mf-field mf-span-all">
-            <label for="vocImageUrl" class="mf-label">Hình ảnh minh họa</label>
-            <input type="text" id="vocImageUrl" formControlName="image_url" class="mf-input" placeholder="/uploads/vocab/word-agenda.svg" />
-          </div>
-          <div class="mf-field mf-span-all">
-            <label for="vocMeaning" class="mf-label">Định nghĩa (Meaning)<span class="mf-required">*</span></label>
-            <textarea id="vocMeaning" formControlName="meaning" rows="3" class="mf-textarea" [class.is-invalid]="isFieldInvalid('meaning')" placeholder="Xin chào..."></textarea>
-            @if (isFieldInvalid('meaning')) {
-              <span class="mf-field-error">Định nghĩa không được để trống</span>
-            }
-          </div>
-          <div class="mf-field mf-span-all">
-            <label for="vocExample" class="mf-label">Câu ví dụ (Example)</label>
-            <textarea id="vocExample" formControlName="example_sentence" rows="3" class="mf-textarea" placeholder="Hello world..."></textarea>
-          </div>
-        </div>
+      <div class="mf-span-all">
+        <app-form-field label="Câu ví dụ tiếng Anh" forId="vocExample">
+          <app-textarea placeholder="They negotiated a new contract." inputId="vocExample" formControlName="example_sentence" [rows]="2" />
+        </app-form-field>
       </div>
-
-      <div class="mf-modal-footer">
-        <button type="button" class="mf-btn mf-btn-secondary" (click)="closeVocabularyModal()">Hủy bỏ</button>
-        <button type="submit" class="mf-btn mf-btn-primary">Lưu</button>
+      <div class="mf-span-all">
+        <app-form-field label="Nghĩa của câu ví dụ" forId="vocExampleMeaning">
+          <app-textarea placeholder="Nghĩa tiếng Việt của câu ví dụ" inputId="vocExampleMeaning" formControlName="example_meaning" [rows]="2" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Đường dẫn hình minh họa" forId="vocImageUrl">
+          <app-input placeholder="/uploads/vocab/negotiate.png" inputId="vocImageUrl" formControlName="image_url" [mono]="true" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Đường dẫn audio phát âm" forId="vocAudioUrl">
+          <div class="mf-row-actions">
+            <app-input placeholder="/uploads/vocab/negotiate.mp3" inputId="vocAudioUrl" formControlName="audio_url" [mono]="true" />
+            <app-button type="button" variant="secondary" icon="volume_up" (click)="playAudioPreview()">Nghe thử</app-button>
+          </div>
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Cụm từ đi kèm (Collocations, phân tách bằng dấu phẩy)" forId="vocCollocations">
+          <app-input placeholder="negotiate a deal, negotiate with" inputId="vocCollocations" formControlName="collocationsText" />
+        </app-form-field>
       </div>
     </form>
-  </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="closeVocabularyModal()">Hủy</app-button>
+      <app-button variant="primary" type="submit" form="vocabularyForm" [loading]="isSaving()">{{ isEditMode() ? 'Lưu thay đổi' : 'Thêm từ vựng' }}</app-button>
+    </div>
+  </app-modal>
 }
-
-<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
-  <p style="color: white; font-size: 14px">Vui lòng đợi trong giây lát...</p>
-</ngx-spinner>

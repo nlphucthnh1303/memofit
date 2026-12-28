@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import { Check, Plus, Volume2, X, Save, Sparkles, Clock } from 'lucide-react';
+import { Check, Plus, SpeakerHigh, X, FloppyDisk, Clock } from '@phosphor-icons/react';
 import { type Vocabulary } from '../../services/vocabularyService';
 import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/textarea';
+import { ChoiceCard } from '../../components/ui/ChoiceCard';
+import { IconButton } from '../../components/ui/IconButton';
 import { Badge } from '../../components/ui/badge';
+import { formatPartLabel } from '../../lib/toeicLabels';
 
 interface WritingEditorPaneProps {
   title: string;
@@ -108,39 +113,40 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
       : `Vượt ${wordCount - maxWords} từ`;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface flex flex-col overflow-hidden">
+    <div className="rounded-2xl border-2 border-line bg-surface flex flex-col overflow-hidden">
       <div className="px-5 py-4 bg-sunken/60 border-b border-line flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
             {toeicPart && (
               <Badge variant="default" size="sm">
-                {toeicPart.replace('WRITING_', '')}
+                {formatPartLabel(toeicPart)}
               </Badge>
             )}
-            <Badge variant="brand" size="sm">
-              CEFR {level}
-            </Badge>
+            {level && (
+              <Badge variant="brand" size="sm">
+                CEFR {level}
+              </Badge>
+            )}
             <span className="text-xs text-ink-muted tabular-nums">
               Mục tiêu {minWords}–{maxWords} từ
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted tabular-nums">
-            <Clock className="w-3.5 h-3.5" strokeWidth={2} />
+            <Clock className="w-3.5 h-3.5" />
             {formatDuration(elapsedSeconds)}
           </span>
         </div>
 
         {isCustomPrompt ? (
-          <input
-            type="text"
+          <Input
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
-            placeholder="Nhập tiêu đề bài viết của bạn..."
+            placeholder="Tiêu đề bài viết"
             aria-label="Tiêu đề bài viết"
-            className="w-full h-9 px-3 rounded-lg border border-line-strong bg-surface text-base font-semibold text-ink focus:outline-none focus:border-brand"
+            className="text-base font-bold"
           />
         ) : (
-          <h2 className="text-lg font-semibold text-ink leading-snug">{title}</h2>
+          <h2 className="text-lg font-extrabold text-ink leading-snug">{title}</h2>
         )}
 
         <p className="text-sm text-ink-soft leading-relaxed">{promptText}</p>
@@ -158,63 +164,47 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
           </span>
           {isCustomPrompt && (
             <form onSubmit={handleAddKeywordSubmit} className="flex items-center gap-1.5">
-              <input
-                type="text"
+              <Input
                 value={newKeywordInput}
                 onChange={(e) => setNewKeywordInput(e.target.value)}
-                placeholder="Thêm từ khóa..."
+                placeholder="Thêm từ khóa"
                 aria-label="Thêm từ khóa mục tiêu"
-                className="h-7 w-36 px-2.5 rounded-md border border-line-strong bg-sunken text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-brand"
+                className="h-8 w-36 rounded-lg px-2.5 text-xs"
               />
-              <button
-                type="submit"
-                aria-label="Thêm từ khóa"
-                className="h-7 px-2 rounded-md border border-line-strong bg-surface text-xs font-medium text-ink hover:bg-sunken inline-flex items-center gap-1"
-              >
-                <Plus className="w-3.5 h-3.5" />
+              <Button type="submit" variant="outline" size="xs" aria-label="Thêm từ khóa">
+                <Plus data-icon="inline-start" />
                 <span>Thêm</span>
-              </button>
+              </Button>
             </form>
           )}
         </div>
 
         {targetKeywords.length === 0 ? (
-          <p className="text-xs text-ink-muted">Chế độ viết tự do: bạn có thể thêm từ khóa mục tiêu hoặc viết trực tiếp bên dưới.</p>
+          <p className="text-xs text-ink-muted">Bạn có thể thêm từ khóa mục tiêu, hoặc viết luôn bên dưới.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {targetKeywords.map((kw) => {
               const matched = isKeywordMatched(content, kw);
               const isSelected = selectedKeyword === kw;
               return (
-                <div
-                  key={kw}
-                  className={`inline-flex items-center rounded-md border text-xs font-medium transition-colors ${
-                    matched
-                      ? 'bg-success-soft border-success-line text-success-ink'
-                      : isSelected
-                      ? 'bg-brand-soft border-brand-line text-brand-ink'
-                      : 'bg-sunken border-line text-ink-soft hover:border-line-strong'
-                  }`}
-                >
-                  <button
-                    type="button"
+                <span key={kw} className="inline-flex items-center gap-0.5">
+                  <ChoiceCard
+                    variant="chip"
+                    selected={isSelected}
                     onClick={() => setSelectedKeyword((prev) => (prev === kw ? null : kw))}
-                    className="h-7 px-2.5 inline-flex items-center gap-1.5"
+                    className={`h-7 px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      matched ? 'bg-success-soft border-success-line text-success-ink' : ''
+                    }`}
                   >
-                    {matched && <Check className="w-3 h-3 shrink-0" strokeWidth={2.5} />}
+                    {matched && <Check className="size-3 shrink-0" />}
                     <span>{kw}</span>
-                  </button>
+                  </ChoiceCard>
                   {isCustomPrompt && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveKeyword(kw)}
-                      aria-label={`Xóa từ khóa ${kw}`}
-                      className="h-7 pr-1.5 text-ink-muted hover:text-danger"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
+                    <IconButton size="xs" label={`Xóa từ khóa ${kw}`} onClick={() => onRemoveKeyword(kw)}>
+                      <X />
+                    </IconButton>
                   )}
-                </div>
+                </span>
               );
             })}
           </div>
@@ -236,29 +226,24 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
               </div>
               <p className="text-xs font-medium text-ink-soft mt-1">{selectedVocabInfo.meaning}</p>
               {selectedVocabInfo.example_sentence && (
-                <p className="text-xs font-serif italic text-ink-muted mt-1">"{selectedVocabInfo.example_sentence}"</p>
+                <p className="text-xs italic text-ink-muted mt-1">{selectedVocabInfo.example_sentence}</p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => handleSpeak(selectedVocabInfo.word)}
-              aria-label={`Phát âm ${selectedVocabInfo.word}`}
-              className="w-8 h-8 rounded-md flex items-center justify-center text-ink-muted hover:text-brand hover:bg-brand-soft shrink-0"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
+            <IconButton label={`Phát âm ${selectedVocabInfo.word}`} onClick={() => handleSpeak(selectedVocabInfo.word)}>
+              <SpeakerHigh />
+            </IconButton>
           </div>
         )}
       </div>
 
       <div className="p-5 flex-1 flex flex-col">
-        <textarea
+        <Textarea
           value={content}
           onChange={(e) => onContentChange(e.target.value)}
           aria-label="Nội dung đoạn văn"
-          placeholder="Viết đoạn văn tiếng Anh của bạn tại đây. Các từ khóa mục tiêu đã sử dụng sẽ tự động được đánh dấu ở phía trên..."
+          placeholder="Viết bài bằng tiếng Anh tại đây. Từ khóa bạn đã dùng sẽ được đánh dấu ở phía trên."
           rows={11}
-          className="w-full min-h-[260px] resize-y bg-transparent font-serif text-[17px] leading-[1.8] text-ink placeholder:font-sans placeholder:text-sm placeholder:text-ink-muted focus:outline-none"
+          className="min-h-[260px] resize-y border-0 bg-transparent px-0 py-0 text-base leading-[1.75] placeholder:text-sm focus-visible:ring-0"
         />
       </div>
 
@@ -285,7 +270,7 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
             isLoading={isSavingDraft}
             onClick={onSaveDraft}
           >
-            <Save className="w-3.5 h-3.5" strokeWidth={2} />
+            <FloppyDisk className="w-3.5 h-3.5" />
             <span>Lưu nháp</span>
           </Button>
           <Button
@@ -295,8 +280,7 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
             isLoading={isEvaluating}
             onClick={onEvaluate}
           >
-            <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>{isEvaluating ? 'Đang chấm bài...' : 'Chấm bài với AI'}</span>
+            <span>{isEvaluating ? 'Đang chấm bài…' : 'Chấm bài với AI'}</span>
           </Button>
         </div>
       </div>

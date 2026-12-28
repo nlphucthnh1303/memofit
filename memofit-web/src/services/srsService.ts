@@ -15,6 +15,8 @@ export interface SrsDueItem {
     pos?: string;
     ipa?: string;
     meaning: string;
+    image_url?: string | null;
+    audio_url?: string | null;
     example_sentence?: string;
     example_meaning?: string;
   };
@@ -25,7 +27,8 @@ export interface DueReviewsResponse {
   maxIntervalDays?: number;
 }
 
-const PASSING_QUALITY = 3;
+const PASSING_QUALITY = 2;
+const HARD_QUALITY = 2;
 const FIRST_INTERVAL_DAYS = 1;
 const SECOND_INTERVAL_DAYS = 6;
 const INITIAL_EASE_FACTOR = 2.5;
@@ -44,7 +47,15 @@ export function calculateSm2Interval(
   let calculatedInterval = FIRST_INTERVAL_DAYS;
 
   if (q >= PASSING_QUALITY) {
-    if (previousRepetitions === 0) {
+    if (q === HARD_QUALITY) {
+      if (previousRepetitions === 0) {
+        calculatedInterval = FIRST_INTERVAL_DAYS;
+      } else if (previousRepetitions === 1) {
+        calculatedInterval = 3;
+      } else {
+        calculatedInterval = Math.max(previousInterval + 1, Math.round(previousInterval * Math.max(1.2, previousEase * 0.8)));
+      }
+    } else if (previousRepetitions === 0) {
       calculatedInterval = FIRST_INTERVAL_DAYS;
     } else if (previousRepetitions === 1) {
       calculatedInterval = SECOND_INTERVAL_DAYS;

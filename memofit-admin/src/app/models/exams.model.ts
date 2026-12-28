@@ -2,6 +2,11 @@ export class Exams {
     id: number | undefined;
     title: string | undefined;
     description: string | undefined;
+    exam_type?: 'PART_PRACTICE' | 'FULL_MOCK';
+    skill?: string | null;
+    toeic_part?: string | null;
+    status?: 'DRAFT' | 'PUBLISHED';
+    access_tier?: 'FREE' | 'PRO';
     total_questions: number | undefined;
     time_limit_minutes: number | undefined;
     created_at: Date | undefined;

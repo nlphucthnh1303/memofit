@@ -1,11 +1,11 @@
 import { Component, input, output, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
+import { ButtonComponent } from '../../ui/button/button.component';
 
 @Component({
   selector: 'app-page-header',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, ButtonComponent],
   templateUrl: './page-header.component.html'
 })
 export class PageHeaderComponent {

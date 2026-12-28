@@ -1,7 +1,7 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
-import { CalendarIcon } from "lucide-react";
+import { CalendarBlank } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
@@ -40,7 +40,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           />
         }
       >
-        <CalendarIcon data-icon="inline-start" className="text-muted-foreground" />
+        <CalendarBlank data-icon="inline-start" className="text-muted-foreground" />
         <span className="truncate">
           {value ? format(value, "dd/MM/yyyy", { locale: vi }) : placeholder}
         </span>

@@ -3,15 +3,18 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../services/auth.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { ToastService } from '../../shared/ui/toast/toast.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
 import { MatIconModule } from '@angular/material/icon';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
+import { InputComponent } from '../../shared/ui/input/input.component';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent, MatIconModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, RouterLink, AuthBrandComponent, MatIconModule, ButtonComponent, InputComponent, FormFieldComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './forgot-password.html',
 })
@@ -42,7 +45,7 @@ export class ForgotPassword {
           this.router.navigate(['/otp']);
         },
         error: (err) => {
-          const errorMsg = err.error?.error?.message || err.error?.message || 'Quá trình quên mật khẩu thất bại. Vui lòng thử lại!';
+          const errorMsg = err.error?.error?.message || err.error?.message || 'Quá trình quên mật khẩu thất bại. Vui lòng thử lại';
           this.toastService.show(errorMsg, 'error');
           this.spinner.hide();
           this.cdr.markForCheck();

@@ -13,6 +13,11 @@ export interface LoginUserData {
   username?: string;
   email?: string;
   role?: string;
+  role_id?: number | null;
+  roleCode?: string;
+  roleName?: string | null;
+  isSuperAdmin?: boolean;
+  permissions?: string[];
   isOtpVerify?: boolean;
   avatar_url?: string;
   current_streak?: number;

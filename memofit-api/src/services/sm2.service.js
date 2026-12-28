@@ -2,7 +2,8 @@ const prisma = require('../lib/prisma');
 
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 5;
-const PASSING_QUALITY = 3;
+const PASSING_QUALITY = 2;
+const HARD_QUALITY = 2;
 const INITIAL_EASE_FACTOR = 2.5;
 const MIN_EASE_FACTOR = 1.3;
 const FIRST_INTERVAL_DAYS = 1;
@@ -10,22 +11,19 @@ const SECOND_INTERVAL_DAYS = 6;
 const MASTERED_INTERVAL_CONFIG_KEY = 'SM2_MASTERED_INTERVAL_DAYS';
 const SRS_MAX_INTERVAL_CONFIG_KEY = 'SRS_MAX_INTERVAL_DAYS';
 
+const DEFAULT_MASTERED_INTERVAL_DAYS = 21;
+const DEFAULT_MAX_INTERVAL_DAYS = 180;
+
 const getMasteredIntervalDays = async (tx = prisma) => {
   const config = await tx.system_configurations.findUnique({
     where: { config_key: MASTERED_INTERVAL_CONFIG_KEY }
   });
   if (!config) {
-    const error = new Error('Cấu hình SM2_MASTERED_INTERVAL_DAYS không tồn tại');
-    error.statusCode = 500;
-    error.code = 'INTERNAL_ERROR';
-    throw error;
+    return DEFAULT_MASTERED_INTERVAL_DAYS;
   }
   const value = Number(config.config_value);
   if (!Number.isInteger(value) || value <= 0) {
-    const error = new Error('Cấu hình SM2_MASTERED_INTERVAL_DAYS không hợp lệ');
-    error.statusCode = 500;
-    error.code = 'INTERNAL_ERROR';
-    throw error;
+    return DEFAULT_MASTERED_INTERVAL_DAYS;
   }
   return value;
 };
@@ -35,17 +33,11 @@ const getMaxIntervalDays = async (tx = prisma) => {
     where: { config_key: SRS_MAX_INTERVAL_CONFIG_KEY }
   });
   if (!config) {
-    const error = new Error('Cấu hình SRS_MAX_INTERVAL_DAYS không tồn tại');
-    error.statusCode = 500;
-    error.code = 'INTERNAL_ERROR';
-    throw error;
+    return DEFAULT_MAX_INTERVAL_DAYS;
   }
   const value = Number(config.config_value);
   if (!Number.isInteger(value) || value <= 0) {
-    const error = new Error('Cấu hình SRS_MAX_INTERVAL_DAYS không hợp lệ');
-    error.statusCode = 500;
-    error.code = 'INTERNAL_ERROR';
-    throw error;
+    return DEFAULT_MAX_INTERVAL_DAYS;
   }
   return value;
 };
@@ -69,7 +61,15 @@ const calculateSM2 = (quality, repetitions, intervalDays, easeFactor, masteredIn
   let nextInterval;
 
   if (quality >= PASSING_QUALITY) {
-    if (previousRepetitions === 0) {
+    if (quality === HARD_QUALITY) {
+      if (previousRepetitions === 0) {
+        nextInterval = FIRST_INTERVAL_DAYS;
+      } else if (previousRepetitions === 1) {
+        nextInterval = 3;
+      } else {
+        nextInterval = Math.max(previousInterval + 1, Math.round(previousInterval * Math.max(1.2, previousEase * 0.8)));
+      }
+    } else if (previousRepetitions === 0) {
       nextInterval = FIRST_INTERVAL_DAYS;
     } else if (previousRepetitions === 1) {
       nextInterval = SECOND_INTERVAL_DAYS;

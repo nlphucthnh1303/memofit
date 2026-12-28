@@ -70,13 +70,20 @@ export interface FoundationTopicItem {
   exercises: QuestionItem[];
 }
 
+export interface CefrLevelMeta {
+  level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  title: string;
+  description?: string | null;
+}
+
 export interface FoundationModulesResponse {
   accessContext: {
     isPro: boolean;
     aiCreditsRemaining: number | null;
-    dailyLimit: number;
+    dailyLimit: number | null;
     role: string;
   };
+  cefrLevels?: CefrLevelMeta[];
   units: FoundationUnitItem[];
   topics: FoundationTopicItem[];
 }
@@ -170,10 +177,28 @@ export class ToeicAdminService {
       cefr_level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
       access_tier: 'FREE' | 'PRO';
       image_url: string | null;
+      grammar_notes: GrammarNoteItem[];
       order_index: number;
     }>
   ): Observable<ApiResponse<FoundationUnitItem>> {
     return this.http.put<ApiResponse<FoundationUnitItem>>(`${this.toeicApi}/foundation-units/${id}`, data);
+  }
+
+  assignUnitVocabularies(
+    unitId: number,
+    data: { vocabulary_ids: number[]; lesson_id?: number | null }
+  ): Observable<ApiResponse<{ unit_id: number; lesson_id: number; assignedCount: number }>> {
+    return this.http.post<ApiResponse<{ unit_id: number; lesson_id: number; assignedCount: number }>>(
+      `${this.toeicApi}/foundation-units/${unitId}/vocabularies`,
+      data
+    );
+  }
+
+  updateCefrLevel(
+    level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2',
+    data: { title: string; description?: string | null }
+  ): Observable<ApiResponse<CefrLevelMeta>> {
+    return this.http.put<ApiResponse<CefrLevelMeta>>(`${this.toeicApi}/foundation-levels/${level}`, data);
   }
 
   deleteFoundationUnit(id: number): Observable<ApiResponse<unknown>> {
@@ -248,6 +273,15 @@ export class ToeicAdminService {
     return this.http.post<ApiResponse<QuestionItem[]>>(
       `${this.toeicApi}/templates/${templateId}/generate-isomorphic`,
       data
+    );
+  }
+
+  importReferenceTemplates(file: File): Observable<ApiResponse<{ importedCount: number; skippedCount: number; errors: string[]; items: QuestionItem[] }>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<{ importedCount: number; skippedCount: number; errors: string[]; items: QuestionItem[] }>>(
+      `${this.toeicApi}/templates/import`,
+      formData
     );
   }
 

@@ -1,9 +1,10 @@
 <div class="mf-page">
   <app-page-header
-    title="Quản Lý Bộ Sưu Tập Từ Vựng"
-    subtitle="Cấu hình các bộ sưu tập từ vựng chủ đề phục vụ ải học và bài đọc ngữ cảnh"
+    title="Bộ sưu tập từ vựng"
+    subtitle="Nhóm từ vựng theo chủ đề, dùng cho ải học và bài đọc"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="getCollectionsList()"
     actionLabel="Thêm bộ sưu tập"
     actionIcon="add"
@@ -11,125 +12,135 @@
   />
 
   <section class="mf-card">
-    <div class="mf-toolbar" [style.border-bottom]="errorMessage() || collectionsList().length === 0 ? null : 'none'">
-      <div class="mf-toolbar-left">
-        <div class="mf-search">
-          <mat-icon>search</mat-icon>
-          <input type="search" [value]="searchCollection()" (input)="onSearchChange($event)" placeholder="Tìm kiếm bộ sưu tập..." aria-label="Tìm kiếm bộ sưu tập" />
-        </div>
+    <div class="mf-filter-row">
+      <div class="mf-filter-field content-filter-search">
+        <label for="collectionSearch">Tìm kiếm</label>
+        <app-input
+          inputId="collectionSearch"
+          type="search"
+          size="sm"
+          icon="search"
+          placeholder="Tên bộ sưu tập"
+          [ngModel]="searchCollection()"
+          (ngModelChange)="onSearchChange($event)" />
       </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ collectionsList().length }}</b> bộ sưu tập</span>
-        <button type="button" class="mf-filter-toggle" (click)="toggleSortCollection()">
-          <mat-icon>sort</mat-icon>
-          <span>{{ sortCollection() === 'desc' ? 'Mới nhất' : 'Cũ nhất' }}</span>
-        </button>
+      <div class="mf-filter-field">
+        <label for="collectionSort">Sắp xếp</label>
+        <app-select inputId="collectionSort" size="sm" [ngModel]="sortCollection()" (ngModelChange)="setSort($event)" [options]="sortOptions" />
       </div>
+      <span class="mf-result-count content-filter-count"><b>{{ total() }}</b> bộ sưu tập</span>
     </div>
 
-    @if (errorMessage()) {
+    @if (isLoading() && collectionsList().length === 0) {
+      <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải bộ sưu tập...</span></div>
+    } @else if (errorMessage()) {
       <app-error-state [message]="errorMessage()" (retry)="getCollectionsList()"></app-error-state>
     } @else if (collectionsList().length === 0) {
       <div class="mf-state">
         <div class="mf-state-icon"><mat-icon>collections_bookmark</mat-icon></div>
-        <p class="mf-state-text">Chưa có bộ sưu tập nào được tạo.</p>
+        <p class="mf-state-text">{{ searchCollection() ? 'Không có bộ sưu tập nào khớp từ khóa' : 'Chưa có bộ sưu tập nào' }}</p>
       </div>
+    } @else {
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
+            <tr>
+              <th class="is-w-xs">Mã</th>
+              <th class="is-w-xs">Thứ tự</th>
+              <th>Bộ sưu tập</th>
+              <th class="is-right">Số từ</th>
+              <th>Hiển thị</th>
+              <th>Ngày tạo</th>
+              <th class="is-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (col of collectionsList(); track col.id) {
+              <tr>
+                <td class="mf-code">#{{ col.id }}</td>
+                <td class="is-num">{{ col.order_index ?? 0 }}</td>
+                <td>
+                  <div class="content-entity-cell">
+                    @if (col.cover_image) {
+                      <img class="mf-thumb" [src]="col.cover_image" alt="" />
+                    }
+                    <div class="min-w-0">
+                      <a class="mf-entity-link" [routerLink]="['/dashboard/vocabulary', col.id]">{{ col.title }}</a>
+                      @if (col.description) {
+                        <div class="mf-sub mf-clamp-2">{{ col.description }}</div>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="is-num">{{ col.vocabulary_count ?? 0 }}</td>
+                <td>
+                  @if (col.is_public) {
+                    <app-badge tone="success">Công khai</app-badge>
+                  } @else {
+                    <app-badge tone="neutral">Riêng tư</app-badge>
+                  }
+                </td>
+                <td class="mf-num">{{ col.created_at | date:'dd/MM/yyyy' }}</td>
+                <td class="is-right">
+                  <div class="mf-row-actions">
+                    <app-button [iconOnly]="true" [icon]="col.is_public ? 'visibility' : 'visibility_off'" [title]="col.is_public ? 'Ẩn chủ đề' : 'Hiện chủ đề'" (click)="toggleVisibility(col)" />
+                    <app-button [iconOnly]="true" icon="menu_book" title="Mở danh sách từ vựng" (click)="openCollection(col.id!)" />
+                    <app-button [iconOnly]="true" icon="edit" title="Sửa bộ sưu tập" (click)="onEditCollection(col)" />
+                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa bộ sưu tập" (click)="onDeleteCollection(col)" />
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-content-pager
+        unit="bộ sưu tập"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [total]="total()"
+        [pageSizes]="options()?.pageSizes ?? []"
+        (pageChange)="goToPage($event)"
+        (pageSizeChange)="setPageSize($event)" />
     }
   </section>
-
-  @if (!errorMessage() && collectionsList().length > 0) {
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-      @for (col of collectionsList(); track col.id) {
-        <div
-          class="mf-card collection-card group"
-          (click)="openCollection(col.id!)"
-          (keydown.enter)="onCardKeydown($event, col.id!)"
-          (keydown.space)="onCardKeydown($event, col.id!)"
-          tabindex="0"
-          role="button"
-          [attr.aria-label]="'Mở bộ sưu tập ' + col.title"
-        >
-          <div class="collection-cover">
-            @if (col.cover_image) {
-              <img [src]="col.cover_image" alt="" />
-            } @else {
-              <mat-icon class="mf-i-32">collections_bookmark</mat-icon>
-            }
-            <span class="mf-badge collection-id">#{{ col.id }}</span>
-          </div>
-
-          <div class="collection-body">
-            <h4 class="mf-card-title collection-title">{{ col.title }}</h4>
-            <p class="mf-sub mf-clamp-2 m-0">{{ col.description || 'Chưa có mô tả cho bộ sưu tập này' }}</p>
-          </div>
-
-          <div class="collection-foot">
-            <span class="mf-btn-link inline-flex items-center gap-1" style="font-size: 12px">
-              <span>Xem từ vựng</span>
-              <mat-icon class="mf-i-16">arrow_forward</mat-icon>
-            </span>
-            <div class="mf-row-actions">
-              <button type="button" class="mf-icon-btn" (click)="$event.stopPropagation(); onEditCollection(col)" title="Sửa" aria-label="Sửa bộ sưu tập">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button type="button" class="mf-icon-btn is-danger" (click)="$event.stopPropagation(); onDeleteCollection(col.id!)" title="Xóa" aria-label="Xóa bộ sưu tập">
-                <mat-icon>delete_outline</mat-icon>
-              </button>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  }
 </div>
 
 @if (showCollectionModal()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <form id="CollectionForm" [formGroup]="collectionForm" (ngSubmit)="onSubmitCollectionForm()" class="mf-modal">
-      <div class="mf-modal-header">
-        <h2 class="mf-modal-title">{{ isEditMode() ? 'Cập nhật bộ sưu tập' : 'Tạo bộ sưu tập mới' }}</h2>
-        <button type="button" class="mf-icon-btn" (click)="closeCollectionModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
-      </div>
+  <app-modal [heading]="isEditMode() ? 'Sửa bộ sưu tập' : 'Thêm bộ sưu tập'" (closed)="closeCollectionModal()">
+    <form id="collectionForm" [formGroup]="collectionForm" (ngSubmit)="onSubmitCollectionForm()" class="content-field-stack">
+      <app-form-field label="Tiêu đề" forId="collectionTitle" [required]="true" [control]="collectionForm.get('collectionTitle')">
+        <app-input placeholder="Ví dụ: Ngữ pháp thì hiện tại" inputId="collectionTitle" formControlName="collectionTitle" [invalid]="isTitleInvalid()" />
+      </app-form-field>
 
-      <div class="mf-modal-body">
-        <div class="mf-field">
-          <label for="collectionTitle" class="mf-label">Tiêu đề</label>
-          <input
-            type="text"
-            id="collectionTitle"
-            formControlName="collectionTitle"
-            class="mf-input"
-            [class.is-invalid]="collectionForm.get('collectionTitle')?.touched && collectionForm.get('collectionTitle')?.hasError('required')"
-            placeholder="Nhập tên bộ sưu tập..."
-          />
-          @if (collectionForm.get('collectionTitle')?.touched && collectionForm.get('collectionTitle')?.hasError('required')) {
-            <span class="mf-field-error">Tiêu đề không được để trống</span>
-          }
-        </div>
+      <app-form-field label="Mô tả" forId="collectionDescription">
+        <app-textarea placeholder="Mô tả nội dung bộ sưu tập" inputId="collectionDescription" formControlName="collectionDescription" [rows]="3" />
+      </app-form-field>
 
+      <div class="mf-form-grid">
+        <app-form-field label="Thứ tự hiển thị" forId="collectionOrderIndex">
+          <app-input placeholder="Ví dụ: 1" inputId="collectionOrderIndex" type="number" formControlName="collectionOrderIndex" />
+        </app-form-field>
         <div class="mf-field">
-          <label for="collectionDescription" class="mf-label">Mô tả</label>
-          <textarea id="collectionDescription" formControlName="collectionDescription" rows="3" class="mf-textarea" placeholder="Thêm mô tả ngắn..."></textarea>
-        </div>
-
-        <div class="mf-field">
-          <label for="collectionFileInput" class="mf-label">Ảnh bìa</label>
-          <input type="file" id="collectionFileInput" #fileInput accept="image/*" class="hidden" (change)="onFileSelected($event)" />
-          <button type="button" (click)="fileInput.click()" class="collection-drop">
-            @if (imagePreview) {
-              <img [src]="imagePreview" alt="Ảnh bìa xem trước" />
-            } @else {
-              <mat-icon class="mf-i-24">add_photo_alternate</mat-icon>
-              <span>Nhấn để chọn ảnh bìa</span>
-            }
-          </button>
+          <span class="mf-label">Trạng thái hiển thị</span>
+          <app-checkbox [checked]="!!collectionForm.get('collectionIsPublic')?.value" (checkedChange)="collectionForm.patchValue({ collectionIsPublic: $event })">
+            Công khai cho học viên
+          </app-checkbox>
         </div>
       </div>
 
-      <div class="mf-modal-footer">
-        <button type="button" class="mf-btn mf-btn-secondary" (click)="closeCollectionModal()">Hủy bỏ</button>
-        <button type="submit" class="mf-btn mf-btn-primary">{{ isEditMode() ? 'Cập nhật' : 'Lưu' }}</button>
+      <div class="mf-field">
+        <span class="mf-label">Ảnh bìa</span>
+        @if (imagePreview(); as preview) {
+          <img class="content-cover is-lg" [src]="preview" alt="Ảnh bìa xem trước" />
+        }
+        <app-file-picker accept="image/*" label="Kéo thả ảnh bìa vào đây" icon="add_photo_alternate" (picked)="onCoverPicked($event)" />
       </div>
     </form>
-  </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="closeCollectionModal()">Hủy</app-button>
+      <app-button variant="primary" type="submit" form="collectionForm" [loading]="isSaving()">{{ isEditMode() ? 'Lưu thay đổi' : 'Tạo bộ sưu tập' }}</app-button>
+    </div>
+  </app-modal>
 }

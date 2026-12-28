@@ -2,12 +2,33 @@ const prisma = require("../lib/prisma");
 const { sendSuccess, notFound, badRequest } = require("../utils/apiResponse");
 const { parsePagination, buildMeta } = require("../utils/pagination");
 const { STAFF_CONTENT } = require("../middleware/rbac.middleware");
+const subscriptionGuard = require("../services/subscriptionGuard.service");
+const { TOEIC_PART_QUESTION_COUNTS } = require("../services/toeic.service");
+
+const validateExamPartCount = (examType, toeicPart, totalQuestions) => {
+  if (examType === "PART_PRACTICE" && toeicPart && TOEIC_PART_QUESTION_COUNTS[toeicPart]) {
+    const expected = TOEIC_PART_QUESTION_COUNTS[toeicPart];
+    if (Number(totalQuestions) !== expected) {
+      throw badRequest(`Đề luyện ${toeicPart} bắt buộc có đúng ${expected} câu hỏi`);
+    }
+  }
+};
 
 exports.getExams = async (req, res) => {
   const { page, limit, skip, take } = parsePagination(req.query);
-  const { search, sort = "desc" } = req.query;
+  const { search, sort = "desc", exam_type, skill, toeic_part, status, access_tier } = req.query;
+  const isStaff = req.user && STAFF_CONTENT.includes(req.user.role);
 
   const whereClause = { is_delete: "0" };
+  if (!isStaff) {
+    whereClause.status = "PUBLISHED";
+  } else if (status) {
+    whereClause.status = status;
+  }
+  if (exam_type) whereClause.exam_type = exam_type;
+  if (skill) whereClause.skill = skill;
+  if (toeic_part) whereClause.toeic_part = toeic_part;
+  if (access_tier) whereClause.access_tier = access_tier;
   if (search) {
     whereClause.title = {
       contains: search,
@@ -24,7 +45,7 @@ exports.getExams = async (req, res) => {
         created_at: sort === "asc" ? "asc" : "desc"
       }
     }),
-    prisma.collections.count ? prisma.exams.count({ where: whereClause }) : prisma.exams.count({ where: whereClause })
+    prisma.exams.count({ where: whereClause })
   ]);
 
   return sendSuccess(res, exams, {
@@ -56,6 +77,13 @@ exports.getExam = async (req, res) => {
   }
 
   const isStaff = req.user && STAFF_CONTENT.includes(req.user.role);
+  if (!isStaff) {
+    if (exam.status === "DRAFT") {
+      throw notFound("Không tìm thấy đề thi");
+    }
+    const userId = Number(req.user?.id || req.user?.userId || 0);
+    await subscriptionGuard.assertTierAccess(userId, exam.access_tier);
+  }
   if (exam.exam_questions) {
     exam.exam_questions = exam.exam_questions
       .filter((eq) => eq.questions && eq.questions.is_delete === "0")
@@ -77,11 +105,29 @@ exports.getExam = async (req, res) => {
 };
 
 exports.createExam = async (req, res) => {
-  const { title, description, total_questions, time_limit_minutes, duration_minutes, passing_score } = req.body;
+  const {
+    title,
+    description,
+    exam_type = "FULL_MOCK",
+    skill = null,
+    toeic_part = null,
+    status = "DRAFT",
+    access_tier = "FREE",
+    total_questions,
+    time_limit_minutes,
+    duration_minutes,
+    passing_score
+  } = req.body;
+  validateExamPartCount(exam_type, toeic_part, total_questions);
   const exam = await prisma.exams.create({
     data: {
       title,
       description: description || null,
+      exam_type,
+      skill: skill || null,
+      toeic_part: toeic_part || null,
+      status,
+      access_tier,
       total_questions: Number(total_questions),
       time_limit_minutes: Number(time_limit_minutes),
       duration_minutes: duration_minutes !== undefined && duration_minutes !== null ? Number(duration_minutes) : null,
@@ -104,12 +150,34 @@ exports.updateExam = async (req, res) => {
     throw notFound("Không tìm thấy đề thi");
   }
 
-  const { title, description, total_questions, time_limit_minutes, duration_minutes, passing_score } = req.body;
+  const {
+    title,
+    description,
+    exam_type,
+    skill,
+    toeic_part,
+    status,
+    access_tier,
+    total_questions,
+    time_limit_minutes,
+    duration_minutes,
+    passing_score
+  } = req.body;
+  const mergedType = exam_type !== undefined ? exam_type : existing.exam_type;
+  const mergedPart = toeic_part !== undefined ? toeic_part : existing.toeic_part;
+  const mergedTotal = total_questions !== undefined ? total_questions : existing.total_questions;
+  validateExamPartCount(mergedType, mergedPart, mergedTotal);
+
   const updatedExam = await prisma.exams.update({
     where: { id },
     data: {
       title: title !== undefined ? title : undefined,
       description: description !== undefined ? description : undefined,
+      exam_type: exam_type !== undefined ? exam_type : undefined,
+      skill: skill !== undefined ? skill : undefined,
+      toeic_part: toeic_part !== undefined ? toeic_part : undefined,
+      status: status !== undefined ? status : undefined,
+      access_tier: access_tier !== undefined ? access_tier : undefined,
       total_questions: total_questions !== undefined ? Number(total_questions) : undefined,
       time_limit_minutes: time_limit_minutes !== undefined ? Number(time_limit_minutes) : undefined,
       duration_minutes: duration_minutes !== undefined ? (duration_minutes === null ? null : Number(duration_minutes)) : undefined,

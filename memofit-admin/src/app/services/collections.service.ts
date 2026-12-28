@@ -12,10 +12,12 @@ export class CollectionsService {
   private http = inject(HttpClient);
   private baseApi = `${environment.apiUrl}/collections`;
 
-  getCollections(search?: string, sort?: string): Observable<ApiResponse<Collections[]>> {
+  getCollections(search?: string, sort?: string, page?: number, limit?: number): Observable<ApiResponse<Collections[]>> {
     const params: Record<string, string> = {};
     if (search) params['search'] = search;
     if (sort) params['sort'] = sort;
+    if (page) params['page'] = String(page);
+    if (limit) params['limit'] = String(limit);
     return this.http.get<ApiResponse<Collections[]>>(this.baseApi, { params });
   }
 

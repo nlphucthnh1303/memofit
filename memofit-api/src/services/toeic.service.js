@@ -1,3 +1,4 @@
+const ExcelJS = require('exceljs');
 const prisma = require('../lib/prisma');
 const aiService = require('./ai.service');
 const analyticsService = require('./analytics.service');
@@ -24,61 +25,14 @@ const normalizeSentence = (str) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const computeDictationDiff = (expectedText, userText) => {
-  const expectedRaw = String(expectedText || '').trim().split(/\s+/).filter(Boolean);
-  const actualRaw = String(userText || '').trim().split(/\s+/).filter(Boolean);
-  const expectedNorm = expectedRaw.map(normalizeToken);
-  const actualNorm = actualRaw.map(normalizeToken);
-
-  const m = expectedNorm.length;
-  const n = actualNorm.length;
-  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = expectedNorm[i - 1] === actualNorm[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-    }
-  }
-
-  const diff = [];
-  let i = m;
-  let j = n;
-  while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && expectedNorm[i - 1] === actualNorm[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
-      diff.push({ expected: expectedRaw[i - 1], actual: actualRaw[j - 1], status: 'correct' });
-      i -= 1;
-      j -= 1;
-    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
-      diff.push({ expected: expectedRaw[i - 1], actual: actualRaw[j - 1], status: 'wrong' });
-      i -= 1;
-      j -= 1;
-    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
-      diff.push({ expected: expectedRaw[i - 1], actual: '', status: 'missing' });
-      i -= 1;
-    } else {
-      diff.push({ expected: '', actual: actualRaw[j - 1], status: 'extra' });
-      j -= 1;
-    }
-  }
-
-  diff.reverse();
-  const distance = dp[m][n];
-  const maxLen = Math.max(m, n, 1);
-  const accuracyPercent = Math.max(0, Math.round(((maxLen - distance) / maxLen) * 100));
-  const missedWords = diff.filter((d) => d.status === 'missing' || d.status === 'wrong').map((d) => d.expected).filter(Boolean);
-
-  return {
-    distance,
-    accuracyPercent,
-    isExact: distance === 0,
-    isPassed: accuracyPercent >= 85,
-    diff,
-    missedWords
-  };
+const TOEIC_PART_QUESTION_COUNTS = {
+  PART_1: 6,
+  PART_2: 25,
+  PART_3: 39,
+  PART_4: 30,
+  PART_5: 30,
+  PART_6: 16,
+  PART_7: 54
 };
 
 const analyzeKeywordUsage = (text, targetKeywords = []) => {
@@ -107,7 +61,14 @@ const sanitizeQuestionForLearner = (question, isPro) => {
       question_type: question.question_type,
       access_tier: question.access_tier,
       collection_id: question.collection_id,
+      exam: question.exam || null,
+      collection: question.collection || null,
+      passage: question.passage
+        ? { id: question.passage.id, title: question.passage.title, level: question.passage.level }
+        : null,
       isLocked: true,
+      isAttempted: false,
+      lastIsCorrect: null,
       question_text: 'Nội dung nâng cao dành cho tài khoản PRO'
     };
   }
@@ -119,7 +80,7 @@ const sanitizeQuestionForLearner = (question, isPro) => {
   };
 };
 
-exports.computeDictationDiff = computeDictationDiff;
+exports.TOEIC_PART_QUESTION_COUNTS = TOEIC_PART_QUESTION_COUNTS;
 
 const formatFoundationVocab = (v, isLocked) => {
   const base = {
@@ -143,7 +104,37 @@ const formatFoundationVocab = (v, isLocked) => {
   };
 };
 
-exports.getFoundationModules = async (userId, isStaff = false) => {
+const DEFAULT_CEFR_LEVELS = [
+  { level: 'A1', title: 'Cơ bản (A1)', description: 'Từ vựng và ngữ pháp nền tảng sơ cấp' },
+  { level: 'A2', title: 'Sơ trung cấp (A2)', description: 'Giao tiếp và cấu trúc câu TOEIC cơ bản' },
+  { level: 'B1', title: 'Trung cấp (B1)', description: 'Từ vựng công sở và ngữ pháp trọng tâm TOEIC 450–600' },
+  { level: 'B2', title: 'Trung cao cấp (B2)', description: 'Ngữ pháp nâng cao và diễn đạt chuyên nghiệp 650–780' },
+  { level: 'C1', title: 'Cao cấp (C1)', description: 'Ngôn ngữ thương mại chuyên sâu 800–900' },
+  { level: 'C2', title: 'Thành thạo (C2)', description: 'Từ vựng học thuật và sắc thái chuyên gia 900+' }
+];
+
+const loadCefrLevelsMeta = async () => {
+  const row = await prisma.system_configurations.findUnique({
+    where: { config_key: 'FOUNDATION_CEFR_LEVELS' }
+  });
+  if (!row || !row.config_value) {
+    return DEFAULT_CEFR_LEVELS;
+  }
+  try {
+    const parsed = JSON.parse(row.config_value);
+    if (!Array.isArray(parsed)) return DEFAULT_CEFR_LEVELS;
+    const byLevel = new Map(parsed.map((item) => [item.level, item]));
+    return DEFAULT_CEFR_LEVELS.map((def) => ({
+      level: def.level,
+      title: byLevel.get(def.level)?.title || def.title,
+      description: byLevel.get(def.level)?.description ?? def.description
+    }));
+  } catch {
+    return DEFAULT_CEFR_LEVELS;
+  }
+};
+
+exports.getFoundationModules = async (userId, isStaff = false, cefrLevel = null) => {
   const context = await subscriptionGuard.getUserAccessContext(userId);
   const progressInclude = userId
     ? {
@@ -154,7 +145,12 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
       }
     : false;
 
-  const [topics, rawUnits] = await Promise.all([
+  const unitWhere = { is_delete: '0' };
+  if (cefrLevel) {
+    unitWhere.cefr_level = String(cefrLevel).toUpperCase();
+  }
+
+  const [topics, rawUnits, cefrLevels] = await Promise.all([
     prisma.collections.findMany({
       where: {
         is_delete: '0',
@@ -179,7 +175,7 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
       orderBy: { id: 'asc' }
     }),
     prisma.foundation_units.findMany({
-      where: { is_delete: '0' },
+      where: unitWhere,
       include: {
         collection: {
           include: {
@@ -206,7 +202,8 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
         }
       },
       orderBy: [{ unit_number: 'asc' }, { order_index: 'asc' }, { id: 'asc' }]
-    })
+    }),
+    loadCefrLevelsMeta()
   ]);
 
   const units = rawUnits.map((unit) => {
@@ -239,6 +236,9 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
     const totalVocabularies = lessons.reduce((sum, l) => sum + l.totalVocabularies, 0);
     const masteredCount = lessons.reduce((sum, l) => sum + l.masteredCount, 0);
     const col = unit.collection;
+    const directGrammar = Array.isArray(unit.grammar_notes) ? unit.grammar_notes : [];
+    const collectionGrammar = col && Array.isArray(col.grammar_notes) ? col.grammar_notes : [];
+    const resolvedGrammar = directGrammar.length > 0 ? directGrammar : collectionGrammar;
 
     return {
       id: unit.id,
@@ -254,7 +254,7 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
       totalLessons: lessons.length,
       totalVocabularies,
       masteredCount,
-      grammar_notes: unitLocked || !col ? [] : Array.isArray(col.grammar_notes) ? col.grammar_notes : [],
+      grammar_notes: unitLocked ? [] : resolvedGrammar,
       exercises:
         unitLocked || !col ? [] : col.questions.map((q) => sanitizeQuestionForLearner(q, context.isPro || isStaff)),
       lessons
@@ -263,6 +263,7 @@ exports.getFoundationModules = async (userId, isStaff = false) => {
 
   return {
     accessContext: context,
+    cefrLevels,
     units,
     topics: topics.map((topic) => {
       const isLocked = !isStaff && String(topic.access_tier || 'FREE').toUpperCase() === 'PRO' && !context.isPro;
@@ -358,6 +359,7 @@ exports.createFoundationUnit = async (payload) => {
       cefr_level: payload.cefr_level || 'A2',
       access_tier: payload.access_tier || 'FREE',
       image_url: payload.image_url || null,
+      ...(payload.grammar_notes !== undefined && { grammar_notes: payload.grammar_notes }),
       order_index: Number(payload.order_index ?? payload.unit_number ?? 1),
       is_delete: '0'
     }
@@ -380,9 +382,87 @@ exports.updateFoundationUnit = async (unitId, payload) => {
       ...(payload.cefr_level !== undefined && { cefr_level: payload.cefr_level }),
       ...(payload.access_tier !== undefined && { access_tier: payload.access_tier }),
       ...(payload.image_url !== undefined && { image_url: payload.image_url }),
+      ...(payload.grammar_notes !== undefined && { grammar_notes: payload.grammar_notes }),
       ...(payload.order_index !== undefined && { order_index: Number(payload.order_index) })
     }
   });
+};
+
+exports.assignVocabulariesToUnit = async (unitId, { vocabulary_ids, lesson_id }) => {
+  const id = Number(unitId);
+  const unit = await prisma.foundation_units.findFirst({
+    where: { id, is_delete: '0' },
+    include: {
+      lessons: {
+        where: { is_delete: '0' },
+        orderBy: [{ lesson_number: 'asc' }, { id: 'asc' }]
+      }
+    }
+  });
+  if (!unit) throw notFound('Không tìm thấy Unit nền tảng');
+
+  let targetLesson = lesson_id
+    ? unit.lessons.find((l) => l.id === Number(lesson_id))
+    : unit.lessons[0];
+
+  if (lesson_id && !targetLesson) {
+    throw notFound('Không tìm thấy Lesson trong Unit này');
+  }
+
+  if (!targetLesson) {
+    targetLesson = await prisma.foundation_lessons.create({
+      data: {
+        unit_id: unit.id,
+        lesson_number: 1,
+        title: `Từ vựng ${unit.title}`,
+        access_tier: unit.access_tier || 'FREE',
+        order_index: 1,
+        is_delete: '0'
+      }
+    });
+  }
+
+  const ids = vocabulary_ids.map((v) => Number(v));
+  const result = await prisma.vocabularies.updateMany({
+    where: { id: { in: ids }, is_delete: '0' },
+    data: { lesson_id: targetLesson.id }
+  });
+
+  return {
+    unit_id: unit.id,
+    lesson_id: targetLesson.id,
+    assignedCount: result.count
+  };
+};
+
+exports.updateCefrLevelMeta = async (level, payload) => {
+  const levels = await loadCefrLevelsMeta();
+  const next = levels.map((item) =>
+    item.level === level
+      ? {
+          level,
+          title: payload.title.trim(),
+          description: payload.description !== undefined ? payload.description : item.description
+        }
+      : item
+  );
+  await prisma.system_configurations.upsert({
+    where: { config_key: 'FOUNDATION_CEFR_LEVELS' },
+    update: {
+      config_value: JSON.stringify(next),
+      data_type: 'JSON',
+      is_public: true,
+      description: 'Cấu hình mô tả 6 cấp độ CEFR phần Nền tảng'
+    },
+    create: {
+      config_key: 'FOUNDATION_CEFR_LEVELS',
+      config_value: JSON.stringify(next),
+      data_type: 'JSON',
+      is_public: true,
+      description: 'Cấu hình mô tả 6 cấp độ CEFR phần Nền tảng'
+    }
+  });
+  return next.find((item) => item.level === level);
 };
 
 exports.deleteFoundationUnit = async (unitId) => {
@@ -460,6 +540,7 @@ exports.listPracticeExercises = async (userId, query = {}, isStaff = false) => {
   const context = await subscriptionGuard.getUserAccessContext(userId);
   const where = {
     is_delete: '0',
+    question_type: { not: 'DICTATION' },
     ...(query.includeUnapproved === 'true' && isStaff ? {} : { is_approved: true })
   };
 
@@ -473,21 +554,62 @@ exports.listPracticeExercises = async (userId, query = {}, isStaff = false) => {
     where,
     include: {
       passage: {
-        select: { id: true, title: true, content: true, level: true, audio_url: true }
+        select: { id: true, title: true, content: true, level: true, audio_url: true, passage_type: true, sections: true }
       },
       collection: {
         select: { id: true, title: true, cefr_level: true }
       },
       vocabularies: {
         select: { id: true, word: true, pos: true, ipa: true, meaning: true }
+      },
+      exam_questions: {
+        where: { is_delete: '0' },
+        select: {
+          order_index: true,
+          exams: {
+            select: { id: true, title: true, exam_type: true, access_tier: true }
+          }
+        }
       }
     },
     orderBy: [{ toeic_part: 'asc' }, { id: 'asc' }]
   });
 
+  const questionIds = items.map((q) => q.id);
+  const latestAttemptMap = new Map();
+  if (userId && questionIds.length > 0) {
+    const attempts = await prisma.practice_attempts.findMany({
+      where: {
+        user_id: Number(userId),
+        question_id: { in: questionIds }
+      },
+      orderBy: [{ created_at: 'desc' }, { id: 'desc' }],
+      select: { question_id: true, is_correct: true }
+    });
+    for (const row of attempts) {
+      if (row.question_id && !latestAttemptMap.has(row.question_id)) {
+        latestAttemptMap.set(row.question_id, Boolean(row.is_correct));
+      }
+    }
+  }
+
+  const normalizedItems = items.map((q) => {
+    const { exam_questions, ...rest } = q;
+    const partExam = (exam_questions || []).find((eq) => eq.exams?.exam_type === 'PART_PRACTICE')?.exams
+      || (exam_questions || [])[0]?.exams
+      || null;
+    const hasAttempt = latestAttemptMap.has(q.id);
+    return {
+      ...rest,
+      exam: partExam,
+      isAttempted: hasAttempt,
+      lastIsCorrect: hasAttempt ? latestAttemptMap.get(q.id) : null
+    };
+  });
+
   return {
     accessContext: context,
-    items: isStaff ? items : items.map((q) => sanitizeQuestionForLearner(q, context.isPro))
+    items: isStaff ? normalizedItems : normalizedItems.map((q) => sanitizeQuestionForLearner(q, context.isPro))
   };
 };
 
@@ -506,18 +628,23 @@ exports.submitPracticeExercise = async (userId, questionId, payload) => {
     throw notFound('Không tìm thấy câu hỏi luyện tập');
   }
 
-  await subscriptionGuard.assertTierAccess(uid, question.access_tier);
+  const practiceMenuKey = String(question.skill || '').toUpperCase() === 'LISTENING' ? 'listening' : 'reading';
+  const accessContext = await subscriptionGuard.assertTierAccess(uid, question.access_tier);
+  if (
+    accessContext.role !== 'ADMIN' &&
+    accessContext.role !== 'SUPER_ADMIN' &&
+    accessContext.role !== 'MODERATOR' &&
+    !accessContext.enabledMenus.includes(practiceMenuKey)
+  ) {
+    const { AppError } = require('../utils/apiResponse');
+    throw new AppError(403, 'MENU_DISABLED', 'Tính năng này hiện chưa được bật cho gói hoặc tài khoản của bạn');
+  }
 
   let isCorrect = false;
-  let dictationDetails = null;
   let normalizedUserAnswer = '';
 
   if (question.question_type === 'DICTATION') {
-    const userText = String(payload.answer || '');
-    normalizedUserAnswer = userText.trim();
-    const expectedText = question.transcript || question.correct_answer || '';
-    dictationDetails = computeDictationDiff(expectedText, userText);
-    isCorrect = dictationDetails.isPassed;
+    throw badRequest('Chế độ nghe chép chính tả đã ngừng hỗ trợ');
   } else if (question.question_type === 'COLLOCATION_MATCHING') {
     const pairs = Array.isArray(question.metadata?.pairs) ? question.metadata.pairs : [];
     const submittedPairs = Array.isArray(payload.answer) ? payload.answer : [];
@@ -574,26 +701,34 @@ exports.submitPracticeExercise = async (userId, questionId, payload) => {
   ]);
 
   await prisma.$transaction(async (tx) => {
+    await tx.practice_attempts.create({
+      data: {
+        user_id: uid,
+        skill: String(question.skill || 'READING').toUpperCase(),
+        toeic_part: question.toeic_part || null,
+        topic_id: question.topic_id || null,
+        question_id: qid,
+        is_correct: isCorrect,
+        score: isCorrect ? 100 : 0
+      }
+    });
+
     if (!isCorrect) {
-      const errorPattern =
-        question.question_type === 'DICTATION'
-          ? `Nghe chép chính tả: sót từ (${(dictationDetails?.missedWords || []).slice(0, 3).join(', ')})`
-          : question.grammar_point || `Sai dạng bài ${question.toeic_part || question.question_type}`;
+      const errorPattern = question.grammar_point || `Sai dạng bài ${question.toeic_part || question.question_type}`;
 
       await errorAdaptive.logUserError(
         {
           userId: uid,
           skill: question.skill || 'READING',
           toeicPart: question.toeic_part,
-          errorCategory: question.question_type === 'DICTATION' ? 'DICTATION' : 'GRAMMAR',
+          errorCategory: question.skill === 'LISTENING' ? 'LISTENING' : 'GRAMMAR',
           errorPattern,
-          sourceType: question.question_type === 'DICTATION' ? 'DICTATION' : 'QUIZ',
+          sourceType: 'QUIZ',
           questionId: question.id,
           vocabularyId: question.vocabulary_id,
           detail: {
             userAnswer: normalizedUserAnswer,
-            correctAnswer: question.correct_answer,
-            missedWords: dictationDetails?.missedWords || []
+            correctAnswer: question.correct_answer
           }
         },
         tx
@@ -648,8 +783,7 @@ exports.submitPracticeExercise = async (userId, questionId, payload) => {
     correctAnswer: question.correct_answer,
     explanation: question.explanation,
     transcript: question.transcript,
-    passageContent: question.passage?.content || null,
-    dictationDetails
+    passageContent: question.passage?.content || null
   };
 };
 
@@ -784,7 +918,7 @@ exports.submitSpeakingAttempt = async (userId, payload) => {
     await subscriptionGuard.assertTierAccess(uid, prompt.access_tier);
   }
 
-  const creditState = await subscriptionGuard.consumeAiCredit(uid);
+  await subscriptionGuard.assertAiQuota(uid);
 
   const keywordSource =
     payload.targetKeywords && payload.targetKeywords.length > 0
@@ -794,6 +928,13 @@ exports.submitSpeakingAttempt = async (userId, payload) => {
         : [];
   const { targetKeywords, usedKeywords } = analyzeKeywordUsage(payload.transcript, keywordSource);
 
+  const pronunciationMetrics = await aiService.assessPronunciation({
+    transcript: payload.transcript,
+    referenceText: prompt?.prompt_text || '',
+    toeicPart: prompt?.toeic_part || 'SPEAKING_PART_1',
+    audioBase64: payload.audioBase64 || null
+  });
+
   const evaluation = await aiService.evaluateSpeaking({
     promptText: prompt?.prompt_text || 'Free TOEIC Speaking Response',
     contextText: prompt?.context_text || '',
@@ -801,8 +942,11 @@ exports.submitSpeakingAttempt = async (userId, payload) => {
     level: prompt?.level || 'B1',
     transcript: payload.transcript,
     targetKeywords,
-    usedKeywords
+    usedKeywords,
+    pronunciationMetrics
   });
+
+  const creditState = await subscriptionGuard.consumeAiCredit(uid, 'SPEAKING_EVALUATE');
 
   const submission = await prisma.$transaction(async (tx) => {
     const created = await tx.speaking_submissions.create({
@@ -821,7 +965,8 @@ exports.submitSpeakingAttempt = async (userId, payload) => {
         ai_feedback: {
           summary: evaluation.summary,
           strengths: evaluation.strengths,
-          improvements: evaluation.improvements
+          improvements: evaluation.improvements,
+          pronunciationAssessment: pronunciationMetrics
         },
         suggested_response: evaluation.suggestedResponse,
         is_delete: '0'
@@ -944,8 +1089,13 @@ exports.generateIsomorphicDrafts = async (templateId, payload = {}) => {
           skill: template.skill || 'READING',
           toeic_part: template.toeic_part,
           cefr_level: template.cefr_level || 'B1',
+          toeic_band: template.toeic_band || null,
           grammar_point: item.grammar_point || template.grammar_point,
           vocabulary_tags: item.vocabulary_tags,
+          transcript: item.transcript || template.transcript || null,
+          image_url: item.image_url || template.image_url || null,
+          audio_url: item.audio_url || template.audio_url || null,
+          metadata: item.metadata || template.metadata || null,
           question_type: template.question_type,
           question_text: item.question_text,
           options: item.options,
@@ -957,6 +1107,7 @@ exports.generateIsomorphicDrafts = async (templateId, payload = {}) => {
           template_id: template.id,
           is_ai_generated: true,
           is_approved: false,
+          moderation_status: 'PENDING',
           is_delete: '0'
         }
       })
@@ -968,7 +1119,7 @@ exports.generateIsomorphicDrafts = async (templateId, payload = {}) => {
 
 exports.generateAdaptiveDrill = async (userId, count = 4) => {
   const uid = Number(userId);
-  const creditState = await subscriptionGuard.consumeAiCredit(uid);
+  await subscriptionGuard.assertAiQuota(uid);
   const overview = await errorAdaptive.getAdaptiveOverview(uid);
 
   const errorPatterns = overview.errorLogs.slice(0, 4).map((e) => ({
@@ -987,10 +1138,118 @@ exports.generateAdaptiveDrill = async (userId, count = 4) => {
     count: Number(count || 4)
   });
 
+  if (!Array.isArray(items) || items.length === 0) {
+    throw badRequest('AI chưa sinh được câu luyện tập, chưa trừ lượt AI');
+  }
+
+  const creditState = await subscriptionGuard.consumeAiCredit(uid, 'ADAPTIVE_DRILL');
+
   return {
     items,
     targetedErrors: errorPatterns,
     targetedVocabularies: weakVocabularies.map((v) => v.word),
     aiCreditsRemaining: creditState.aiCreditsRemaining
+  };
+};
+
+exports.importReferenceTemplates = async (file) => {
+  if (!file || !file.buffer) {
+    throw badRequest('Vui lòng chọn file .json hoặc .xlsx');
+  }
+
+  let rawRows = [];
+  const fileName = String(file.originalname || '').toLowerCase();
+  if (fileName.endsWith('.json') || file.mimetype === 'application/json') {
+    let parsed;
+    try {
+      parsed = JSON.parse(file.buffer.toString('utf8'));
+    } catch {
+      throw badRequest('File JSON không hợp lệ');
+    }
+    rawRows = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+  } else {
+    const workbook = new ExcelJS.Workbook();
+    try {
+      await workbook.xlsx.load(file.buffer);
+    } catch {
+      throw badRequest('Không thể đọc file Excel (.xlsx)');
+    }
+    const sheet = workbook.getWorksheet(1);
+    if (!sheet) {
+      throw badRequest('File Excel không có sheet dữ liệu');
+    }
+    sheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const val = (idx) => {
+        const cell = row.getCell(idx).value;
+        return cell === null || cell === undefined ? '' : String(cell).trim();
+      };
+      const optionsStr = val(7);
+      rawRows.push({
+        skill: val(1) || 'READING',
+        toeic_part: val(2) || null,
+        toeic_band: val(3) || null,
+        cefr_level: val(4) || 'B1',
+        question_type: val(5) || 'MULTIPLE_CHOICE',
+        question_text: val(6),
+        options: optionsStr ? optionsStr.split('|').map((s) => s.trim()).filter(Boolean) : null,
+        correct_answer: val(8),
+        explanation: val(9) || null,
+        transcript: val(10) || null,
+        audio_url: val(11) || null,
+        image_url: val(12) || null,
+        access_tier: val(13) || 'FREE'
+      });
+    });
+  }
+
+  if (rawRows.length === 0) {
+    throw badRequest('File không có dữ liệu câu hỏi mẫu');
+  }
+
+  const validRows = [];
+  const errors = [];
+  rawRows.forEach((item, index) => {
+    const qText = String(item.question_text || '').trim();
+    const cAns = String(item.correct_answer || '').trim();
+    if (qText.length < 5 || !cAns) {
+      errors.push(`Dòng ${index + 1}: thiếu question_text (>=5 ký tự) hoặc correct_answer`);
+      return;
+    }
+    validRows.push({
+      skill: String(item.skill || 'READING').toUpperCase(),
+      toeic_part: item.toeic_part ? String(item.toeic_part).trim() : null,
+      toeic_band: ['450', '650', '800+'].includes(String(item.toeic_band)) ? String(item.toeic_band) : null,
+      cefr_level: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(String(item.cefr_level)) ? String(item.cefr_level) : 'B1',
+      question_type: String(item.question_type || 'MULTIPLE_CHOICE').trim(),
+      question_text: qText,
+      options: Array.isArray(item.options) && item.options.length >= 2 ? item.options : null,
+      correct_answer: cAns,
+      explanation: item.explanation ? String(item.explanation).trim() : null,
+      transcript: item.transcript ? String(item.transcript).trim() : null,
+      audio_url: item.audio_url ? String(item.audio_url).trim() : null,
+      image_url: item.image_url ? String(item.image_url).trim() : null,
+      access_tier: String(item.access_tier).toUpperCase() === 'PRO' ? 'PRO' : 'FREE',
+      is_reference: true,
+      is_ai_generated: false,
+      is_approved: true,
+      moderation_status: 'APPROVED',
+      is_delete: '0'
+    });
+  });
+
+  if (validRows.length === 0) {
+    throw badRequest(errors[0] || 'Không có dòng hợp lệ để nhập');
+  }
+
+  const created = await prisma.$transaction((tx) =>
+    Promise.all(validRows.map((data) => tx.questions.create({ data })))
+  );
+
+  return {
+    importedCount: created.length,
+    skippedCount: errors.length,
+    errors,
+    items: created
   };
 };

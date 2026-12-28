@@ -1,180 +1,606 @@
-import { Component, OnInit, signal, PLATFORM_ID, inject, computed } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
-import { AiService, QuestionItem } from '../../services/ai.service';
-import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
-import { ToastService } from '../../shared/ui/toast/toast.service';
 import { MatIconModule } from '@angular/material/icon';
+import { forkJoin } from 'rxjs';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
+import { ContentPagerComponent } from '../../shared/components/content-pager/content-pager.component';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
+import { AiService, QuestionItem } from '../../services/ai.service';
+import { ContentOptionsService, SkillCode } from '../../services/content-options.service';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { DialogService } from '../../shared/ui/dialog/dialog.service';
+import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
+import { LabelPipe } from '../../shared/pipes/label.pipe';
+import { SelectOption, TabItem, UI_KIT } from '../../shared/ui';
+import { labelledOptions, withAllOption, withEmptyOption } from '../../shared/content-select-options';
+import { environment } from '../../environments/environment';
 
-type BankTab = 'PENDING' | 'APPROVED' | 'AI' | 'REFERENCE' | 'ALL';
+type BankTab = 'PENDING' | 'APPROVED' | 'REJECTED' | 'AI' | 'REFERENCE' | 'ALL';
+
+interface QuestionForm {
+  id: number | null;
+  skill: SkillCode | '';
+  part: string;
+  questionType: string;
+  cefrLevel: string;
+  toeicBand: string;
+  accessTier: 'FREE' | 'PRO';
+  grammarPoint: string;
+  questionText: string;
+  optionsText: string;
+  correctAnswer: string;
+  explanation: string;
+  transcript: string;
+  imageUrl: string;
+  audioUrl: string;
+  isApproved: boolean;
+  isReference: boolean;
+}
+
+const tabParams: Record<BankTab, Record<string, string>> = {
+  PENDING: { moderation_status: 'PENDING' },
+  APPROVED: { moderation_status: 'APPROVED' },
+  REJECTED: { moderation_status: 'REJECTED' },
+  AI: { is_ai_generated: 'true' },
+  REFERENCE: { is_reference: 'true' },
+  ALL: {}
+};
+
+const tabOrder: BankTab[] = ['PENDING', 'APPROVED', 'REJECTED', 'AI', 'REFERENCE', 'ALL'];
 
 @Component({
   selector: 'app-question-bank',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent, ErrorStateComponent, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, PageHeaderComponent, ErrorStateComponent, ContentPagerComponent, FormFieldComponent, LabelPipe, ...UI_KIT],
   templateUrl: './question-bank.html'
 })
 export class QuestionBankComponent implements OnInit {
   private aiService = inject(AiService);
   private toastService = inject(ToastService);
+  private dialogService = inject(DialogService);
+  private contentOptions = inject(ContentOptionsService);
   private platformId = inject(PLATFORM_ID);
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly options = this.contentOptions.options;
+  readonly optionsError = this.contentOptions.loadError;
+  readonly apiOrigin = environment.apiUrl.replace(/\/api(?:\/v1)?\/?$/, '');
 
   questions = signal<QuestionItem[]>([]);
   isLoading = signal<boolean>(false);
+  isBulkRunning = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
-  activeFilter = signal<BankTab>('PENDING');
+  activeFilter = signal<string>('PENDING');
+  searchFilter = signal<string>('');
   skillFilter = signal<string>('');
+  partFilter = signal<string>('');
   tierFilter = signal<string>('');
   cefrFilter = signal<string>('');
+  bandFilter = signal<string>('');
+  page = signal<number>(1);
+  pageSize = signal<number>(0);
+  total = signal<number>(0);
+  tabCounts = signal<Partial<Record<BankTab, number>>>({});
+  selectedIds = signal<Set<number>>(new Set<number>());
+  detailId = signal<number | null>(null);
 
-  readonly skillOptions = [
-    { value: '', label: 'Tất cả kỹ năng' },
-    { value: 'FOUNDATION', label: 'Foundation' },
-    { value: 'LISTENING', label: 'Listening' },
-    { value: 'READING', label: 'Reading' },
-    { value: 'SPEAKING', label: 'Speaking' },
-    { value: 'WRITING', label: 'Writing' }
+  isQuestionModalOpen = signal<boolean>(false);
+  isSavingQuestion = signal<boolean>(false);
+  questionForm = signal<QuestionForm>(this.emptyQuestionForm());
+
+  readonly bankTabs = computed<TabItem[]>(() => {
+    const counts = this.tabCounts();
+    return [
+      { id: 'PENDING', label: 'Chờ duyệt', count: counts.PENDING ?? null },
+      { id: 'APPROVED', label: 'Đã duyệt', count: counts.APPROVED ?? null },
+      { id: 'REJECTED', label: 'Từ chối', count: counts.REJECTED ?? null },
+      { id: 'AI', label: 'Tạo bởi AI', count: counts.AI ?? null },
+      { id: 'REFERENCE', label: 'Template chuẩn', count: counts.REFERENCE ?? null },
+      { id: 'ALL', label: 'Tất cả', count: counts.ALL ?? null }
+    ];
+  });
+
+  readonly tierOptions = computed<SelectOption[]>(() => labelledOptions(this.options()?.accessTiers ?? [], 'tier'));
+  readonly tierFilterOptions = computed(() => withAllOption('Tất cả gói', this.tierOptions()));
+  readonly cefrOptions = computed<SelectOption[]>(() => labelledOptions(this.options()?.cefrLevels ?? []));
+  readonly cefrFilterOptions = computed(() => withAllOption('Tất cả trình độ', this.cefrOptions()));
+  readonly questionTypeOptions = computed<SelectOption[]>(() => labelledOptions(this.options()?.questionTypes ?? [], 'questionType'));
+  readonly skillOptions = computed<SelectOption[]>(() => labelledOptions(this.options()?.skills ?? [], 'skill'));
+  readonly bandOptions: SelectOption[] = [
+    { value: '450', label: 'TOEIC 450' },
+    { value: '650', label: 'TOEIC 650' },
+    { value: '800+', label: 'TOEIC 800+' }
   ];
+  readonly bandFormOptions: SelectOption[] = [{ value: '', label: 'Không gán' }, ...this.bandOptions];
+  readonly bandFilterOptions: SelectOption[] = [{ value: '', label: 'Tất cả mức TOEIC' }, ...this.bandOptions];
+  readonly skillFilterOptions = computed(() =>
+    withAllOption('Tất cả kỹ năng', this.skillOptions())
+  );
+  readonly partFilterOptions = computed(() => {
+    const map = this.options()?.partsBySkill;
+    const skill = this.skillFilter();
+    const parts = map && skill ? map[skill as SkillCode] ?? [] : [];
+    return withAllOption('Tất cả Part', labelledOptions(parts, 'part'));
+  });
+  readonly modalPartOptions = computed(() => {
+    const map = this.options()?.partsBySkill;
+    const skill = this.questionForm().skill;
+    const parts = map && skill ? map[skill] ?? [] : [];
+    return withEmptyOption('Không chọn Part', labelledOptions(parts, 'part'));
+  });
 
-  readonly tierOptions = [
-    { value: '', label: 'Tất cả gói' },
-    { value: 'FREE', label: 'FREE' },
-    { value: 'PRO', label: 'PRO' }
-  ];
+  readonly hasMetadataFilter = computed(
+    () => !!(this.searchFilter().trim() || this.skillFilter() || this.partFilter() || this.tierFilter() || this.cefrFilter() || this.bandFilter())
+  );
 
-  readonly cefrOptions = ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-  pendingCount = computed(() => this.questions().filter((q) => !q.is_approved).length);
+  readonly detail = computed(() => this.questions().find((q) => q.id === this.detailId()) ?? null);
+  readonly selectedCount = computed(() => this.selectedIds().size);
+  readonly allSelected = computed(() => this.questions().length > 0 && this.questions().every((q) => this.selectedIds().has(q.id)));
+  readonly someSelected = computed(() => this.selectedCount() > 0 && !this.allSelected());
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.loadQuestions();
-    }
-  }
-
-  loadQuestions(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set(null);
-    const filter = this.activeFilter();
-    const params: Record<string, string | number> = { limit: 100 };
-    if (filter === 'PENDING') params['is_approved'] = 'false';
-    if (filter === 'APPROVED') params['is_approved'] = 'true';
-    if (filter === 'AI') params['is_ai_generated'] = 'true';
-    if (filter === 'REFERENCE') params['is_reference'] = 'true';
-    if (this.skillFilter()) params['skill'] = this.skillFilter();
-    if (this.tierFilter()) params['access_tier'] = this.tierFilter();
-    if (this.cefrFilter()) params['cefr_level'] = this.cefrFilter();
-
-    this.aiService.getQuestions(params).subscribe({
-      next: (res) => {
-        this.questions.set(res.data || []);
-        this.isLoading.set(false);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.errorMessage.set(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách câu hỏi');
-        this.isLoading.set(false);
-      }
-    });
-  }
-
-  setFilter(filter: BankTab): void {
-    this.activeFilter.set(filter);
-    this.loadQuestions();
-  }
-
-  onMetadataFilterChange(): void {
-    this.loadQuestions();
-  }
-
-  resetMetadataFilters(): void {
-    this.skillFilter.set('');
-    this.tierFilter.set('');
-    this.cefrFilter.set('');
-    this.loadQuestions();
-  }
-
-  approveQuestion(q: QuestionItem): void {
-    this.aiService.moderateQuestion(q.id, { is_approved: true }).subscribe({
-      next: () => {
-        this.questions.update((prev) =>
-          prev.map((item) => (item.id === q.id ? { ...item, is_approved: true } : item))
-        );
-        this.toastService.show(`Đã duyệt câu hỏi #${q.id}`, 'success');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.toastService.show(err?.error?.message || 'Không thể duyệt câu hỏi', 'error');
-      }
-    });
-  }
-
-  rejectQuestion(q: QuestionItem): void {
-    this.aiService.moderateQuestion(q.id, { is_approved: false }).subscribe({
-      next: () => {
-        this.questions.update((prev) =>
-          prev.map((item) => (item.id === q.id ? { ...item, is_approved: false } : item))
-        );
-        this.toastService.show(`Đã chuyển câu hỏi #${q.id} về chờ duyệt`, 'info');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.toastService.show(err?.error?.message || 'Không thể cập nhật trạng thái', 'error');
-      }
-    });
-  }
-
-  toggleReferenceTemplate(q: QuestionItem): void {
-    const nextReference = !q.is_reference;
-    this.aiService.updateQuestion(q.id, { is_reference: nextReference }).subscribe({
-      next: (res) => {
-        const updated = res.data;
-        this.questions.update((prev) =>
-          prev.map((item) => (item.id === q.id ? { ...item, is_reference: updated?.is_reference ?? nextReference } : item))
-        );
-        this.toastService.show(
-          nextReference ? `Đã gắn #${q.id} làm Template chuẩn Lớp 1` : `Đã gỡ Template chuẩn khỏi #${q.id}`,
-          'success'
-        );
-      },
-      error: (err: HttpErrorResponse) => {
-        this.toastService.show(err?.error?.message || 'Không thể cập nhật trạng thái Template', 'error');
-      }
-    });
-  }
-
-  toggleAccessTier(q: QuestionItem): void {
-    const nextTier = q.access_tier === 'PRO' ? 'FREE' : 'PRO';
-    this.aiService.updateQuestion(q.id, { access_tier: nextTier }).subscribe({
-      next: (res) => {
-        const updated = res.data;
-        this.questions.update((prev) =>
-          prev.map((item) => (item.id === q.id ? { ...item, access_tier: updated?.access_tier ?? nextTier } : item))
-        );
-        this.toastService.show(`Đã chuyển câu #${q.id} sang gói ${nextTier}`, 'success');
-      },
-      error: (err: HttpErrorResponse) => {
-        this.toastService.show(err?.error?.message || 'Không thể cập nhật gói truy cập', 'error');
-      }
-    });
-  }
-
-  deleteQuestion(id: number): void {
-    if (confirm('Bạn có chắc chắn muốn xoá câu hỏi này khỏi ngân hàng?')) {
-      this.aiService.deleteQuestion(id).subscribe({
-        next: () => {
-          this.questions.update((prev) => prev.filter((item) => item.id !== id));
-          this.toastService.show(`Đã xoá câu hỏi #${id}`, 'success');
-        }
+      this.contentOptions.load((options) => {
+        this.pageSize.set(options.defaults.pageSize);
+        this.questionForm.set(this.emptyQuestionForm());
+        this.reload();
       });
     }
   }
 
-  approveAllPending(): void {
-    const pendings = this.questions().filter((q) => !q.is_approved);
-    if (pendings.length === 0) return;
+  resolveAssetUrl(path?: string | null): string | null {
+    if (!path) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return `${this.apiOrigin}${path}`;
+  }
 
-    pendings.forEach((q) => {
-      this.approveQuestion(q);
+  reload(): void {
+    this.loadQuestions();
+    this.loadCounts();
+  }
+
+  loadQuestions(): void {
+    if (!this.pageSize()) return;
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    const params = {
+      ...this.metadataParams(),
+      ...tabParams[this.activeFilter() as BankTab],
+      page: this.page(),
+      limit: this.pageSize()
+    };
+
+    this.aiService.getQuestions(params).subscribe({
+      next: (res) => {
+        const items = res.data || [];
+        this.questions.set(items);
+        this.total.set(res.meta?.total ?? items.length);
+        const visibleIds = new Set(items.map((q) => q.id));
+        this.selectedIds.update((prev) => new Set([...prev].filter((id) => visibleIds.has(id))));
+        if (!items.some((q) => q.id === this.detailId())) {
+          this.detailId.set(items[0]?.id ?? null);
+        }
+        this.isLoading.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.errorMessage.set(this.readError(err, 'Không thể tải danh sách câu hỏi'));
+        this.isLoading.set(false);
+      }
+    });
+  }
+
+  loadCounts(): void {
+    const requests = tabOrder.map((tab) =>
+      this.aiService.getQuestions({ ...this.metadataParams(), ...tabParams[tab], page: 1, limit: 1 })
+    );
+    forkJoin(requests).subscribe({
+      next: (responses) => {
+        const counts: Partial<Record<BankTab, number>> = {};
+        responses.forEach((res, index) => {
+          const totalForTab = res.meta?.total;
+          if (typeof totalForTab === 'number') counts[tabOrder[index]] = totalForTab;
+        });
+        this.tabCounts.set(counts);
+      },
+      error: () => this.tabCounts.set({})
+    });
+  }
+
+  setTab(tab: string): void {
+    this.activeFilter.set(tab);
+    this.page.set(1);
+    this.loadQuestions();
+  }
+
+  onSearchChange(value: string): void {
+    this.searchFilter.set(value || '');
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.applyMetadataFilters();
+    }, 300);
+  }
+
+  setSkillFilter(skill: string): void {
+    this.skillFilter.set(skill);
+    this.partFilter.set('');
+    this.applyMetadataFilters();
+  }
+
+  setFilter(target: 'part' | 'tier' | 'cefr' | 'band', value: string): void {
+    if (target === 'part') this.partFilter.set(value);
+    if (target === 'tier') this.tierFilter.set(value);
+    if (target === 'cefr') this.cefrFilter.set(value);
+    if (target === 'band') this.bandFilter.set(value);
+    this.applyMetadataFilters();
+  }
+
+  resetMetadataFilters(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchFilter.set('');
+    this.skillFilter.set('');
+    this.partFilter.set('');
+    this.tierFilter.set('');
+    this.cefrFilter.set('');
+    this.bandFilter.set('');
+    this.applyMetadataFilters();
+  }
+
+  goToPage(page: number): void {
+    this.page.set(page);
+    this.loadQuestions();
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
+    this.loadQuestions();
+  }
+
+  openDetail(question: QuestionItem): void {
+    this.detailId.set(question.id);
+  }
+
+  openCreateQuestionModal(): void {
+    this.questionForm.set(this.emptyQuestionForm());
+    this.isQuestionModalOpen.set(true);
+  }
+
+  openEditQuestionModal(question: QuestionItem): void {
+    const defaults = this.emptyQuestionForm();
+    this.questionForm.set({
+      id: question.id,
+      skill: (question.skill || defaults.skill) as SkillCode | '',
+      part: question.toeic_part || '',
+      questionType: question.question_type || defaults.questionType,
+      cefrLevel: question.cefr_level || defaults.cefrLevel,
+      toeicBand: question.toeic_band || '',
+      accessTier: (question.access_tier || 'FREE') as 'FREE' | 'PRO',
+      grammarPoint: question.grammar_point || '',
+      questionText: question.question_text || '',
+      optionsText: Array.isArray(question.options) ? question.options.join('\n') : '',
+      correctAnswer: question.correct_answer || '',
+      explanation: question.explanation || '',
+      transcript: question.transcript || '',
+      imageUrl: question.image_url || '',
+      audioUrl: question.audio_url || '',
+      isApproved: Boolean(question.is_approved),
+      isReference: Boolean(question.is_reference)
+    });
+    this.isQuestionModalOpen.set(true);
+  }
+
+  closeQuestionModal(): void {
+    this.isQuestionModalOpen.set(false);
+  }
+
+  patchQuestionForm(patch: Partial<QuestionForm>): void {
+    this.questionForm.update((prev) => ({ ...prev, ...patch }));
+  }
+
+  onModalSkillChange(skill: SkillCode | ''): void {
+    const map = this.options()?.partsBySkill;
+    const parts = map && skill ? map[skill] ?? [] : [];
+    this.patchQuestionForm({ skill, part: parts[0] ?? '' });
+  }
+
+  saveQuestion(): void {
+    const form = this.questionForm();
+    const trimmedText = form.questionText.trim();
+    const trimmedAnswer = form.correctAnswer.trim();
+
+    if (trimmedText.length < 5) {
+      this.toastService.show('Nội dung câu hỏi cần ít nhất 5 ký tự', 'error');
+      return;
+    }
+    if (!trimmedAnswer) {
+      this.toastService.show('Vui lòng nhập đáp án đúng', 'error');
+      return;
+    }
+    if (!form.skill || !form.questionType || !form.cefrLevel) {
+      this.toastService.show('Vui lòng chọn kỹ năng, dạng câu hỏi và trình độ CEFR', 'error');
+      return;
+    }
+
+    const parsedOptions = form.optionsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    if (form.questionType === 'MULTIPLE_CHOICE') {
+      if (parsedOptions.length < 2 || parsedOptions.length > 6) {
+        this.toastService.show('Câu trắc nghiệm cần 2 đến 6 lựa chọn (mỗi dòng 1 lựa chọn)', 'error');
+        return;
+      }
+      if (!parsedOptions.includes(trimmedAnswer)) {
+        this.toastService.show('Đáp án đúng phải trùng khớp với một trong các lựa chọn', 'error');
+        return;
+      }
+    }
+
+    const payload: Partial<QuestionItem> = {
+      skill: form.skill,
+      toeic_part: form.part || null,
+      question_type: form.questionType,
+      cefr_level: form.cefrLevel as QuestionItem['cefr_level'],
+      toeic_band: (form.toeicBand || null) as QuestionItem['toeic_band'],
+      access_tier: form.accessTier,
+      grammar_point: form.grammarPoint.trim() || null,
+      question_text: trimmedText,
+      options: form.questionType === 'MULTIPLE_CHOICE' ? parsedOptions : null,
+      correct_answer: trimmedAnswer,
+      explanation: form.explanation.trim() || null,
+      transcript: form.transcript.trim() || null,
+      image_url: form.imageUrl.trim() || null,
+      audio_url: form.audioUrl.trim() || null,
+      is_approved: form.isApproved,
+      is_reference: form.isReference
+    };
+
+    this.isSavingQuestion.set(true);
+    const request$ = form.id
+      ? this.aiService.updateQuestion(form.id, payload)
+      : this.aiService.createQuestion({ ...payload, is_ai_generated: false });
+
+    request$.subscribe({
+      next: (res) => {
+        this.isSavingQuestion.set(false);
+        this.isQuestionModalOpen.set(false);
+        const createdStatus = res.data?.moderation_status || (form.isApproved ? 'APPROVED' : 'PENDING');
+        const currentTab = this.activeFilter();
+        if (currentTab !== 'ALL' && currentTab !== createdStatus && !(currentTab === 'REFERENCE' && form.isReference)) {
+          this.activeFilter.set(createdStatus);
+          this.page.set(1);
+        }
+        if (res.data?.id) this.detailId.set(res.data.id);
+        this.toastService.show(form.id ? `Đã cập nhật câu hỏi #${form.id}` : 'Đã thêm câu hỏi mới', 'success');
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isSavingQuestion.set(false);
+        this.toastService.show(this.readError(err, 'Không thể lưu câu hỏi'), 'error');
+      }
+    });
+  }
+
+  isSelected(id: number): boolean {
+    return this.selectedIds().has(id);
+  }
+
+  toggleSelected(id: number, checked: boolean): void {
+    this.selectedIds.update((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  toggleAll(checked: boolean): void {
+    this.selectedIds.set(checked ? new Set(this.questions().map((q) => q.id)) : new Set<number>());
+  }
+
+  clearSelection(): void {
+    this.selectedIds.set(new Set<number>());
+  }
+
+  setApproval(question: QuestionItem, isApproved: boolean): void {
+    this.aiService
+      .moderateQuestion(question.id, {
+        is_approved: isApproved,
+        moderation_status: isApproved ? 'APPROVED' : 'PENDING',
+        access_tier: question.access_tier,
+        toeic_band: question.toeic_band ?? null
+      })
+      .subscribe({
+        next: () => {
+          this.toastService.show(
+            isApproved ? `Đã duyệt và xuất bản câu hỏi #${question.id}` : `Đã chuyển câu hỏi #${question.id} về chờ duyệt`,
+            'success'
+          );
+          this.reload();
+        },
+        error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể cập nhật trạng thái duyệt'), 'error')
+      });
+  }
+
+  rejectQuestion(question: QuestionItem): void {
+    this.aiService
+      .moderateQuestion(question.id, {
+        is_approved: false,
+        moderation_status: 'REJECTED'
+      })
+      .subscribe({
+        next: () => {
+          this.toastService.show(`Đã từ chối câu hỏi #${question.id}`, 'success');
+          this.reload();
+        },
+        error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể từ chối câu hỏi'), 'error')
+      });
+  }
+
+  setToeicBand(question: QuestionItem, band: string): void {
+    const normalized = (band || null) as QuestionItem['toeic_band'];
+    if (normalized === (question.toeic_band ?? null)) return;
+    this.aiService.updateQuestion(question.id, { toeic_band: normalized }).subscribe({
+      next: () => {
+        this.toastService.show(`Đã cập nhật mức TOEIC cho câu #${question.id}`, 'success');
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể cập nhật mức TOEIC'), 'error')
+    });
+  }
+
+  setReference(question: QuestionItem, isReference: boolean): void {
+    this.aiService.updateQuestion(question.id, { is_reference: isReference }).subscribe({
+      next: () => {
+        this.toastService.show(
+          isReference ? `Đã gắn #${question.id} làm chuẩn mẫu` : `Đã gỡ Template chuẩn khỏi #${question.id}`,
+          'success'
+        );
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể cập nhật Template chuẩn'), 'error')
+    });
+  }
+
+  setAccessTier(question: QuestionItem, tier: 'FREE' | 'PRO'): void {
+    if (tier === question.access_tier) return;
+    this.aiService.updateQuestion(question.id, { access_tier: tier }).subscribe({
+      next: () => {
+        this.toastService.show(`Đã đổi gói truy cập của câu #${question.id}`, 'success');
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể cập nhật gói truy cập'), 'error')
+    });
+  }
+
+  deleteQuestion(question: QuestionItem): void {
+    this.confirm('Xóa câu hỏi', `Câu hỏi #${question.id} sẽ bị xóa khỏi ngân hàng. Không thể hoàn tác.`, () => {
+      this.aiService.deleteQuestion(question.id).subscribe({
+        next: () => {
+          this.toastService.show(`Đã xóa câu hỏi #${question.id}`, 'success');
+          this.reload();
+        },
+        error: (err: HttpErrorResponse) => this.toastService.show(this.readError(err, 'Không thể xóa câu hỏi'), 'error')
+      });
+    });
+  }
+
+  bulkSetApproval(isApproved: boolean): void {
+    const ids = [...this.selectedIds()];
+    if (ids.length === 0) return;
+    this.isBulkRunning.set(true);
+    forkJoin(ids.map((id) => this.aiService.moderateQuestion(id, { is_approved: isApproved }))).subscribe({
+      next: () => {
+        this.isBulkRunning.set(false);
+        this.clearSelection();
+        this.toastService.show(
+          isApproved ? `Đã duyệt ${ids.length} câu hỏi` : `Đã chuyển ${ids.length} câu hỏi về chờ duyệt`,
+          'success'
+        );
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isBulkRunning.set(false);
+        this.toastService.show(this.readError(err, 'Không thể cập nhật các câu hỏi đã chọn'), 'error');
+        this.reload();
+      }
+    });
+  }
+
+  bulkSetTier(tier: 'FREE' | 'PRO'): void {
+    const ids = [...this.selectedIds()];
+    if (ids.length === 0) return;
+    this.isBulkRunning.set(true);
+    forkJoin(ids.map((id) => this.aiService.updateQuestion(id, { access_tier: tier }))).subscribe({
+      next: () => {
+        this.isBulkRunning.set(false);
+        this.clearSelection();
+        this.toastService.show(`Đã chuyển ${ids.length} câu hỏi sang gói ${tier}`, 'success');
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isBulkRunning.set(false);
+        this.toastService.show(this.readError(err, 'Không thể cập nhật gói cho các câu hỏi đã chọn'), 'error');
+        this.reload();
+      }
+    });
+  }
+
+  bulkDelete(): void {
+    const ids = [...this.selectedIds()];
+    if (ids.length === 0) return;
+    this.confirm('Xóa câu hỏi đã chọn', `${ids.length} câu hỏi sẽ bị xóa khỏi ngân hàng. Không thể hoàn tác.`, () => {
+      this.isBulkRunning.set(true);
+      forkJoin(ids.map((id) => this.aiService.deleteQuestion(id))).subscribe({
+        next: () => {
+          this.isBulkRunning.set(false);
+          this.clearSelection();
+          this.toastService.show(`Đã xóa ${ids.length} câu hỏi`, 'success');
+          this.reload();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isBulkRunning.set(false);
+          this.toastService.show(this.readError(err, 'Không thể xóa các câu hỏi đã chọn'), 'error');
+          this.reload();
+        }
+      });
+    });
+  }
+
+  private emptyQuestionForm(): QuestionForm {
+    const defaults = this.contentOptions.options()?.defaults.template;
+    return {
+      id: null,
+      skill: (defaults?.skill ?? 'READING') as SkillCode | '',
+      part: defaults?.part ?? 'PART_5',
+      questionType: defaults?.questionType ?? 'MULTIPLE_CHOICE',
+      cefrLevel: defaults?.cefrLevel ?? 'B1',
+      toeicBand: '',
+      accessTier: (defaults?.accessTier ?? 'FREE') as 'FREE' | 'PRO',
+      grammarPoint: '',
+      questionText: '',
+      optionsText: '',
+      correctAnswer: '',
+      explanation: '',
+      transcript: '',
+      imageUrl: '',
+      audioUrl: '',
+      isApproved: false,
+      isReference: false
+    };
+  }
+
+  private applyMetadataFilters(): void {
+    this.page.set(1);
+    this.reload();
+  }
+
+  private metadataParams(): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (this.searchFilter().trim()) params['search'] = this.searchFilter().trim();
+    if (this.skillFilter()) params['skill'] = this.skillFilter();
+    if (this.partFilter()) params['toeic_part'] = this.partFilter();
+    if (this.tierFilter()) params['access_tier'] = this.tierFilter();
+    if (this.cefrFilter()) params['cefr_level'] = this.cefrFilter();
+    if (this.bandFilter()) params['toeic_band'] = this.bandFilter();
+    return params;
+  }
+
+  private readError(err: HttpErrorResponse, fallback: string): string {
+    return err?.error?.error?.message || err?.error?.message || fallback;
+  }
+
+  private confirm(title: string, message: string, onConfirm: () => void): void {
+    const dialogRef = this.dialogService.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: { title, message, type: 'error', confirmText: 'Xóa' }
+    });
+    dialogRef.afterClosed$.subscribe((result) => {
+      if (result) onConfirm();
     });
   }
 }

@@ -1,168 +1,217 @@
 <div class="mf-page">
   <app-page-header
-    title="Quản Lý Gói Cước PRO"
-    subtitle="Cấu hình danh mục gói dịch vụ, thời lượng kích hoạt và định giá thuê bao"
+    title="Gói cước PRO"
+    subtitle="So sánh giá, thời hạn và quyền lợi giữa các gói đang bán"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading"
+    [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="loadPlans()"
-    actionLabel="Thêm gói cước mới"
+    actionLabel="Thêm gói cước"
     actionIcon="add"
     (actionClick)="openCreateModal()"
   />
 
   <section class="mf-card">
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <h2 class="mf-card-title">Danh mục gói cước</h2>
-      </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ plans.length }}</b> gói</span>
-      </div>
+    <div class="mf-card-header">
+      <h2 class="mf-card-title">Bảng so sánh gói</h2>
+      <span class="mf-result-count"><b>{{ activeCount() }}</b> / {{ plans().length }} gói đang bán</span>
     </div>
-    <div class="mf-table-wrap">
-      <table class="mf-table">
-        <thead>
-          <tr>
-            <th>Mã gói</th>
-            <th>Tên gói dịch vụ</th>
-            <th class="is-right">Thời lượng</th>
-            <th class="is-right">Giá niêm yết</th>
-            <th class="is-right">Giá khuyến mãi</th>
-            <th>Trạng thái</th>
-            <th class="is-right">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading) {
+
+    @if (isLoading()) {
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu gói cước...</span></div>
+    } @else if (errorMessage()) {
+      <app-error-state [message]="errorMessage()" (retry)="loadPlans()"></app-error-state>
+    } @else if (plans().length === 0) {
+      <div class="mf-state">
+        <p class="mf-state-text">Chưa có gói cước nào.</p>
+        <app-button size="sm" variant="primary" icon="add" (click)="openCreateModal()">Thêm gói cước</app-button>
+      </div>
+    } @else {
+      <div class="mf-table-wrap">
+        <table class="mf-table bz-compare">
+          <thead>
             <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu gói cước...</span></div>
-              </td>
+              <th scope="col" class="bz-compare-label">Thuộc tính</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <th scope="col" [class.is-off]="!plan.is_active">
+                  <span class="bz-compare-name">{{ plan.name }}</span>
+                  <span class="mf-code">{{ plan.plan_code }}</span>
+                </th>
+              }
             </tr>
-          } @else if (errorMessage) {
+          </thead>
+          <tbody>
             <tr>
-              <td colspan="7" class="is-state">
-                <app-error-state [message]="errorMessage" (retry)="loadPlans()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (plans.length === 0) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>loyalty</mat-icon></div>
-                  <p class="mf-state-text">Chưa có gói cước nào được tạo.</p>
-                </div>
-              </td>
-            </tr>
-          } @else {
-            @for (plan of plans; track plan.id) {
-              <tr>
-                <td class="mf-code">{{ plan.plan_code }}</td>
-                <td style="max-width: 320px">
-                  <div class="mf-entity">{{ plan.name }}</div>
-                  <div class="mf-sub truncate">{{ plan.description }}</div>
-                </td>
-                <td class="is-num">{{ plan.duration_days }} ngày</td>
-                <td class="is-num">{{ formatPrice(plan.price) }}</td>
-                <td class="is-num">
+              <th scope="row" class="bz-compare-label">Giá bán</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td [class.is-off]="!plan.is_active">
+                  <span class="bz-compare-price">{{ formatPrice(salePrice(plan)) }}</span>
                   @if (plan.discount_price) {
-                    <span class="mf-entity">{{ formatPrice(plan.discount_price) }}</span>
-                  } @else {
-                    <span class="mf-faint">—</span>
+                    <span class="bz-compare-strike">{{ formatPrice(plan.price) }}</span>
                   }
                 </td>
-                <td>
-                  <span class="mf-badge" [class.mf-badge-success]="plan.is_active" [class.mf-badge-muted]="!plan.is_active">
-                    {{ plan.is_active ? 'Đang kích hoạt' : 'Tạm dừng' }}
-                  </span>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Mức giảm</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td class="mf-num" [class.is-off]="!plan.is_active">{{ savingPercent(plan) > 0 ? savingPercent(plan) + '%' : '—' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Thời hạn</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td [class.is-off]="!plan.is_active">{{ durationLabel(plan.duration_days) }} <span class="mf-muted mf-num">({{ plan.duration_days }} ngày)</span></td>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Quy đổi mỗi tháng</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td class="mf-num" [class.is-off]="!plan.is_active">{{ formatPrice(monthlyPrice(plan)) }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Mô tả</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td [class.is-off]="!plan.is_active">{{ plan.description || '—' }}</td>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Quyền lợi hiển thị cho học viên</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td [class.is-off]="!plan.is_active">
+                  @if (featuresOf(plan).length > 0) {
+                    <ul class="bz-feature-list">
+                      @for (feature of featuresOf(plan); track $index) {
+                        <li>{{ feature }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <span class="mf-muted">Chưa khai báo quyền lợi</span>
+                  }
                 </td>
-                <td class="is-right">
-                  <div class="mf-row-actions">
-                    <button type="button" class="mf-icon-btn" (click)="openEditModal(plan)" title="Chỉnh sửa" aria-label="Chỉnh sửa">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button
-                      type="button"
-                      class="mf-icon-btn is-warning"
-                      (click)="togglePlanStatus(plan)"
-                      [title]="plan.is_active ? 'Tạm dừng gói' : 'Kích hoạt lại'"
-                      [attr.aria-label]="plan.is_active ? 'Tạm dừng gói' : 'Kích hoạt lại'"
-                    >
-                      <mat-icon>{{ plan.is_active ? 'pause_circle_outline' : 'play_circle_outline' }}</mat-icon>
-                    </button>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Đang bán</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td>
+                  <app-switch
+                    [ariaLabel]="'Bán gói ' + plan.name"
+                    [checked]="plan.is_active"
+                    [disabled]="pendingToggleId() === plan.id"
+                    (checkedChange)="togglePlanStatus(plan, $event)"
+                  >{{ plan.is_active ? 'Đang bán' : 'Tạm ngừng' }}</app-switch>
+                </td>
+              }
+            </tr>
+            <tr>
+              <th scope="row" class="bz-compare-label">Thao tác</th>
+              @for (plan of sortedPlans(); track plan.id) {
+                <td>
+                  <div class="bz-inline-actions">
+                    <app-button size="sm" icon="edit" (click)="openEditModal(plan)">Sửa</app-button>
+                    <app-button size="sm" variant="danger" icon="delete_outline" (click)="deletePlan(plan)">Xóa</app-button>
                   </div>
                 </td>
-              </tr>
-            }
-          }
-        </tbody>
-      </table>
-    </div>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    }
   </section>
 
-  @if (isModalOpen) {
-    <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-      <div class="mf-modal">
-        <div class="mf-modal-header">
-          <h2 class="mf-modal-title">{{ editingPlanId ? 'Chỉnh sửa gói cước' : 'Tạo mới gói cước' }}</h2>
-          <button type="button" class="mf-icon-btn" (click)="closeModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
-        </div>
-
-        <div class="mf-modal-body">
+  @if (isModalOpen()) {
+    <app-modal [heading]="editingPlanId() ? 'Sửa gói cước' : 'Thêm gói cước'" size="lg" (closed)="closeModal()">
+      <form id="plan-form" class="bz-form-sections" (ngSubmit)="savePlan()">
+        <fieldset class="bz-fieldset">
+          <legend>Thông tin gói</legend>
           <div class="mf-form-grid">
-            <div class="mf-field">
-              <label for="planCode" class="mf-label">Mã gói cước</label>
-              <input type="text" id="planCode" [(ngModel)]="formData.plan_code" [disabled]="!!editingPlanId" placeholder="VD: PRO_1M" class="mf-input uppercase" />
-            </div>
-            <div class="mf-field">
-              <label for="planName" class="mf-label">Tên gói cước</label>
-              <input type="text" id="planName" [(ngModel)]="formData.name" placeholder="VD: Gói 1 Tháng" class="mf-input" />
-            </div>
-          </div>
-
-          <div class="mf-field">
-            <label for="planDescription" class="mf-label">Mô tả gói</label>
-            <textarea id="planDescription" [(ngModel)]="formData.description" rows="2" placeholder="Mô tả quyền lợi chính của gói" class="mf-textarea"></textarea>
-          </div>
-
-          <div class="mf-form-grid-3">
-            <div class="mf-field">
-              <label for="planDurationDays" class="mf-label">Thời lượng (ngày)</label>
-              <input type="number" id="planDurationDays" [(ngModel)]="formData.duration_days" class="mf-input" />
-            </div>
-            <div class="mf-field">
-              <label for="planPrice" class="mf-label">Giá gốc (VNĐ)</label>
-              <input type="number" id="planPrice" [(ngModel)]="formData.price" class="mf-input" />
-            </div>
-            <div class="mf-field">
-              <label for="planDiscountPrice" class="mf-label">Giá giảm (VNĐ)</label>
-              <input type="number" id="planDiscountPrice" [(ngModel)]="formData.discount_price" class="mf-input" />
+            <app-form-field label="Mã gói" [required]="true" forId="plan-code">
+              <app-input inputId="plan-code" name="planCode" [uppercase]="true" [mono]="true" placeholder="PRO_3M" [ngModel]="form().plan_code" (ngModelChange)="patchForm({ plan_code: $event ?? '' })" />
+            </app-form-field>
+            <app-form-field label="Tên gói" [required]="true" forId="plan-name">
+              <app-input placeholder="Ví dụ: PRO 3 tháng" inputId="plan-name" name="planName" [ngModel]="form().name" (ngModelChange)="patchForm({ name: $event ?? '' })" />
+            </app-form-field>
+            <div class="mf-span-all">
+              <app-form-field label="Mô tả" forId="plan-description">
+                <app-textarea placeholder="Mô tả quyền lợi học viên nhận được" inputId="plan-description" name="planDescription" [rows]="2" [ngModel]="form().description" (ngModelChange)="patchForm({ description: $event })" />
+              </app-form-field>
             </div>
           </div>
+        </fieldset>
 
-          <div class="mf-field">
-            <label for="planFeaturesString" class="mf-label">Danh sách tính năng (mỗi dòng 1 tính năng)</label>
-            <textarea
-              id="planFeaturesString"
-              [(ngModel)]="formData.featuresString"
-              rows="3"
-              placeholder="Kho từ vựng độc quyền&#10;Trợ lý gia sư AI&#10;Thi thử CEFR không giới hạn"
-              class="mf-textarea"
-            ></textarea>
+        <fieldset class="bz-fieldset">
+          <legend>Giá và thời hạn</legend>
+          <div class="mf-form-grid">
+            <app-form-field label="Giá niêm yết" [required]="true" forId="plan-price">
+              <app-input placeholder="Ví dụ: 499000" type="number" inputId="plan-price" name="planPrice" suffix="₫" [min]="0" [stepSize]="1000" [ngModel]="form().price" (ngModelChange)="patchForm({ price: $event })" />
+            </app-form-field>
+            <app-form-field label="Giá khuyến mãi" forId="plan-discount">
+              <app-input type="number" inputId="plan-discount" name="planDiscount" suffix="₫" [min]="0" [stepSize]="1000" placeholder="Không giảm giá" [ngModel]="form().discount_price" (ngModelChange)="patchForm({ discount_price: $event })" />
+            </app-form-field>
+            <app-form-field label="Thời hạn" [required]="true" forId="plan-duration">
+              <app-select
+                inputId="plan-duration"
+                name="planDuration"
+                placeholder="Chọn thời hạn"
+                [ngModel]="customDurationSelected() || isCustomDuration() ? -1 : form().duration_days"
+                (ngModelChange)="selectDuration($event)"
+              >
+                @for (preset of reference()?.planDurations ?? []; track preset.days) {
+                  <app-option [value]="preset.days">{{ preset.label }} ({{ preset.days }} ngày)</app-option>
+                }
+                <app-option [value]="-1">Số ngày khác</app-option>
+              </app-select>
+            </app-form-field>
+            <app-form-field label="Chu kỳ" forId="plan-cycle">
+              <app-select inputId="plan-cycle" name="planCycle" [ngModel]="form().billing_cycle" (ngModelChange)="patchForm({ billing_cycle: $event })">
+                <app-option value="MONTHLY">Theo tháng</app-option>
+                <app-option value="QUARTERLY">Theo quý (3 tháng)</app-option>
+                <app-option value="YEARLY">Theo năm</app-option>
+                <app-option value="LIFETIME">Trọn khóa</app-option>
+              </app-select>
+            </app-form-field>
+            <app-form-field label="Lượt AI / ngày (để trống = không giới hạn)" forId="plan-ai-limit">
+              <app-input type="number" inputId="plan-ai-limit" name="planAiLimit" [min]="0" placeholder="Không giới hạn" [ngModel]="form().ai_daily_limit" (ngModelChange)="patchForm({ ai_daily_limit: $event })" />
+            </app-form-field>
+            @if (customDurationSelected() || isCustomDuration()) {
+              <app-form-field label="Số ngày" [required]="true" forId="plan-duration-days">
+                <app-input placeholder="Ví dụ: 90" type="number" inputId="plan-duration-days" name="planDurationDays" suffix="ngày" [min]="1" [ngModel]="form().duration_days" (ngModelChange)="patchForm({ duration_days: $event })" />
+              </app-form-field>
+            }
           </div>
+        </fieldset>
 
-          <label class="mf-check" for="planActive">
-            <input type="checkbox" id="planActive" [(ngModel)]="formData.is_active" />
-            <span>Kích hoạt gói ngay</span>
-          </label>
-        </div>
+        <fieldset class="bz-fieldset">
+          <legend>Quyền lợi hiển thị cho học viên</legend>
+          <div class="bz-feature-editor">
+            @for (feature of form().features; track $index) {
+              <div class="bz-feature-row">
+                <span class="bz-feature-index mf-num">{{ $index + 1 }}</span>
+                <app-input
+                  [name]="'planFeature' + $index"
+                  [ariaLabel]="'Quyền lợi ' + ($index + 1)"
+                  placeholder="Mô tả một quyền lợi"
+                  [ngModel]="feature"
+                  (ngModelChange)="setFeature($index, $event ?? '')"
+                />
+                <app-button [iconOnly]="true" icon="arrow_upward" title="Chuyển lên" [disabled]="$index === 0" (click)="moveFeature($index, -1)" />
+                <app-button [iconOnly]="true" icon="arrow_downward" title="Chuyển xuống" [disabled]="$index === form().features.length - 1" (click)="moveFeature($index, 1)" />
+                <app-button [iconOnly]="true" variant="danger" icon="close" title="Xóa quyền lợi" (click)="removeFeature($index)" />
+              </div>
+            }
+            <app-button size="sm" icon="add" (click)="addFeature()">Thêm quyền lợi</app-button>
+          </div>
+        </fieldset>
 
-        <div class="mf-modal-footer">
-          <button type="button" (click)="closeModal()" class="mf-btn mf-btn-secondary">Hủy</button>
-          <button type="button" (click)="savePlan()" class="mf-btn mf-btn-primary">Lưu gói cước</button>
-        </div>
+        <app-switch name="planActive" [ngModel]="form().is_active" (ngModelChange)="patchForm({ is_active: $event })">Mở bán ngay sau khi lưu</app-switch>
+      </form>
+      <div modalFooter>
+        <app-button (click)="closeModal()">Hủy</app-button>
+        <app-button variant="primary" type="submit" form="plan-form" [loading]="isSaving()">Lưu gói cước</app-button>
       </div>
-    </div>
+    </app-modal>
   }
 </div>

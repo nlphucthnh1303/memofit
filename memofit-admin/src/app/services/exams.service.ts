@@ -12,10 +12,20 @@ export class ExamsService {
   private http = inject(HttpClient);
   private baseApi = `${environment.apiUrl}/exams`;
 
-  getExams(search?: string, sort?: string): Observable<ApiResponse<Exams[]>> {
+  getExams(
+    search?: string,
+    sort?: string,
+    page?: number,
+    limit?: number,
+    filters?: { status?: string; access_tier?: string }
+  ): Observable<ApiResponse<Exams[]>> {
     const params: Record<string, string> = {};
     if (search) params['search'] = search;
     if (sort) params['sort'] = sort;
+    if (page) params['page'] = String(page);
+    if (limit) params['limit'] = String(limit);
+    if (filters?.status) params['status'] = filters.status;
+    if (filters?.access_tier) params['access_tier'] = filters.access_tier;
     return this.http.get<ApiResponse<Exams[]>>(this.baseApi, { params });
   }
 

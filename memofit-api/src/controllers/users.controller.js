@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const prisma = require('../lib/prisma');
 const { ROLES } = require('../middleware/rbac.middleware');
+const otpService = require('../services/otp.service');
 const { sendSuccess, notFound, forbidden, badRequest } = require('../utils/apiResponse');
 const { parsePagination, buildMeta } = require('../utils/pagination');
 
@@ -21,10 +22,17 @@ const USER_PUBLIC_SELECT = {
   last_login_at: true,
   created_at: true,
   updated_at: true,
-  is_delete: true
+  is_delete: true,
+  admin_role: {
+    select: {
+      id: true,
+      role_code: true,
+      name: true
+    }
+  }
 };
 
-const isSuperAdmin = (req) => req.user && req.user.role === ROLES.SUPER_ADMIN;
+const isSuperAdmin = (req) => Boolean(req.user && (req.user.role === ROLES.SUPER_ADMIN || req.user.isSuperAdmin));
 
 const canManageTarget = (req, target) => target.role !== ROLES.SUPER_ADMIN || isSuperAdmin(req);
 
@@ -32,6 +40,54 @@ exports.getUsers = async (req, res, next) => {
   try {
     const { page, limit, skip, take } = parsePagination(req.query);
     const where = { is_delete: '0' };
+    if (req.query.status) {
+      where.status = String(req.query.status).trim().toUpperCase();
+    }
+    if (req.query.role && String(req.query.role).trim()) {
+      where.role = String(req.query.role).trim().toUpperCase();
+    } else if (req.query.type === 'STAFF') {
+      where.OR = [
+        { role: { in: ['SUPER_ADMIN', 'ADMIN', 'MODERATOR'] } },
+        { role_id: { not: null } }
+      ];
+    } else if (req.query.type === 'LEARNER') {
+      where.role = { in: ['USER', 'PRO_USER'] };
+      where.role_id = null;
+    }
+    if (req.query.plan_code && String(req.query.plan_code).trim()) {
+      const planCode = String(req.query.plan_code).trim().toUpperCase();
+      if (planCode === 'NONE') {
+        where.user_subscriptions = { none: { status: 'ACTIVE' } };
+      } else {
+        where.user_subscriptions = {
+          some: {
+            status: 'ACTIVE',
+            plan: { plan_code: planCode }
+          }
+        };
+      }
+    }
+    if (req.query.joined_days && /^\d+$/.test(String(req.query.joined_days))) {
+      const days = Number(req.query.joined_days);
+      if (days > 0) {
+        where.created_at = { gte: new Date(Date.now() - days * 86400000) };
+      }
+    }
+    if (req.query.role_id && /^\d+$/.test(String(req.query.role_id))) {
+      where.role_id = Number(req.query.role_id);
+    }
+    if (req.query.search && String(req.query.search).trim()) {
+      const term = String(req.query.search).trim();
+      where.AND = [
+        ...(where.AND || []),
+        {
+          OR: [
+            { username: { contains: term, mode: 'insensitive' } },
+            { email: { contains: term, mode: 'insensitive' } }
+          ]
+        }
+      ];
+    }
     const [total, users] = await Promise.all([
       prisma.users.count({ where }),
       prisma.users.findMany({
@@ -90,10 +146,36 @@ exports.getUser = async (req, res, next) => {
 
 exports.createUser = async (req, res, next) => {
   try {
-    const { username, email, password, role, status, phone_number, avatar_url } = req.body;
+    const { username, email, password, role, role_id, status, phone_number, avatar_url } = req.body;
 
-    if (role === ROLES.SUPER_ADMIN && !isSuperAdmin(req)) {
-      throw forbidden('Chỉ SUPER_ADMIN mới có quyền chỉ định vai trò này');
+    let resolvedRole = role;
+    let resolvedRoleId = role_id !== undefined ? role_id : null;
+
+    if (resolvedRoleId !== null && resolvedRoleId !== undefined) {
+      const assignedRole = await prisma.admin_roles.findUnique({
+        where: { id: Number(resolvedRoleId) }
+      });
+      if (!assignedRole) {
+        throw badRequest('Vai trò được chọn không tồn tại');
+      }
+      if (assignedRole.role_code === 'SUPER_ADMIN') {
+        if (!isSuperAdmin(req)) {
+          throw forbidden('Chỉ SUPER_ADMIN mới có quyền chỉ định vai trò này');
+        }
+        resolvedRole = ROLES.SUPER_ADMIN;
+      } else {
+        resolvedRole = ROLES.ADMIN;
+      }
+    } else if (resolvedRole === ROLES.SUPER_ADMIN) {
+      if (!isSuperAdmin(req)) {
+        throw forbidden('Chỉ SUPER_ADMIN mới có quyền chỉ định vai trò này');
+      }
+      const superRole = await prisma.admin_roles.findUnique({
+        where: { role_code: 'SUPER_ADMIN' }
+      });
+      if (superRole) {
+        resolvedRoleId = superRole.id;
+      }
     }
 
     if (status !== undefined && !ALLOWED_USER_STATUSES.includes(status)) {
@@ -111,7 +193,8 @@ exports.createUser = async (req, res, next) => {
         password_hash: hashedPassword,
         phone_number: phone_number || null,
         avatar_url: avatar_url || null,
-        ...(role !== undefined && { role }),
+        ...(resolvedRole !== undefined && { role: resolvedRole }),
+        ...(resolvedRoleId !== undefined && { role_id: resolvedRoleId }),
         ...(status !== undefined && { status })
       },
       select: USER_PUBLIC_SELECT
@@ -128,7 +211,7 @@ exports.updateUser = async (req, res, next) => {
     const id = Number(req.params.id);
     const targetUser = await prisma.users.findFirst({
       where: { id, is_delete: '0' },
-      select: { id: true, role: true }
+      select: { id: true, role: true, role_id: true, status: true }
     });
 
     if (!targetUser) {
@@ -139,21 +222,54 @@ exports.updateUser = async (req, res, next) => {
       throw forbidden('Không có quyền chỉnh sửa tài khoản SUPER_ADMIN');
     }
 
-    const { username, email, role, status, phone_number, avatar_url, current_streak, longest_streak } = req.body;
-
-    if (role === ROLES.SUPER_ADMIN && !isSuperAdmin(req)) {
-      throw forbidden('Chỉ SUPER_ADMIN mới có quyền nâng cấp thành SUPER_ADMIN');
-    }
+    const { username, email, role, role_id, status, phone_number, avatar_url, current_streak, longest_streak } = req.body;
 
     const updateData = {};
     if (username !== undefined) updateData.username = username;
     if (email !== undefined) updateData.email = email;
-    if (role !== undefined) updateData.role = role;
     if (status !== undefined) updateData.status = status;
     if (phone_number !== undefined) updateData.phone_number = phone_number;
     if (avatar_url !== undefined) updateData.avatar_url = avatar_url;
     if (current_streak !== undefined) updateData.current_streak = current_streak;
     if (longest_streak !== undefined) updateData.longest_streak = longest_streak;
+
+    if (role_id !== undefined) {
+      if (role_id === null) {
+        updateData.role_id = null;
+        if (role !== undefined) {
+          updateData.role = role;
+        }
+      } else {
+        const assignedRole = await prisma.admin_roles.findUnique({
+          where: { id: Number(role_id) }
+        });
+        if (!assignedRole) {
+          throw badRequest('Vai trò được chọn không tồn tại');
+        }
+        if (assignedRole.role_code === 'SUPER_ADMIN' && !isSuperAdmin(req)) {
+          throw forbidden('Chỉ SUPER_ADMIN mới có quyền nâng cấp thành SUPER_ADMIN');
+        }
+        updateData.role_id = assignedRole.id;
+        updateData.role = assignedRole.role_code === 'SUPER_ADMIN' ? ROLES.SUPER_ADMIN : ROLES.ADMIN;
+      }
+    } else if (role !== undefined) {
+      if (role === ROLES.SUPER_ADMIN && !isSuperAdmin(req)) {
+        throw forbidden('Chỉ SUPER_ADMIN mới có quyền nâng cấp thành SUPER_ADMIN');
+      }
+      updateData.role = role;
+      if (role === ROLES.USER || role === ROLES.PRO_USER) {
+        updateData.role_id = null;
+      }
+    }
+
+    const shouldRevokeTokens =
+      (status !== undefined && status !== 'ACTIVE') ||
+      (updateData.role_id !== undefined && updateData.role_id !== targetUser.role_id) ||
+      (updateData.role !== undefined && updateData.role !== targetUser.role);
+
+    if (shouldRevokeTokens) {
+      updateData.token_version = { increment: 1 };
+    }
 
     const updated = await prisma.users.update({
       where: { id },
@@ -189,6 +305,33 @@ exports.deleteUser = async (req, res, next) => {
     });
 
     return sendSuccess(res, { message: 'Vô hiệu hóa người dùng thành công' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.sendUserPasswordReset = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const targetUser = await prisma.users.findFirst({
+      where: { id, is_delete: '0' },
+      select: { id: true, email: true, role: true, status: true }
+    });
+
+    if (!targetUser) {
+      throw notFound('Không tìm thấy người dùng');
+    }
+
+    if (!canManageTarget(req, targetUser)) {
+      throw forbidden('Không có quyền đặt lại mật khẩu cho tài khoản SUPER_ADMIN');
+    }
+
+    if (targetUser.status !== 'ACTIVE') {
+      throw badRequest('Chỉ có thể gửi email đặt lại mật khẩu cho tài khoản đang hoạt động');
+    }
+
+    const result = await otpService.sendOtp(targetUser.email, 'RESET_PASSWORD');
+    return sendSuccess(res, result, { message: 'Đã gửi email đặt lại mật khẩu' });
   } catch (error) {
     return next(error);
   }
@@ -389,7 +532,8 @@ exports.getStudyGoals = async (req, res, next) => {
         userId,
         daily_target_minutes: 15,
         daily_words_target: 10,
-        target_band: 'B1'
+        target_band: 'B1',
+        skill_track: 'FOUR_SKILLS'
       };
     }
     return sendSuccess(res, goals);
@@ -401,7 +545,7 @@ exports.getStudyGoals = async (req, res, next) => {
 exports.updateStudyGoals = async (req, res, next) => {
   try {
     const userId = Number(req.user.userId || req.user.id);
-    const { dailyTargetMinutes, dailyWordsTarget, targetBand } = req.body;
+    const { dailyTargetMinutes, dailyWordsTarget, targetBand, skillTrack } = req.body;
 
     const updateData = {};
     const createData = { user_id: userId };
@@ -417,6 +561,10 @@ exports.updateStudyGoals = async (req, res, next) => {
     if (targetBand !== undefined) {
       updateData.target_band = targetBand;
       createData.target_band = targetBand;
+    }
+    if (skillTrack !== undefined) {
+      updateData.skill_track = skillTrack;
+      createData.skill_track = skillTrack;
     }
 
     const upserted = await prisma.user_study_goals.upsert({

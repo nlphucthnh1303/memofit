@@ -47,6 +47,15 @@ const analyticsPaths = {
       security: defaultSecurity,
       responses: createResponses(200, 'Lấy báo cáo điều hành thành công')
     }
+  },
+  '/analytics/executive-series': {
+    get: {
+      tags: ['analytics'],
+      summary: 'Lấy chuỗi thời gian tăng trưởng học viên và doanh thu cho báo cáo điều hành',
+      security: defaultSecurity,
+      parameters: [{ name: 'days', in: 'query', schema: { type: 'integer', default: 7 } }],
+      responses: createResponses(200, 'Lấy chuỗi dữ liệu điều hành thành công')
+    }
   }
 };
 

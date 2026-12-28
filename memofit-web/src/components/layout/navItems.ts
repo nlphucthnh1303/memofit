@@ -2,14 +2,15 @@ import {
   BookOpen,
   Headphones,
   FileText,
-  Mic,
-  PenLine,
-  Sparkles,
+  Microphone,
+  PencilSimpleLine,
+  Target,
   Repeat,
-  ClipboardCheck,
-  UserRound,
-  type LucideIcon
-} from 'lucide-react';
+  ClipboardText,
+  User,
+  type Icon
+} from '@phosphor-icons/react';
+import navigation from '../../content/navigation.json';
 import { type ActiveTab } from '../../stores/gameStore';
 
 export interface NavItem {
@@ -17,17 +18,32 @@ export interface NavItem {
   label: string;
   shortLabel: string;
   group: 'skills' | 'progress';
-  icon: LucideIcon;
+  icon: Icon;
 }
 
-export const navItems: NavItem[] = [
-  { id: 'foundation', label: 'Nền tảng TOEIC', shortLabel: 'Nền tảng', group: 'skills', icon: BookOpen },
-  { id: 'listening', label: 'Listening (P1–4)', shortLabel: 'Nghe', group: 'skills', icon: Headphones },
-  { id: 'reading', label: 'Reading (P5–7)', shortLabel: 'Đọc', group: 'skills', icon: FileText },
-  { id: 'speaking', label: 'Speaking (P1–5)', shortLabel: 'Nói', group: 'skills', icon: Mic },
-  { id: 'writing', label: 'Writing (P1–3)', shortLabel: 'Viết', group: 'skills', icon: PenLine },
-  { id: 'adaptive', label: 'Mục tiêu & Lỗi sai', shortLabel: 'Lỗi sai', group: 'progress', icon: Sparkles },
-  { id: 'srs', label: 'Ôn tập SM-2', shortLabel: 'Ôn SM-2', group: 'progress', icon: Repeat },
-  { id: 'exam', label: 'Thi thử TOEIC', shortLabel: 'Thi thử', group: 'progress', icon: ClipboardCheck },
-  { id: 'profile', label: 'Hồ sơ học viên', shortLabel: 'Hồ sơ', group: 'progress', icon: UserRound }
-];
+export interface NavGroup {
+  id: NavItem['group'];
+  label: string;
+}
+
+const iconMap: Record<string, Icon> = {
+  bookOpen: BookOpen,
+  headphones: Headphones,
+  fileText: FileText,
+  mic: Microphone,
+  penLine: PencilSimpleLine,
+  target: Target,
+  repeat: Repeat,
+  clipboardCheck: ClipboardText,
+  userRound: User
+};
+
+export const navGroups = navigation.groups as NavGroup[];
+
+export const navItems: NavItem[] = navigation.items.map((item) => ({
+  id: item.id as ActiveTab,
+  label: item.label,
+  shortLabel: item.shortLabel,
+  group: item.group as NavItem['group'],
+  icon: iconMap[item.icon]
+}));

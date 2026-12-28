@@ -49,7 +49,12 @@ const examsPaths = {
       security: defaultSecurity,
       parameters: [
         { name: 'page', in: 'query', schema: { type: 'integer', default: 1 }, description: 'Số trang' },
-        { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Số lượng bài thi mỗi trang' }
+        { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Số lượng bài thi mỗi trang' },
+        { name: 'exam_type', in: 'query', schema: { type: 'string', enum: ['PART_PRACTICE', 'FULL_MOCK'] } },
+        { name: 'skill', in: 'query', schema: { type: 'string' } },
+        { name: 'toeic_part', in: 'query', schema: { type: 'string' } },
+        { name: 'status', in: 'query', schema: { type: 'string', enum: ['DRAFT', 'PUBLISHED'] } },
+        { name: 'access_tier', in: 'query', schema: { type: 'string', enum: ['FREE', 'PRO'] } }
       ],
       responses: createResponses(200, 'Lấy danh sách bài thi thành công')
     },

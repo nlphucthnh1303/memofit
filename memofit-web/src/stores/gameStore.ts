@@ -3,6 +3,7 @@ import { analyticsService } from "../services/analyticsService";
 import { toeicService } from "../services/toeicService";
 
 export type ActiveTab =
+  | "dashboard"
   | "foundation"
   | "listening"
   | "reading"
@@ -10,8 +11,21 @@ export type ActiveTab =
   | "writing"
   | "adaptive"
   | "srs"
-  | "exam"
+  | "notebook"
   | "profile";
+
+const DEFAULT_ENABLED_MENUS: ActiveTab[] = [
+  "dashboard",
+  "foundation",
+  "listening",
+  "reading",
+  "speaking",
+  "writing",
+  "adaptive",
+  "srs",
+  "notebook",
+  "profile"
+];
 
 export interface WritingLaunchContext {
   promptId?: number;
@@ -27,6 +41,9 @@ interface GameState {
   streak: number | null;
   activeTab: ActiveTab;
   isPro: boolean;
+  planCode: string;
+  enabledMenus: ActiveTab[];
+  aiDailyLimit: number | null;
   aiCreditsRemaining: number | null;
   writingContext: WritingLaunchContext | null;
   setStreak: (streak: number | null) => void;
@@ -39,10 +56,13 @@ interface GameState {
   clearWritingContext: () => void;
 }
 
-export const useGameStore = create<GameState>((set) => ({
+export const useGameStore = create<GameState>((set, get) => ({
   streak: null,
-  activeTab: "foundation",
+  activeTab: "dashboard",
   isPro: false,
+  planCode: "FREE",
+  enabledMenus: DEFAULT_ENABLED_MENUS,
+  aiDailyLimit: 5,
   aiCreditsRemaining: null,
   writingContext: null,
 
@@ -57,23 +77,42 @@ export const useGameStore = create<GameState>((set) => ({
 
   refreshAccessContext: async () => {
     const ctx = await toeicService.getAccessContext();
+    const allowedSet = new Set<string>(DEFAULT_ENABLED_MENUS);
+    const menus = Array.isArray(ctx.enabledMenus)
+      ? ctx.enabledMenus.filter((m): m is ActiveTab => allowedSet.has(m))
+      : DEFAULT_ENABLED_MENUS;
+    const current = get().activeTab;
+    const nextTab = menus.includes(current) ? current : (menus[0] || "profile");
     set({
       isPro: Boolean(ctx.isPro),
-      aiCreditsRemaining: ctx.aiCreditsRemaining
+      planCode: ctx.planCode || "FREE",
+      enabledMenus: menus,
+      aiDailyLimit: ctx.aiDailyLimit !== undefined ? ctx.aiDailyLimit : ctx.dailyLimit,
+      aiCreditsRemaining: ctx.aiCreditsRemaining,
+      activeTab: nextTab
     });
   },
 
-  setActiveTab: (tab) => set({ activeTab: tab }),
+  setActiveTab: (tab) => {
+    if (!get().enabledMenus.includes(tab)) {
+      return;
+    }
+    set({ activeTab: tab });
+  },
 
   setPro: (isPro) => set({ isPro }),
 
   setAiCreditsRemaining: (aiCreditsRemaining) => set({ aiCreditsRemaining }),
 
-  openWritingStudio: (context) =>
+  openWritingStudio: (context) => {
+    if (!get().enabledMenus.includes("writing")) {
+      return;
+    }
     set({
       activeTab: "writing",
       writingContext: context
-    }),
+    });
+  },
 
   clearWritingContext: () => set({ writingContext: null })
 }));

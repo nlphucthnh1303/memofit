@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
-const { requireRole, STAFF_CONTENT } = require("../middleware/rbac.middleware");
+const { requirePermission } = require("../middleware/rbac.middleware");
 const validate = require("../middleware/validate");
 const {
   idParamSchema,
@@ -26,21 +26,21 @@ const {
 
 router.use(auth);
 
-router.post("/multiple", requireRole(STAFF_CONTENT), validate({ body: createMultipleQuestionsSchema }), createMultipleQuestions);
-router.post("/generate-ai", requireRole(STAFF_CONTENT), generateAiQuestions);
-router.post("/generate-static", requireRole(STAFF_CONTENT), generateStaticQuestions);
+router.post("/multiple", requirePermission("QUESTIONS", "CREATE"), validate({ body: createMultipleQuestionsSchema }), createMultipleQuestions);
+router.post("/generate-ai", requirePermission("QUESTIONS", "CREATE"), generateAiQuestions);
+router.post("/generate-static", requirePermission("QUESTIONS", "CREATE"), generateStaticQuestions);
 
-router.put("/:id/moderate", requireRole(STAFF_CONTENT), validate({ params: idParamSchema, body: moderateQuestionSchema }), moderateQuestion);
+router.put("/:id/moderate", requirePermission("QUESTIONS", "APPROVE"), validate({ params: idParamSchema, body: moderateQuestionSchema }), moderateQuestion);
 
 router.get("/quizs/:exam_id/:session_id", validate({ params: quizParamSchema }), getQuizBySessionIdAndExamId);
 
 router.route("/")
-  .get(requireRole(STAFF_CONTENT), getQuestions)
-  .post(requireRole(STAFF_CONTENT), validate({ body: createQuestionSchema }), createQuestion);
+  .get(requirePermission("QUESTIONS", "READ"), getQuestions)
+  .post(requirePermission("QUESTIONS", "CREATE"), validate({ body: createQuestionSchema }), createQuestion);
 
 router.route("/:id")
-  .get(requireRole(STAFF_CONTENT), validate({ params: idParamSchema }), getQuestion)
-  .put(requireRole(STAFF_CONTENT), validate({ params: idParamSchema, body: updateQuestionSchema }), updateQuestion)
-  .delete(requireRole(STAFF_CONTENT), validate({ params: idParamSchema }), deleteQuestion);
+  .get(requirePermission("QUESTIONS", "READ"), validate({ params: idParamSchema }), getQuestion)
+  .put(requirePermission("QUESTIONS", "UPDATE"), validate({ params: idParamSchema, body: updateQuestionSchema }), updateQuestion)
+  .delete(requirePermission("QUESTIONS", "DELETE"), validate({ params: idParamSchema }), deleteQuestion);
 
 module.exports = router;

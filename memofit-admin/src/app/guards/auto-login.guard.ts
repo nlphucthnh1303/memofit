@@ -1,7 +1,7 @@
 import { inject, PLATFORM_ID } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { getStoredUserRole, isStaffRole } from './role-routes';
+import { getStoredUserRole, isStaffRole, isTokenExpired } from './role-routes';
 
 export const autoLoginGuard: CanActivateFn = () => {
   const router = inject(Router);
@@ -22,7 +22,7 @@ export const autoLoginGuard: CanActivateFn = () => {
       const parsedData = JSON.parse(userLoginStr);
       const token = parsedData?.token || parsedData?.accessToken || parsedData?.data?.accessToken || localStorage.getItem('access_token');
 
-      if (!isStaffRole(role)) {
+      if (!isStaffRole(role) || isTokenExpired(token)) {
         localStorage.removeItem('access_token');
         localStorage.removeItem('user_login');
         localStorage.removeItem('storage_type');

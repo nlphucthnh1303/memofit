@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Search, Volume2, Trash2, Edit3, Check, BookmarkX, PenLine } from 'lucide-react';
+import { MagnifyingGlass, SpeakerHigh, Trash, PencilSimple, Check, BookmarkSimple, PencilSimpleLine } from '@phosphor-icons/react';
 import { vocabularyService, type SavedVocabulary } from '../../services/vocabularyService';
 import { useGameStore } from '../../stores/gameStore';
 import { Skeleton } from '../../components/feedback/Skeleton';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
+import { useSpeech } from '../../hooks/useSpeech';
 
 interface VocabularyNotebookModalProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface VocabularyNotebookModalProps {
 
 export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = ({ isOpen, onClose }) => {
   const { openWritingStudio } = useGameStore();
+  const { speak } = useSpeech();
   const [savedList, setSavedList] = useState<SavedVocabulary[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPos, setSelectedPos] = useState<string>('ALL');
@@ -39,12 +41,8 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
     }
   }, [isOpen, loadSaved]);
 
-  const handleSpeak = (text: string) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      window.speechSynthesis.speak(utterance);
-    }
+  const handleSpeak = (text: string, audioUrl?: string | null) => {
+    speak(text, 1, audioUrl);
   };
 
   const handleRemove = async (vocabId: number) => {
@@ -100,7 +98,7 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
                 onClose();
               }}
             >
-              <PenLine className="w-3.5 h-3.5" strokeWidth={2} />
+              <PencilSimpleLine className="w-3.5 h-3.5" />
               <span>Viết đoạn văn với từ đã lưu</span>
             </Button>
           </div>
@@ -110,7 +108,7 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <MagnifyingGlass className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
@@ -147,7 +145,7 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
             </div>
           ) : filteredList.length === 0 ? (
             <div className="py-10 text-center space-y-2.5">
-              <BookmarkX className="w-10 h-10 text-ink-muted mx-auto" strokeWidth={1.75} />
+              <BookmarkSimple className="w-10 h-10 text-ink-muted mx-auto" />
               <p className="text-sm font-semibold text-ink">Chưa có từ vựng nào trong danh sách</p>
               <p className="text-xs text-ink-soft max-w-sm mx-auto leading-relaxed">
                 Nhấn biểu tượng lưu trên thẻ từ vựng hoặc sau khi AI chấm đoạn văn để đưa từ vào sổ tay cá nhân.
@@ -172,11 +170,11 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
                         {vocab.ipa && <span className="text-xs text-ink-muted font-mono">{vocab.ipa}</span>}
                         <button
                           type="button"
-                          onClick={() => handleSpeak(vocab.word)}
+                          onClick={() => handleSpeak(vocab.word, vocab.audio_url)}
                           aria-label={`Phát âm ${vocab.word}`}
                           className="w-7 h-7 rounded-md flex items-center justify-center text-ink-muted hover:text-brand hover:bg-brand-soft transition-colors"
                         >
-                          <Volume2 className="w-4 h-4" />
+                          <SpeakerHigh className="w-4 h-4" />
                         </button>
                       </div>
                       <p className="text-sm text-ink-soft mt-1">{vocab.meaning}</p>
@@ -192,7 +190,7 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
                       title="Xóa khỏi sổ tay"
                       aria-label={`Xóa ${vocab.word}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash className="w-4 h-4" />
                     </button>
                   </div>
 
@@ -222,7 +220,7 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
                           onClick={() => handleStartEdit(item)}
                           className="inline-flex items-center gap-1 text-xs font-medium text-brand-ink hover:underline"
                         >
-                          <Edit3 className="w-3 h-3" />
+                          <PencilSimple className="w-3 h-3" />
                           <span>{item.personal_note ? 'Sửa ghi chú' : 'Thêm ghi chú'}</span>
                         </button>
                       </div>

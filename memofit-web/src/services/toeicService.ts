@@ -6,10 +6,112 @@ interface ApiResponse<T> {
   message?: string;
 }
 
+export interface LearnerDashboardData {
+  goal: {
+    targetBand: string;
+    dailyTargetMinutes: number;
+    dailyWordsTarget: number;
+    skillTrack: 'TWO_SKILLS' | 'FOUR_SKILLS';
+  };
+  accessContext: {
+    isPro: boolean;
+    planCode: string;
+    enabledMenus: string[];
+  };
+  summary: {
+    currentStreak: number;
+    longestStreak: number;
+    totalActiveDays: number;
+    totalStudyMinutes: number;
+    todayWords: number;
+    todayMinutes: number;
+    totalPracticeAttempts: number;
+    totalCorrectAttempts: number;
+    overallAccuracy: number;
+    dueSrsCount: number;
+    vocabTotal: number;
+    savedNotebookCount: number;
+    avgSpeakingScore: number | null;
+    speakingCount: number;
+    avgWritingScore: number | null;
+    writingCount: number;
+  };
+  vocabStats: {
+    total: number;
+    tracked: number;
+    mastered: number;
+    learning: number;
+    warning: number;
+    unseen: number;
+    dueReview: number;
+    recentWords: Array<{
+      id: number;
+      word: string;
+      pos: string | null;
+      meaning: string;
+      status: string;
+      repetitions: number;
+      intervalDays: number;
+      lastReviewedAt: string | null;
+      nextReviewDate: string | null;
+    }>;
+  };
+  weeklyActivity: Array<{
+    dateKey: string;
+    label: string;
+    wordsLearned: number;
+    studyMinutes: number;
+    attempts: number;
+    correctAttempts: number;
+  }>;
+  heatmapDays: Array<{
+    date: string;
+    wordsLearned: number;
+    studyMinutes: number;
+    attempts: number;
+    level: number;
+  }>;
+  recentActivities: Array<{
+    id: string;
+    type: string;
+    menuKey: string;
+    title: string;
+    subtitle: string;
+    occurredAt: string;
+  }>;
+  skillProgress: Array<{
+    skill: string;
+    label: string;
+    menuKey: string;
+    attempted: number;
+    total: number;
+    completionRate: number;
+    accuracyRate?: number | null;
+    aiAvgScore?: number | null;
+  }>;
+  dailyMix: Array<{
+    id: string;
+    menuKey: string;
+    title: string;
+    reason: string;
+    priority: string;
+  }>;
+  weaknessMap: Array<{
+    skill: string;
+    toeicPart: string | null;
+    errorCount: number;
+    topPattern: string;
+  }>;
+}
+
 export interface AccessContext {
   isPro: boolean;
+  planCode?: string;
+  enabledMenus?: string[];
+  aiDailyLimit?: number | null;
+  aiCreditsUsedToday?: number;
   aiCreditsRemaining: number | null;
-  dailyLimit: number;
+  dailyLimit: number | null;
   role: string;
 }
 
@@ -37,6 +139,8 @@ export interface FoundationVocab {
     status?: string;
     repetitions?: number;
     interval_days?: number;
+    ease_factor?: number;
+    next_review_date?: string | null;
   } | null;
 }
 
@@ -96,6 +200,8 @@ export interface ToeicExercise {
   } | null;
   access_tier?: string;
   isLocked?: boolean;
+  isAttempted?: boolean;
+  lastIsCorrect?: boolean | null;
   question_type: string;
   question_text: string;
   options?: string[] | null;
@@ -105,11 +211,19 @@ export interface ToeicExercise {
     content: string;
     level?: string | null;
     audio_url?: string | null;
+    passage_type?: string | null;
+    sections?: { label?: string; title?: string; content: string }[] | null;
   } | null;
   collection?: {
     id: number;
     title: string;
     cefr_level?: string | null;
+  } | null;
+  exam?: {
+    id: number;
+    title: string;
+    exam_type: string;
+    access_tier: string;
   } | null;
 }
 
@@ -127,12 +241,6 @@ export interface FoundationTopic {
   exercises: ToeicExercise[];
 }
 
-export interface DictationWordDiff {
-  expected: string;
-  actual: string;
-  status: 'correct' | 'wrong' | 'missing' | 'extra';
-}
-
 export interface PracticeSubmitResult {
   questionId: number;
   questionType: string;
@@ -141,14 +249,6 @@ export interface PracticeSubmitResult {
   explanation?: string | null;
   transcript?: string | null;
   passageContent?: string | null;
-  dictationDetails?: {
-    distance: number;
-    accuracyPercent: number;
-    isExact: boolean;
-    isPassed: boolean;
-    diff: DictationWordDiff[];
-    missedWords: string[];
-  } | null;
 }
 
 export interface SpeakingPrompt {
@@ -244,16 +344,32 @@ export interface AdaptiveGeneratedQuestion {
   explanation: string;
 }
 
+export interface CefrLevelMeta {
+  level: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  title: string;
+  description?: string | null;
+}
+
 export const toeicService = {
   getAccessContext: async (): Promise<AccessContext> => {
     const res = await apiClient.get<unknown, ApiResponse<AccessContext>>('/toeic/access-context');
     return res.data;
   },
 
-  getFoundation: async (): Promise<{ accessContext: AccessContext; units: FoundationUnit[]; topics: FoundationTopic[] }> => {
+  getFoundation: async (): Promise<{
+    accessContext: AccessContext;
+    cefrLevels?: CefrLevelMeta[];
+    units: FoundationUnit[];
+    topics: FoundationTopic[];
+  }> => {
     const res = await apiClient.get<
       unknown,
-      ApiResponse<{ accessContext: AccessContext; units: FoundationUnit[]; topics: FoundationTopic[] }>
+      ApiResponse<{
+        accessContext: AccessContext;
+        cefrLevels?: CefrLevelMeta[];
+        units: FoundationUnit[];
+        topics: FoundationTopic[];
+      }>
     >('/toeic/foundation');
     return res.data;
   },
@@ -333,6 +449,11 @@ export const toeicService = {
         aiCreditsRemaining: number | null;
       }>
     >('/toeic/adaptive/generate-drill', { count });
+    return res.data;
+  },
+
+  getDashboard: async (): Promise<LearnerDashboardData> => {
+    const res = await apiClient.get<unknown, ApiResponse<LearnerDashboardData>>('/toeic/dashboard');
     return res.data;
   },
 

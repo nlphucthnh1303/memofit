@@ -4,13 +4,23 @@ export interface ReadingPassage {
   content: string;
   level?: string;
   audio_url?: string;
+  passage_type?: 'SINGLE' | 'DOUBLE' | 'TRIPLE';
+  sections?: { label?: string; title?: string; content: string }[] | null;
+  is_ai_generated?: boolean;
+  is_approved?: boolean;
 }
 
 export interface PathStage {
   id: number;
   path_id: number;
-  topic_id?: number;
-  passage_id?: number;
+  topic_id?: number | null;
+  passage_id?: number | null;
+  collection_id?: number | null;
+  video_id?: number | null;
+  exam_id?: number | null;
+  skill?: string | null;
+  toeic_part?: string | null;
+  access_tier?: string | null;
   title: string;
   order_index: number;
   reading_passage?: ReadingPassage | null;

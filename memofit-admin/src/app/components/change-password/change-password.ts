@@ -8,6 +8,9 @@ import { isPlatformBrowser } from '@angular/common';
 import { getStoredUserRole, isStaffRole } from '../../guards/role-routes';
 import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
 import { MatIconModule } from '@angular/material/icon';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
+import { InputComponent } from '../../shared/ui/input/input.component';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 
 interface StoredResetSession {
   email?: string;
@@ -40,7 +43,7 @@ interface ApiHttpErrorResponse {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-password',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, RouterLink, AuthBrandComponent, MatIconModule],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, RouterLink, AuthBrandComponent, MatIconModule, ButtonComponent, InputComponent, FormFieldComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './change-password.html',
 })
@@ -107,7 +110,7 @@ export class ChangePassword implements OnInit {
         return;
       }
 
-      this.toastService.show('Truy cập không hợp lệ!', 'error');
+      this.toastService.show('Truy cập không hợp lệ', 'error');
       this.router.navigate(['/login']);
     }
   }
@@ -116,7 +119,7 @@ export class ChangePassword implements OnInit {
     if (this.isLoggedInMode) {
       if (this.changePasswordForm.value.password !== this.changePasswordForm.value.confirmPassword) {
         this.changePasswordForm.get('confirmPassword')?.setErrors({ mismatch: true });
-        this.toastService.show('Mật khẩu xác nhận không khớp!', 'error');
+        this.toastService.show('Mật khẩu xác nhận không khớp', 'error');
         this.cdr.markForCheck();
         return;
       }
@@ -135,11 +138,11 @@ export class ChangePassword implements OnInit {
           this.toastService.show(res?.message || 'Đổi mật khẩu thành công', 'success');
           this.spinner.hide();
           this.changePasswordForm.reset();
-          this.router.navigate(['/dashboard/settings']);
+          this.router.navigate(['/dashboard/account']);
         },
         error: (err: ApiHttpErrorResponse) => {
           this.spinner.hide();
-          let errorMsg = 'Đã xảy ra lỗi khi đổi mật khẩu!';
+          let errorMsg = 'Đã xảy ra lỗi khi đổi mật khẩu';
           const apiError = err?.error?.error || err?.error;
           if (apiError?.details && Array.isArray(apiError.details) && apiError.details.length > 0) {
             errorMsg = apiError.details.map((d: ApiValidationErrorDetail) => d?.message).filter(Boolean).join(', ') || apiError.message || errorMsg;
@@ -160,13 +163,13 @@ export class ChangePassword implements OnInit {
     if (this.changePasswordForm.valid) {
       if (this.changePasswordForm.value.password !== this.changePasswordForm.value.confirmPassword) {
         this.changePasswordForm.get('confirmPassword')?.setErrors({ mismatch: true });
-        this.toastService.show('Mật khẩu xác nhận không khớp!', 'error');
+        this.toastService.show('Mật khẩu xác nhận không khớp', 'error');
         this.cdr.markForCheck();
         return;
       }
 
       if (!this.emailReset || !this.otpReset) {
-        this.toastService.show('Không tìm thấy thông tin xác thực OTP. Vui lòng thực hiện lại!', 'error');
+        this.toastService.show('Không tìm thấy thông tin xác thực OTP. Vui lòng thực hiện lại', 'error');
         this.router.navigate(['/login']);
         return;
       }
@@ -178,7 +181,7 @@ export class ChangePassword implements OnInit {
         password: this.changePasswordForm.value.password,
       }).subscribe({
         next: (res) => {
-          this.toastService.show(res?.message || 'Mật khẩu đã được đặt lại thành công!', 'success');
+          this.toastService.show(res?.message || 'Mật khẩu đã được đặt lại thành công', 'success');
           this.spinner.hide();
           this.changePasswordForm.reset();
           if (isPlatformBrowser(this.platformId)) {
@@ -188,7 +191,7 @@ export class ChangePassword implements OnInit {
         },
         error: (err: ApiHttpErrorResponse) => {
           this.spinner.hide();
-          let errorMsg = 'Đã xảy ra lỗi khi đặt lại mật khẩu!';
+          let errorMsg = 'Đã xảy ra lỗi khi đặt lại mật khẩu';
           const apiError = err?.error?.error || err?.error;
           if (apiError?.details && Array.isArray(apiError.details) && apiError.details.length > 0) {
             errorMsg = apiError.details.map((d: ApiValidationErrorDetail) => d?.message).filter(Boolean).join(', ') || apiError.message || errorMsg;

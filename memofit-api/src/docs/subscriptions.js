@@ -196,6 +196,54 @@ const subscriptionsPaths = {
       security: defaultSecurity,
       responses: createResponses(200, 'Quét kiểm tra gói thuê bao quá hạn thành công')
     }
+  },
+  '/subscriptions/admin/activate': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Kích hoạt thủ công gói Pro cho học viên',
+      security: defaultSecurity,
+      responses: createResponses(201, 'Kích hoạt gói cho học viên thành công')
+    }
+  },
+  '/subscriptions/admin/orders/{id}/approve': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Duyệt đơn nâng cấp thủ công',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Duyệt đơn nâng cấp thành công')
+    }
+  },
+  '/subscriptions/admin/activation-codes': {
+    get: {
+      tags: ['subscriptions'],
+      summary: 'Danh sách mã kích hoạt',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Lấy danh sách mã kích hoạt thành công')
+    },
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Phát hành mã kích hoạt mới',
+      security: defaultSecurity,
+      responses: createResponses(201, 'Phát hành mã kích hoạt thành công')
+    }
+  },
+  '/subscriptions/admin/activation-codes/{id}/revoke': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Thu hồi mã kích hoạt',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Thu hồi mã kích hoạt thành công')
+    }
+  },
+  '/subscriptions/redeem': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Học viên nhập mã kích hoạt gói Pro',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Kích hoạt gói Pro thành công')
+    }
   }
 };
 

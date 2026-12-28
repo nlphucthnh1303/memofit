@@ -4,31 +4,9 @@ import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { AuthencationOtp } from './components/authencation-otp/authencation-otp';
 import { ChangePassword } from './components/change-password/change-password';
 import { Dashboard } from './components/dashboard/dashboard';
-import { Vocabulary } from './components/vocabulary/vocabulary';
-import { Collection } from './components/collection/collection';
 import { otpGuard } from './guards/otp.guard';
 import { authGuard } from './guards/auth.guard';
-import { Overview } from './components/overview/overview';
 import { autoLoginGuard } from './guards/auto-login.guard';
-import { RolesComponent } from './components/roles/roles';
-import { GlobalConfigsComponent } from './components/global-configs/global-configs';
-import { CurriculumPathsComponent } from './components/curriculum/paths/paths';
-import { CurriculumStagesComponent } from './components/curriculum/stages/stages';
-import { AiReadingStudioComponent } from './components/ai-studio/reading-studio/reading-studio';
-import { AiQuestionGeneratorComponent } from './components/ai-studio/question-generator/question-generator';
-import { PromptTemplatesComponent } from './components/ai-studio/prompt-templates/prompt-templates';
-import { QuestionBankComponent } from './components/question-bank/question-bank';
-import { VideoListComponent } from './components/media/video-list/video-list';
-import { ExamListComponent } from './components/exams/exam-list/exam-list';
-import { ExamDetailComponent } from './components/exams/exam-detail/exam-detail';
-import { PlansComponent } from './components/billing/plans/plans';
-import { SubscriptionsComponent } from './components/billing/subscriptions/subscriptions';
-import { OrdersComponent } from './components/billing/orders/orders';
-import { UsersCrmComponent } from './components/crm/users/users';
-import { UserProfile360Component } from './components/crm/user-detail/user-detail';
-import { ExecutiveAnalyticsComponent } from './components/analytics/executive-analytics';
-import { ToeicStudioComponent } from './components/toeic-studio/toeic-studio';
-import { Settings } from './components/settings/settings';
 
 export const routes: Routes = [
   { path: 'login', component: Login, canActivate: [autoLoginGuard] },
@@ -41,28 +19,31 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', redirectTo: 'overview', pathMatch: 'full' },
-      { path: 'overview', component: Overview, data: { headerTitle: 'Tổng Quan' } },
-      { path: 'toeic-studio', component: ToeicStudioComponent, data: { headerTitle: 'TOEIC 4 Kỹ Năng Studio' } },
-      { path: 'roles', component: RolesComponent, data: { headerTitle: 'Vai Trò & Phân Quyền' } },
-      { path: 'global-configs', component: GlobalConfigsComponent, data: { headerTitle: 'Cấu Hình Hệ Thống' } },
-      { path: 'curriculum/paths', component: CurriculumPathsComponent, data: { headerTitle: 'Quản Lý Lộ Trình' } },
-      { path: 'curriculum/stages', component: CurriculumStagesComponent, data: { headerTitle: 'Ải Học & Bài Đọc' } },
-      { path: 'ai-studio/reading-studio', component: AiReadingStudioComponent, data: { headerTitle: 'AI Reading Studio' } },
-      { path: 'ai-studio/question-generator', component: AiQuestionGeneratorComponent, data: { headerTitle: 'AI Question Generator' } },
-      { path: 'ai-studio/prompt-templates', component: PromptTemplatesComponent, data: { headerTitle: 'Cấu Hình Prompt Gemini' } },
-      { path: 'question-bank', component: QuestionBankComponent, data: { headerTitle: 'Ngân Hàng Câu Hỏi' } },
-      { path: 'media/videos', component: VideoListComponent, data: { headerTitle: 'Video Bài Giảng' } },
-      { path: 'exams/list', component: ExamListComponent, data: { headerTitle: 'Quản Lý Đề Thi' } },
-      { path: 'exams/:id', component: ExamDetailComponent, data: { headerTitle: 'Chi Tiết Đề Thi' } },
-      { path: 'billing/plans', component: PlansComponent, data: { headerTitle: 'Gói Cước PRO' } },
-      { path: 'billing/subscriptions', component: SubscriptionsComponent, data: { headerTitle: 'Thuê Bao Đang Chạy' } },
-      { path: 'billing/orders', component: OrdersComponent, data: { headerTitle: 'Đối Soát PayOS' } },
-      { path: 'crm/users', component: UsersCrmComponent, data: { headerTitle: 'CRM Học Viên' } },
-      { path: 'crm/users/:id', component: UserProfile360Component, data: { headerTitle: 'Hồ Sơ 360 Độ' } },
-      { path: 'executive-analytics', component: ExecutiveAnalyticsComponent, data: { headerTitle: 'Báo Cáo Điều Hành' } },
-      { path: 'vocabulary', component: Collection, data: { headerTitle: 'Bộ Sưu Tập' } },
-      { path: 'vocabulary/:id', component: Vocabulary, data: { headerTitle: 'Từ Vựng' } },
-      { path: 'settings', component: Settings, data: { headerTitle: 'Cài Đặt' } }
+      { path: 'overview', loadComponent: () => import('./components/overview/overview').then((m) => m.Overview), data: { headerTitle: 'Tổng quan' } },
+      { path: 'path-setup', redirectTo: 'path-setup/foundation', pathMatch: 'full' },
+      { path: 'path-setup/foundation', loadComponent: () => import('./components/path-setup/foundation-setup/foundation-setup').then((m) => m.FoundationSetupComponent), data: { headerTitle: 'Thiết lập nền tảng' } },
+      { path: 'path-setup/skills', loadComponent: () => import('./components/path-setup/skills-setup/skills-setup').then((m) => m.SkillsSetupComponent), data: { headerTitle: 'Thiết lập 4 kỹ năng' } },
+      { path: 'toeic-studio', redirectTo: 'path-setup/foundation', pathMatch: 'full' },
+      { path: 'roles', loadComponent: () => import('./components/access-control/access-control').then((m) => m.AccessControlComponent), data: { headerTitle: 'Phân quyền' } },
+      { path: 'global-configs', redirectTo: 'settings', pathMatch: 'full' },
+      { path: 'curriculum/stages', loadComponent: () => import('./components/curriculum/stages/stages').then((m) => m.CurriculumStagesComponent), data: { headerTitle: 'Ải học & bài đọc' } },
+      { path: 'ai-studio/reading-studio', loadComponent: () => import('./components/ai-studio/reading-studio/reading-studio').then((m) => m.AiReadingStudioComponent), data: { headerTitle: 'Soạn bài đọc AI' } },
+      { path: 'ai-studio/question-generator', loadComponent: () => import('./components/ai-studio/question-generator/question-generator').then((m) => m.AiQuestionGeneratorComponent), data: { headerTitle: 'Sinh câu hỏi AI' } },
+      { path: 'ai-studio/prompt-templates', loadComponent: () => import('./components/ai-studio/prompt-templates/prompt-templates').then((m) => m.PromptTemplatesComponent), data: { headerTitle: 'Mẫu prompt Gemini' } },
+      { path: 'question-bank', loadComponent: () => import('./components/question-bank/question-bank').then((m) => m.QuestionBankComponent), data: { headerTitle: 'Ngân hàng câu hỏi' } },
+      { path: 'media/videos', loadComponent: () => import('./components/media/video-list/video-list').then((m) => m.VideoListComponent), data: { headerTitle: 'Video bài giảng' } },
+      { path: 'exams/list', loadComponent: () => import('./components/exams/exam-list/exam-list').then((m) => m.ExamListComponent), data: { headerTitle: 'Đề thi' } },
+      { path: 'exams/:id', loadComponent: () => import('./components/exams/exam-detail/exam-detail').then((m) => m.ExamDetailComponent), data: { headerTitle: 'Chi tiết đề thi' } },
+      { path: 'billing/plans', loadComponent: () => import('./components/billing/plans/plans').then((m) => m.PlansComponent), data: { headerTitle: 'Gói cước PRO' } },
+      { path: 'billing/subscriptions', loadComponent: () => import('./components/billing/subscriptions/subscriptions').then((m) => m.SubscriptionsComponent), data: { headerTitle: 'Thuê bao' } },
+      { path: 'billing/orders', loadComponent: () => import('./components/billing/orders/orders').then((m) => m.OrdersComponent), data: { headerTitle: 'Đơn hàng Stripe' } },
+      { path: 'crm/users', loadComponent: () => import('./components/crm/users/users').then((m) => m.UsersCrmComponent), data: { headerTitle: 'Học viên' } },
+      { path: 'crm/users/:id', loadComponent: () => import('./components/crm/user-detail/user-detail').then((m) => m.UserProfile360Component), data: { headerTitle: 'Hồ sơ học viên' } },
+      { path: 'executive-analytics', loadComponent: () => import('./components/analytics/executive-analytics').then((m) => m.ExecutiveAnalyticsComponent), data: { headerTitle: 'Báo cáo điều hành' } },
+      { path: 'vocabulary', loadComponent: () => import('./components/collection/collection').then((m) => m.Collection), data: { headerTitle: 'Kho từ vựng' } },
+      { path: 'vocabulary/:id', loadComponent: () => import('./components/vocabulary/vocabulary').then((m) => m.Vocabulary), data: { headerTitle: 'Từ vựng' } },
+      { path: 'settings', loadComponent: () => import('./components/global-configs/global-configs').then((m) => m.GlobalConfigsComponent), data: { headerTitle: 'Cài đặt' } },
+      { path: 'account', loadComponent: () => import('./components/settings/settings').then((m) => m.Settings), data: { headerTitle: 'Cài đặt tài khoản' } }
     ]
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },

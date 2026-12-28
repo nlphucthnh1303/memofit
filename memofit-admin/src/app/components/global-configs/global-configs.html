@@ -1,123 +1,364 @@
 <div class="mf-page">
-  <app-page-header
-    title="Cấu Hình Tham Số Hệ Thống Toàn Cục"
-    subtitle="Động hóa tham số vận hành, model Gemini AI và chính sách hệ sinh thái"
-    secondaryActionLabel="Làm mới"
-    secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading()"
-    (secondaryActionClick)="loadConfigs()"
-    actionLabel="Thêm tham số mới"
-    actionIcon="add"
-    (actionClick)="openCreateModal()"
-  />
+  <app-page-header title="Cài đặt" subtitle="Kết nối dịch vụ bên thứ 3 (Google, thanh toán, Gemini...) và tùy chỉnh thông số hệ thống">
+    @if (activeMainTab() === 'operational') {
+      @if (dirtyKeys().length > 0) {
+        <app-button variant="ghost" (click)="discardPending()">Bỏ thay đổi</app-button>
+      }
+      <app-button icon="add" (click)="openCreateModal()">Thêm tham số</app-button>
+      <app-button
+        variant="primary"
+        icon="save"
+        [loading]="isSavingAll()"
+        [disabled]="dirtyKeys().length === 0 || invalidDirtyKeys().length > 0"
+        (click)="saveAllPending()"
+      >
+        {{ dirtyKeys().length > 0 ? 'Lưu ' + dirtyKeys().length + ' thay đổi' : 'Lưu thay đổi' }}
+      </app-button>
+    } @else {
+      @if (dirtyIntegrationKeys().length > 0) {
+        <app-button variant="ghost" (click)="discardPendingIntegrations()">Bỏ thay đổi</app-button>
+      }
+      <app-button icon="add" (click)="openCreateIntegrationModal()">Thêm tích hợp</app-button>
+      <app-button
+        variant="primary"
+        icon="save"
+        [loading]="isSavingIntegrations()"
+        [disabled]="dirtyIntegrationKeys().length === 0"
+        (click)="saveAllIntegrations()"
+      >
+        {{ dirtyIntegrationKeys().length > 0 ? 'Lưu ' + dirtyIntegrationKeys().length + ' thay đổi' : 'Lưu tích hợp' }}
+      </app-button>
+    }
+  </app-page-header>
 
-  <section class="mf-card">
-    <app-data-toolbar
-      searchPlaceholder="Tìm kiếm tham số theo key, giá trị, mô tả..."
-      [searchValue]="searchKeyword()"
-      [columns]="columns()"
-      (searchChange)="onSearch($event)"
-    >
-      <span class="mf-result-count"><b>{{ filteredConfigs().length }}</b> tham số</span>
-    </app-data-toolbar>
+  <div class="mf-tabs">
+    <app-tabs [tabs]="mainTabs()" [(active)]="activeMainTab" ariaLabel="Nhóm cấu hình hệ thống" />
+  </div>
 
-    <div class="mf-table-wrap">
-      <table class="mf-table">
-        <thead>
-          <tr>
-            <th>Tên tham số (config_key)</th>
-            <th>Giá trị cấu hình</th>
-            <th class="is-center">Kiểu</th>
-            <th class="is-center">Công khai client</th>
-            <th>Mô tả nghiệp vụ</th>
-            <th class="is-right">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading()) {
-            <tr>
-              <td colspan="6" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải cấu hình hệ thống...</span></div>
-              </td>
-            </tr>
-          } @else if (errorMessage()) {
-            <tr>
-              <td colspan="6" class="is-state">
-                <app-error-state [message]="errorMessage()" (retry)="loadConfigs()"></app-error-state>
-              </td>
-            </tr>
-          } @else {
-            @for (cfg of filteredConfigs(); track cfg.id) {
-              <tr>
-                <td class="mf-code break-all">{{ cfg.config_key }}</td>
-                <td class="mf-entity break-all" style="max-width: 280px">{{ cfg.config_value }}</td>
-                <td class="is-center"><span class="mf-badge mf-badge-muted is-square">{{ cfg.data_type }}</span></td>
-                <td class="is-center">
-                  @if (cfg.is_public) {
-                    <span class="mf-badge mf-badge-success">Public</span>
-                  } @else {
-                    <span class="mf-badge mf-badge-muted">Private</span>
-                  }
-                </td>
-                <td class="mf-muted" style="max-width: 320px"><span class="mf-clamp-2">{{ cfg.description || 'Không có mô tả' }}</span></td>
-                <td class="is-right">
-                  <button type="button" class="mf-icon-btn" (click)="openEditModal(cfg)" aria-label="Sửa tham số" title="Sửa">
-                    <mat-icon>edit</mat-icon>
-                  </button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" class="is-state">
-                  <div class="mf-state">
-                    <div class="mf-state-icon"><mat-icon>search_off</mat-icon></div>
-                    <p class="mf-state-text">Không tìm thấy tham số cấu hình nào</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  @if (isModalOpen()) {
-    <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-      <div class="mf-modal">
-        <div class="mf-modal-header">
-          <h3 class="mf-modal-title">{{ isEditing() ? 'Chỉnh sửa tham số cấu hình' : 'Tạo tham số cấu hình mới' }}</h3>
-          <button type="button" class="mf-icon-btn" (click)="isModalOpen.set(false)" aria-label="Đóng"><mat-icon>close</mat-icon></button>
-        </div>
-        <div class="mf-modal-body">
-          <app-form-field label="Tên tham số (config_key)" [required]="true">
-            <input type="text" [(ngModel)]="editingKey" [disabled]="isEditing()" placeholder="VD: GEMINI_MODEL_DEFAULT" class="mf-input uppercase" />
-          </app-form-field>
-          <app-form-field label="Giá trị cấu hình" [required]="true">
-            <input type="text" [(ngModel)]="editingValue" placeholder="Nhập giá trị cấu hình" class="mf-input" />
-          </app-form-field>
-          <app-form-field label="Kiểu dữ liệu">
-            <select [(ngModel)]="editingDataType" class="mf-select">
-              <option value="STRING">STRING</option>
-              <option value="INTEGER">INTEGER</option>
-              <option value="DECIMAL">DECIMAL</option>
-              <option value="BOOLEAN">BOOLEAN</option>
-              <option value="JSON">JSON</option>
-            </select>
-          </app-form-field>
-          <app-form-field label="Mô tả tham số">
-            <textarea [(ngModel)]="editingDescription" rows="2" placeholder="Ý nghĩa nghiệp vụ của tham số" class="mf-textarea"></textarea>
-          </app-form-field>
-          <label class="mf-check" for="isPublicConfig">
-            <input type="checkbox" id="isPublicConfig" [(ngModel)]="editingIsPublic" />
-            <span>Cho phép Client truy vấn công khai (không cần đăng nhập)</span>
-          </label>
-        </div>
-        <div class="mf-modal-footer">
-          <button type="button" (click)="isModalOpen.set(false)" class="mf-btn mf-btn-secondary">Hủy bỏ</button>
-          <button type="button" (click)="saveConfig()" class="mf-btn mf-btn-primary">Lưu tham số</button>
-        </div>
+  @if (activeMainTab() === 'operational') {
+  <section class="cat-pane" aria-label="Tham số hệ thống">
+    <div class="cat-filterbar">
+      <div class="cat-filter is-grow">
+        <app-input
+          type="search"
+          icon="search"
+          placeholder="Tìm theo tên, giá trị hoặc mô tả"
+          ariaLabel="Tìm tham số"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event || '')"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+      <div class="cat-summary">
+        <span><b>{{ filteredConfigs().length }}</b> / {{ configs().length }} tham số</span>
       </div>
     </div>
+    <div class="mf-tabs">
+      <app-tabs [tabs]="scopeTabs()" [(active)]="scope" ariaLabel="Lọc theo phạm vi" />
+    </div>
+
+    @if (isLoading()) {
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải cấu hình hệ thống...</span></div>
+    } @else if (errorMessage()) {
+      <app-error-state [message]="errorMessage()" (retry)="loadConfigs()"></app-error-state>
+    } @else {
+      @for (group of groups(); track group.id) {
+        <h2 class="cat-group-label">{{ group.label }} ({{ group.items.length }})</h2>
+        @for (cfg of group.items; track cfg.id) {
+          <div class="cat-config-row" [class.is-dirty]="isRowDirty(cfg)">
+            <div class="cat-config-text">
+              <p class="cat-config-key">{{ configTitle(cfg) }}</p>
+              <p class="cat-config-desc">{{ configSubtitle(cfg) }}</p>
+              <div class="cat-row-meta">
+                <span class="mf-code">{{ cfg.config_key }}</span>
+                <span>{{ typeLabel(cfg.data_type) }}</span>
+                <app-badge [tone]="cfg.is_public ? 'brand' : 'neutral'">{{ cfg.is_public ? 'Công khai' : 'Nội bộ' }}</app-badge>
+              </div>
+            </div>
+
+            @switch (editorOf(cfg.data_type)) {
+              @case ('switch') {
+                <div class="cat-config-value is-switch">
+                  <app-switch
+                    [checked]="currentValue(cfg) === 'true'"
+                    [ariaLabel]="cfg.config_key"
+                    (checkedChange)="setPending(cfg, $event)"
+                  >
+                    {{ currentValue(cfg) === 'true' ? 'Bật' : 'Tắt' }}
+                  </app-switch>
+                </div>
+              }
+              @case ('number') {
+                <div class="cat-config-value">
+                  <app-input
+                    [placeholder]="configPlaceholder(cfg)"
+                    type="number"
+                    [ariaLabel]="configTitle(cfg)"
+                    [invalid]="isRowDirty(cfg) && !isValueValid('number', currentValue(cfg))"
+                    [ngModel]="numberValue(cfg)"
+                    (ngModelChange)="setPending(cfg, $event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </div>
+              }
+              @case ('json') {
+                <div class="cat-config-value is-switch">
+                  <app-button size="sm" icon="data_object" (click)="openEditModal(cfg)">Sửa JSON</app-button>
+                </div>
+              }
+              @default {
+                <div class="cat-config-value">
+                  <app-input
+                    [placeholder]="configPlaceholder(cfg)"
+                    [ariaLabel]="configTitle(cfg)"
+                    [ngModel]="currentValue(cfg)"
+                    (ngModelChange)="setPending(cfg, $event)"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                </div>
+              }
+            }
+
+            <div class="mf-row-actions">
+              <app-button [iconOnly]="true" icon="edit" title="Sửa tham số" (click)="openEditModal(cfg)" />
+              <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa tham số" (click)="pendingDelete.set(cfg)" />
+            </div>
+          </div>
+        }
+      } @empty {
+        <div class="cat-empty is-center">
+          <p class="cat-empty-title">{{ configs().length === 0 ? 'Chưa có tham số nào' : 'Không có tham số khớp bộ lọc' }}</p>
+          <p class="cat-empty-text">{{ configs().length === 0 ? 'Thêm tham số đầu tiên cho hệ thống.' : 'Đổi từ khóa hoặc phạm vi lọc.' }}</p>
+        </div>
+      }
+    }
+  </section>
+  } @else {
+  <section class="cat-pane" aria-label="Tích hợp dịch vụ bên thứ 3">
+    <div class="cat-filterbar">
+      <div class="cat-filter is-grow">
+        <app-input
+          type="search"
+          icon="search"
+          placeholder="Tìm theo dịch vụ hoặc khóa cấu hình"
+          ariaLabel="Tìm tích hợp"
+          [ngModel]="integrationSearch()"
+          (ngModelChange)="integrationSearch.set($event || '')"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </div>
+      <div class="cat-summary">
+        <span><b>{{ filteredIntegrations().length }}</b> / {{ integrations().length }} khóa tích hợp</span>
+      </div>
+    </div>
+
+    @if (isLoadingIntegrations()) {
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải cấu hình tích hợp...</span></div>
+    } @else {
+      @for (group of integrationGroups(); track group.code) {
+        <h2 class="cat-group-label">{{ group.label }} ({{ group.items.length }})</h2>
+        @for (item of group.items; track item.id) {
+          <div class="cat-config-row" [class.is-dirty]="isIntegrationDirty(item)">
+            <div class="cat-config-text">
+              <p class="cat-config-key">{{ integrationTitle(item) }}</p>
+              <p class="cat-config-desc">{{ integrationSubtitle(item) }}</p>
+              <div class="cat-row-meta">
+                <span class="mf-code">{{ item.config_key }}</span>
+                <app-badge [tone]="item.is_secret ? 'brand' : 'neutral'">{{ item.is_secret ? 'Khóa bí mật' : 'Thông số kết nối' }}</app-badge>
+                @if (item.is_secret) {
+                  <app-badge [tone]="item.has_value ? 'success' : 'neutral'">{{ item.has_value ? 'Đã thiết lập' : 'Chưa thiết lập' }}</app-badge>
+                }
+              </div>
+            </div>
+
+            <div class="cat-config-value">
+              <app-input
+                [type]="item.is_secret ? 'password' : 'text'"
+                [ariaLabel]="integrationTitle(item)"
+                [placeholder]="integrationPlaceholder(item)"
+                [ngModel]="integrationValue(item)"
+                (ngModelChange)="setPendingIntegrationValue(item, $event || '')"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </div>
+
+            <div class="mf-row-actions">
+              <app-switch
+                [checked]="integrationEnabled(item)"
+                [ariaLabel]="'Bật tắt ' + integrationTitle(item)"
+                (checkedChange)="setPendingIntegrationEnabled(item, $event)"
+              >
+                {{ integrationEnabled(item) ? 'Bật' : 'Tắt' }}
+              </app-switch>
+            </div>
+          </div>
+        }
+      } @empty {
+        <div class="cat-empty is-center">
+          <p class="cat-empty-title">Chưa có cấu hình tích hợp phù hợp</p>
+        </div>
+      }
+    }
+  </section>
   }
 </div>
+
+@if (isModalOpen()) {
+  <app-modal [heading]="isEditing() ? 'Sửa tham số' : 'Thêm tham số'" [size]="draftEditor() === 'json' ? 'lg' : 'md'" (closed)="isModalOpen.set(false)">
+    <div class="cat-form">
+      <div class="cat-form-row is-wide-first">
+        <app-form-field label="Tên tham số" forId="configKey" [required]="true">
+          <app-input
+            inputId="configKey"
+            [uppercase]="true"
+            [mono]="true"
+            [readonly]="isEditing()"
+            placeholder="GEMINI_MODEL_DEFAULT"
+            [ngModel]="draft().key"
+            (ngModelChange)="patchDraft({ key: $event || '' })"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </app-form-field>
+        <app-form-field label="Kiểu dữ liệu" forId="configType" [required]="true">
+          <app-select inputId="configType" [ngModel]="draft().dataType" (ngModelChange)="patchDraft({ dataType: $event })" [ngModelOptions]="{ standalone: true }">
+            @for (type of dataTypes(); track type.value) {
+              <app-option [value]="type.value">{{ type.label }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+      </div>
+
+      <app-form-field label="Giá trị" forId="configValue" [required]="true">
+        @switch (draftEditor()) {
+          @case ('switch') {
+            <app-switch inputId="configValue" [checked]="draft().value === 'true'" (checkedChange)="patchDraft({ value: $event ? 'true' : 'false' })">
+              {{ draft().value === 'true' ? 'Bật' : 'Tắt' }}
+            </app-switch>
+          }
+          @case ('number') {
+            <app-input placeholder="Nhập số"
+              inputId="configValue"
+              type="number"
+              [ngModel]="draftNumber()"
+              (ngModelChange)="patchDraft({ value: $event === null ? '' : '' + $event })"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          }
+          @case ('json') {
+            <app-textarea placeholder="Dán nội dung JSON hợp lệ"
+              inputId="configValue"
+              [rows]="12"
+              [mono]="true"
+              [invalid]="!isValueValid('json', draft().value)"
+              [ngModel]="draft().value"
+              (ngModelChange)="patchDraft({ value: $event || '' })"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          }
+          @default {
+            <app-input placeholder="Nhập giá trị" inputId="configValue" [ngModel]="draft().value" (ngModelChange)="patchDraft({ value: $event || '' })" [ngModelOptions]="{ standalone: true }" />
+          }
+        }
+      </app-form-field>
+      @if (draftEditor() === 'json' && !isValueValid('json', draft().value)) {
+        <p class="mf-field-error">JSON chưa hợp lệ.</p>
+      }
+
+      <app-form-field label="Mô tả" forId="configDescription">
+        <app-textarea
+          inputId="configDescription"
+          [rows]="2"
+          placeholder="Tham số này dùng để làm gì"
+          [ngModel]="draft().description"
+          (ngModelChange)="patchDraft({ description: $event || '' })"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </app-form-field>
+
+      <app-switch [checked]="draft().isPublic" (checkedChange)="patchDraft({ isPublic: $event })">
+        Công khai cho ứng dụng học viên
+      </app-switch>
+    </div>
+    <div modalFooter>
+      <app-button (click)="isModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSavingDraft()" [disabled]="!isDraftValid()" (click)="saveDraft()">Lưu tham số</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (pendingDelete(); as target) {
+  <app-modal heading="Xóa tham số" size="sm" (closed)="pendingDelete.set(null)">
+    <p class="cat-section-note">Xóa tham số {{ target.config_key }}? Các chức năng đang đọc tham số này sẽ dùng giá trị mặc định trong mã nguồn.</p>
+    <div modalFooter>
+      <app-button (click)="pendingDelete.set(null)">Hủy</app-button>
+      <app-button variant="danger-solid" [loading]="isDeleting()" (click)="confirmDelete()">Xóa tham số</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (isIntegrationModalOpen()) {
+  <app-modal heading="Thêm cấu hình tích hợp dịch vụ" size="md" (closed)="isIntegrationModalOpen.set(false)">
+    <div class="cat-form">
+      <div class="cat-form-row">
+        <app-form-field label="Mã dịch vụ" forId="intServiceCode" [required]="true">
+          <app-input
+            inputId="intServiceCode"
+            [uppercase]="true"
+            [mono]="true"
+            placeholder="AZURE_SPEECH"
+            [ngModel]="integrationDraft().serviceCode"
+            (ngModelChange)="patchIntegrationDraft({ serviceCode: $event || '' })"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </app-form-field>
+        <app-form-field label="Tên dịch vụ" forId="intServiceName" [required]="true">
+          <app-input
+            inputId="intServiceName"
+            placeholder="Azure Pronunciation"
+            [ngModel]="integrationDraft().serviceName"
+            (ngModelChange)="patchIntegrationDraft({ serviceName: $event || '' })"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </app-form-field>
+      </div>
+      <app-form-field label="Khóa cấu hình" forId="intConfigKey" [required]="true">
+        <app-input
+          inputId="intConfigKey"
+          [uppercase]="true"
+          [mono]="true"
+          placeholder="AZURE_SPEECH_KEY"
+          [ngModel]="integrationDraft().configKey"
+          (ngModelChange)="patchIntegrationDraft({ configKey: $event || '' })"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </app-form-field>
+      <app-form-field label="Giá trị" forId="intConfigValue">
+        <app-input placeholder="Nhập giá trị hoặc khóa bí mật"
+          inputId="intConfigValue"
+          [type]="integrationDraft().isSecret ? 'password' : 'text'"
+          [ngModel]="integrationDraft().configValue"
+          (ngModelChange)="patchIntegrationDraft({ configValue: $event || '' })"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </app-form-field>
+      <app-form-field label="Mô tả" forId="intDesc">
+        <app-textarea placeholder="Mô tả mục đích sử dụng"
+          inputId="intDesc"
+          [rows]="2"
+          [ngModel]="integrationDraft().description"
+          (ngModelChange)="patchIntegrationDraft({ description: $event || '' })"
+          [ngModelOptions]="{ standalone: true }"
+        />
+      </app-form-field>
+      <app-switch [checked]="integrationDraft().isSecret" (checkedChange)="patchIntegrationDraft({ isSecret: $event })">
+        Mã hóa và che ký tự khóa bí mật
+      </app-switch>
+    </div>
+    <div modalFooter>
+      <app-button (click)="isIntegrationModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSavingIntegrationDraft()" [disabled]="!isIntegrationDraftValid()" (click)="saveIntegrationDraft()">
+        Lưu tích hợp
+      </app-button>
+    </div>
+  </app-modal>
+}

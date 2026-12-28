@@ -1,145 +1,191 @@
 <div class="mf-page">
-  <div class="flex flex-col gap-2">
-    <a routerLink="/dashboard/crm/users" class="mf-back-link">
-      <mat-icon class="mf-i-16">arrow_back</mat-icon>
-      <span>CRM Học viên</span>
-    </a>
-    <app-page-header
-      title="Hồ Sơ Học Viên 360°"
-      subtitle="Toàn cảnh hành vi học tập, tiến độ bài tập và lịch sử đăng ký thuê bao"
-      secondaryActionLabel="Làm mới"
-      secondaryActionIcon="refresh"
-      [secondaryActionDisabled]="isLoading"
-      (secondaryActionClick)="loadUser360()"
-    />
-  </div>
+  <a routerLink="/dashboard/crm/users" class="mf-back-link">
+    <mat-icon class="mf-i-16" aria-hidden="true">arrow_back</mat-icon>
+    <span>Học viên</span>
+  </a>
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <div class="mf-card">
-      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu hồ sơ 360 độ...</span></div>
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải hồ sơ...</span></div>
     </div>
-  } @else if (errorMessage) {
+  } @else if (errorMessage()) {
     <div class="mf-card">
-      <app-error-state [message]="errorMessage" (retry)="loadUser360()"></app-error-state>
+      <app-error-state [message]="errorMessage()" (retry)="loadUser()"></app-error-state>
     </div>
-  } @else if (!user) {
-    <div class="mf-card">
-      <div class="mf-state">
-        <div class="mf-state-icon"><mat-icon>person_off</mat-icon></div>
-        <p class="mf-state-text">Không tìm thấy dữ liệu học viên.</p>
-      </div>
-    </div>
-  } @else {
-    <section class="mf-card">
-      <div class="mf-card-body flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div class="flex items-center gap-4 min-w-0">
-          <span class="mf-avatar is-lg">{{ (user.username || 'U').charAt(0).toUpperCase() }}</span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="mf-card-title" style="font-size: 18px">{{ user.username }}</h2>
-              <span class="mf-badge" [class.mf-badge-gold]="user.role === 'PRO_USER'" [class.mf-badge-muted]="user.role !== 'PRO_USER'">{{ user.role }}</span>
-            </div>
-            <div class="mf-sub mt-1 break-all">{{ user.email }} · Tham gia từ {{ formatDate(user.created_at) }}</div>
-          </div>
-        </div>
-
-        <div class="mf-stats is-3 lg:min-w-[480px]">
-          <div class="mf-stat is-accent" style="min-height: 0">
-            <p class="mf-stat-label">Chuỗi hiện tại</p>
-            <h3 class="mf-stat-value">{{ user.current_streak || 0 }} <span class="mf-stat-unit">ngày</span></h3>
-          </div>
-          <div class="mf-stat is-success" style="min-height: 0">
-            <p class="mf-stat-label">Kỷ lục chuỗi</p>
-            <h3 class="mf-stat-value">{{ user.longest_streak || 0 }} <span class="mf-stat-unit">ngày</span></h3>
-          </div>
-          <div class="mf-stat" style="min-height: 0">
-            <p class="mf-stat-label">Mục tiêu CEFR</p>
-            <h3 class="mf-stat-value">{{ (user.user_study_goals && user.user_study_goals[0]?.target_band) || '—' }}</h3>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="mf-split">
-      <section class="mf-card">
-        <div class="mf-card-header">
-          <h2 class="mf-card-title">Mục tiêu học tập cá nhân</h2>
-        </div>
-        @if (user.user_study_goals && user.user_study_goals.length > 0) {
-          <div class="mf-card-body">
-            <dl class="mf-dl">
-              <dt>Mục tiêu CEFR</dt>
-              <dd>{{ user.user_study_goals[0].target_band }}</dd>
-              <dt>Thời gian học mỗi ngày</dt>
-              <dd>{{ user.user_study_goals[0].daily_target_minutes }} phút/ngày</dd>
-              <dt>Từ vựng mới mỗi ngày</dt>
-              <dd>{{ user.user_study_goals[0].daily_words_target }} từ/ngày</dd>
-            </dl>
-          </div>
-        } @else {
-          <div class="mf-state">
-            <div class="mf-state-icon"><mat-icon>flag</mat-icon></div>
-            <p class="mf-state-text">Học viên chưa thiết lập mục tiêu học tập.</p>
-          </div>
-        }
-      </section>
-
-      <section class="mf-card">
-        <div class="mf-card-header">
-          <h2 class="mf-card-title">Lịch sử gói thuê bao</h2>
-        </div>
-        @if (user.user_subscriptions && user.user_subscriptions.length > 0) {
-          <div class="mf-list">
-            @for (sub of user.user_subscriptions; track sub.id) {
-              <div class="mf-list-item">
-                <div class="min-w-0">
-                  <div class="mf-entity">{{ sub.plan?.name || sub.plan?.plan_code }}</div>
-                  <div class="mf-sub">{{ formatDate(sub.start_date) }} – {{ formatDate(sub.end_date) }}</div>
-                </div>
-                <span class="mf-badge" [class.mf-badge-success]="sub.status === 'ACTIVE'" [class.mf-badge-muted]="sub.status !== 'ACTIVE'">{{ sub.status }}</span>
-              </div>
+  } @else if (user(); as profile) {
+    <header class="bz-profile-head">
+      <div class="bz-identity is-lg">
+        <span class="mf-avatar is-lg">{{ (profile.username || 'U').charAt(0).toUpperCase() }}</span>
+        <div class="min-w-0">
+          <div class="bz-profile-title">
+            <h1 class="mf-page-title">{{ profile.username }}</h1>
+            <app-badge [tone]="profile.status === 'ACTIVE' ? 'success' : profile.status === 'BANNED' ? 'danger' : 'warning'">
+              {{ profile.status | mfLabel:'userStatus' }}
+            </app-badge>
+            @if (activeSubscription(); as current) {
+              <app-badge tone="pro">{{ current.plan?.name }}</app-badge>
             }
           </div>
-        } @else {
-          <div class="mf-state">
-            <div class="mf-state-icon"><mat-icon>workspace_premium</mat-icon></div>
-            <p class="mf-state-text">Chưa có gói thuê bao nào được ghi nhận.</p>
-          </div>
-        }
-      </section>
-    </div>
-
-    <section class="mf-card">
-      <div class="mf-card-header">
-        <h2 class="mf-card-title">Hoạt động học gần nhất</h2>
+          <p class="mf-page-subtitle">{{ profile.email }} · {{ profile.role | mfLabel:'role' }} · Tham gia {{ formatDate(profile.created_at) }}</p>
+        </div>
       </div>
-      @if (user.user_streak_history && user.user_streak_history.length > 0) {
-        <div class="mf-table-wrap">
-          <table class="mf-table">
-            <thead>
-              <tr>
-                <th>Ngày học</th>
-                <th class="is-right">Số từ đã nạp</th>
-                <th class="is-right">Thời gian học</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (h of user.user_streak_history; track h.id) {
+      <div class="mf-page-actions">
+        <app-button icon="refresh" (click)="loadUser()">Làm mới</app-button>
+        <app-button icon="edit" (click)="openEdit()">Sửa tài khoản</app-button>
+      </div>
+    </header>
+
+    <div class="bz-profile-grid">
+      <div class="bz-stack">
+        <section class="mf-card" aria-labelledby="sessions-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="sessions-title">Phiên luyện gần đây</h2>
+          </div>
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
                 <tr>
-                  <td class="mf-entity">{{ formatDate(h.study_date) }}</td>
-                  <td class="is-num">{{ h.words_learned }} từ</td>
-                  <td class="is-num">{{ (h.study_time_seconds / 60) | number:'1.0-0' }} phút</td>
+                  <th>Bắt đầu</th>
+                  <th>Loại phiên</th>
+                  <th class="is-right">Thời lượng</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <div class="mf-state">
-          <div class="mf-state-icon"><mat-icon>history</mat-icon></div>
-          <p class="mf-state-text">Chưa có nhật ký hoạt động gần đây.</p>
-        </div>
-      }
-    </section>
+              </thead>
+              <tbody>
+                @for (session of sessions(); track session.id) {
+                  <tr>
+                    <td class="mf-num">{{ formatDateTime(session.started_at) }}</td>
+                    <td>{{ session.session_type || '—' }}</td>
+                    <td class="is-num">{{ sessionDuration(session.started_at, session.ended_at) }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="3" class="is-state"><div class="mf-state"><p class="mf-state-text">Chưa có phiên luyện nào.</p></div></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="mf-card" aria-labelledby="subs-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="subs-title">Lịch sử thuê bao</h2>
+            <span class="mf-result-count"><b>{{ subscriptions().length }}</b> lượt</span>
+          </div>
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th>Gói</th>
+                  <th>Bắt đầu</th>
+                  <th>Hết hạn</th>
+                  <th class="is-right">Giá gói</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (sub of subscriptions(); track sub.id) {
+                  <tr>
+                    <td>
+                      <span class="mf-entity">{{ sub.plan?.name || '—' }}</span>
+                      <div class="mf-sub mf-code">{{ sub.plan?.plan_code }}</div>
+                    </td>
+                    <td class="mf-num">{{ formatDate(sub.start_date) }}</td>
+                    <td class="mf-num">{{ formatDate(sub.end_date) }}</td>
+                    <td class="is-num">{{ formatPrice(sub.plan?.price) }}</td>
+                    <td>
+                      <app-badge [tone]="sub.status === 'ACTIVE' ? 'success' : 'neutral'">{{ sub.status | mfLabel:'subscriptionStatus' }}</app-badge>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="is-state"><div class="mf-state"><p class="mf-state-text">Tài khoản chưa từng đăng ký gói.</p></div></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="bz-stack">
+        <section class="mf-card" aria-labelledby="account-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="account-title">Tài khoản</h2>
+          </div>
+          <div class="mf-card-body">
+            <dl class="mf-dl">
+              <dt>Mã tài khoản</dt><dd class="mf-num">#{{ profile.id }}</dd>
+              <dt>Email</dt><dd class="bz-break">{{ profile.email }}</dd>
+              <dt>Số điện thoại</dt><dd>{{ profile.phone_number || '—' }}</dd>
+              <dt>Vai trò</dt><dd>{{ profile.role | mfLabel:'role' }}</dd>
+              <dt>Đăng nhập gần nhất</dt><dd class="mf-num">{{ formatDateTime(profile.last_login_at) }}</dd>
+              <dt>Cập nhật gần nhất</dt><dd class="mf-num">{{ formatDateTime(profile.updated_at) }}</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="mf-card" aria-labelledby="goals-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="goals-title">Mục tiêu học tập</h2>
+          </div>
+          <div class="mf-card-body">
+            <dl class="mf-dl">
+              <dt>Trình độ mục tiêu</dt><dd>{{ goals()?.target_band || '—' }}</dd>
+              <dt>Thời gian mỗi ngày</dt><dd class="mf-num">{{ goals()?.daily_target_minutes ? goals()?.daily_target_minutes + ' phút' : '—' }}</dd>
+              <dt>Từ mới mỗi ngày</dt><dd class="mf-num">{{ goals()?.daily_words_target ? goals()?.daily_words_target + ' từ' : '—' }}</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="mf-card" aria-labelledby="actions-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="actions-title">Thao tác tài khoản</h2>
+          </div>
+          <div class="bz-action-list">
+            <app-button [block]="true" icon="tune" [routerLink]="['/dashboard/roles']" [queryParams]="{ userId: profile.id }">Cấu hình menu & quyền</app-button>
+            <app-button [block]="true" icon="mail" (click)="sendPasswordReset()">Gửi email đặt lại mật khẩu</app-button>
+            <app-button [block]="true" [icon]="profile.status === 'BANNED' ? 'lock_open' : 'lock'" (click)="toggleLock()">
+              {{ profile.status === 'BANNED' ? 'Mở khóa tài khoản' : 'Khóa tài khoản' }}
+            </app-button>
+            <app-button [block]="true" variant="danger" icon="delete_outline" (click)="deleteAccount()">Xóa tài khoản</app-button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div class="mf-card">
+      <div class="mf-state"><p class="mf-state-text">Không tìm thấy dữ liệu học viên.</p></div>
+    </div>
+  }
+
+  @if (isEditOpen()) {
+    <app-modal heading="Sửa tài khoản" (closed)="isEditOpen.set(false)">
+      <form id="crm-edit-form" class="mf-form-grid" (ngSubmit)="submitEdit()">
+        <app-form-field label="Tên đăng nhập" [required]="true" forId="crm-edit-username">
+          <app-input placeholder="Ví dụ: nguyenvana" inputId="crm-edit-username" name="username" [ngModel]="editForm().username" (ngModelChange)="patchEdit({ username: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Email" [required]="true" forId="crm-edit-email">
+          <app-input placeholder="Ví dụ: hocvien@memofit.vn" type="email" inputId="crm-edit-email" name="email" [ngModel]="editForm().email" (ngModelChange)="patchEdit({ email: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Số điện thoại" forId="crm-edit-phone">
+          <app-input placeholder="Ví dụ: 0901234567" type="tel" inputId="crm-edit-phone" name="phone" [ngModel]="editForm().phone_number" (ngModelChange)="patchEdit({ phone_number: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Vai trò" forId="crm-edit-role">
+          <app-select inputId="crm-edit-role" name="role" [ngModel]="editForm().role" (ngModelChange)="patchEdit({ role: $event })">
+            @for (role of reference()?.userRoles ?? []; track role) {
+              <app-option [value]="role">{{ role | mfLabel:'role' }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+        <app-form-field label="Trạng thái" forId="crm-edit-status">
+          <app-select inputId="crm-edit-status" name="status" [ngModel]="editForm().status" (ngModelChange)="patchEdit({ status: $event })">
+            @for (status of reference()?.userStatuses ?? []; track status) {
+              <app-option [value]="status">{{ status | mfLabel:'userStatus' }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+      </form>
+      <div modalFooter>
+        <app-button (click)="isEditOpen.set(false)">Hủy</app-button>
+        <app-button variant="primary" type="submit" form="crm-edit-form" [loading]="isSaving()">Lưu thay đổi</app-button>
+      </div>
+    </app-modal>
   }
 </div>

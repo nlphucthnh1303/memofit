@@ -1,104 +1,132 @@
 <div class="mf-page">
-  <app-page-header
-    title="AI Reading Studio"
-    subtitle="Không gian sáng tạo nội dung bài đọc chuẩn CEFR hỗ trợ bởi Google Gemini AI"
-    actionLabel="Sinh bài đọc AI"
-    actionIcon="auto_awesome"
-    [actionDisabled]="isGenerating()"
-    (actionClick)="onGenerate()">
+  <app-page-header title="Soạn bài đọc bằng AI" subtitle="Gemini soạn bản nháp theo chủ đề, cấp độ CEFR và từ vựng mục tiêu; bạn duyệt và sửa trước khi lưu vào kho">
+    <a class="cat-link" [routerLink]="['/dashboard/curriculum/stages']">Kho bài đọc</a>
   </app-page-header>
 
-  <div class="mf-split is-aside" style="grid-template-columns: minmax(0, 360px) minmax(0, 1fr)">
-    <section class="mf-card self-start">
-      <div class="mf-card-header">
-        <h2 class="mf-card-title">Thông số bài đọc</h2>
-      </div>
-      <form [formGroup]="studioForm" (ngSubmit)="onGenerate()" class="mf-card-body flex flex-col gap-4">
-        <div class="mf-field">
-          <label for="readingTopic" class="mf-label">Chủ đề bài đọc</label>
-          <input id="readingTopic" type="text" formControlName="topic" placeholder="Ví dụ: Project Management and Deadline Crunch" class="mf-input" />
+  <div class="cat-layout is-form">
+    <div class="cat-form">
+      <section class="cat-pane" aria-label="Yêu cầu bài đọc">
+        <div class="cat-pane-head">
+          <h2 class="cat-pane-title">Yêu cầu</h2>
         </div>
-        <div class="mf-field">
-          <label for="targetBand" class="mf-label">Cấp độ CEFR mục tiêu</label>
-          <select id="targetBand" formControlName="targetBand" class="mf-select">
-            @for (band of bands; track band) {
-              <option [value]="band">Band {{ band }}</option>
-            }
-          </select>
-        </div>
-        <div class="mf-field">
-          <label for="targetWords" class="mf-label">Từ vựng mục tiêu lồng ghép (cách nhau bởi dấu phẩy)</label>
-          <textarea id="targetWords" formControlName="targetWords" rows="3" placeholder="agenda, milestone, negotiate, deliverable" class="mf-textarea"></textarea>
-        </div>
-        <button type="submit" class="mf-btn mf-btn-primary mf-btn-block" [disabled]="studioForm.invalid || isGenerating()">
-          @if (!isGenerating()) {
-            <mat-icon>auto_awesome</mat-icon>
-            <span>Tạo bài đọc mới</span>
-          } @else {
-            <span class="mf-spinner is-sm is-light"></span>
-            <span>Gemini đang soạn thảo...</span>
-          }
-        </button>
-      </form>
-    </section>
-
-    <section class="mf-card flex flex-col" style="min-height: 420px">
-      <div class="mf-card-header">
-        <div class="flex items-center gap-2">
-          <h2 class="mf-card-title">Bản xem trước bài đọc</h2>
-          @if (generatedPassage(); as passage) {
-            <span class="mf-badge mf-badge-primary">{{ passage.level }}</span>
-          }
-        </div>
-        @if (generatedPassage()) {
-          <button type="button" class="mf-btn mf-btn-primary mf-btn-sm" (click)="saveToCurriculum()" [disabled]="isSaving()">
-            <mat-icon>save</mat-icon>
-            <span>{{ isSaving() ? 'Đang lưu...' : 'Lưu vào Kho Bài Đọc' }}</span>
-          </button>
-        }
-      </div>
-
-      <div class="mf-card-body flex-1 flex flex-col gap-4">
-        @if (saveSuccessMessage()) {
-          <div class="mf-alert is-success">
-            <mat-icon>check_circle</mat-icon>
-            <span>{{ saveSuccessMessage() }}</span>
-          </div>
-        }
-
-        @if (isGenerating()) {
-          <div class="mf-loading flex-col" style="padding: 80px 24px">
-            <span class="mf-spinner"></span>
-            <span>Gemini AI đang tổng hợp từ vựng và cấu trúc ngữ pháp...</span>
-          </div>
-        } @else if (errorMessage()) {
-          <app-error-state [message]="errorMessage()" (retry)="onGenerate()"></app-error-state>
-        } @else if (!generatedPassage()) {
-          <div class="mf-state" style="padding: 80px 24px">
-            <div class="mf-state-icon"><mat-icon>auto_stories</mat-icon></div>
-            <p class="mf-state-title">Chưa có bài đọc nào được tạo</p>
-            <p class="mf-state-text">Điền chủ đề và bấm "Tạo bài đọc mới" để AI sinh văn bản hoàn chỉnh.</p>
-          </div>
-        }
-
-        @if (!isGenerating() && generatedPassage()) {
-          <div class="flex flex-col gap-3">
-            <h3 class="m-0 text-lg font-bold" style="color: var(--mf-text-main)">{{ generatedPassage()?.title }}</h3>
-            <div class="whitespace-pre-line" style="padding: 16px; background: var(--mf-bg-subtle); border: 1px solid var(--mf-border-light); border-radius: var(--mf-radius-md); font-size: 14px; line-height: 1.75; color: var(--mf-text-main)">{{ generatedPassage()?.content }}</div>
-          </div>
-        }
-
-        @if (generatedPassage()?.target_vocabularies?.length) {
-          <div class="mt-auto pt-3" style="border-top: 1px solid var(--mf-border-light)">
-            <p class="mf-section-title" style="margin-bottom: 8px">Từ vựng đã tích hợp</p>
-            <div class="flex flex-wrap gap-1.5">
-              @for (word of generatedPassage()?.target_vocabularies; track $index) {
-                <span class="mf-chip">{{ word }}</span>
+        <form id="readingRequestForm" class="cat-pane-body" [formGroup]="studioForm" (ngSubmit)="onGenerate()">
+          <app-form-field label="Chủ đề" forId="readingTopic" [required]="true" [control]="studioForm.get('topic')">
+            <app-input inputId="readingTopic" formControlName="topic" placeholder="Ví dụ: Project deadlines and team meetings" [maxlength]="200" />
+          </app-form-field>
+          <app-form-field label="Cấp độ CEFR" forId="readingBand" [required]="true" [control]="studioForm.get('targetBand')">
+            <app-select inputId="readingBand" formControlName="targetBand" placeholder="Chọn cấp độ">
+              @for (level of cefrLevels(); track level) {
+                <app-option [value]="level">{{ level }}</app-option>
               }
-            </div>
+            </app-select>
+          </app-form-field>
+          <app-form-field label="Từ vựng cần dùng" forId="readingWords">
+            <app-textarea inputId="readingWords" formControlName="targetWords" [rows]="3" placeholder="Mỗi từ cách nhau bằng dấu phẩy" />
+          </app-form-field>
+          <p class="cat-hint">{{ parseWords(studioForm.get('targetWords')?.value).length }} từ vựng mục tiêu</p>
+        </form>
+        <div class="cat-pane-foot">
+          <app-button variant="primary" type="submit" form="readingRequestForm" [block]="true" [loading]="isGenerating()" [disabled]="studioForm.invalid">
+            {{ hasDraft() ? 'Soạn lại bản nháp' : 'Soạn bản nháp' }}
+          </app-button>
+        </div>
+      </section>
+
+      <section class="cat-pane" aria-label="Bài đọc mới lưu">
+        <div class="cat-pane-head">
+          <h2 class="cat-pane-title">Mới lưu vào kho</h2>
+          <span class="cat-pane-meta">{{ savedPassages().length }} bài trong kho</span>
+        </div>
+        <ul class="cat-rows">
+          @for (passage of recentPassages(); track passage.id) {
+            <li class="cat-row is-compact">
+              <div class="cat-row-main">
+                <p class="cat-row-title">{{ passage.title }}</p>
+                <div class="cat-row-meta"><span>{{ passage.level || 'Chưa gán cấp độ' }}</span></div>
+              </div>
+            </li>
+          } @empty {
+            <li class="cat-empty">
+              <p class="cat-empty-text">Kho bài đọc chưa có bài nào.</p>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="cat-pane" aria-label="Bản nháp bài đọc">
+      <div class="cat-pane-head">
+        <div>
+          <h2 class="cat-pane-title">Bản nháp</h2>
+          @if (hasDraft()) {
+            <p class="cat-pane-meta">{{ draftWordCount() }} từ · dùng {{ usedWordCount() }}/{{ wordChecks().length }} từ vựng mục tiêu</p>
+          }
+        </div>
+        @if (hasDraft()) {
+          <div class="cat-pane-actions">
+            <app-button size="sm" variant="ghost" icon="delete_outline" (click)="isDiscardModalOpen.set(true)">Bỏ bản nháp</app-button>
           </div>
         }
       </div>
+
+      @if (isGenerating()) {
+        <div class="mf-loading is-stacked is-roomy">
+          <span class="mf-spinner"></span>
+          <span>Gemini đang soạn bài đọc...</span>
+        </div>
+      } @else if (errorMessage()) {
+        <app-error-state [message]="errorMessage()" (retry)="onGenerate()"></app-error-state>
+      } @else if (!hasDraft()) {
+        <div class="cat-empty is-center">
+          <p class="cat-empty-title">Chưa có bản nháp</p>
+          <p class="cat-empty-text">Điền yêu cầu rồi bấm "Soạn bản nháp". Bài đọc chỉ vào kho khi bạn bấm lưu.</p>
+        </div>
+      } @else {
+        <form id="readingDraftForm" class="cat-pane-body" [formGroup]="draftForm" (ngSubmit)="saveDraft()">
+          <div class="cat-form-row is-wide-first">
+            <app-form-field label="Tiêu đề" forId="draftTitle" [required]="true" [control]="draftForm.get('title')">
+              <app-input placeholder="Ví dụ: Email xác nhận lịch họp" inputId="draftTitle" formControlName="title" />
+            </app-form-field>
+            <app-form-field label="Cấp độ CEFR" forId="draftLevel" [required]="true" [control]="draftForm.get('level')">
+              <app-select inputId="draftLevel" formControlName="level" placeholder="Chọn cấp độ">
+                @for (level of cefrLevels(); track level) {
+                  <app-option [value]="level">{{ level }}</app-option>
+                }
+              </app-select>
+            </app-form-field>
+          </div>
+          <app-form-field label="Nội dung" forId="draftContent" [required]="true" [control]="draftForm.get('content')">
+            <app-textarea placeholder="Dán hoặc soạn nội dung bài đọc" inputId="draftContent" formControlName="content" [rows]="14" [reading]="true" />
+          </app-form-field>
+          <app-form-field label="URL audio" forId="draftAudio">
+            <app-input inputId="draftAudio" type="url" formControlName="audio_url" placeholder="https://" />
+          </app-form-field>
+
+          @if (wordChecks().length > 0) {
+            <div class="cat-section">
+              <h3 class="cat-section-title">Từ vựng mục tiêu trong bài</h3>
+              <div class="cat-tag-list">
+                @for (check of wordChecks(); track check.word) {
+                  <app-badge [tone]="check.used ? 'success' : 'warning'">{{ check.word }}{{ check.used ? '' : ' · chưa dùng' }}</app-badge>
+                }
+              </div>
+            </div>
+          }
+        </form>
+        <div class="cat-pane-foot">
+          <app-button variant="primary" icon="save" type="submit" form="readingDraftForm" [loading]="isSaving()" [disabled]="draftForm.invalid">Lưu vào kho bài đọc</app-button>
+        </div>
+      }
     </section>
   </div>
 </div>
+
+@if (isDiscardModalOpen()) {
+  <app-modal heading="Bỏ bản nháp" size="sm" (closed)="isDiscardModalOpen.set(false)">
+    <p class="cat-section-note">Bản nháp chưa lưu sẽ mất. Bạn vẫn có thể soạn lại từ cùng yêu cầu.</p>
+    <div modalFooter>
+      <app-button (click)="isDiscardModalOpen.set(false)">Giữ lại</app-button>
+      <app-button variant="danger-solid" (click)="discardDraft()">Bỏ bản nháp</app-button>
+    </div>
+  </app-modal>
+}

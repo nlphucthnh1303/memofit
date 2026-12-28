@@ -36,6 +36,10 @@ export class CurriculumService {
     return this.http.delete<ApiResponse<{ message?: string }>>(`${this.baseApi}/paths/${id}`);
   }
 
+  createTopic(data: { path_id: number; title: string; description?: string | null; order_index: number }): Observable<ApiResponse<PathTopic>> {
+    return this.http.post<ApiResponse<PathTopic>>(`${this.baseApi}/topics`, data);
+  }
+
   getStage(id: number): Observable<ApiResponse<PathStage>> {
     return this.http.get<ApiResponse<PathStage>>(`${this.baseApi}/stages/${id}`);
   }

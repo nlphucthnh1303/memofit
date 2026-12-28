@@ -50,6 +50,24 @@ const toeicPaths = {
       responses: createResponses(200, 'Đã xóa Unit nền tảng')
     }
   },
+  '/toeic/foundation-units/{id}/vocabularies': {
+    post: {
+      tags: ['toeic'],
+      summary: 'Gán danh sách từ vựng từ Kho từ vựng vào Unit nền tảng',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Gán từ vựng vào Unit thành công')
+    }
+  },
+  '/toeic/foundation-levels/{level}': {
+    put: {
+      tags: ['toeic'],
+      summary: 'Cập nhật thông tin cấp độ CEFR (A1–C2) cho phần Nền tảng',
+      security: defaultSecurity,
+      parameters: [{ name: 'level', in: 'path', required: true, schema: { type: 'string', example: 'A1' } }],
+      responses: createResponses(200, 'Cập nhật cấp độ CEFR thành công')
+    }
+  },
   '/toeic/foundation-lessons': {
     post: {
       tags: ['toeic'],
@@ -119,7 +137,7 @@ const toeicPaths = {
   '/toeic/practice/{id}/submit': {
     post: {
       tags: ['toeic'],
-      summary: 'Nộp và chấm tự động bài tập TOEIC (bao gồm Dictation Levenshtein, Collocation, Scramble, MCQ)',
+      summary: 'Nộp và chấm tự động bài tập TOEIC (Listening, Reading, Collocation, Scramble, MCQ)',
       security: defaultSecurity,
       parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer', example: 1 } }],
       requestBody: {
@@ -290,6 +308,26 @@ const toeicPaths = {
       responses: createResponses(200, 'Lấy danh sách mẫu chuẩn thành công')
     }
   },
+  '/toeic/templates/import': {
+    post: {
+      tags: ['toeic'],
+      summary: 'Nhập hàng loạt câu hỏi mẫu chuẩn từ file .xlsx hoặc .json',
+      security: defaultSecurity,
+      requestBody: {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: {
+              type: 'object',
+              required: ['file'],
+              properties: { file: { type: 'string', format: 'binary' } }
+            }
+          }
+        }
+      },
+      responses: createResponses(201, 'Nhập câu hỏi mẫu chuẩn thành công')
+    }
+  },
   '/toeic/templates/{id}/generate-isomorphic': {
     post: {
       tags: ['toeic'],
@@ -313,6 +351,14 @@ const toeicPaths = {
         }
       },
       responses: createResponses(201, 'Sinh câu hỏi đồng dạng chờ duyệt thành công')
+    }
+  },
+  '/toeic/dashboard': {
+    get: {
+      tags: ['toeic'],
+      summary: 'Dashboard tiến độ kỹ năng, Daily Mix và bản đồ điểm yếu của học viên',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Tải dashboard học viên thành công')
     }
   }
 };

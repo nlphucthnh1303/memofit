@@ -46,6 +46,46 @@ export class BillingService {
     return this.http.get<ApiResponse<SubscriptionOrderItem[]>>(`${this.baseApi}/admin/orders`, { params: httpParams });
   }
 
+  getSubscriptionsByStatus(params: { status: string; page?: number; limit?: number; search?: string }): Observable<ApiResponse<UserSubscriptionItem[]>> {
+    let httpParams = new HttpParams().set('status', params.status);
+    if (params.page) httpParams = httpParams.set('page', params.page);
+    if (params.limit) httpParams = httpParams.set('limit', params.limit);
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    return this.http.get<ApiResponse<UserSubscriptionItem[]>>(`${this.baseApi}/admin/subscriptions`, { params: httpParams });
+  }
+
+  extendSubscription(id: number, days: number): Observable<ApiResponse<UserSubscriptionItem>> {
+    return this.http.post<ApiResponse<UserSubscriptionItem>>(`${this.baseApi}/admin/subscriptions/${id}/extend`, { days });
+  }
+
+  cancelSubscription(id: number): Observable<ApiResponse<UserSubscriptionItem>> {
+    return this.http.post<ApiResponse<UserSubscriptionItem>>(`${this.baseApi}/admin/subscriptions/${id}/cancel`, {});
+  }
+
+  reconcileOrder(id: number): Observable<ApiResponse<SubscriptionOrderItem>> {
+    return this.http.post<ApiResponse<SubscriptionOrderItem>>(`${this.baseApi}/admin/orders/${id}/reconcile`, {});
+  }
+
+  approveOrder(id: number): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.baseApi}/admin/orders/${id}/approve`, {});
+  }
+
+  activateUserPlan(data: { userId: number; planId: number; durationDays?: number }): Observable<ApiResponse<UserSubscriptionItem>> {
+    return this.http.post<ApiResponse<UserSubscriptionItem>>(`${this.baseApi}/admin/activate`, data);
+  }
+
+  getActivationCodes(): Observable<ApiResponse<unknown[]>> {
+    return this.http.get<ApiResponse<unknown[]>>(`${this.baseApi}/admin/activation-codes`);
+  }
+
+  createActivationCode(data: { planId: number; durationDays?: number; maxUses?: number; expiresAt?: string | null }): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.baseApi}/admin/activation-codes`, data);
+  }
+
+  revokeActivationCode(id: number): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.baseApi}/admin/activation-codes/${id}/revoke`, {});
+  }
+
   triggerCronExpire(): Observable<ApiResponse<{ expiredCount?: number; message?: string }>> {
     return this.http.post<ApiResponse<{ expiredCount?: number; message?: string }>>(`${this.baseApi}/admin/cron-expire`, {});
   }

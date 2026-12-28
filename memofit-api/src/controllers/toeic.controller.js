@@ -1,5 +1,6 @@
 const toeicService = require('../services/toeic.service');
 const errorAdaptive = require('../services/errorAdaptive.service');
+const learnerDashboard = require('../services/learnerDashboard.service');
 const subscriptionGuard = require('../services/subscriptionGuard.service');
 const { STAFF_CONTENT } = require('../middleware/rbac.middleware');
 const { sendSuccess } = require('../utils/apiResponse');
@@ -16,9 +17,22 @@ exports.getAccessContext = async (req, res, next) => {
   }
 };
 
+exports.getLearnerDashboard = async (req, res, next) => {
+  try {
+    const data = await learnerDashboard.getLearnerDashboard(resolveUserId(req));
+    return sendSuccess(res, data);
+  } catch (error) {
+    return next(error);
+  }
+};
+
 exports.getFoundationModules = async (req, res, next) => {
   try {
-    const data = await toeicService.getFoundationModules(resolveUserId(req), isStaffUser(req));
+    const data = await toeicService.getFoundationModules(
+      resolveUserId(req),
+      isStaffUser(req),
+      req.query?.cefrLevel || req.query?.cefr_level || null
+    );
     return sendSuccess(res, data, { message: 'Lấy nội dung nền tảng TOEIC thành công' });
   } catch (error) {
     return next(error);
@@ -56,6 +70,24 @@ exports.deleteFoundationUnit = async (req, res, next) => {
   try {
     const deleted = await toeicService.deleteFoundationUnit(req.params.id);
     return sendSuccess(res, deleted, { message: 'Đã xóa Unit nền tảng' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.assignUnitVocabularies = async (req, res, next) => {
+  try {
+    const result = await toeicService.assignVocabulariesToUnit(req.params.id, req.body);
+    return sendSuccess(res, result, { message: 'Đã gán từ vựng vào Unit' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.updateCefrLevelMeta = async (req, res, next) => {
+  try {
+    const updated = await toeicService.updateCefrLevelMeta(req.params.level, req.body);
+    return sendSuccess(res, updated, { message: 'Cập nhật cấp độ CEFR thành công' });
   } catch (error) {
     return next(error);
   }
@@ -229,6 +261,18 @@ exports.generateIsomorphicDrafts = async (req, res, next) => {
     return sendSuccess(res, drafts, {
       status: 201,
       message: `Đã sinh ${drafts.length} câu hỏi đồng dạng chờ Admin kiểm duyệt`
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+exports.importReferenceTemplates = async (req, res, next) => {
+  try {
+    const result = await toeicService.importReferenceTemplates(req.file);
+    return sendSuccess(res, result, {
+      status: 201,
+      message: `Đã nhập ${result.importedCount} câu hỏi mẫu chuẩn`
     });
   } catch (error) {
     return next(error);

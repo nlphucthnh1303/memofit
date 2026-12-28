@@ -1,106 +1,178 @@
 <div class="mf-page">
   <app-page-header
-    title="Báo Cáo Doanh Thu & Vận Hành"
-    subtitle="Chỉ số tổng hợp kinh doanh, quy mô học viên và tài nguyên học liệu trên toàn hệ sinh thái"
+    title="Báo cáo điều hành"
+    subtitle="Doanh thu, đơn hàng, học viên và thuê bao tính đến hiện tại"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading"
-    (secondaryActionClick)="loadAnalytics()"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="refresh()"
   />
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <div class="mf-card">
-      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang cập nhật số liệu phân tích điều hành...</span></div>
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải báo cáo...</span></div>
     </div>
-  } @else if (errorMessage) {
+  } @else if (errorMessage()) {
     <div class="mf-card">
-      <app-error-state [message]="errorMessage" (retry)="loadAnalytics()"></app-error-state>
+      <app-error-state [message]="errorMessage()" (retry)="loadAnalytics()"></app-error-state>
     </div>
   } @else {
-    <div class="mf-stats">
-      <div class="mf-stat is-success">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Doanh thu PayOS</p>
-            <div class="mf-stat-value">{{ formatPrice(overview?.totalRevenueVnd) }}</div>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>payments</mat-icon></span>
+    <div class="bz-report-grid">
+      <section class="mf-card" aria-labelledby="revenue-title">
+        <div class="mf-card-header">
+          <h2 class="mf-card-title" id="revenue-title">Doanh thu và đơn hàng</h2>
         </div>
-        <div class="mf-stat-sub">{{ overview?.totalOrders || 0 }} đơn hàng ghi nhận</div>
-      </div>
-      <div class="mf-stat">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Tổng học viên</p>
-            <div class="mf-stat-value">{{ overview?.totalUsers || 0 }}</div>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>group</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview?.totalActiveLearners || 0 }} tài khoản hoạt động</div>
-      </div>
-      <div class="mf-stat is-accent">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Thuê bao PRO đang chạy</p>
-            <div class="mf-stat-value">{{ overview?.activeSubscriptions || 0 }}</div>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>workspace_premium</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview?.totalSubscriptions || 0 }} lượt đăng ký tích lũy</div>
-      </div>
-      <div class="mf-stat is-info">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Tài nguyên học liệu</p>
-            <div class="mf-stat-value">{{ overview?.totalVocabularies || 0 }} <span class="mf-stat-unit">từ</span></div>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>auto_stories</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview?.totalExams || 0 }} đề thi CEFR đã thẩm định</div>
-      </div>
-    </div>
+        <table class="mf-table bz-report-table">
+          <tbody>
+            <tr><th scope="row">Doanh thu đã thu</th><td class="is-num bz-report-strong">{{ formatPrice(overview()?.totalRevenueVnd) }}</td></tr>
+            <tr><th scope="row">Tổng số đơn</th><td class="is-num">{{ formatCount(overview()?.totalOrders) }}</td></tr>
+            @for (status of reference()?.orderStatuses ?? []; track status) {
+              <tr>
+                <th scope="row" class="is-sub">{{ status | mfLabel:'orderStatus' }}</th>
+                <td class="is-num">{{ orderTotalsError() ? '—' : formatCount(orderTotals()[status]) }}</td>
+              </tr>
+            }
+            <tr><th scope="row">Tỷ lệ đơn được thanh toán</th><td class="is-num">{{ paidRate() }}</td></tr>
+            <tr><th scope="row">Giá trị trung bình mỗi đơn đã thanh toán</th><td class="is-num">{{ formatPrice(averageOrderValue()) }}</td></tr>
+          </tbody>
+        </table>
+        @if (orderTotalsError()) {
+          <p class="bz-report-note is-error" role="alert">{{ orderTotalsError() }}</p>
+        }
+      </section>
 
-    <section class="mf-card">
+      <section class="mf-card" aria-labelledby="learner-title">
+        <div class="mf-card-header">
+          <h2 class="mf-card-title" id="learner-title">Học viên và thuê bao</h2>
+        </div>
+        <table class="mf-table bz-report-table">
+          <tbody>
+            <tr><th scope="row">Tổng học viên</th><td class="is-num bz-report-strong">{{ formatCount(overview()?.totalUsers) }}</td></tr>
+            <tr><th scope="row" class="is-sub">Tài khoản đang hoạt động</th><td class="is-num">{{ formatCount(overview()?.totalActiveLearners) }}</td></tr>
+            <tr><th scope="row">Tỷ lệ tài khoản hoạt động</th><td class="is-num">{{ activeLearnerRate() }}</td></tr>
+            <tr><th scope="row">Lượt đăng ký thuê bao</th><td class="is-num">{{ formatCount(overview()?.totalSubscriptions) }}</td></tr>
+            <tr><th scope="row" class="is-sub">Đang hiệu lực</th><td class="is-num">{{ formatCount(overview()?.activeSubscriptions) }}</td></tr>
+            <tr><th scope="row">Tỷ lệ học viên có thuê bao hiệu lực</th><td class="is-num">{{ proRate() }}</td></tr>
+            <tr><th scope="row">Từ vựng trong kho</th><td class="is-num">{{ formatCount(overview()?.totalVocabularies) }}</td></tr>
+            <tr><th scope="row">Đề thi</th><td class="is-num">{{ formatCount(overview()?.totalExams) }}</td></tr>
+            <tr><th scope="row">Lượt gọi AI hôm nay</th><td class="is-num">{{ formatCount(overview()?.aiCallsToday) }}</td></tr>
+            <tr><th scope="row">Tổng lượt gọi AI</th><td class="is-num">{{ formatCount(overview()?.aiCallsTotal) }}</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  }
+
+  <section class="mf-card" aria-labelledby="series-title">
+    <div class="mf-card-header">
+      <h2 class="mf-card-title" id="series-title">Diễn biến theo ngày</h2>
+      @if (seriesTabs().length > 0) {
+        <app-tabs variant="segment" [tabs]="seriesTabs()" [active]="seriesDays()" (activeChange)="selectSeries($event)" ariaLabel="Khoảng thời gian" />
+      }
+    </div>
+    @if (isSeriesLoading()) {
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải số liệu theo ngày...</span></div>
+    } @else if (seriesError()) {
+      <app-error-state [message]="seriesError()" (retry)="loadSeries()"></app-error-state>
+    } @else {
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th class="is-right">Học viên mới</th>
+              <th class="is-right">Đơn đã thanh toán</th>
+              <th class="is-right">Doanh thu</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (point of series(); track point.date) {
+              <tr>
+                <td class="mf-num">{{ formatDate(point.date) }}</td>
+                <td class="is-num">{{ formatCount(point.newLearners) }}</td>
+                <td class="is-num">{{ formatCount(point.paidOrders) }}</td>
+                <td class="is-num">{{ formatPrice(point.revenueVnd) }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="is-state"><div class="mf-state"><p class="mf-state-text">Không có số liệu trong khoảng thời gian này.</p></div></td></tr>
+            }
+          </tbody>
+          @if (series().length > 0) {
+            <tfoot>
+              <tr>
+                <th scope="row">Tổng</th>
+                <td class="is-num">{{ formatCount(seriesTotals().newLearners) }}</td>
+                <td class="is-num">{{ formatCount(seriesTotals().paidOrders) }}</td>
+                <td class="is-num">{{ formatPrice(seriesTotals().revenueVnd) }}</td>
+              </tr>
+            </tfoot>
+          }
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="mf-card" aria-labelledby="plan-share-title">
+    <div class="mf-card-header">
+      <h2 class="mf-card-title" id="plan-share-title">Thuê bao đang hiệu lực theo gói</h2>
+      <span class="mf-result-count">Tính trên <b>{{ planSampleSize() }}</b> thuê bao mới nhất</span>
+    </div>
+    @if (planSharesError()) {
+      <app-error-state [message]="planSharesError()" (retry)="loadPlanShares()"></app-error-state>
+    } @else {
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
+            <tr>
+              <th>Gói</th>
+              <th class="is-right">Thuê bao</th>
+              <th class="is-right">Tỷ trọng</th>
+              <th class="bz-share-col">Phân bổ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of planShares(); track plan.code) {
+              <tr>
+                <td>
+                  <span class="mf-entity">{{ plan.name }}</span>
+                  <div class="mf-sub mf-code">{{ plan.code }}</div>
+                </td>
+                <td class="is-num">{{ plan.count }}</td>
+                <td class="is-num">{{ share(plan.count) }}</td>
+                <td class="bz-share-col">
+                  <span class="bz-share-track"><span class="bz-share-fill" [style.width]="share(plan.count)"></span></span>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="is-state"><div class="mf-state"><p class="mf-state-text">Chưa có thuê bao nào đang hiệu lực.</p></div></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (!isLoading() && !errorMessage()) {
+    <section class="mf-card" aria-labelledby="qbank-part-title">
       <div class="mf-card-header">
-        <h2 class="mf-card-title">Học viên đăng ký gần nhất</h2>
-        <a routerLink="/dashboard/crm/users" class="mf-btn mf-btn-secondary mf-btn-sm">
-          <span>Xem tất cả học viên</span>
-          <mat-icon>arrow_forward</mat-icon>
-        </a>
+        <h2 class="mf-card-title" id="qbank-part-title">Câu hỏi theo TOEIC Part</h2>
       </div>
       <div class="mf-table-wrap">
         <table class="mf-table">
           <thead>
             <tr>
-              <th>Học viên</th>
-              <th>Email</th>
-              <th>Vai trò</th>
-              <th>Trạng thái</th>
-              <th>Ngày gia nhập</th>
-              <th class="is-right">Chi tiết</th>
+              <th>Part</th>
+              <th class="is-right">Số câu hỏi</th>
             </tr>
           </thead>
           <tbody>
-            @for (u of recentUsers; track u.id) {
+            @for (item of overview()?.questionsByPart ?? []; track item.part) {
               <tr>
-                <td class="mf-entity">{{ u.username }}</td>
-                <td>{{ u.email }}</td>
-                <td><span class="mf-badge mf-badge-muted">{{ u.role }}</span></td>
-                <td><span class="mf-badge" [class.mf-badge-success]="u.status === 'ACTIVE'" [class.mf-badge-muted]="u.status !== 'ACTIVE'">{{ u.status }}</span></td>
-                <td class="is-nowrap mf-muted">{{ formatDate(u.created_at) }}</td>
-                <td class="is-right">
-                  <a [routerLink]="['/dashboard/crm/users', u.id]" class="mf-btn mf-btn-secondary mf-btn-sm">Hồ sơ 360°</a>
-                </td>
+                <td class="mf-code">{{ item.part }}</td>
+                <td class="is-num">{{ formatCount(item.count) }}</td>
               </tr>
             } @empty {
-              <tr>
-                <td colspan="6" class="is-state">
-                  <div class="mf-state">
-                    <div class="mf-state-icon"><mat-icon>person_off</mat-icon></div>
-                    <p class="mf-state-text">Chưa có học viên nào trong hệ thống.</p>
-                  </div>
-                </td>
-              </tr>
+              <tr><td colspan="2" class="is-state"><div class="mf-state"><p class="mf-state-text">Chưa có câu hỏi nào.</p></div></td></tr>
             }
           </tbody>
         </table>

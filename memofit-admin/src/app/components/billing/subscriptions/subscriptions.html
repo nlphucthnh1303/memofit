@@ -1,102 +1,177 @@
 <div class="mf-page">
   <app-page-header
-    title="Quản Lý Thuê Bao Đang Chạy"
-    subtitle="Theo dõi trạng thái các thuê bao PRO đang có hiệu lực và thời hạn sử dụng của học viên"
+    title="Thuê bao"
+    subtitle="Thuê bao của học viên, ngày hết hạn và việc gia hạn"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading"
+    [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="loadSubscriptions()"
   >
-    <button type="button" class="mf-btn mf-btn-primary" (click)="triggerScan()" [disabled]="isScanning">
-      @if (isScanning) {
-        <span class="mf-spinner is-sm is-light"></span>
-      } @else {
-        <mat-icon>published_with_changes</mat-icon>
-      }
-      <span>{{ isScanning ? 'Đang quét...' : 'Quét thuê bao hết hạn' }}</span>
-    </button>
+    <app-button icon="published_with_changes" [loading]="isScanning()" (click)="triggerScan()">Quét thuê bao quá hạn</app-button>
   </app-page-header>
 
-  @if (scanMessage) {
-    <div class="mf-alert is-success">
-      <mat-icon>check_circle</mat-icon>
-      <span>{{ scanMessage }}</span>
+  @if (activeStatus() === 'ACTIVE' && !errorMessage()) {
+    <div class="mf-stats">
+      <div class="mf-stat">
+        <p class="mf-stat-label">Đang hiệu lực</p>
+        <h3 class="mf-stat-value">{{ total() }}</h3>
+      </div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Hết hạn trong 7 ngày</p>
+        <h3 class="mf-stat-value">{{ expiringSoon() }}</h3>
+      </div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Hết hạn trong 30 ngày</p>
+        <h3 class="mf-stat-value">{{ expiringMonth() }}</h3>
+      </div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Bật tự gia hạn</p>
+        <h3 class="mf-stat-value">{{ autoRenewCount() }}</h3>
+      </div>
     </div>
   }
 
   <section class="mf-card">
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <div class="mf-search">
-          <mat-icon>search</mat-icon>
-          <input
-            type="text"
-            [(ngModel)]="searchKeyword"
-            (keyup.enter)="onSearch()"
-            placeholder="Tìm theo tên đăng nhập hoặc email..."
-            aria-label="Tìm kiếm thuê bao"
-          />
-        </div>
-        <button type="button" class="mf-btn mf-btn-secondary mf-btn-sm" style="height: 34px" (click)="onSearch()">Tìm kiếm</button>
-      </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ subscriptions.length }}</b> thuê bao</span>
-      </div>
+    <div class="mf-tabs">
+      <app-tabs [tabs]="statusTabs()" [active]="activeStatus()" (activeChange)="selectStatus($event)" ariaLabel="Trạng thái thuê bao" />
     </div>
 
+    <form class="mf-filter-row" (ngSubmit)="submitSearch()">
+      <div class="mf-filter-field bz-filter-search">
+        <label for="sub-search">Tìm kiếm</label>
+        <app-input
+          type="search"
+          icon="search"
+          inputId="sub-search"
+          name="search"
+          placeholder="Tên đăng nhập hoặc email"
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event ?? '')"
+        />
+      </div>
+      <div class="mf-filter-field">
+        <label for="sub-plan">Gói</label>
+        <app-select inputId="sub-plan" name="plan" [ngModel]="planFilter()" (ngModelChange)="planFilter.set($event)">
+          <app-option value="">Tất cả gói</app-option>
+          @for (plan of planOptions(); track plan.code) {
+            <app-option [value]="plan.code">{{ plan.name }}</app-option>
+          }
+        </app-select>
+      </div>
+      <div class="mf-filter-field">
+        <label for="sub-horizon">Thời điểm hết hạn</label>
+        <app-select inputId="sub-horizon" name="horizon" [ngModel]="horizonFilter()" (ngModelChange)="horizonFilter.set($event)">
+          <app-option [value]="0">Bất kỳ</app-option>
+          @for (horizon of reference()?.expiryHorizons ?? []; track horizon.days) {
+            <app-option [value]="horizon.days">{{ horizon.label }}</app-option>
+          }
+        </app-select>
+      </div>
+      <app-button type="submit" icon="search">Tìm</app-button>
+    </form>
+
     <div class="mf-table-wrap">
-      <table class="mf-table">
+      <table class="mf-table is-wide">
         <thead>
           <tr>
-            <th>Mã thuê bao</th>
             <th>Học viên</th>
-            <th>Gói đang dùng</th>
-            <th>Ngày kích hoạt</th>
-            <th>Ngày hết hạn</th>
-            <th class="is-right">Chuỗi streak</th>
-            <th>Trạng thái</th>
+            <th>Gói</th>
+            <th>Kích hoạt</th>
+            <th>Hết hạn</th>
+            <th>Còn lại</th>
+            <th>Tự gia hạn</th>
+            <th class="is-right">Thao tác</th>
           </tr>
         </thead>
         <tbody>
-          @if (isLoading) {
+          @if (isLoading()) {
             <tr>
               <td colspan="7" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu thuê bao...</span></div>
+                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách thuê bao...</span></div>
               </td>
             </tr>
-          } @else if (errorMessage) {
+          } @else if (errorMessage()) {
             <tr>
               <td colspan="7" class="is-state">
-                <app-error-state [message]="errorMessage" (retry)="loadSubscriptions()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (subscriptions.length === 0) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>card_membership</mat-icon></div>
-                  <p class="mf-state-text">Không có thuê bao nào đang hoạt động.</p>
-                </div>
+                <app-error-state [message]="errorMessage()" (retry)="loadSubscriptions()"></app-error-state>
               </td>
             </tr>
           } @else {
-            @for (sub of subscriptions; track sub.id) {
+            @for (item of visibleSubscriptions(); track item.id) {
               <tr>
-                <td class="mf-code is-nowrap">#SUB-{{ sub.id }}</td>
                 <td>
-                  <div class="mf-entity">{{ sub.user?.username || 'Học viên' }}</div>
-                  <div class="mf-sub">{{ sub.user?.email }}</div>
+                  @if (item.user; as learner) {
+                    <a [routerLink]="['/dashboard/crm/users', learner.id]" class="mf-entity-link">{{ learner.username }}</a>
+                    <div class="mf-sub">{{ learner.email }}</div>
+                  } @else {
+                    <span class="mf-muted">Tài khoản #{{ item.user_id }}</span>
+                  }
                 </td>
-                <td><span class="mf-badge mf-badge-gold">{{ sub.plan?.name || sub.plan?.plan_code }}</span></td>
-                <td class="is-nowrap">{{ formatDate(sub.start_date) }}</td>
-                <td class="is-nowrap mf-entity">{{ formatDate(sub.end_date) }}</td>
-                <td class="is-num">{{ sub.user?.current_streak || 0 }} ngày</td>
-                <td><span class="mf-badge mf-badge-success">Đang hoạt động</span></td>
+                <td>
+                  <span class="mf-entity">{{ item.plan?.name || '—' }}</span>
+                  <div class="mf-sub mf-code">{{ item.plan?.plan_code }}</div>
+                </td>
+                <td class="is-nowrap mf-num">{{ formatDate(item.start_date) }}</td>
+                <td class="is-nowrap mf-num">{{ formatDate(item.end_date) }}</td>
+                <td class="is-nowrap">
+                  @if (item.status === 'ACTIVE') {
+                    <app-badge [tone]="remainingDays(item) < 0 ? 'danger' : remainingDays(item) <= 7 ? 'warning' : 'neutral'">
+                      {{ remainingLabel(item) }}
+                    </app-badge>
+                  } @else {
+                    <app-badge tone="neutral">{{ item.status | mfLabel:'subscriptionStatus' }}</app-badge>
+                  }
+                </td>
+                <td>{{ item.is_auto_renew ? 'Bật' : 'Tắt' }}</td>
+                <td class="is-right">
+                  @if (item.status !== 'CANCELLED') {
+                    <div class="mf-row-actions">
+                      <app-button size="sm" icon="event_repeat" (click)="openExtend(item)">Gia hạn</app-button>
+                      <app-button [iconOnly]="true" variant="danger" icon="block" title="Hủy thuê bao" (click)="cancelSubscription(item)" />
+                    </div>
+                  } @else {
+                    <span class="mf-muted">—</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="is-state">
+                  <div class="mf-state"><p class="mf-state-text">Không có thuê bao nào khớp bộ lọc.</p></div>
+                </td>
               </tr>
             }
           }
         </tbody>
       </table>
     </div>
+
+    <div class="mf-pager">
+      <span class="mf-num">{{ visibleSubscriptions().length }} / {{ subscriptions().length }} thuê bao trên trang này · tổng {{ total() }}</span>
+      <div class="bz-pager-nav">
+        <app-button size="sm" icon="chevron_left" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">Trước</app-button>
+        <span class="mf-num">Trang {{ page() }} / {{ totalPages() }}</span>
+        <app-button size="sm" iconEnd="chevron_right" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">Sau</app-button>
+      </div>
+    </div>
   </section>
+
+  @if (extendTarget(); as target) {
+    <app-modal
+      heading="Gia hạn thuê bao"
+      [subtitle]="(target.user?.username || 'Học viên') + ' · ' + (target.plan?.name || '') + ' · hết hạn ' + formatDate(target.end_date)"
+      size="sm"
+      (closed)="extendTarget.set(null)"
+    >
+      <form id="extend-form" (ngSubmit)="submitExtend()">
+        <app-form-field label="Số ngày gia hạn thêm" [required]="true" forId="extend-days">
+          <app-input placeholder="Ví dụ: 30" type="number" inputId="extend-days" name="extendDays" suffix="ngày" [min]="1" [ngModel]="extendDays()" (ngModelChange)="extendDays.set($event)" />
+        </app-form-field>
+      </form>
+      <div modalFooter>
+        <app-button (click)="extendTarget.set(null)">Hủy</app-button>
+        <app-button variant="primary" type="submit" form="extend-form" [loading]="isSubmitting()">Gia hạn</app-button>
+      </div>
+    </app-modal>
+  }
 </div>

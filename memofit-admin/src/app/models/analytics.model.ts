@@ -1,3 +1,8 @@
+export interface QuestionsByPartItem {
+  part: string;
+  count: number;
+}
+
 export interface ExecutiveOverview {
   totalUsers: number;
   totalActiveLearners: number;
@@ -7,6 +12,9 @@ export interface ExecutiveOverview {
   activeSubscriptions: number;
   totalOrders: number;
   totalRevenueVnd: number;
+  aiCallsToday?: number;
+  aiCallsTotal?: number;
+  questionsByPart?: QuestionsByPartItem[];
 }
 
 export interface RecentUserItem {
@@ -21,4 +29,11 @@ export interface RecentUserItem {
 export interface ExecutiveOverviewData {
   overview: ExecutiveOverview;
   recentUsers: RecentUserItem[];
+}
+
+export interface ExecutiveSeriesPoint {
+  date: string;
+  newLearners: number;
+  paidOrders: number;
+  revenueVnd: number;
 }

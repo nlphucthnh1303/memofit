@@ -6,40 +6,63 @@ const { sendSuccess, sendError, AppError } = require('../utils/apiResponse');
 
 const register = async (req, res, next) => {
   try {
-    const { username, email, password } = req.body;
+    const username = req.body.username.trim();
+    const email = req.body.email.trim().toLowerCase();
+    const { password } = req.body;
 
-    const existingUser = await prisma.users.findFirst({
+    const existingByEmail = await prisma.users.findUnique({
+      where: { email }
+    });
+
+    if (existingByEmail && existingByEmail.status !== 'PENDING_VERIFICATION') {
+      return sendError(res, 409, 'CONFLICT', 'Tên người dùng hoặc email đã tồn tại');
+    }
+
+    const existingByUsername = await prisma.users.findFirst({
       where: {
-        OR: [{ email }, { username }]
+        username,
+        ...(existingByEmail ? { id: { not: existingByEmail.id } } : {})
       }
     });
 
-    if (existingUser) {
+    if (existingByUsername) {
       return sendError(res, 409, 'CONFLICT', 'Tên người dùng hoặc email đã tồn tại');
     }
 
     const password_hash = await bcrypt.hash(password, 10);
-    const user = await prisma.users.create({
-      data: {
-        username,
-        email,
-        password_hash,
-        status: 'PENDING_VERIFICATION',
-        role: 'USER',
-        current_streak: 0,
-        longest_streak: 0
-      },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        role: true,
-        status: true,
-        created_at: true
-      }
-    });
+    const selectFields = {
+      id: true,
+      username: true,
+      email: true,
+      role: true,
+      status: true,
+      created_at: true
+    };
 
-    return sendSuccess(res, { user }, { status: 201 });
+    const user = existingByEmail
+      ? await prisma.users.update({
+          where: { id: existingByEmail.id },
+          data: {
+            username,
+            password_hash,
+            status: 'PENDING_VERIFICATION'
+          },
+          select: selectFields
+        })
+      : await prisma.users.create({
+          data: {
+            username,
+            email,
+            password_hash,
+            status: 'PENDING_VERIFICATION',
+            role: 'USER',
+            current_streak: 0,
+            longest_streak: 0
+          },
+          select: selectFields
+        });
+
+    return sendSuccess(res, { user }, { status: existingByEmail ? 200 : 201 });
   } catch (error) {
     if (error instanceof AppError || (error && error.name === 'AppError')) {
       return sendError(res, error.status, error.code, error.message, error.details);
@@ -53,7 +76,16 @@ const login = async (req, res, next) => {
     const { email, password } = req.body;
 
     const user = await prisma.users.findUnique({
-      where: { email }
+      where: { email },
+      include: {
+        admin_role: {
+          include: {
+            admin_permissions: {
+              select: { module: true, action: true }
+            }
+          }
+        }
+      }
     });
 
     if (!user || user.is_delete === '1') {
@@ -79,12 +111,18 @@ const login = async (req, res, next) => {
     });
 
     const role = user.role;
+    const roleCode = user.admin_role ? user.admin_role.role_code : role;
+    const isSuperAdmin = role === 'SUPER_ADMIN' || roleCode === 'SUPER_ADMIN';
+    const permissions = isSuperAdmin
+      ? ['*']
+      : (user.admin_role ? user.admin_role.admin_permissions.map((p) => `${p.module}.${p.action}`) : []);
     const subscriptionGuard = require('../services/subscriptionGuard.service');
     const accessContext = await subscriptionGuard.getUserAccessContext(user.id);
     const tokens = jwtService.generateTokens({
       userId: user.id,
       email: user.email,
-      role
+      role,
+      tokenVersion: user.token_version
     });
 
     return sendSuccess(res, {
@@ -93,6 +131,11 @@ const login = async (req, res, next) => {
         username: user.username,
         email: user.email,
         role,
+        role_id: user.role_id || null,
+        roleCode,
+        roleName: user.admin_role ? user.admin_role.name : null,
+        isSuperAdmin,
+        permissions,
         isPro: accessContext.isPro,
         aiCreditsRemaining: accessContext.aiCreditsRemaining,
         avatar_url: user.avatar_url,
@@ -148,10 +191,15 @@ const refreshToken = async (req, res, next) => {
 
     const user = await prisma.users.findUnique({
       where: { id: Number(decoded.userId) },
-      select: { id: true, email: true, role: true, status: true, is_delete: true }
+      select: { id: true, email: true, role: true, status: true, is_delete: true, token_version: true }
     });
 
-    if (!user || user.is_delete === '1' || user.status !== 'ACTIVE') {
+    if (
+      !user ||
+      user.is_delete === '1' ||
+      user.status !== 'ACTIVE' ||
+      Number(decoded.tokenVersion ?? 0) !== user.token_version
+    ) {
       return sendError(res, 401, 'INVALID_TOKEN', 'Token không hợp lệ hoặc đã hết hạn');
     }
 
@@ -159,7 +207,8 @@ const refreshToken = async (req, res, next) => {
     const tokens = jwtService.generateTokens({
       userId: user.id,
       email: user.email,
-      role
+      role,
+      tokenVersion: user.token_version
     });
 
     return sendSuccess(res, tokens);
@@ -180,9 +229,20 @@ const getMe = async (req, res, next) => {
         username: true,
         email: true,
         role: true,
+        role_id: true,
         avatar_url: true,
         current_streak: true,
-        longest_streak: true
+        longest_streak: true,
+        admin_role: {
+          select: {
+            id: true,
+            role_code: true,
+            name: true,
+            admin_permissions: {
+              select: { module: true, action: true }
+            }
+          }
+        }
       }
     });
 
@@ -191,12 +251,22 @@ const getMe = async (req, res, next) => {
     }
 
     const role = user.role;
+    const roleCode = user.admin_role ? user.admin_role.role_code : role;
+    const isSuperAdmin = role === 'SUPER_ADMIN' || roleCode === 'SUPER_ADMIN';
+    const permissions = isSuperAdmin
+      ? ['*']
+      : (user.admin_role ? user.admin_role.admin_permissions.map((p) => `${p.module}.${p.action}`) : []);
 
     return sendSuccess(res, {
       id: user.id,
       username: user.username,
       email: user.email,
       role,
+      role_id: user.role_id || null,
+      roleCode,
+      roleName: user.admin_role ? user.admin_role.name : null,
+      isSuperAdmin,
+      permissions,
       avatar_url: user.avatar_url,
       current_streak: user.current_streak,
       longest_streak: user.longest_streak
@@ -227,7 +297,7 @@ const resetPassword = async (req, res, next) => {
     const password_hash = await bcrypt.hash(password, 10);
     await prisma.users.update({
       where: { id: user.id },
-      data: { password_hash }
+      data: { password_hash, token_version: { increment: 1 } }
     });
 
     await prisma.password_resets.deleteMany({
@@ -243,9 +313,25 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+const logout = async (req, res, next) => {
+  try {
+    await prisma.users.update({
+      where: { id: req.user.id },
+      data: { token_version: { increment: 1 } }
+    });
+    return sendSuccess(res, { loggedOut: true });
+  } catch (error) {
+    if (error instanceof AppError || (error && error.name === 'AppError')) {
+      return sendError(res, error.status, error.code, error.message, error.details);
+    }
+    return next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
+  logout,
   sendOtp,
   verifyOtp,
   refreshToken,

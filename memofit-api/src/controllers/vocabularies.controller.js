@@ -385,7 +385,9 @@ exports.downloadImportTemplate = async (req, res) => {
     { header: "IPA", key: "ipa", width: 20 },
     { header: "Nghĩa", key: "meaning", width: 30 },
     { header: "Câu ví dụ", key: "example_sentence", width: 20 },
-    { header: "Nghĩa câu ví dụ", key: "example_meaning", width: 30 }
+    { header: "Nghĩa câu ví dụ", key: "example_meaning", width: 30 },
+    { header: "Audio URL", key: "audio_url", width: 35 },
+    { header: "Collocations (cách nhau dấu phẩy)", key: "collocations", width: 35 }
   ];
 
   const headerRow = sheet.getRow(1);
@@ -456,6 +458,12 @@ exports.previewImportTemplate = async (req, res) => {
     const meaning = row.getCell(4).value;
     const example_sentence = row.getCell(5).value;
     const example_meaning = row.getCell(6).value;
+    const rawAudio = row.getCell(7).value;
+    const rawCollocations = row.getCell(8).value;
+    const audio_url = rawAudio ? String(rawAudio).trim() : null;
+    const collocations = rawCollocations
+      ? String(rawCollocations).split(",").map((s) => s.trim()).filter(Boolean)
+      : null;
 
     const errors = [];
     if (!word) errors.push("Từ vựng không được để trống");
@@ -467,7 +475,7 @@ exports.previewImportTemplate = async (req, res) => {
 
     previewData.push({
       row: rowNumber,
-      data: { word, pos, ipa, meaning, example_sentence, example_meaning },
+      data: { word, pos, ipa, meaning, example_sentence, example_meaning, audio_url, collocations },
       isValid: errors.length === 0,
       errors
     });
@@ -488,19 +496,30 @@ exports.confirmImportTemplate = async (req, res) => {
     throw notFound("Không tìm thấy bộ sưu tập");
   }
 
-  const vocabData = vocabularies.map((item) => ({
-    collection_id: Number(collection_id),
-    word: item.word ? String(item.word) : "",
-    pos: item.pos ? String(item.pos) : null,
-    ipa: item.ipa ? String(item.ipa) : null,
-    meaning: item.meaning ? String(item.meaning) : "",
-    example_sentence: item.example_sentence ? String(item.example_sentence) : null,
-    example_meaning: item.example_meaning ? String(item.example_meaning) : null
-  }));
+  const vocabData = vocabularies.map((item) => {
+    const parsedCollocations = Array.isArray(item.collocations)
+      ? item.collocations.map((c) => String(c).trim()).filter(Boolean)
+      : typeof item.collocations === "string" && item.collocations.trim()
+        ? item.collocations.split(",").map((c) => c.trim()).filter(Boolean)
+        : null;
+    return {
+      collection_id: Number(collection_id),
+      word: item.word ? String(item.word) : "",
+      pos: item.pos ? String(item.pos) : null,
+      ipa: item.ipa ? String(item.ipa) : null,
+      meaning: item.meaning ? String(item.meaning) : "",
+      example_sentence: item.example_sentence ? String(item.example_sentence) : null,
+      example_meaning: item.example_meaning ? String(item.example_meaning) : null,
+      audio_url: item.audio_url ? String(item.audio_url).trim() : null,
+      collocations: parsedCollocations && parsedCollocations.length > 0 ? parsedCollocations : null
+    };
+  });
 
-  const result = await prisma.vocabularies.createMany({
-    data: vocabData,
-    skipDuplicates: true
+  const result = await prisma.$transaction(async (tx) => {
+    return tx.vocabularies.createMany({
+      data: vocabData,
+      skipDuplicates: true
+    });
   });
 
   const words = vocabData.map((v) => v.word);
@@ -584,6 +603,28 @@ exports.saveVocabulary = async (req, res) => {
       vocabulary: true
     }
   });
+
+  const existingProgress = await prisma.user_vocabulary_progress.findFirst({
+    where: {
+      user_id: Number(userId),
+      vocabulary_id: Number(vocabularyId),
+      is_delete: "0"
+    }
+  });
+
+  if (!existingProgress) {
+    await prisma.user_vocabulary_progress.create({
+      data: {
+        user_id: Number(userId),
+        vocabulary_id: Number(vocabularyId),
+        repetitions: 0,
+        interval_days: 0,
+        ease_factor: 2.5,
+        next_review_date: new Date(),
+        status: "learning"
+      }
+    });
+  }
 
   return sendSuccess(res, saved, {
     message: "Lưu từ vựng thành công"

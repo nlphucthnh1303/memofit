@@ -1,182 +1,350 @@
 <div class="mf-page">
-  <app-page-header
-    title="Quản Lý Ải Học & Bài Đọc"
-    subtitle="Thiết lập từng chặng thử thách và biên soạn bài đọc ngữ cảnh cho học viên"
-    secondaryActionLabel="Biên soạn bài đọc mới"
-    secondaryActionIcon="edit_note"
-    (secondaryActionClick)="openPassageEditor()"
-    actionLabel="Thêm ải học mới"
-    actionIcon="add"
-    (actionClick)="openCreateStageModal()">
+  <app-page-header title="Ải học & bài đọc" subtitle="Xếp ải cho từng lộ trình và gắn bài đọc, từ vựng, video, đề thi vào mỗi ải">
+    @if (activeView() === 'stages') {
+      <app-button icon="add" [disabled]="selectedPathId() === null" (click)="openTopicModal()">Thêm chủ đề</app-button>
+      <app-button variant="primary" icon="add" [disabled]="selectedPathId() === null" (click)="startCreateStage()">Thêm ải học</app-button>
+    } @else {
+      <app-button variant="primary" icon="add" (click)="openCreatePassage()">Soạn bài đọc</app-button>
+    }
   </app-page-header>
 
-  <section class="mf-card">
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <div class="mf-filter-field" style="flex-direction: row; align-items: center; gap: 10px">
-          <label for="stagePathFilter" class="mf-label whitespace-nowrap">Lộ trình</label>
-          <select id="stagePathFilter" [ngModel]="selectedPathId()" (ngModelChange)="selectPath($event)" class="mf-select is-sm" style="min-width: 260px; max-width: 100%">
-            @for (path of paths(); track path.id) {
-              <option [value]="path.id">[{{ path.target_band }}] {{ path.title }}</option>
+  <app-tabs [tabs]="viewTabs" [(active)]="activeView" variant="segment" ariaLabel="Chế độ xem" />
+
+  @if (activeView() === 'stages') {
+    <div class="cat-layout is-list-narrow">
+      <section class="cat-pane" aria-label="Ải học theo lộ trình">
+        <div class="cat-filterbar">
+          <div class="cat-filter is-grow">
+            <label class="mf-label" for="stagePathFilter">Lộ trình</label>
+            <app-select
+              inputId="stagePathFilter"
+              placeholder="Chọn lộ trình"
+              [ngModel]="selectedPathId()"
+              (ngModelChange)="onPathChange($event)"
+              [ngModelOptions]="{ standalone: true }"
+            >
+              @for (path of paths(); track path.id) {
+                <app-option [value]="path.id">{{ path.target_band }} · {{ path.title }}</app-option>
+              }
+            </app-select>
+          </div>
+        </div>
+
+        @if (isLoading()) {
+          <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải ải học...</span></div>
+        } @else if (errorMessage()) {
+          <app-error-state [message]="errorMessage()" (retry)="loadPaths()"></app-error-state>
+        } @else if (paths().length === 0) {
+          <div class="cat-empty">
+            <p class="cat-empty-title">Chưa có lộ trình</p>
+            <p class="cat-empty-text">Tạo lộ trình trước, sau đó quay lại đây để xếp ải học.</p>
+          </div>
+        } @else if (pathStages().length === 0) {
+          <div class="cat-empty">
+            <p class="cat-empty-title">Lộ trình này chưa có ải học</p>
+            <p class="cat-empty-text">Bấm "Thêm ải học" để tạo ải đầu tiên.</p>
+          </div>
+        } @else {
+          <div class="cat-scroll is-tall">
+            @for (group of stageGroups(); track group.key) {
+              @if (group.title) {
+                <p class="cat-group-label">{{ group.title }}</p>
+              }
+              @for (stage of group.stages; track stage.id) {
+                <app-list-row [selected]="stage.id === selectedStageId()" (click)="selectStage(stage)">
+                  <span class="cat-index">{{ stage.order_index }}</span>
+                  <div class="cat-row-main">
+                    <p class="cat-row-title">{{ stage.title }}</p>
+                    <div class="cat-row-meta">
+                      <span>{{ stage.reading_passage ? stage.reading_passage.title : 'Chưa gắn bài đọc' }}</span>
+                    </div>
+                  </div>
+                </app-list-row>
+              }
             }
-          </select>
+          </div>
+          <div class="cat-pager">
+            <span><b>{{ pathStages().length }}</b> ải học · <b>{{ pathTopics().length }}</b> chủ đề</span>
+          </div>
+        }
+      </section>
+
+      <section class="cat-pane" aria-label="Trình soạn ải học">
+        @if (editorMode() === 'idle') {
+          <div class="cat-empty is-center">
+            <p class="cat-empty-title">Chưa chọn ải học</p>
+            <p class="cat-empty-text">Chọn một ải trong danh sách để sửa, hoặc thêm ải mới cho lộ trình đang chọn.</p>
+          </div>
+        } @else {
+          <div class="cat-pane-head">
+            <div>
+              <h2 class="cat-pane-title">{{ editorMode() === 'create' ? 'Ải học mới' : selectedStage()?.title }}</h2>
+              @if (selectedPath(); as path) {
+                <p class="cat-pane-meta">{{ path.target_band }} · {{ path.title }}</p>
+              }
+            </div>
+            @if (selectedStage(); as stage) {
+              <div class="cat-pane-actions">
+                <app-button size="sm" variant="danger" icon="delete_outline" (click)="pendingDeleteStage.set(stage)">Xóa ải</app-button>
+              </div>
+            }
+          </div>
+          <form id="stageForm" class="cat-pane-body" [formGroup]="stageForm" (ngSubmit)="saveStage()">
+            <div class="cat-section">
+              <h3 class="cat-section-title">Thông tin ải</h3>
+              <app-form-field label="Tên ải học" forId="stageTitle" [required]="true" [control]="stageForm.get('title')">
+                <app-input inputId="stageTitle" formControlName="title" placeholder="Ví dụ: Chào hỏi nơi công sở" />
+              </app-form-field>
+              <div class="cat-form-row is-stage">
+                <app-form-field label="Lộ trình" forId="stagePathId" [required]="true">
+                  <app-select inputId="stagePathId" formControlName="path_id" placeholder="Chọn lộ trình">
+                    @for (path of paths(); track path.id) {
+                      <app-option [value]="path.id">{{ path.target_band }} · {{ path.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+                <app-form-field label="Chủ đề" forId="stageTopicId">
+                  <app-select inputId="stageTopicId" formControlName="topic_id" placeholder="Không xếp chủ đề">
+                    <app-option [value]="null">Không xếp chủ đề</app-option>
+                    @for (topic of pathTopics(); track topic.id) {
+                      <app-option [value]="topic.id">{{ topic.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+                <app-form-field label="Thứ tự" forId="stageOrderIndex" [required]="true" [control]="stageForm.get('order_index')">
+                  <app-input placeholder="Ví dụ: 1" inputId="stageOrderIndex" type="number" [min]="0" formControlName="order_index" />
+                </app-form-field>
+              </div>
+            </div>
+
+            <div class="cat-section">
+              <h3 class="cat-section-title">Nội dung gắn với ải</h3>
+              <div class="cat-form-row">
+                <app-form-field label="Bài đọc" forId="stagePassageId">
+                  <app-select inputId="stagePassageId" formControlName="passage_id" placeholder="Không gắn bài đọc" [searchable]="true" searchPlaceholder="Tìm bài đọc">
+                    <app-option [value]="null">Không gắn bài đọc</app-option>
+                    @for (passage of passages(); track passage.id) {
+                      <app-option [value]="passage.id">{{ passage.level }} · {{ passage.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+                <app-form-field label="Bộ từ vựng" forId="stageCollectionId">
+                  <app-select inputId="stageCollectionId" formControlName="collection_id" placeholder="Không gắn bộ từ vựng" [searchable]="true" searchPlaceholder="Tìm bộ từ vựng">
+                    <app-option [value]="null">Không gắn bộ từ vựng</app-option>
+                    @for (collection of collections(); track collection.id) {
+                      <app-option [value]="collection.id">{{ collection.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+              </div>
+              <div class="cat-form-row">
+                <app-form-field label="Video bài giảng" forId="stageVideoId">
+                  <app-select inputId="stageVideoId" formControlName="video_id" placeholder="Không gắn video">
+                    <app-option [value]="null">Không gắn video</app-option>
+                    @for (video of videos(); track video.id) {
+                      <app-option [value]="video.id">{{ video.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+                <app-form-field label="Đề thi cuối ải" forId="stageExamId">
+                  <app-select inputId="stageExamId" formControlName="exam_id" placeholder="Không gắn đề thi">
+                    <app-option [value]="null">Không gắn đề thi</app-option>
+                    @for (exam of exams(); track exam.id) {
+                      <app-option [value]="exam.id">{{ exam.title }}</app-option>
+                    }
+                  </app-select>
+                </app-form-field>
+              </div>
+            </div>
+
+            @if (previewPassage(); as passage) {
+              <div class="cat-section">
+                <div class="cat-section-head">
+                  <h3 class="cat-section-title">Bài đọc đang gắn: {{ passage.title }}</h3>
+                  <app-button size="sm" variant="ghost" icon="edit" (click)="openEditPassage(passage)">Sửa bài đọc</app-button>
+                </div>
+                <p class="cat-excerpt">{{ passage.content }}</p>
+                <p class="cat-hint">{{ passage.level }} · {{ wordCount(passage.content) }} từ{{ passage.audio_url ? ' · có audio' : '' }}</p>
+              </div>
+            }
+          </form>
+          <div class="cat-pane-foot">
+            <app-button (click)="cancelEditor()">Hủy</app-button>
+            <app-button variant="primary" type="submit" form="stageForm" [loading]="isSavingStage()" [disabled]="stageForm.invalid">
+              {{ editorMode() === 'create' ? 'Tạo ải học' : 'Lưu thay đổi' }}
+            </app-button>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <section class="cat-pane" aria-label="Kho bài đọc">
+      <div class="cat-filterbar">
+        <div class="cat-filter is-grow">
+          <app-input
+            type="search"
+            icon="search"
+            placeholder="Tìm theo tiêu đề hoặc nội dung"
+            ariaLabel="Tìm bài đọc"
+            [ngModel]="passageSearch()"
+            (ngModelChange)="passageSearch.set($event || '')"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+        <div class="cat-filter">
+          <app-select
+            ariaLabel="Lọc theo cấp độ CEFR"
+            [ngModel]="passageLevel()"
+            (ngModelChange)="passageLevel.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+          >
+            <app-option value="ALL">Mọi cấp độ</app-option>
+            @for (level of cefrLevels(); track level) {
+              <app-option [value]="level">{{ level }}</app-option>
+            }
+          </app-select>
+        </div>
+        <div class="cat-summary">
+          <span><b>{{ filteredPassages().length }}</b> / {{ passages().length }} bài đọc</span>
         </div>
       </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ stages().length }}</b> ải học</span>
-      </div>
-    </div>
 
-    <div class="mf-table-wrap">
-      <table class="mf-table">
-        <thead>
-          <tr>
-            <th style="width: 80px">Thứ tự</th>
-            <th>Tên ải học</th>
-            <th>Bài đọc ngữ cảnh liên kết</th>
-            <th class="is-right">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading()) {
+      <div class="mf-table-wrap">
+        <table class="mf-table">
+          <thead>
             <tr>
-              <td colspan="4" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách ải học...</span></div>
-              </td>
+              <th>Tiêu đề</th>
+              <th>CEFR</th>
+              <th class="is-right">Số từ</th>
+              <th>Audio</th>
+              <th class="is-right">Ải đang dùng</th>
+              <th class="is-right">Thao tác</th>
             </tr>
-          } @else if (errorMessage()) {
-            <tr>
-              <td colspan="4" class="is-state">
-                <app-error-state [message]="errorMessage()!" (retry)="retryLoad()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (stages().length === 0) {
-            <tr>
-              <td colspan="4" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>route</mat-icon></div>
-                  <p class="mf-state-text">Lộ trình này chưa có ải học nào</p>
-                </div>
-              </td>
-            </tr>
-          } @else {
-            @for (stage of stages(); track stage.id) {
+          </thead>
+          <tbody>
+            @if (passagesError()) {
               <tr>
-                <td><span class="mf-chip mf-num">{{ stage.order_index }}</span></td>
-                <td class="mf-entity">{{ stage.title }}</td>
-                <td>
-                  @if (stage.reading_passage) {
-                    <span class="inline-flex items-center gap-2">
-                      <span class="mf-dot is-success"></span>
-                      <span>{{ stage.reading_passage.title }}</span>
-                    </span>
-                  } @else {
-                    <span class="mf-faint">Không liên kết bài đọc</span>
-                  }
-                </td>
-                <td class="is-right">
-                  <div class="mf-row-actions">
-                    <button type="button" class="mf-icon-btn" (click)="openEditStageModal(stage)" aria-label="Sửa ải học" title="Sửa">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button type="button" class="mf-icon-btn is-danger" (click)="deleteStage(stage.id)" aria-label="Xoá ải học" title="Xoá">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
-                  </div>
+                <td colspan="6" class="is-state">
+                  <app-error-state [message]="passagesError()" (retry)="loadPassages()"></app-error-state>
                 </td>
               </tr>
+            } @else {
+              @for (passage of filteredPassages(); track passage.id) {
+                <tr>
+                  <td class="is-w-lg cat-col-main">
+                    <div class="mf-entity">{{ passage.title }}</div>
+                    <div class="mf-sub mf-clamp-2">{{ passage.content }}</div>
+                  </td>
+                  <td>
+                    @if (passage.level) {
+                      <app-badge tone="brand">{{ passage.level }}</app-badge>
+                    } @else {
+                      <span class="mf-faint">—</span>
+                    }
+                  </td>
+                  <td class="is-num">{{ wordCount(passage.content) }}</td>
+                  <td>
+                    <app-badge [tone]="passage.audio_url ? 'success' : 'neutral'">{{ passage.audio_url ? 'Có audio' : 'Chưa có' }}</app-badge>
+                  </td>
+                  <td class="is-num">{{ passageUsage().get(passage.id) || 0 }}</td>
+                  <td class="is-right">
+                    <app-button [iconOnly]="true" icon="edit" title="Sửa bài đọc" (click)="openEditPassage(passage)" />
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="is-state">
+                    <div class="cat-empty is-center">
+                      <p class="cat-empty-title">{{ passages().length === 0 ? 'Kho bài đọc đang trống' : 'Không có bài đọc khớp bộ lọc' }}</p>
+                      <p class="cat-empty-text">
+                        {{ passages().length === 0 ? 'Soạn bài đọc đầu tiên, hoặc tạo bằng công cụ soạn bài đọc AI.' : 'Đổi cấp độ hoặc từ khóa tìm kiếm.' }}
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              }
             }
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
 </div>
 
-@if (isStageModalOpen()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <button type="button" (click)="closeStageModal()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
-    <form [formGroup]="stageForm" (ngSubmit)="saveStage()" class="mf-modal relative">
-      <div class="mf-modal-header">
-        <h3 class="mf-modal-title">{{ isEditingStage() ? 'Cập nhật ải học' : 'Thêm ải học mới' }}</h3>
-        <button type="button" class="mf-icon-btn" (click)="closeStageModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
-      </div>
-      <div class="mf-modal-body">
-        <div class="mf-field">
-          <label for="stageTitle" class="mf-label">Tên ải học</label>
-          <input id="stageTitle" type="text" formControlName="title" placeholder="Ví dụ: Từ vựng mở đầu: Chào hỏi nơi công sở" class="mf-input" />
-        </div>
-        <div class="mf-form-grid">
-          <div class="mf-field">
-            <label for="stagePathId" class="mf-label">Lộ trình</label>
-            <select id="stagePathId" formControlName="path_id" class="mf-select">
-              @for (path of paths(); track path.id) {
-                <option [value]="path.id">{{ path.title }}</option>
-              }
-            </select>
-          </div>
-          <div class="mf-field">
-            <label for="stageOrderIndex" class="mf-label">Thứ tự hiển thị</label>
-            <input id="stageOrderIndex" type="number" formControlName="order_index" class="mf-input" />
-          </div>
-        </div>
-        <div class="mf-field">
-          <label for="stagePassageId" class="mf-label">Bài đọc liên kết (tùy chọn)</label>
-          <select id="stagePassageId" formControlName="passage_id" class="mf-select">
-            <option [ngValue]="null">Không liên kết bài đọc</option>
-            @for (p of passages(); track p.id) {
-              <option [value]="p.id">[{{ p.level }}] {{ p.title }}</option>
+@if (isPassageModalOpen()) {
+  <app-modal [heading]="editingPassageId() ? 'Sửa bài đọc' : 'Soạn bài đọc'" size="lg" (closed)="isPassageModalOpen.set(false)">
+    <form id="passageForm" class="cat-form" [formGroup]="passageForm" (ngSubmit)="savePassage()">
+      <div class="cat-form-row is-wide-first">
+        <app-form-field label="Tiêu đề" forId="passageTitle" [required]="true" [control]="passageForm.get('title')">
+          <app-input inputId="passageTitle" formControlName="title" placeholder="Ví dụ: Morning team briefing" />
+        </app-form-field>
+        <app-form-field label="Cấp độ CEFR" forId="passageLevel" [required]="true" [control]="passageForm.get('level')">
+          <app-select inputId="passageLevel" formControlName="level" placeholder="Chọn cấp độ">
+            @for (level of cefrLevels(); track level) {
+              <app-option [value]="level">{{ level }}</app-option>
             }
-          </select>
-        </div>
+          </app-select>
+        </app-form-field>
       </div>
-      <div class="mf-modal-footer">
-        <button type="button" (click)="closeStageModal()" class="mf-btn mf-btn-secondary">Hủy</button>
-        <button type="submit" [disabled]="stageForm.invalid" class="mf-btn mf-btn-primary">Lưu ải học</button>
+      <div class="cat-form-row">
+        <app-form-field label="Dạng đoạn văn" forId="passageType">
+          <app-select inputId="passageType" formControlName="passage_type">
+            <app-option value="SINGLE">Đoạn đơn</app-option>
+            <app-option value="DOUBLE">Đoạn kép (2 đoạn)</app-option>
+            <app-option value="TRIPLE">Đoạn ba (3 đoạn)</app-option>
+          </app-select>
+        </app-form-field>
+        <app-form-field label="URL audio" forId="passageAudioUrl">
+          <app-input inputId="passageAudioUrl" type="url" formControlName="audio_url" placeholder="https://" />
+        </app-form-field>
       </div>
+      <app-form-field label="Nội dung đoạn 1" forId="passageContent" [required]="true" [control]="passageForm.get('content')">
+        <app-textarea inputId="passageContent" formControlName="content" [rows]="8" [reading]="true" placeholder="Nội dung bài đọc bằng tiếng Anh" />
+      </app-form-field>
+      @if (passageForm.get('passage_type')?.value === 'DOUBLE' || passageForm.get('passage_type')?.value === 'TRIPLE') {
+        <app-form-field label="Nội dung đoạn 2" forId="passageSecondContent">
+          <app-textarea inputId="passageSecondContent" formControlName="second_content" [rows]="6" [reading]="true" placeholder="Nội dung đoạn thứ hai" />
+        </app-form-field>
+      }
+      @if (passageForm.get('passage_type')?.value === 'TRIPLE') {
+        <app-form-field label="Nội dung đoạn 3" forId="passageThirdContent">
+          <app-textarea inputId="passageThirdContent" formControlName="third_content" [rows]="6" [reading]="true" placeholder="Nội dung đoạn thứ ba" />
+        </app-form-field>
+      }
     </form>
-  </div>
+    <div modalFooter>
+      <app-button (click)="isPassageModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" type="submit" form="passageForm" [loading]="isSavingPassage()" [disabled]="passageForm.invalid">Lưu bài đọc</app-button>
+    </div>
+  </app-modal>
 }
 
-@if (isPassageModalOpen()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <button type="button" (click)="closePassageEditor()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
-    <form [formGroup]="passageForm" (ngSubmit)="savePassage()" class="mf-modal is-lg relative">
-      <div class="mf-modal-header">
-        <h3 class="mf-modal-title">Trình biên soạn bài đọc ngữ cảnh</h3>
-        <button type="button" class="mf-icon-btn" (click)="closePassageEditor()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
-      </div>
-      <div class="mf-modal-body">
-        <div class="mf-form-grid-3">
-          <div class="mf-field mf-span-2">
-            <label for="passageTitle" class="mf-label">Tiêu đề bài đọc</label>
-            <input id="passageTitle" type="text" formControlName="title" placeholder="Ví dụ: Morning Team Briefing at TechCorp" class="mf-input" />
-          </div>
-          <div class="mf-field">
-            <label for="passageLevel" class="mf-label">Cấp độ CEFR</label>
-            <select id="passageLevel" formControlName="level" class="mf-select">
-              <option value="A1">A1</option>
-              <option value="A2">A2</option>
-              <option value="B1">B1</option>
-              <option value="B2">B2</option>
-              <option value="C1">C1</option>
-              <option value="C2">C2</option>
-            </select>
-          </div>
-        </div>
-        <div class="mf-field">
-          <label for="passageAudioUrl" class="mf-label">URL audio phát âm (tùy chọn)</label>
-          <input id="passageAudioUrl" type="text" formControlName="audio_url" placeholder="https://..." class="mf-input" />
-        </div>
-        <div class="mf-field">
-          <label for="passageContent" class="mf-label">Nội dung đoạn văn</label>
-          <textarea id="passageContent" formControlName="content" rows="9" placeholder="Nhập toàn bộ nội dung bài đọc bằng tiếng Anh..." class="mf-textarea" style="font-size: 14px; line-height: 1.7"></textarea>
-        </div>
-      </div>
-      <div class="mf-modal-footer">
-        <button type="button" (click)="closePassageEditor()" class="mf-btn mf-btn-secondary">Hủy</button>
-        <button type="submit" [disabled]="passageForm.invalid" class="mf-btn mf-btn-primary">Lưu bài đọc</button>
-      </div>
+@if (isTopicModalOpen()) {
+  <app-modal heading="Thêm chủ đề" [subtitle]="selectedPath()?.title" size="sm" (closed)="isTopicModalOpen.set(false)">
+    <form id="topicForm" class="cat-form" [formGroup]="topicForm" (ngSubmit)="saveTopic()">
+      <app-form-field label="Tên chủ đề" forId="topicTitle" [required]="true" [control]="topicForm.get('title')">
+        <app-input inputId="topicTitle" formControlName="title" placeholder="Ví dụ: Giao tiếp văn phòng" />
+      </app-form-field>
+      <app-form-field label="Thứ tự" forId="topicOrder" [required]="true" [control]="topicForm.get('order_index')">
+        <app-input placeholder="Ví dụ: 1" inputId="topicOrder" type="number" [min]="0" formControlName="order_index" />
+      </app-form-field>
+      <app-form-field label="Mô tả" forId="topicDescription">
+        <app-textarea placeholder="Mô tả chủ đề" inputId="topicDescription" formControlName="description" [rows]="2" />
+      </app-form-field>
     </form>
-  </div>
+    <div modalFooter>
+      <app-button (click)="isTopicModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" type="submit" form="topicForm" [loading]="isSavingTopic()" [disabled]="topicForm.invalid">Lưu chủ đề</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (pendingDeleteStage(); as target) {
+  <app-modal heading="Xóa ải học" size="sm" (closed)="pendingDeleteStage.set(null)">
+    <p class="cat-section-note">Xóa ải "{{ target.title }}" khỏi lộ trình? Tiến độ học viên đã ghi nhận ở ải này sẽ không còn hiển thị.</p>
+    <div modalFooter>
+      <app-button (click)="pendingDeleteStage.set(null)">Hủy</app-button>
+      <app-button variant="danger-solid" [loading]="isDeletingStage()" (click)="confirmDeleteStage()">Xóa ải học</app-button>
+    </div>
+  </app-modal>
 }

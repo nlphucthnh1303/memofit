@@ -3,6 +3,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
+import { LinkButton } from '../../components/ui/LinkButton';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../stores/authStore';
 import { type ApiError } from '../../services/apiClient';
@@ -13,7 +14,6 @@ export interface LoginModalProps {
   onSuccess: () => void;
   onSwitchToRegister: () => void;
   onSwitchToForgot: () => void;
-  onSwitchToOtp?: (email: string) => void;
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({
@@ -21,20 +21,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onClose,
   onSuccess,
   onSwitchToRegister,
-  onSwitchToForgot,
-  onSwitchToOtp
+  onSwitchToForgot
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isUnverified, setIsUnverified] = useState(false);
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setIsUnverified(false);
 
     if (!email.trim() || !password) {
       setError('Vui lòng nhập đầy đủ email và mật khẩu');
@@ -48,9 +45,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       onSuccess();
     } catch (err) {
       const apiError = err as ApiError;
-      if (apiError?.code === 'ACCOUNT_NOT_VERIFIED' || apiError?.status === 403) {
-        setIsUnverified(true);
-      }
       setError(apiError?.message || 'Email hoặc mật khẩu không chính xác');
     } finally {
       setIsLoading(false);
@@ -85,29 +79,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             required
           />
           <div className="text-right">
-            <button
-              type="button"
-              onClick={onSwitchToForgot}
-              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
-            >
+            <LinkButton tone="muted" className="text-sm" onClick={onSwitchToForgot}>
               Quên mật khẩu?
-            </button>
+            </LinkButton>
           </div>
         </div>
 
-        {error && (
-          <FormError message={error}>
-            {isUnverified && onSwitchToOtp && (
-              <button
-                type="button"
-                onClick={() => onSwitchToOtp(email)}
-                className="self-start font-bold underline underline-offset-2"
-              >
-                Nhập mã xác thực OTP
-              </button>
-            )}
-          </FormError>
-        )}
+        {error && <FormError message={error} />}
 
         <Button
           type="submit"
@@ -120,15 +98,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         </Button>
 
         <div className="text-center">
-          <span className="text-[15px] text-ink-soft">
+          <span className="text-sm text-ink-soft">
             Chưa có tài khoản?{' '}
-            <button
-              type="button"
-              onClick={onSwitchToRegister}
-              className="font-bold text-brand-ink hover:underline underline-offset-2"
-            >
-              Đăng ký miễn phí
-            </button>
+            <LinkButton onClick={onSwitchToRegister}>Đăng ký miễn phí</LinkButton>
           </span>
         </div>
       </form>

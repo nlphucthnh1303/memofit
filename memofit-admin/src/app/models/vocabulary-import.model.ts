@@ -7,6 +7,8 @@ export interface VocabularyImportRow {
     meaning: string;
     example_sentence?: string | null;
     example_meaning?: string | null;
+    audio_url?: string | null;
+    collocations?: string[] | string | null;
   };
   isValid: boolean;
   errors: string[];

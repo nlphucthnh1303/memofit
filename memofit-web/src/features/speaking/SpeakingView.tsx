@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Mic, Square, Volume2, Clock, Sparkles, Crown, Lock, Check, History } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Clock,
+  ClockCounterClockwise,
+  Crown,
+  Image as ImageIcon,
+  Lock,
+  Microphone,
+  SpeakerHigh,
+  Stop
+} from '@phosphor-icons/react';
 import {
   toeicService,
   type SpeakingPrompt,
@@ -16,36 +28,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Textarea } from '../../components/ui/textarea';
 import { ProgressBar } from '../../components/ui/ProgressBar';
-import { cn } from 'cn';
 import { type ApiError } from '../../services/apiClient';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { ChoiceCard } from '../../components/ui/ChoiceCard';
+import { IconButton } from '../../components/ui/IconButton';
+import partFilters from '../../content/partFilters.json';
+import { resolveAssetUrl } from '../../lib/assetUrl';
+import { formatAccessTier, formatPartLabel } from '../../lib/toeicLabels';
+import {
+  DECK_PAGE_SIZE,
+  DeckPagination,
+  DeckTierFilterBar,
+  useFilteredPaginatedDecks,
+  type TierFilter
+} from '../../components/toeic/DeckFilterAndPagination';
+import { cn } from 'cn';
 
 interface SpeakingViewProps {
   onOpenPayment?: () => void;
 }
 
-const SPEAKING_PARTS = [
-  { id: 'ALL', label: 'Tất cả' },
-  { id: 'SPEAKING_PART_1', label: 'Part 1 · Read Aloud' },
-  { id: 'SPEAKING_PART_2', label: 'Part 2 · Tranh' },
-  { id: 'SPEAKING_PART_3', label: 'Part 3 · Trả lời' },
-  { id: 'SPEAKING_PART_4', label: 'Part 4 · Bảng biểu' },
-  { id: 'SPEAKING_PART_5', label: 'Part 5 · Giải pháp' }
-];
-
-const resolveAssetUrl = (path?: string | null) => {
-  if (!path) return null;
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const apiUrl = import.meta.env.VITE_API_URL || '';
-  const origin = apiUrl.replace(/\/api\/v1\/?$/, '');
-  return `${origin}${path}`;
-};
+const SPEAKING_PARTS = partFilters.speaking;
+const getPromptTier = (prompt: SpeakingPrompt) => prompt.access_tier;
 
 export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => {
   const { setAiCreditsRemaining, refreshStreak } = useGameStore();
   const { showToast } = useToast();
   const { isListening, isSttSupported, speechError, speak, startRecognition, stopRecognition } = useSpeech();
 
-  const [partFilter, setPartFilter] = useState('ALL');
+  const [partFilter, setPartFilter] = useState(SPEAKING_PARTS[0].id);
+  const [tierFilter, setTierFilter] = useState<TierFilter>('ALL');
+  const [page, setPage] = useState(1);
   const [subView, setSubView] = useState<'STUDIO' | 'HISTORY'>('STUDIO');
   const [prompts, setPrompts] = useState<SpeakingPrompt[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -53,6 +66,9 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
   const [activeResult, setActiveResult] = useState<SpeakingSubmission | null>(null);
   const [transcript, setTranscript] = useState('');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [phase, setPhase] = useState<'IDLE' | 'PREP' | 'SPEAK'>('IDLE');
+  const [prepRemaining, setPrepRemaining] = useState(0);
+  const [speakRemaining, setSpeakRemaining] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -62,21 +78,18 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
     setLoadError(null);
     try {
       const [promptsRes, historyRes] = await Promise.all([
-        toeicService.getSpeakingPrompts(partFilter !== 'ALL' ? { part: partFilter } : undefined),
+        toeicService.getSpeakingPrompts({ part: partFilter }),
         toeicService.getSpeakingSubmissions()
       ]);
       setPrompts(promptsRes.items);
       setSubmissions(historyRes);
-      if (promptsRes.items.length > 0 && !promptsRes.items.some((p) => p.id === selectedId)) {
-        setSelectedId(promptsRes.items[0].id);
-      }
     } catch (err) {
       const apiError = err as ApiError;
       setLoadError(apiError?.message || 'Không thể tải bài luyện nói TOEIC');
     } finally {
       setIsLoading(false);
     }
-  }, [partFilter, selectedId]);
+  }, [partFilter]);
 
   useEffect(() => {
     loadData();
@@ -88,10 +101,62 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
     return () => clearInterval(timer);
   }, [isListening]);
 
-  const activePrompt = useMemo(
-    () => prompts.find((p) => p.id === selectedId) || prompts[0] || null,
-    [prompts, selectedId]
+  const partPrompts = useMemo(
+    () => prompts.filter((p) => p.toeic_part === partFilter),
+    [prompts, partFilter]
   );
+
+  const {
+    counts: tierCounts,
+    filteredItems: filteredPrompts,
+    paginatedItems: paginatedPrompts,
+    safePage,
+    totalPages,
+    startIndex
+  } = useFilteredPaginatedDecks(partPrompts, getPromptTier, tierFilter, page, DECK_PAGE_SIZE);
+
+  const selectedIndex = useMemo(
+    () => (selectedId !== null ? partPrompts.findIndex((p) => p.id === selectedId) : -1),
+    [partPrompts, selectedId]
+  );
+
+  const activePrompt = selectedIndex >= 0 ? partPrompts[selectedIndex] : null;
+
+  useEffect(() => {
+    if (!activePrompt) {
+      setPhase('IDLE');
+      setPrepRemaining(0);
+      setSpeakRemaining(0);
+      return;
+    }
+    setPhase('IDLE');
+    setPrepRemaining(activePrompt.prep_seconds);
+    setSpeakRemaining(activePrompt.speak_seconds);
+  }, [activePrompt]);
+
+  useEffect(() => {
+    if (phase !== 'PREP') return;
+    if (prepRemaining <= 0) {
+      setPhase('SPEAK');
+      return;
+    }
+    const timer = setInterval(() => {
+      setPrepRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [phase, prepRemaining]);
+
+  useEffect(() => {
+    if (phase !== 'SPEAK' || !isListening) return;
+    if (speakRemaining <= 0) {
+      stopRecognition();
+      return;
+    }
+    const timer = setInterval(() => {
+      setSpeakRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [phase, isListening, speakRemaining, stopRecognition]);
 
   const usedKeywords = useMemo(() => {
     if (!activePrompt) return [];
@@ -99,12 +164,47 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
     return activePrompt.target_keywords.filter((kw) => lower.includes(kw.toLowerCase()));
   }, [activePrompt, transcript]);
 
+  const handlePartChange = (nextPart: string) => {
+    if (isListening) stopRecognition();
+    setPartFilter(nextPart);
+    setPage(1);
+    setSelectedId(null);
+    setActiveResult(null);
+    setTranscript('');
+    setElapsedSeconds(0);
+  };
+
+  const handleTierChange = (nextTier: TierFilter) => {
+    setTierFilter(nextTier);
+    setPage(1);
+  };
+
+  const handleSelectPrompt = (prompt: SpeakingPrompt) => {
+    if (isListening) stopRecognition();
+    setSelectedId(prompt.id);
+    setActiveResult(null);
+    setTranscript('');
+    setElapsedSeconds(0);
+  };
+
+  const handleBackToList = () => {
+    if (isListening) stopRecognition();
+    setSelectedId(null);
+    setActiveResult(null);
+    setTranscript('');
+    setElapsedSeconds(0);
+  };
+
   const handleToggleRecording = () => {
     if (isListening) {
       stopRecognition();
       return;
     }
+    setPhase('SPEAK');
     setElapsedSeconds(0);
+    if (activePrompt) {
+      setSpeakRemaining(activePrompt.speak_seconds);
+    }
     startRecognition((text) => setTranscript(text));
   };
 
@@ -123,7 +223,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
       setSubmissions((prev) => [res.submission, ...prev]);
       setAiCreditsRemaining(res.aiCreditsRemaining);
       refreshStreak().catch(() => {});
-      showToast('Đã chấm bài nói TOEIC thành công', 'success');
+      showToast('Đã chấm xong bài nói', 'success');
     } catch (err) {
       const apiError = err as ApiError;
       if (apiError?.code === 'AI_CREDITS_EXHAUSTED' || apiError?.code === 'PRO_REQUIRED') {
@@ -137,38 +237,40 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
   };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="speaking-view">
-      <div className="rounded-2xl border-2 border-brand-edge/30 bg-brand text-on-brand p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Badge variant="accent" size="sm" className="mb-2">
-            TRỤ CỘT 4 · SPEAKING (PART 1 – 5)
-          </Badge>
-          <h1 className="font-heading text-2xl sm:text-3xl font-black tracking-tight">
-            Luyện Nói TOEIC & Đánh Giá AI Rubric
-          </h1>
-          <p className="mt-1 text-sm text-on-brand/90 max-w-2xl">
-            Thực hành Đọc to, Miêu tả tranh, Trả lời câu hỏi & Đề xuất giải pháp. Thu âm bằng Web Speech STT và nhận điểm Trôi chảy, Phát âm, Ngữ pháp, Từ vựng.
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <Button variant={subView === 'STUDIO' ? 'accent' : 'outline'} size="sm" onClick={() => setSubView('STUDIO')}>
-            <Mic data-icon="inline-start" />
-            <span>Phòng luyện nói</span>
-          </Button>
-          <Button variant={subView === 'HISTORY' ? 'accent' : 'outline'} size="sm" onClick={() => setSubView('HISTORY')}>
-            <History data-icon="inline-start" />
-            <span>Lịch sử ({submissions.length})</span>
-          </Button>
-        </div>
-      </div>
+    <div className="flex flex-col gap-8" data-testid="speaking-view">
+      <PageHeader
+        title="Luyện nói TOEIC"
+        description="Chọn từng Part để xem danh sách đề luyện nói và thu âm trực tiếp để AI chấm theo 4 tiêu chí."
+        actions={
+          <>
+            <Button
+              variant={subView === 'STUDIO' ? 'soft' : 'ghost'}
+              size="sm"
+              aria-pressed={subView === 'STUDIO'}
+              onClick={() => setSubView('STUDIO')}
+            >
+              <Microphone data-icon="inline-start" />
+              <span>Luyện nói</span>
+            </Button>
+            <Button
+              variant={subView === 'HISTORY' ? 'soft' : 'ghost'}
+              size="sm"
+              aria-pressed={subView === 'HISTORY'}
+              onClick={() => setSubView('HISTORY')}
+            >
+              <ClockCounterClockwise data-icon="inline-start" />
+              <span>Lịch sử ({submissions.length})</span>
+            </Button>
+          </>
+        }
+      />
 
       {subView === 'HISTORY' ? (
         <div className="flex flex-col gap-3">
           {submissions.length === 0 ? (
             <Card>
               <CardContent className="py-10 text-center text-sm text-ink-muted">
-                Bạn chưa nộp bài nói nào. Hãy chọn một Part bên phòng luyện nói để bắt đầu.
+                Bạn chưa nộp bài nói nào.
               </CardContent>
             </Card>
           ) : (
@@ -176,8 +278,8 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
               <Card key={sub.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <CardTitle>{sub.prompt?.title || 'Bài luyện nói TOEIC'}</CardTitle>
-                    <Badge variant="default" size="md">Điểm: {sub.score ?? '—'}/100</Badge>
+                    <CardTitle>{sub.prompt?.title || 'Bài luyện nói'}</CardTitle>
+                    <Badge variant="default" size="md" className="tabular-nums">{sub.score ?? '—'}/100 điểm</Badge>
                   </div>
                   <CardDescription>{sub.transcript}</CardDescription>
                 </CardHeader>
@@ -189,230 +291,345 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
           )}
         </div>
       ) : (
-        <>
-          <Tabs value={partFilter} onValueChange={setPartFilter}>
-            <TabsList className="flex flex-wrap h-auto gap-1 bg-muted p-1 rounded-xl w-fit">
+        <div className="flex flex-col gap-5">
+          <Tabs value={partFilter} onValueChange={handlePartChange} className="min-w-0">
+            <TabsList>
               {SPEAKING_PARTS.map((p) => (
-                <TabsTrigger key={p.id} value={p.id} className="rounded-lg font-heading font-bold text-xs sm:text-sm">
+                <TabsTrigger key={p.id} value={p.id}>
                   {p.label}
                 </TabsTrigger>
               ))}
             </TabsList>
           </Tabs>
 
+          {!activePrompt && !isLoading && !loadError && (
+            <DeckTierFilterBar value={tierFilter} onChange={handleTierChange} counts={tierCounts} />
+          )}
+
           {isLoading ? (
-            <Skeleton className="h-64 rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+            </div>
           ) : loadError ? (
             <ErrorAlert title="Lỗi tải bài luyện nói" message={loadError} onRetry={loadData} />
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-4 flex flex-col gap-2.5">
-                {prompts.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedId(p.id);
-                      setActiveResult(null);
-                      setTranscript('');
-                    }}
-                    className={cn(
-                      'text-left rounded-2xl border-2 p-3.5 transition-all bg-surface flex flex-col gap-1.5',
-                      activePrompt?.id === p.id ? 'border-brand ring-3 ring-brand/15' : 'border-line hover:border-line-strong'
-                    )}
+          ) : activePrompt ? (
+            <div className="flex flex-col gap-4" data-testid="speaking-practice-view">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <Button variant="outline" size="sm" onClick={handleBackToList}>
+                  <ArrowLeft data-icon="inline-start" />
+                  <span>Danh sách {formatPartLabel(partFilter)}</span>
+                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={selectedIndex <= 0}
+                    onClick={() => handleSelectPrompt(partPrompts[selectedIndex - 1])}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant={p.access_tier === 'PRO' ? 'accent' : 'default'} size="sm">
-                        {p.access_tier} · {p.toeic_part.replace('SPEAKING_', '')}
-                      </Badge>
-                      {p.isLocked && <Lock className="size-3.5 text-accent" />}
-                    </div>
-                    <div className="font-heading font-extrabold text-sm text-ink">{p.title}</div>
-                    <div className="text-xs text-ink-muted flex items-center gap-2">
-                      <span>Chuẩn bị {p.prep_seconds}s</span>
-                      <span>•</span>
-                      <span>Nói {p.speak_seconds}s</span>
-                    </div>
-                  </button>
-                ))}
+                    <ArrowLeft data-icon="inline-start" />
+                    <span>Đề trước</span>
+                  </Button>
+                  <span className="text-xs font-bold text-ink-muted tabular-nums">
+                    {selectedIndex + 1}/{partPrompts.length}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={selectedIndex >= partPrompts.length - 1}
+                    onClick={() => handleSelectPrompt(partPrompts[selectedIndex + 1])}
+                  >
+                    <span>Đề tiếp</span>
+                    <ArrowRight data-icon="inline-end" />
+                  </Button>
+                </div>
               </div>
 
-              <div className="lg:col-span-8 flex flex-col gap-5">
-                {activePrompt && activePrompt.isLocked ? (
-                  <Card className="border-accent-edge/40 bg-accent-soft/40">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Crown className="size-5 text-accent" />
-                        <span>{activePrompt.title} (Gói PRO)</span>
-                      </CardTitle>
-                      <CardDescription>
-                        Speaking Part 3–5 chuyên sâu và AI Roleplay chấm phát âm & phản xạ chỉ mở cho tài khoản PRO.
-                      </CardDescription>
-                    </CardHeader>
-                    {onOpenPayment && (
-                      <CardContent>
-                        <Button variant="accent" size="lg" onClick={onOpenPayment}>
-                          <Crown data-icon="inline-start" />
-                          <span>Nâng cấp PRO để mở khóa Speaking</span>
-                        </Button>
-                      </CardContent>
-                    )}
-                  </Card>
-                ) : activePrompt ? (
-                  <Card>
-                    <CardHeader>
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <Badge variant="brand" size="sm">{activePrompt.toeic_part}</Badge>
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-ink-muted tabular-nums">
-                          <Clock className="size-3.5" />
-                          <span>Thời lượng nói: {elapsedSeconds}s / {activePrompt.speak_seconds}s</span>
-                        </div>
-                      </div>
-                      <CardTitle className="mt-1 text-xl">{activePrompt.title}</CardTitle>
-                    </CardHeader>
-
-                    <CardContent className="flex flex-col gap-4">
-                      {resolveAssetUrl(activePrompt.image_url) && (
-                        <div className="rounded-2xl border-2 border-line bg-sunken overflow-hidden max-w-md">
-                          <img src={resolveAssetUrl(activePrompt.image_url)!} alt={activePrompt.title} className="w-full h-auto block" />
-                        </div>
-                      )}
-
-                      {activePrompt.context_text && (
-                        <div className="rounded-xl border-2 border-brand-line bg-brand-soft/60 p-3.5 text-xs sm:text-sm whitespace-pre-line font-semibold text-ink">
-                          {activePrompt.context_text}
-                        </div>
-                      )}
-
-                      <div className="rounded-xl border-2 border-line bg-sunken p-4 flex flex-col gap-2">
-                        <p className="text-sm font-semibold text-ink leading-relaxed">{activePrompt.prompt_text}</p>
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          className="self-start"
-                          onClick={() => speak(activePrompt.sample_answer || activePrompt.prompt_text)}
-                        >
-                          <Volume2 data-icon="inline-start" />
-                          <span>Nghe đọc mẫu</span>
-                        </Button>
-                      </div>
-
-                      {activePrompt.target_keywords.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-bold text-ink-muted">Từ khóa nên dùng:</span>
-                          {activePrompt.target_keywords.map((kw) => {
-                            const used = usedKeywords.includes(kw);
-                            return (
-                              <Badge key={kw} variant={used ? 'success' : 'outline'} size="sm">
-                                {used && <Check data-icon="inline-start" />}
-                                <span>{kw}</span>
-                              </Badge>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {speechError && (
-                        <div className="rounded-xl border border-accent-edge/40 bg-accent-soft p-3 text-xs font-semibold text-accent-ink">
-                          {speechError}
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <Button
-                          variant={isListening ? 'danger' : 'brand'}
-                          size="md"
-                          onClick={handleToggleRecording}
-                          disabled={!isSttSupported && !isListening}
-                        >
-                          {isListening ? <Square data-icon="inline-start" /> : <Mic data-icon="inline-start" />}
-                          <span>{isListening ? 'Dừng thu âm' : 'Bắt đầu nói (STT)'}</span>
-                        </Button>
-                        <span className="text-xs text-ink-muted">
-                          {isSttSupported
-                            ? 'Hỗ trợ nhận diện giọng nói tiếng Anh trực tiếp hoặc chỉnh sửa văn bản bên dưới.'
-                            : 'Trình duyệt không hỗ trợ Web Speech STT — bạn có thể nhập nội dung nói bên dưới để AI chấm.'}
-                        </span>
-                      </div>
-
-                      <Textarea
-                        placeholder="Nội dung giọng nói tiếng Anh của bạn (tự động điền khi thu âm hoặc nhập trực tiếp)..."
-                        value={transcript}
-                        onChange={(e) => setTranscript(e.target.value)}
-                        className="min-h-28"
-                      />
-
-                      <Button
-                        size="lg"
-                        disabled={!transcript.trim() || isEvaluating}
-                        isLoading={isEvaluating}
-                        onClick={handleSubmit}
-                      >
-                        <Sparkles data-icon="inline-start" />
-                        <span>{isEvaluating ? 'AI đang chấm bài nói...' : 'Gửi AI chấm TOEIC Speaking'}</span>
+              {activePrompt.isLocked ? (
+                <Card className="border-accent-edge/40 bg-accent-soft/40">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Crown className="size-5 text-accent" />
+                      <span>{activePrompt.title}</span>
+                    </CardTitle>
+                    <CardDescription>Bài nói {formatPartLabel(activePrompt.toeic_part)} thuộc gói PRO.</CardDescription>
+                  </CardHeader>
+                  {onOpenPayment && (
+                    <CardContent>
+                      <Button variant="accent" size="sm" onClick={onOpenPayment}>
+                        <Crown data-icon="inline-start" />
+                        <span>Mở khóa PRO</span>
                       </Button>
-
-                      {activeResult && (
-                        <div className="rounded-2xl border-2 border-success-line bg-success-soft/50 p-4 flex flex-col gap-3">
-                          <div className="flex items-center justify-between flex-wrap gap-2">
-                            <span className="font-heading text-base font-black text-ink">
-                              Kết quả đánh giá Speaking
-                            </span>
-                            <Badge variant="default" size="md">Tổng: {activeResult.score ?? 0}/100</Badge>
+                    </CardContent>
+                  )}
+                </Card>
+              ) : (
+                (() => {
+                  const imageSrc = resolveAssetUrl(activePrompt.image_url);
+                  return (
+                    <Card>
+                      <CardHeader>
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="brand" size="sm">{formatPartLabel(activePrompt.toeic_part)}</Badge>
+                            {activePrompt.level && <Badge variant="outline" size="sm">CEFR {activePrompt.level}</Badge>}
                           </div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            {[
-                              { label: 'Trôi chảy', val: activeResult.fluency_score },
-                              { label: 'Phát âm', val: activeResult.pronunciation_score },
-                              { label: 'Ngữ pháp', val: activeResult.grammar_score },
-                              { label: 'Từ vựng', val: activeResult.vocabulary_score }
-                            ].map((m) => (
-                              <div key={m.label} className="rounded-xl bg-surface border border-line p-2.5 flex flex-col gap-1">
-                                <span className="text-[11px] font-bold text-ink-muted">{m.label}</span>
-                                <span className="font-heading text-lg font-black text-ink tabular-nums">{m.val ?? 0}</span>
-                                <ProgressBar value={m.val ?? 0} size="sm" tone="primary" />
-                              </div>
-                            ))}
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-ink-muted tabular-nums">
+                            <Clock className="size-3.5" />
+                            <span>Đã nói {elapsedSeconds}/{activePrompt.speak_seconds} giây</span>
                           </div>
+                        </div>
+                        <CardTitle className="mt-1 text-xl">{activePrompt.title}</CardTitle>
+                      </CardHeader>
 
-                          {activeResult.ai_feedback?.summary && (
-                            <p className="text-sm text-ink leading-relaxed">{activeResult.ai_feedback.summary}</p>
+                      <CardContent className="flex flex-col gap-5">
+                        <div className={cn('grid gap-5', imageSrc ? 'grid-cols-1 lg:grid-cols-12 items-start' : 'grid-cols-1')}>
+                          {imageSrc && (
+                            <div className="lg:col-span-5 rounded-2xl border border-line bg-sunken overflow-hidden">
+                              <img src={imageSrc} alt={activePrompt.title} className="w-full h-auto block" />
+                            </div>
                           )}
 
-                          {activeResult.ai_feedback?.improvements && activeResult.ai_feedback.improvements.length > 0 && (
-                            <div className="flex flex-col gap-2">
-                              <span className="text-xs font-bold uppercase text-ink-muted">Gợi ý diễn đạt tự nhiên hơn</span>
-                              {activeResult.ai_feedback.improvements.map((imp, i) => (
-                                <div key={i} className="rounded-xl bg-surface border border-line p-3 text-xs flex flex-col gap-1">
-                                  <div className="text-danger-ink line-through">{imp.spoken}</div>
-                                  <div className="font-bold text-success-ink">→ {imp.better}</div>
-                                  <div className="text-ink-soft">{imp.reason}</div>
+                          <div className={cn('flex flex-col gap-4', imageSrc ? 'lg:col-span-7' : '')}>
+                            {activePrompt.context_text && (
+                              <div className="rounded-xl border border-brand-line bg-brand-soft/60 p-3.5 text-xs sm:text-sm whitespace-pre-line font-semibold text-ink">
+                                {activePrompt.context_text}
+                              </div>
+                            )}
+
+                            <div className="rounded-xl border border-line bg-sunken p-4 flex flex-col gap-2">
+                              <p className="text-sm font-semibold text-ink leading-relaxed">{activePrompt.prompt_text}</p>
+                              <Button
+                                variant="outline"
+                                size="xs"
+                                className="self-start"
+                                onClick={() => speak(activePrompt.sample_answer || activePrompt.prompt_text)}
+                              >
+                                <SpeakerHigh data-icon="inline-start" />
+                                <span>Nghe đọc mẫu</span>
+                              </Button>
+                            </div>
+
+                            {activePrompt.target_keywords.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-ink-muted">Từ khóa nên dùng</span>
+                                {activePrompt.target_keywords.map((kw) => {
+                                  const used = usedKeywords.includes(kw);
+                                  return (
+                                    <Badge key={kw} variant={used ? 'success' : 'outline'} size="sm">
+                                      {used && <Check data-icon="inline-start" />}
+                                      <span>{kw}</span>
+                                    </Badge>
+                                  );
+                                })}
+                              </div>
+                            )}
+
+                            {speechError && (
+                              <div className="rounded-xl border border-accent-edge/40 bg-accent-soft p-3 text-xs font-semibold text-accent-ink">
+                                {speechError}
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              {phase === 'IDLE' && activePrompt.prep_seconds > 0 && (
+                                <Button
+                                  variant="outline"
+                                  size="md"
+                                  onClick={() => setPhase('PREP')}
+                                >
+                                  <Clock data-icon="inline-start" />
+                                  <span>Đếm giờ chuẩn bị ({prepRemaining}s)</span>
+                                </Button>
+                              )}
+                              {phase === 'PREP' && (
+                                <Badge variant="secondary" size="md" className="tabular-nums">
+                                  Chuẩn bị: {prepRemaining}s
+                                </Badge>
+                              )}
+                              <Button
+                                variant={isListening ? 'danger' : 'brand'}
+                                size="md"
+                                onClick={handleToggleRecording}
+                                disabled={!isSttSupported && !isListening}
+                              >
+                                {isListening ? <Stop data-icon="inline-start" /> : <Microphone data-icon="inline-start" />}
+                                <span>{isListening ? `Dừng thu âm (${speakRemaining}s)` : 'Bắt đầu nói'}</span>
+                              </Button>
+                              <span className="text-xs text-ink-muted">
+                                {isSttSupported
+                                  ? 'Lời nói được chuyển thành văn bản bên dưới. Bạn có thể sửa trước khi nộp.'
+                                  : 'Trình duyệt này không hỗ trợ thu âm. Hãy nhập nội dung bạn nói vào ô bên dưới.'}
+                              </span>
+                            </div>
+
+                            <Textarea
+                              aria-label="Nội dung bài nói"
+                              placeholder="Nội dung bài nói của bạn"
+                              value={transcript}
+                              onChange={(e) => setTranscript(e.target.value)}
+                              className="min-h-28"
+                            />
+
+                            <Button
+                              size="lg"
+                              disabled={!transcript.trim() || isEvaluating}
+                              isLoading={isEvaluating}
+                              onClick={handleSubmit}
+                            >
+                              <span>{isEvaluating ? 'Đang chấm bài nói…' : 'Nộp bài để AI chấm'}</span>
+                            </Button>
+                          </div>
+                        </div>
+
+                        {activeResult && (
+                          <div className="rounded-2xl border border-success-line bg-success-soft/50 p-4 flex flex-col gap-3">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                              <span className="font-heading text-base font-extrabold text-ink">Kết quả chấm</span>
+                              {typeof activeResult.score === 'number' && (
+                                <Badge variant="default" size="md" className="tabular-nums">{activeResult.score}/100 điểm</Badge>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                              {[
+                                { label: 'Trôi chảy', val: activeResult.fluency_score },
+                                { label: 'Phát âm', val: activeResult.pronunciation_score },
+                                { label: 'Ngữ pháp', val: activeResult.grammar_score },
+                                { label: 'Từ vựng', val: activeResult.vocabulary_score }
+                              ].map((m) => (
+                                <div key={m.label} className="rounded-xl bg-surface border border-line p-2.5 flex flex-col gap-1">
+                                  <span className="text-xs font-bold text-ink-muted">{m.label}</span>
+                                  <span className="font-heading text-lg font-extrabold text-ink tabular-nums">{m.val ?? '—'}</span>
+                                  {typeof m.val === 'number' && <ProgressBar value={m.val} size="sm" tone="primary" />}
                                 </div>
                               ))}
                             </div>
-                          )}
 
-                          {activeResult.suggested_response && (
-                            <div className="rounded-xl bg-surface border border-brand-line p-3 text-xs flex flex-col gap-1.5">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-brand-ink">Câu trả lời mẫu tham khảo</span>
-                                <Button size="icon-xs" variant="ghost" onClick={() => speak(activeResult.suggested_response!)}>
-                                  <Volume2 />
-                                </Button>
+                            {activeResult.ai_feedback?.summary && (
+                              <p className="text-sm text-ink leading-relaxed">{activeResult.ai_feedback.summary}</p>
+                            )}
+
+                            {activeResult.ai_feedback?.improvements && activeResult.ai_feedback.improvements.length > 0 && (
+                              <div className="flex flex-col gap-2">
+                                <span className="text-xs font-bold text-ink-muted">Gợi ý diễn đạt tự nhiên hơn</span>
+                                {activeResult.ai_feedback.improvements.map((imp, i) => (
+                                  <div key={i} className="rounded-xl bg-surface border border-line p-3 text-xs flex flex-col gap-1">
+                                    <div className="text-danger-ink line-through">{imp.spoken}</div>
+                                    <div className="font-bold text-success-ink">→ {imp.better}</div>
+                                    <div className="text-ink-soft">{imp.reason}</div>
+                                  </div>
+                                ))}
                               </div>
-                              <p className="text-ink leading-relaxed">{activeResult.suggested_response}</p>
-                            </div>
+                            )}
+
+                            {activeResult.suggested_response && (
+                              <div className="rounded-xl bg-surface border border-brand-line p-3 text-xs flex flex-col gap-1.5">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-brand-ink">Câu trả lời mẫu</span>
+                                  <IconButton size="xs" label="Nghe câu trả lời mẫu" onClick={() => speak(activeResult.suggested_response!)}>
+                                    <SpeakerHigh />
+                                  </IconButton>
+                                </div>
+                                <p className="text-ink leading-relaxed">{activeResult.suggested_response}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })()
+              )}
+            </div>
+          ) : partPrompts.length === 0 ? (
+            <Card>
+              <CardContent className="py-10 text-center text-sm text-ink-muted">
+                Chưa có đề luyện nói cho {formatPartLabel(partFilter)}.
+              </CardContent>
+            </Card>
+          ) : filteredPrompts.length === 0 ? (
+            <Card>
+              <CardContent className="py-10 text-center text-sm text-ink-muted">
+                Không có đề {tierFilter === 'PRO' ? 'PRO' : 'Miễn phí'} nào trong {formatPartLabel(partFilter)}.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="flex flex-col gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="speaking-card-list">
+                {paginatedPrompts.map((p, idx) => {
+                  const hasImage = Boolean(resolveAssetUrl(p.image_url));
+                  const isDone = (p.submission_count || 0) > 0 || typeof p.best_score === 'number';
+                  return (
+                    <ChoiceCard
+                      key={p.id}
+                      onClick={() => handleSelectPrompt(p)}
+                      data-testid={`speaking-card-${p.id}`}
+                      className={cn(
+                        'flex flex-col justify-between gap-4 p-5 h-full hover:border-primary/60 transition-colors',
+                        !p.isLocked && isDone && 'border-success-line/60'
+                      )}
+                    >
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Badge variant="brand" size="sm">
+                              Đề {startIndex + idx + 1} · {formatPartLabel(p.toeic_part)}
+                            </Badge>
+                            <Badge variant={p.access_tier === 'PRO' ? 'accent' : 'default'} size="sm">
+                              {formatAccessTier(p.access_tier)}
+                            </Badge>
+                            {!p.isLocked && isDone && (
+                              <Badge variant="success" size="sm">Đã làm</Badge>
+                            )}
+                          </div>
+                          {p.isLocked ? (
+                            <Lock className="size-4 text-accent shrink-0" />
+                          ) : typeof p.best_score === 'number' ? (
+                            <span className="text-xs font-extrabold text-success-ink tabular-nums">{p.best_score}/100</span>
+                          ) : null}
+                        </div>
+
+                        <div>
+                          <h3 className="font-heading text-base font-extrabold text-ink leading-snug line-clamp-2 m-0">
+                            {p.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-ink-soft leading-relaxed line-clamp-2 m-0">{p.prompt_text}</p>
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs font-semibold text-ink-muted tabular-nums flex-wrap">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="size-3.5" />
+                            Chuẩn bị {p.prep_seconds}s · Nói {p.speak_seconds}s
+                          </span>
+                          {hasImage && (
+                            <span className="inline-flex items-center gap-1">
+                              <ImageIcon className="size-3.5" />
+                              Có tranh
+                            </span>
                           )}
                         </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ) : null}
+                      </div>
+
+                      <div className="pt-2 border-t border-line flex items-center justify-between text-xs font-extrabold text-brand-ink">
+                        <span>{p.isLocked ? 'Xem gói PRO' : 'Luyện nói ngay'}</span>
+                        <ArrowRight className="size-4" />
+                      </div>
+                    </ChoiceCard>
+                  );
+                })}
               </div>
+
+              <DeckPagination
+                page={safePage}
+                totalPages={totalPages}
+                totalItems={filteredPrompts.length}
+                onPageChange={setPage}
+              />
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );

@@ -1,187 +1,233 @@
-import { Component, ChangeDetectionStrategy, signal, inject, OnInit, ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgxSpinnerService, NgxSpinnerModule } from 'ngx-spinner';
-import { ToastService } from '../../shared/ui/toast/toast.service';
-import { CollectionsService } from '../../services/collections.service';
-import { UploadService } from '../../services/upload.service';
-import { DialogService } from '../../shared/ui/dialog/dialog.service';
+import { Component, ChangeDetectionStrategy, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
-import { Collections } from '../../models/collections.model';
-import { concatMap, finalize, of, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-import { Router } from '@angular/router';
-
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { concatMap, debounceTime, distinctUntilChanged, finalize, of, Subject } from 'rxjs';
+import { ToastService } from '../../shared/ui/toast/toast.service';
+import { DialogService } from '../../shared/ui/dialog/dialog.service';
+import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
+import { CollectionsService } from '../../services/collections.service';
+import { ContentOptionsService } from '../../services/content-options.service';
+import { UploadService } from '../../services/upload.service';
+import { Collections } from '../../models/collections.model';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
+import { ContentPagerComponent } from '../../shared/components/content-pager/content-pager.component';
+import { SelectOption, UI_KIT } from '../../shared/ui';
+
+type CollectionRow = Collections & { vocabulary_count?: number; is_public?: boolean };
 
 @Component({
   selector: 'app-collection',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, MatIconModule, ErrorStateComponent, PageHeaderComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    DatePipe,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterLink,
+    MatIconModule,
+    ErrorStateComponent,
+    PageHeaderComponent,
+    FormFieldComponent,
+    ContentPagerComponent,
+    ...UI_KIT
+  ],
   templateUrl: './collection.html',
-  styleUrl: './collection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Collection implements OnInit {
-  collectionsList = signal<Collections[]>([]);
+  collectionsList = signal<CollectionRow[]>([]);
   errorMessage = signal<string | null>(null);
+  isLoading = signal<boolean>(false);
+  isSaving = signal<boolean>(false);
   showCollectionModal = signal<boolean>(false);
   isEditMode = signal<boolean>(false);
   currentCollectionId = signal<number | null>(null);
 
   searchCollection = signal<string>('');
-  sortCollection = signal<string>('desc');
-  private searchSubject = new Subject<string>();
+  sortCollection = signal<string>('order');
+  page = signal<number>(1);
+  pageSize = signal<number>(0);
+  total = signal<number>(0);
+  imagePreview = signal<string | SafeUrl | null>(null);
 
-  imagePreview: string | SafeUrl | null = null;
-  imageUrl = '';
+  private searchSubject = new Subject<string>();
+  private imageUrl = '';
   collectionForm!: FormGroup;
 
-  private cdr = inject(ChangeDetectorRef);
   private sanitizer = inject(DomSanitizer);
   private fb = inject(FormBuilder);
-  private spinner = inject(NgxSpinnerService);
   private toastService = inject(ToastService);
   private dialogService = inject(DialogService);
   private collectionsService = inject(CollectionsService);
+  private contentOptions = inject(ContentOptionsService);
   private uploadService = inject(UploadService);
   private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
+
+  readonly options = this.contentOptions.options;
+  readonly sortOptions: SelectOption[] = [
+    { value: 'order', label: 'Thứ tự hiển thị' },
+    { value: 'desc', label: 'Mới tạo trước' },
+    { value: 'asc', label: 'Cũ trước' }
+  ];
 
   ngOnInit(): void {
     this.initForm();
-    this.getCollectionsList();
-
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged()
-    ).subscribe((searchTerm) => {
+    this.searchSubject.pipe(debounceTime(300), distinctUntilChanged()).subscribe((searchTerm) => {
       this.searchCollection.set(searchTerm);
+      this.page.set(1);
       this.getCollectionsList();
     });
+    if (isPlatformBrowser(this.platformId)) {
+      this.contentOptions.load((options) => {
+        this.pageSize.set(options.defaults.pageSize);
+        this.getCollectionsList();
+      });
+    }
   }
 
   private initForm(): void {
     this.collectionForm = this.fb.group({
       collectionTitle: ['', [Validators.required, Validators.minLength(3)]],
       collectionDescription: [''],
+      collectionOrderIndex: [0, [Validators.min(0)]],
+      collectionIsPublic: [true],
       collectionImage: [null]
     });
   }
 
-  openCollection(collectionId: number) {
+  openCollection(collectionId: number): void {
     this.router.navigate(['/dashboard/vocabulary', collectionId]);
   }
 
-  onCardKeydown(event: KeyboardEvent | Event, collectionId: number): void {
-    if (event.target === event.currentTarget) {
-      event.preventDefault();
-      this.openCollection(collectionId);
-    }
+  onSearchChange(term: string): void {
+    this.searchSubject.next(term || '');
   }
 
-  onSearchChange(event: Event) {
-    const target = event.target as HTMLInputElement;
-    this.searchSubject.next(target?.value || '');
+  setSort(sort: string): void {
+    this.sortCollection.set(sort);
+    this.page.set(1);
+    this.getCollectionsList();
   }
 
-  toggleSortCollection() {
-    this.sortCollection.set(this.sortCollection() === 'desc' ? 'asc' : 'desc');
+  goToPage(page: number): void {
+    this.page.set(page);
+    this.getCollectionsList();
+  }
+
+  setPageSize(size: number): void {
+    this.pageSize.set(size);
+    this.page.set(1);
     this.getCollectionsList();
   }
 
   getCollectionsList(): void {
-    this.spinner.show();
+    if (!this.pageSize()) return;
+    this.isLoading.set(true);
     this.errorMessage.set(null);
-    this.collectionsService.getCollections(this.searchCollection(), this.sortCollection()).subscribe({
-      next: (res) => {
-        this.collectionsList.set(res.data || []);
-        this.spinner.hide();
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.spinner.hide();
-        this.errorMessage.set(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách bộ sưu tập');
-        this.cdr.detectChanges();
-      }
-    });
+    this.collectionsService
+      .getCollections(this.searchCollection(), this.sortCollection(), this.page(), this.pageSize())
+      .subscribe({
+        next: (res) => {
+          const rows = (res.data || []) as CollectionRow[];
+          this.collectionsList.set(rows);
+          this.total.set(res.meta?.total ?? rows.length);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          this.isLoading.set(false);
+          this.errorMessage.set(err?.error?.error?.message || err?.error?.message || 'Không thể tải danh sách bộ sưu tập');
+        }
+      });
   }
 
-  onDeleteCollection(id: number): void {
+  onDeleteCollection(collection: CollectionRow): void {
     const dialogRef = this.dialogService.open(ConfirmDialogComponent, {
       width: '450px',
       data: {
-        title: 'Xóa Bộ Sưu Tập',
-        message: 'Bạn có chắc chắn muốn xóa bộ sưu tập này? Hành động này không thể hoàn tác.',
+        title: 'Xóa bộ sưu tập',
+        message: `Bộ sưu tập "${collection.title}" và liên kết của nó sẽ bị xóa. Không thể hoàn tác.`,
         type: 'error',
-        confirmText: 'Xóa ngay'
+        confirmText: 'Xóa'
       }
-
     });
 
-    dialogRef.afterClosed$.subscribe(result => {
-      if (result) {
-        this.spinner.show();
-        this.collectionsService.deleteCollection(id).subscribe({
-          next: () => {
-            this.toastService.show('Đã xóa bộ sưu tập', 'success');
-            this.getCollectionsList();
-          },
-          error: () => {
-            this.spinner.hide();
-            this.toastService.show('Lỗi khi xóa bộ sưu tập', 'error');
-          }
-        });
-      } else if (result === false) {
-        this.toastService.show('Đã hủy thao tác.', 'info');
-      }
+    dialogRef.afterClosed$.subscribe((result) => {
+      if (!result) return;
+      this.collectionsService.deleteCollection(collection.id!).subscribe({
+        next: () => {
+          this.toastService.show('Đã xóa bộ sưu tập', 'success');
+          this.getCollectionsList();
+        },
+        error: (err) => this.toastService.show(err?.error?.message || 'Không thể xóa bộ sưu tập', 'error')
+      });
     });
   }
 
-  onEditCollection(collection: Collections): void {
+  onEditCollection(collection: CollectionRow): void {
     this.isEditMode.set(true);
     this.currentCollectionId.set(collection.id!);
     this.imageUrl = collection.cover_image || '';
-    this.imagePreview = collection.cover_image || '';
-    this.collectionForm.patchValue({
+    this.imagePreview.set(collection.cover_image || null);
+    this.collectionForm.reset({
       collectionTitle: collection.title,
       collectionDescription: collection.description,
+      collectionOrderIndex: collection.order_index ?? 0,
+      collectionIsPublic: collection.is_public !== false,
       collectionImage: null
     });
     this.showCollectionModal.set(true);
   }
 
-  openCollectionModal() {
+  openCollectionModal(): void {
     this.isEditMode.set(false);
     this.currentCollectionId.set(null);
-    this.imagePreview = null;
+    this.imagePreview.set(null);
     this.imageUrl = '';
-    this.collectionForm.reset();
+    this.collectionForm.reset({
+      collectionTitle: '',
+      collectionDescription: '',
+      collectionOrderIndex: 0,
+      collectionIsPublic: true,
+      collectionImage: null
+    });
     this.showCollectionModal.set(true);
   }
 
-  closeCollectionModal() {
+  toggleVisibility(collection: CollectionRow): void {
+    if (!collection.id) return;
+    const nextPublic = !collection.is_public;
+    this.collectionsService.updateCollection(collection.id, { is_public: nextPublic }).subscribe({
+      next: () => {
+        this.toastService.show(nextPublic ? 'Đã bật hiển thị chủ đề' : 'Đã ẩn chủ đề', 'success');
+        this.getCollectionsList();
+      },
+      error: (err) => this.toastService.show(err?.error?.message || 'Không thể cập nhật hiển thị', 'error')
+    });
+  }
+
+  closeCollectionModal(): void {
     this.showCollectionModal.set(false);
   }
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.spinner.show();
-      const file = input.files[0];
-      this.collectionForm.patchValue({ collectionImage: file });
-      this.collectionForm.get('collectionImage')?.updateValueAndValidity();
-      const reader = new FileReader();
-      reader.onload = () => {
-        setTimeout(() => {
-          this.imagePreview = this.sanitizer.bypassSecurityTrustUrl(reader.result as string);
-          this.spinner.hide();
-          this.cdr.detectChanges();
-        });
-      };
-      reader.readAsDataURL(file);
-    }
+  isTitleInvalid(): boolean {
+    const control = this.collectionForm.get('collectionTitle');
+    return !!(control && control.touched && control.invalid);
+  }
+
+  onCoverPicked(files: File[]): void {
+    const file = files[0];
+    if (!file) return;
+    this.collectionForm.patchValue({ collectionImage: file });
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.imagePreview.set(this.sanitizer.bypassSecurityTrustUrl(reader.result as string));
+    };
+    reader.readAsDataURL(file);
   }
 
   private getUserLogin() {
@@ -204,41 +250,46 @@ export class Collection implements OnInit {
       return;
     }
 
-    this.spinner.show();
     const imageFile = this.collectionForm.get('collectionImage')?.value;
-    const user_login = this.getUserLogin();
+    const userLogin = this.getUserLogin();
 
-    if (!user_login) {
-      this.toastService.show('Vui lòng đăng nhập để thực hiện!', 'error');
-      this.spinner.hide();
+    if (!userLogin) {
+      this.toastService.show('Vui lòng đăng nhập để thực hiện', 'error');
       return;
     }
 
-    const upload$ = (imageFile instanceof File) ? this.uploadService.uploadImage(imageFile) : of({ url: this.imageUrl });
+    this.isSaving.set(true);
+    const upload$ = imageFile instanceof File ? this.uploadService.uploadImage(imageFile) : of({ url: this.imageUrl });
 
-    upload$.pipe(
-      concatMap((uploadRes) => {
-        const payload: Collections = {
-          user_id: user_login.user.id,
-          title: this.collectionForm.get('collectionTitle')?.value,
-          description: this.collectionForm.get('collectionDescription')?.value,
-          cover_image: uploadRes.url || this.imageUrl,
-          is_delete: "0",
-          id: this.currentCollectionId() || undefined,
-          created_at: undefined
-        };
-        return this.isEditMode() ? this.collectionsService.updateCollection(this.currentCollectionId()!, payload) : this.collectionsService.createCollection(payload);
-      }),
-      finalize(() => this.spinner.hide())
-    ).subscribe({
-      next: (res) => {
-        this.toastService.show(res?.message || (this.isEditMode() ? 'Cập nhật thành công!' : 'Tạo thành công!'), 'success');
-        this.closeCollectionModal();
-        this.getCollectionsList();
-      },
-      error: (err) => {
-        this.toastService.show(err?.error?.message || 'Có lỗi xảy ra!', 'error');
-      }
-    });
+    upload$
+      .pipe(
+        concatMap((uploadRes) => {
+          const payload: Collections = {
+            user_id: userLogin.user.id,
+            title: this.collectionForm.get('collectionTitle')?.value,
+            description: this.collectionForm.get('collectionDescription')?.value,
+            cover_image: uploadRes.url || this.imageUrl,
+            order_index: Number(this.collectionForm.get('collectionOrderIndex')?.value ?? 0),
+            is_public: Boolean(this.collectionForm.get('collectionIsPublic')?.value),
+            is_delete: '0',
+            id: this.currentCollectionId() || undefined,
+            created_at: undefined
+          };
+          return this.isEditMode()
+            ? this.collectionsService.updateCollection(this.currentCollectionId()!, payload)
+            : this.collectionsService.createCollection(payload);
+        }),
+        finalize(() => this.isSaving.set(false))
+      )
+      .subscribe({
+        next: (res) => {
+          this.toastService.show(res?.message || (this.isEditMode() ? 'Đã cập nhật bộ sưu tập' : 'Đã tạo bộ sưu tập'), 'success');
+          this.closeCollectionModal();
+          this.getCollectionsList();
+        },
+        error: (err) => {
+          this.toastService.show(err?.error?.message || 'Không thể lưu bộ sưu tập', 'error');
+        }
+      });
   }
 }

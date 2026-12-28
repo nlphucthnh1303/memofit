@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
+import { LinkButton } from '../../components/ui/LinkButton';
+import { OtpInput } from '../../components/ui/OtpInput';
 import { authService } from '../../services/authService';
 import { useAuthStore } from '../../stores/authStore';
 import { type ApiError } from '../../services/apiClient';
@@ -35,7 +37,6 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
   const [isSent, setIsSent] = useState<boolean>(
     initialSent !== undefined ? initialSent : Boolean(!initialError && initialCooldown > 0)
   );
-  const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
     if (isOpen) {
@@ -44,9 +45,6 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       setCountdown(300);
       setResendCooldown(initialCooldown || 0);
       setIsSent(initialSent !== undefined ? initialSent : Boolean(!initialError && initialCooldown > 0));
-      setTimeout(() => {
-        inputsRef.current[0]?.focus();
-      }, 100);
     }
   }, [isOpen, initialError, initialCooldown, initialSent]);
 
@@ -58,25 +56,6 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     }, 1000);
     return () => clearInterval(timer);
   }, [isOpen]);
-
-  const handleChange = (index: number, value: string) => {
-    const char = value.slice(-1);
-    if (char && !/^\d+$/.test(char)) return;
-
-    const newDigits = [...digits];
-    newDigits[index] = char;
-    setDigits(newDigits);
-
-    if (char && index < 5) {
-      inputsRef.current[index + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
-      inputsRef.current[index - 1]?.focus();
-    }
-  };
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,7 +106,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Xác thực mã bảo mật OTP"
+      title="Nhập mã xác thực"
       description={
         isSent
           ? `Mã 6 chữ số đã được gửi tới email ${email}`
@@ -136,37 +115,15 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
       maxWidth="sm"
     >
       <form onSubmit={handleVerify} className="flex flex-col gap-4">
-        <div className="grid grid-cols-6 gap-2 my-1">
-          {digits.map((digit, idx) => (
-            <input
-              key={idx}
-              ref={(el) => {
-                inputsRef.current[idx] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={1}
-              aria-label={`Chữ số ${idx + 1}`}
-              value={digit}
-              onChange={(e) => handleChange(idx, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(idx, e)}
-              className="w-full min-w-0 h-12 text-center text-xl font-semibold rounded-lg border border-line-strong bg-sunken text-ink focus:border-brand focus:bg-surface outline-none transition-colors"
-            />
-          ))}
-        </div>
+        <OtpInput value={digits} onChange={setDigits} autoFocus={isOpen} invalid={Boolean(error)} className="my-1" />
 
         {error && <FormError message={error} />}
 
         <div className="flex items-center justify-between gap-3 text-sm text-ink-soft">
-          <span>Thời gian còn lại: <strong className="text-ink tabular-nums">{formatCountdown(countdown)}</strong></span>
-          <button
-            type="button"
-            onClick={handleResend}
-            disabled={resendCooldown > 0}
-            className="font-bold text-brand-ink hover:underline underline-offset-2 disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed"
-          >
+          <span>Mã còn hiệu lực <strong className="text-ink tabular-nums">{formatCountdown(countdown)}</strong></span>
+          <LinkButton onClick={handleResend} disabled={resendCooldown > 0} className="tabular-nums">
             {resendCooldown > 0 ? `Gửi lại mã (${resendCooldown}s)` : 'Gửi lại mã'}
-          </button>
+          </LinkButton>
         </div>
 
         <Button
@@ -176,7 +133,7 @@ export const OtpVerificationModal: React.FC<OtpVerificationModalProps> = ({
           isLoading={isLoading}
           className="w-full mt-1"
         >
-          Xác nhận kích hoạt
+          Xác nhận
         </Button>
       </form>
     </Modal>

@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
 import {
-  BookmarkPlus,
+  BookmarkSimple,
   Check,
   Copy,
   Eye,
-  EyeOff,
-  ListChecks,
-  Volume2,
+  EyeSlash,
+  SpeakerHigh,
   ArrowRight
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { type WritingSubmission, type SuggestedVocabularyWord } from '../../services/writingService';
 import { vocabularyService, type Vocabulary } from '../../services/vocabularyService';
 import { type ApiError } from '../../services/apiClient';
 import { useToast } from '../../components/feedback/ToastContainer';
 import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { Badge } from '../../components/ui/badge';
+import { IconButton } from '../../components/ui/IconButton';
+import { LinkButton } from '../../components/ui/LinkButton';
 import { Button } from '../../components/ui/button';
 import { Skeleton } from '../../components/feedback/Skeleton';
 
@@ -73,7 +74,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
         personalNote: 'Lưu từ phản hồi AI viết đoạn văn'
       });
       setSavedWordKeys((prev) => new Set(prev).add(key));
-      showToast(`Đã lưu "${item.word}" vào sổ tay và hàng đợi SM-2`, 'success');
+      showToast(`Đã lưu "${item.word}" vào sổ tay ôn tập`, 'success');
     } catch (err) {
       const apiError = err as ApiError;
       showToast(apiError?.message || 'Không thể lưu từ vựng', 'error');
@@ -92,10 +93,9 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
 
   if (isEvaluating) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 flex flex-col gap-4">
+      <div className="rounded-2xl border-2 border-line bg-surface p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-ink">Đang phân tích đoạn văn...</span>
-          <Badge variant="brand" size="sm">Gemini AI</Badge>
+          <span className="text-sm font-bold text-ink">Đang chấm bài viết…</span>
         </div>
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-28 w-full" />
@@ -111,24 +111,24 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
       {evaluationError && (
         <div className="flex flex-col gap-2">
           <ErrorAlert
-            title="Chấm bài AI tạm thời gián đoạn"
+            title="Chưa chấm được bài"
             message={evaluationError}
             onRetry={onRetryEvaluate}
           />
           <Button variant="secondary" size="sm" onClick={onSaveDraftFallback} className="self-start">
-            Lưu bản nháp bài viết vào hệ thống
+            Lưu bài viết thành bản nháp
           </Button>
         </div>
       )}
 
       {aiFeedback && submission ? (
-        <div className="rounded-2xl border border-line bg-surface overflow-hidden flex flex-col divide-y divide-line">
+        <div className="rounded-2xl border-2 border-line bg-surface overflow-hidden flex flex-col divide-y divide-line">
           <div className="p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-medium text-ink-muted">Điểm đánh giá tổng thể</span>
+                <span className="text-xs font-bold text-ink-muted">Điểm tổng</span>
                 <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-3xl font-semibold text-ink tabular-nums">{submission.score ?? 0}</span>
+                  <span className="font-heading text-3xl font-extrabold text-ink tabular-nums">{submission.score ?? '—'}</span>
                   <span className="text-sm text-ink-muted">/ 100</span>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
               <ul className="mt-3 space-y-1.5">
                 {aiFeedback.strengths.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2 text-xs text-success-ink">
-                    <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={2.5} />
+                    <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -176,7 +176,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
 
           {aiFeedback.corrections && aiFeedback.corrections.length > 0 && (
             <div className="p-5 flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-ink">Chi tiết sửa lỗi & Nâng cấp câu</h3>
+              <h3 className="text-sm font-extrabold text-ink">Các chỗ cần sửa</h3>
               <div className="flex flex-col gap-2.5">
                 {aiFeedback.corrections.map((item, idx) => {
                   const badgeInfo = correctionTypeLabels[item.type] || correctionTypeLabels.grammar;
@@ -207,17 +207,13 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
           {submission.model_rewrite && (
             <div className="p-5 flex flex-col gap-2.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-ink">Bản viết lại gợi ý</h3>
-                <button
-                  type="button"
-                  onClick={() => handleCopyRewrite(submission.model_rewrite!)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-brand-ink hover:underline"
-                >
-                  {copiedRewrite ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <h3 className="text-sm font-extrabold text-ink">Bản viết lại gợi ý</h3>
+                <LinkButton className="text-xs" onClick={() => handleCopyRewrite(submission.model_rewrite!)}>
+                  {copiedRewrite ? <Check /> : <Copy />}
                   <span>{copiedRewrite ? 'Đã sao chép' : 'Sao chép'}</span>
-                </button>
+                </LinkButton>
               </div>
-              <p className="rounded-xl bg-sunken border border-line p-3.5 font-serif text-base leading-relaxed text-ink">
+              <p className="rounded-xl bg-sunken border border-line p-3.5 text-sm leading-relaxed text-ink">
                 {submission.model_rewrite}
               </p>
             </div>
@@ -225,7 +221,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
 
           {aiFeedback.suggestedWords && aiFeedback.suggestedWords.length > 0 && (
             <div className="p-5 flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-ink">Từ vựng gợi ý nên lưu vào SM-2</h3>
+              <h3 className="text-sm font-extrabold text-ink">Từ vựng nên lưu để ôn tập</h3>
               <div className="flex flex-col gap-2">
                 {aiFeedback.suggestedWords.map((item, idx) => {
                   const wordKey = item.word.toLowerCase();
@@ -240,7 +236,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
                         </div>
                         <p className="text-xs text-ink-soft mt-1">{item.meaning}</p>
                         {item.exampleSentence && (
-                          <p className="text-xs font-serif italic text-ink-muted mt-1">"{item.exampleSentence}"</p>
+                          <p className="text-xs italic text-ink-muted mt-1">{item.exampleSentence}</p>
                         )}
                       </div>
                       <Button
@@ -251,8 +247,8 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
                         onClick={() => handleSaveSuggestedWord(item)}
                         className="shrink-0"
                       >
-                        {isSaved ? <Check className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
-                        <span>{isSaved ? 'Đã lưu' : 'Lưu SM-2'}</span>
+                        {isSaved ? <Check className="w-3.5 h-3.5" /> : <BookmarkSimple className="w-3.5 h-3.5" />}
+                        <span>{isSaved ? 'Đã lưu' : 'Lưu từ'}</span>
                       </Button>
                     </div>
                   );
@@ -262,12 +258,9 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
           )}
         </div>
       ) : (
-        <div className="rounded-2xl border border-line bg-surface divide-y divide-line overflow-hidden">
+        <div className="rounded-2xl border-2 border-line bg-surface divide-y divide-line overflow-hidden">
           <div className="p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-brand" strokeWidth={2} />
-              <h3 className="text-sm font-semibold text-ink">Dàn ý gợi ý trước khi viết</h3>
-            </div>
+            <h3 className="text-sm font-extrabold text-ink">Dàn ý gợi ý</h3>
             {outlineHints.length > 0 ? (
               <ol className="space-y-2 text-sm text-ink-soft">
                 {outlineHints.map((hint, idx) => (
@@ -281,34 +274,29 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
               </ol>
             ) : (
               <p className="text-sm text-ink-soft leading-relaxed">
-                Triển khai đoạn văn theo 3 phần: câu chủ đề nêu ý chính, 2–3 câu giải thích có lồng ghép từ khóa mục tiêu,
-                và 1 câu kết tóm gọn thông điệp.
+                Viết theo ba phần: một câu chủ đề nêu ý chính, hai đến ba câu giải thích có dùng từ khóa mục tiêu, và
+                một câu kết.
               </p>
             )}
           </div>
 
           {vocabularies.length > 0 && (
             <div className="p-5 flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-ink">Từ điển nhanh trong chủ đề</h3>
+              <h3 className="text-sm font-extrabold text-ink">Từ vựng của chủ đề</h3>
               <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                 {vocabularies.slice(0, 8).map((v) => (
                   <div key={v.id} className="rounded-lg bg-sunken/70 border border-line px-3 py-2 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-semibold text-ink">{v.word}</span>
-                        {v.pos && <span className="text-[11px] text-ink-muted">{v.pos}</span>}
-                        {v.ipa && <span className="text-[11px] font-mono text-ink-muted">{v.ipa}</span>}
+                        {v.pos && <span className="text-xs text-ink-muted">{v.pos}</span>}
+                        {v.ipa && <span className="text-xs font-mono text-ink-muted">{v.ipa}</span>}
                       </div>
                       <p className="text-xs text-ink-soft mt-0.5">{v.meaning}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(v.word)}
-                      aria-label={`Phát âm ${v.word}`}
-                      className="w-7 h-7 rounded-md flex items-center justify-center text-ink-muted hover:text-brand hover:bg-brand-soft shrink-0"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                    </button>
+                    <IconButton size="xs" label={`Phát âm ${v.word}`} onClick={() => handleSpeak(v.word)}>
+                      <SpeakerHigh />
+                    </IconButton>
                   </div>
                 ))}
               </div>
@@ -317,19 +305,20 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
 
           {modelAnswer && (
             <div className="p-5 flex flex-col gap-3">
-              <button
-                type="button"
-                onClick={() => setShowSampleModel((prev) => !prev)}
-                className="flex items-center justify-between text-sm font-semibold text-ink hover:text-brand-ink transition-colors"
-              >
-                <span>Bài viết mẫu tham khảo</span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-                  {showSampleModel ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  {showSampleModel ? 'Ẩn bài mẫu' : 'Xem gợi ý'}
-                </span>
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-extrabold text-ink">Bài viết mẫu</h3>
+                <LinkButton
+                  tone="muted"
+                  className="text-xs"
+                  aria-expanded={showSampleModel}
+                  onClick={() => setShowSampleModel((prev) => !prev)}
+                >
+                  {showSampleModel ? <EyeSlash /> : <Eye />}
+                  <span>{showSampleModel ? 'Ẩn bài mẫu' : 'Xem bài mẫu'}</span>
+                </LinkButton>
+              </div>
               {showSampleModel && (
-                <p className="rounded-xl bg-sunken border border-line p-3.5 font-serif text-base leading-relaxed text-ink">
+                <p className="rounded-xl bg-sunken border border-line p-3.5 text-sm leading-relaxed text-ink">
                   {modelAnswer}
                 </p>
               )}

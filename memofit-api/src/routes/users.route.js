@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const validate = require('../middleware/validate');
-const { requireRole, STAFF_ADMIN } = require('../middleware/rbac.middleware');
+const { requirePermission } = require('../middleware/rbac.middleware');
 const {
   idParamSchema,
   createUserSchema,
@@ -17,6 +17,7 @@ const {
   createUser,
   updateUser,
   deleteUser,
+  sendUserPasswordReset,
   resetUserData,
   getProfile,
   updateProfile,
@@ -35,12 +36,14 @@ router.put('/me/study-goals', validate({ body: updateStudyGoalsSchema }), update
 router.post('/reset-data', resetUserData);
 
 router.route('/')
-  .get(requireRole(STAFF_ADMIN), getUsers)
-  .post(requireRole(STAFF_ADMIN), validate({ body: createUserSchema }), createUser);
+  .get(requirePermission('USERS', 'READ'), getUsers)
+  .post(requirePermission('USERS', 'CREATE'), validate({ body: createUserSchema }), createUser);
 
 router.route('/:id')
-  .get(requireRole(STAFF_ADMIN), validate({ params: idParamSchema }), getUser)
-  .put(requireRole(STAFF_ADMIN), validate({ params: idParamSchema, body: updateUserSchema }), updateUser)
-  .delete(requireRole(STAFF_ADMIN), validate({ params: idParamSchema }), deleteUser);
+  .get(requirePermission('USERS', 'READ'), validate({ params: idParamSchema }), getUser)
+  .put(requirePermission('USERS', 'UPDATE'), validate({ params: idParamSchema, body: updateUserSchema }), updateUser)
+  .delete(requirePermission('USERS', 'DELETE'), validate({ params: idParamSchema }), deleteUser);
+
+router.post('/:id/password-reset', requirePermission('USERS', 'UPDATE'), validate({ params: idParamSchema }), sendUserPasswordReset);
 
 module.exports = router;

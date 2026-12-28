@@ -35,11 +35,14 @@ const validateMultipleChoice = (questionType, options, correctAnswer) => {
 
 exports.getQuestions = async (req, res) => {
   const { page, limit, skip, take } = parsePagination(req.query);
-  const { is_approved, is_ai_generated, stage_id, skill, toeic_part, is_reference, access_tier, cefr_level } = req.query;
+  const { is_approved, moderation_status, is_ai_generated, stage_id, skill, toeic_part, is_reference, access_tier, cefr_level, toeic_band, search } = req.query;
   const where = { is_delete: "0" };
 
   if (is_approved !== undefined) {
     where.is_approved = is_approved === "true";
+  }
+  if (moderation_status) {
+    where.moderation_status = moderation_status;
   }
   if (is_ai_generated !== undefined) {
     where.is_ai_generated = is_ai_generated === "true";
@@ -62,6 +65,18 @@ exports.getQuestions = async (req, res) => {
   if (cefr_level) {
     where.cefr_level = cefr_level;
   }
+  if (toeic_band) {
+    where.toeic_band = toeic_band;
+  }
+  if (search && String(search).trim()) {
+    const keyword = String(search).trim();
+    where.OR = [
+      { question_text: { contains: keyword, mode: "insensitive" } },
+      { explanation: { contains: keyword, mode: "insensitive" } },
+      { transcript: { contains: keyword, mode: "insensitive" } },
+      { grammar_point: { contains: keyword, mode: "insensitive" } }
+    ];
+  }
 
   const [questions, total] = await prisma.$transaction([
     prisma.questions.findMany({
@@ -71,7 +86,9 @@ exports.getQuestions = async (req, res) => {
       include: {
         vocabularies: true,
         stage: true,
-        collection: { select: { id: true, title: true } }
+        collection: { select: { id: true, title: true } },
+        passage: { select: { id: true, title: true, content: true, level: true } },
+        template: { select: { id: true, question_text: true, options: true, correct_answer: true } }
       },
       orderBy: { id: "desc" }
     }),
@@ -132,7 +149,8 @@ exports.createQuestion = async (req, res) => {
     wrong_answers,
     options,
     explanation,
-    is_ai_generated
+    is_ai_generated,
+    toeic_band
   } = req.body;
 
   const question = await prisma.questions.create({
@@ -145,6 +163,7 @@ exports.createQuestion = async (req, res) => {
       skill: skill || 'READING',
       toeic_part: toeic_part || null,
       cefr_level: cefr_level || 'B1',
+      toeic_band: toeic_band || null,
       grammar_point: grammar_point || null,
       vocabulary_tags: vocabulary_tags || null,
       audio_url: audio_url || null,
@@ -161,7 +180,8 @@ exports.createQuestion = async (req, res) => {
       options: options || null,
       explanation: explanation || null,
       is_ai_generated: Boolean(is_ai_generated),
-      is_approved: isApproved
+      is_approved: isApproved,
+      moderation_status: isApproved ? 'APPROVED' : 'PENDING'
     }
   });
 
@@ -235,7 +255,8 @@ exports.updateQuestion = async (req, res) => {
     options,
     explanation,
     is_ai_generated,
-    is_approved
+    is_approved,
+    toeic_band
   } = req.body;
 
   const mergedType = question_type !== undefined ? question_type : existing.question_type;
@@ -257,6 +278,7 @@ exports.updateQuestion = async (req, res) => {
       skill: skill !== undefined ? skill : undefined,
       toeic_part: toeic_part !== undefined ? toeic_part : undefined,
       cefr_level: cefr_level !== undefined ? cefr_level : undefined,
+      toeic_band: toeic_band !== undefined ? toeic_band : undefined,
       grammar_point: grammar_point !== undefined ? grammar_point : undefined,
       vocabulary_tags: vocabulary_tags !== undefined ? vocabulary_tags : undefined,
       audio_url: audio_url !== undefined ? audio_url : undefined,
@@ -272,7 +294,8 @@ exports.updateQuestion = async (req, res) => {
       options: options !== undefined ? options : undefined,
       explanation: explanation !== undefined ? explanation : undefined,
       is_ai_generated: is_ai_generated !== undefined ? Boolean(is_ai_generated) : undefined,
-      is_approved: (is_approved !== undefined && isStaff) ? Boolean(is_approved) : undefined
+      is_approved: (is_approved !== undefined && isStaff) ? Boolean(is_approved) : undefined,
+      moderation_status: (is_approved !== undefined && isStaff) ? (Boolean(is_approved) ? "APPROVED" : "PENDING") : undefined
     }
   });
 
@@ -426,15 +449,46 @@ exports.moderateQuestion = async (req, res) => {
     throw notFound("Không tìm thấy câu hỏi");
   }
 
-  const { is_approved, question_text, correct_answer, wrong_answers } = req.body;
+  const {
+    is_approved,
+    moderation_status,
+    rejection_reason,
+    access_tier,
+    toeic_band,
+    explanation,
+    question_text,
+    correct_answer,
+    wrong_answers
+  } = req.body;
   const mergedCorrectAnswer = correct_answer !== undefined ? correct_answer : existing.correct_answer;
 
   validateMultipleChoice(existing.question_type, existing.options, mergedCorrectAnswer);
 
+  let nextApproved = existing.is_approved;
+  let nextStatus = existing.moderation_status || (existing.is_approved ? "APPROVED" : "PENDING");
+  let nextReason = rejection_reason !== undefined ? rejection_reason : existing.rejection_reason;
+
+  if (moderation_status === "REJECTED") {
+    nextApproved = false;
+    nextStatus = "REJECTED";
+  } else if (moderation_status === "APPROVED" || is_approved === true) {
+    nextApproved = true;
+    nextStatus = "APPROVED";
+    nextReason = null;
+  } else if (moderation_status === "PENDING" || is_approved === false) {
+    nextApproved = false;
+    nextStatus = "PENDING";
+  }
+
   const updated = await prisma.questions.update({
     where: { id },
     data: {
-      is_approved: is_approved !== undefined ? Boolean(is_approved) : undefined,
+      is_approved: nextApproved,
+      moderation_status: nextStatus,
+      rejection_reason: nextReason,
+      ...(access_tier !== undefined && { access_tier }),
+      ...(toeic_band !== undefined && { toeic_band }),
+      ...(explanation !== undefined && { explanation }),
       question_text: question_text !== undefined ? question_text : undefined,
       correct_answer: correct_answer !== undefined ? correct_answer : undefined,
       wrong_answers: wrong_answers !== undefined ? wrong_answers : undefined

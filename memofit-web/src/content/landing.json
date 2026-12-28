@@ -1,0 +1,74 @@
+{
+  "practiceAreas": [
+    {
+      "name": "Nền tảng",
+      "scope": "Từ vựng & ngữ pháp",
+      "desc": "Học từ theo chủ đề công việc, có hình ảnh, phát âm và câu ví dụ. Ôn lại bằng thẻ từ và bài điền từ."
+    },
+    {
+      "name": "Listening",
+      "scope": "Part 1–4",
+      "desc": "Nghe và chọn đáp án, hoặc chép lại từng câu. Bài chép được chấm từng từ để bạn thấy chỗ nghe sót."
+    },
+    {
+      "name": "Reading",
+      "scope": "Part 5–7",
+      "desc": "Làm câu hỏi đúng dạng đề thi. Khi sai, gia sư AI gợi ý manh mối trước khi cho xem đáp án."
+    },
+    {
+      "name": "Speaking",
+      "scope": "Part 1–5",
+      "desc": "Đọc to, tả tranh, trả lời câu hỏi. AI chấm theo bốn tiêu chí: trôi chảy, phát âm, ngữ pháp, từ vựng."
+    },
+    {
+      "name": "Writing",
+      "scope": "Part 1–3",
+      "desc": "Viết câu theo tranh, email và bài luận với từ khóa cho trước. AI chấm điểm và chỉ ra từng chỗ cần sửa."
+    }
+  ],
+  "writingSample": {
+    "title": "Writing Part 2 · Email công sở",
+    "keywords": [
+      {
+        "word": "shipment",
+        "pos": "noun",
+        "ipa": "/ˈʃɪp.mənt/",
+        "meaning": "lô hàng vận chuyển"
+      },
+      {
+        "word": "confirm",
+        "pos": "verb",
+        "ipa": "/kənˈfɜːrm/",
+        "meaning": "xác nhận"
+      },
+      {
+        "word": "inventory",
+        "pos": "noun",
+        "ipa": "/ˈɪn.vən.tɔːr.i/",
+        "meaning": "hàng tồn kho"
+      },
+      {
+        "word": "efficient",
+        "pos": "adj",
+        "ipa": "/ɪˈfɪʃ.ənt/",
+        "meaning": "hiệu quả, năng suất"
+      }
+    ],
+    "sentence": "I would like to confirm that your shipment will arrive tomorrow morning. Our warehouse team has verified backup inventory so operations stay efficient.",
+    "scores": [
+      {
+        "label": "Ngữ pháp",
+        "score": 92
+      },
+      {
+        "label": "Từ vựng",
+        "score": 96
+      },
+      {
+        "label": "Mạch lạc",
+        "score": 90
+      }
+    ],
+    "scoreNote": "Điểm minh họa cho đoạn văn mẫu."
+  }
+}

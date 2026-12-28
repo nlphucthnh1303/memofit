@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const validate = require('../middleware/validate');
+const { requireMenuAccess } = require('../services/subscriptionGuard.service');
 const writingController = require('../controllers/writing.controller');
 const {
   idParamSchema,
@@ -11,6 +12,7 @@ const {
 } = require('../validators/writing.validators');
 
 router.use(auth);
+router.use(requireMenuAccess('writing'));
 
 router
   .route('/')

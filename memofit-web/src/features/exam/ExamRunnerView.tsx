@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Clock, Check, ArrowRight, ArrowLeft, X, HelpCircle } from 'lucide-react';
+import { Clock, Check, ArrowRight, ArrowLeft, X, Question } from '@phosphor-icons/react';
 import { type ExamDetail, type ExamResultData, examService } from '../../services/examService';
 import { type ApiError } from '../../services/apiClient';
 import { Button } from '../../components/ui/button';
+import { ChoiceCard } from '../../components/ui/ChoiceCard';
+import { IconButton } from '../../components/ui/IconButton';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { FormError } from '../../components/ui/FormError';
 import { EmptyState } from '../../components/feedback/EmptyState';
@@ -78,15 +80,9 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
   return (
     <div className="w-full max-w-2xl mx-auto flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onExit}
-          aria-label="Thoát bài kiểm tra"
-          title="Thoát"
-          className="w-9 h-9 -ml-1.5 shrink-0 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
-        >
-          <X className="w-5 h-5" strokeWidth={2} />
-        </button>
+        <IconButton size="md" label="Thoát bài kiểm tra" title="Thoát" className="-ml-1.5" onClick={onExit}>
+          <X className="size-5" />
+        </IconButton>
         <ProgressBar
           value={questions.length ? (answeredCount / questions.length) * 100 : 0}
           label="Số câu đã trả lời"
@@ -94,18 +90,18 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
         />
         <div
           title="Thời gian còn lại"
-          className={`shrink-0 h-8 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-semibold tabular-nums ${
+          className={`shrink-0 h-8 px-2.5 rounded-lg border flex items-center gap-1.5 text-xs font-bold tabular-nums ${
             isLowTime ? 'bg-danger-soft border-danger-line text-danger-ink' : 'bg-sunken border-line text-ink'
           }`}
         >
-          <Clock className="w-3.5 h-3.5" strokeWidth={2} />
+          <Clock className="w-3.5 h-3.5" />
           <span>{formatTime(timeLeft)}</span>
         </div>
       </div>
 
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-semibold text-ink truncate">{exam.title}</span>
-        <span className="shrink-0 text-xs font-medium text-ink-muted tabular-nums">
+        <span className="text-sm font-bold text-ink truncate">{exam.title}</span>
+        <span className="shrink-0 text-xs font-bold text-ink-muted tabular-nums">
           Câu {currentIndex + 1}/{questions.length || 1}
         </span>
       </div>
@@ -118,21 +114,19 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
             const isAnswered = answers[q.id] !== undefined;
             const isCurrent = idx === currentIndex;
             return (
-              <button
+              <ChoiceCard
                 key={q.id || idx}
-                type="button"
+                variant="step"
+                semantics={isCurrent ? 'step' : 'plain'}
+                selected={isCurrent}
                 onClick={() => setCurrentIndex(idx)}
-                aria-current={isCurrent ? 'step' : undefined}
-                className={`w-9 h-9 shrink-0 rounded-lg border text-xs font-semibold tabular-nums transition-colors ${
-                  isCurrent
-                    ? 'bg-primary border-primary text-on-primary'
-                    : isAnswered
-                    ? 'bg-brand-soft border-brand-line text-brand-ink'
-                    : 'bg-surface border-line text-ink-muted hover:bg-sunken'
+                aria-label={`Câu ${idx + 1}${isAnswered ? ', đã trả lời' : ''}`}
+                className={`size-9 shrink-0 text-center text-xs font-bold tabular-nums ${
+                  !isCurrent && isAnswered ? 'bg-brand-soft border-brand-line text-brand-ink' : ''
                 }`}
               >
                 {idx + 1}
-              </button>
+              </ChoiceCard>
             );
           })}
         </div>
@@ -140,7 +134,7 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
 
       {!currentQ ? (
         <EmptyState
-          icon={<HelpCircle className="w-6 h-6" strokeWidth={1.75} />}
+          icon={<Question className="w-6 h-6" />}
           title="Bài kiểm tra này chưa có câu hỏi"
           description="Vui lòng quay lại và chọn một bài kiểm tra khác."
           actionText="Thoát"
@@ -149,8 +143,8 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <p className="text-xs font-semibold text-brand-ink">Câu hỏi {currentIndex + 1}</p>
-            <h2 data-testid="exam-question-text" className="mt-1 text-lg sm:text-xl font-semibold text-ink leading-snug">
+            <p className="text-xs font-bold text-ink-muted">Câu hỏi {currentIndex + 1}</p>
+            <h2 data-testid="exam-question-text" className="mt-1 text-lg sm:text-xl font-extrabold text-ink leading-snug">
               {currentQ.question_text}
             </h2>
           </div>
@@ -160,20 +154,16 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
               {currentQ.options.map((opt) => {
                 const isSelected = answers[currentQ.id] === opt;
                 return (
-                  <button
+                  <ChoiceCard
                     key={opt}
-                    type="button"
+                    variant="tile"
+                    selected={isSelected}
                     onClick={() => handleSelectOption(currentQ.id, opt)}
-                    aria-pressed={isSelected}
-                    className={`w-full min-h-12 px-4 py-3 rounded-xl border text-left text-sm font-medium flex items-center justify-between gap-3 transition-colors ${
-                      isSelected
-                        ? 'bg-brand-soft border-brand text-brand-ink'
-                        : 'bg-surface border-line-strong text-ink hover:bg-sunken'
-                    }`}
+                    className="w-full min-h-12 px-4 py-3 text-sm font-semibold flex items-center justify-between gap-3"
                   >
                     <span>{opt}</span>
-                    {isSelected && <Check className="w-4 h-4 shrink-0" strokeWidth={2.5} />}
-                  </button>
+                    {isSelected && <Check className="w-4 h-4 shrink-0" />}
+                  </ChoiceCard>
                 );
               })}
             </div>
@@ -181,20 +171,20 @@ export const ExamRunnerView: React.FC<ExamRunnerViewProps> = ({ exam, onSubmit, 
             <p className="rounded-xl bg-sunken px-4 py-3 text-sm text-ink-soft">Câu hỏi này chưa có phương án trả lời.</p>
           )}
 
-          <div className="flex items-center justify-between gap-3 pt-4 border-t border-line">
+          <div className="flex items-center justify-between gap-3 pt-4 border-t-2 border-line">
             <Button variant="secondary" onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))} disabled={currentIndex === 0}>
-              <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+              <ArrowLeft data-icon="inline-start" />
               <span>Câu trước</span>
             </Button>
 
             {currentIndex < questions.length - 1 ? (
               <Button onClick={() => setCurrentIndex(currentIndex + 1)}>
                 <span>Câu sau</span>
-                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                <ArrowRight data-icon="inline-end" />
               </Button>
             ) : (
               <Button variant="brand" onClick={handleSubmit} isLoading={isSubmitting}>
-                {isSubmitting ? 'Đang chấm điểm...' : 'Nộp bài thi'}
+                {isSubmitting ? 'Đang chấm điểm…' : 'Nộp bài thi'}
               </Button>
             )}
           </div>

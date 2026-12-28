@@ -31,6 +31,7 @@ exports.getDueReviews = async (req, res, next) => {
         where: {
           user_id: userId,
           is_delete: '0',
+          vocabularies: { is_delete: '0' },
           OR: [
             { next_review_date: { lte: now } },
             { next_review_date: null }

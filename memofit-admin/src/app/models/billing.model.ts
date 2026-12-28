@@ -4,8 +4,11 @@ export interface PlanModel {
   name: string;
   description: string;
   duration_days: number;
+  billing_cycle?: 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | 'LIFETIME';
   price: number;
   discount_price?: number | null;
+  ai_daily_limit?: number | null;
+  allowed_menus?: string[] | null;
   features: string[];
   is_active: boolean;
 }
@@ -21,6 +24,7 @@ export interface SubscriptionOrderItem {
   amount: number;
   status: string;
   payos_payment_link_id?: string | null;
+  payosPaymentLinkId?: string | null;
   createdAt?: string | Date | null;
   created_at?: string | Date | null;
   paidAt?: string | Date | null;

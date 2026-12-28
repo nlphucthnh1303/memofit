@@ -8,6 +8,8 @@ import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../shared/ui/toast/toast.service';
 import { NgxSpinnerModule, NgxSpinnerService } from 'ngx-spinner';
 import { AuthBrandComponent } from '../../shared/components/auth-brand/auth-brand.component';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
+import { OtpInputComponent } from '../../shared/components/otp-input/otp-input.component';
 
 interface StoredOtpSession {
   email?: string;
@@ -18,7 +20,7 @@ interface StoredOtpSession {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-authencation-otp',
   standalone: true,
-  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent],
+  imports: [ReactiveFormsModule, NgxSpinnerModule, AuthBrandComponent, ButtonComponent, OtpInputComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './authencation-otp.html',
 })
@@ -39,12 +41,7 @@ export class AuthencationOtp implements OnInit, OnDestroy {
   private timerSubscription?: Subscription;
 
   otpForm: FormGroup = this.fb.group({
-    otp1: ['', [Validators.required, Validators.maxLength(1)]],
-    otp2: ['', [Validators.required, Validators.maxLength(1)]],
-    otp3: ['', [Validators.required, Validators.maxLength(1)]],
-    otp4: ['', [Validators.required, Validators.maxLength(1)]],
-    otp5: ['', [Validators.required, Validators.maxLength(1)]],
-    otp6: ['', [Validators.required, Validators.maxLength(1)]],
+    otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
 
   ngOnInit(): void {
@@ -62,7 +59,7 @@ export class AuthencationOtp implements OnInit, OnDestroy {
       this.is_forgot = parsedData?.is_forgot || false;
 
       if (!this.emailSend) {
-        this.toastService.show('Email không tồn tại!', 'error');
+        this.toastService.show('Email không tồn tại', 'error');
         this.router.navigate(['/login']);
         return;
       }
@@ -92,10 +89,9 @@ export class AuthencationOtp implements OnInit, OnDestroy {
 
   onSubmit(): void {
     if (this.otpForm.valid) {
-      const formVal = this.otpForm.value;
-      const otp = `${formVal.otp1}${formVal.otp2}${formVal.otp3}${formVal.otp4}${formVal.otp5}${formVal.otp6}`;
+      const otp: string = this.otpForm.value.otp;
       if (!this.emailSend) {
-        this.toastService.show('Email không tồn tại!', 'error');
+        this.toastService.show('Email không tồn tại', 'error');
         return;
       }
       this.spinner.show();
@@ -103,7 +99,7 @@ export class AuthencationOtp implements OnInit, OnDestroy {
       this.authService.verifyOtp({ email: this.emailSend, otp, type: otpType }).subscribe({
         next: (res) => {
           this.spinner.hide();
-          this.toastService.show(res?.message || 'Xác thực mã OTP thành công!', 'success');
+          this.toastService.show(res?.message || 'Xác thực mã OTP thành công', 'success');
           if (isPlatformBrowser(this.platformId)) {
             if (this.is_forgot) {
               const updatedState = {
@@ -122,7 +118,7 @@ export class AuthencationOtp implements OnInit, OnDestroy {
         },
         error: (err: { error?: { error?: { message?: string }; message?: string } }) => {
           this.spinner.hide();
-          const errorMsg = err.error?.error?.message || err.error?.message || 'Mã xác thực không hợp lệ!';
+          const errorMsg = err.error?.error?.message || err.error?.message || 'Mã xác thực không hợp lệ';
           this.toastService.show(errorMsg, 'error');
           this.cdr.markForCheck();
         },
@@ -140,12 +136,12 @@ export class AuthencationOtp implements OnInit, OnDestroy {
 
     req$.subscribe({
       next: (res) => {
-        this.toastService.show(res?.message || 'Mã OTP mới đã được gửi lại thành công vào hòm thư!', 'success');
+        this.toastService.show(res?.message || 'Mã OTP mới đã được gửi lại thành công vào hòm thư', 'success');
         this.startCountdown();
         this.spinner.hide();
       },
       error: (err: { error?: { error?: { message?: string }; message?: string } }) => {
-        const errorMsg = err.error?.error?.message || err.error?.message || 'Không thể gửi lại mã OTP lúc này. Vui lòng thử lại sau!';
+        const errorMsg = err.error?.error?.message || err.error?.message || 'Không thể gửi lại mã OTP lúc này. Vui lòng thử lại sau';
         this.toastService.show(errorMsg, 'error');
         this.spinner.hide();
         this.cdr.markForCheck();

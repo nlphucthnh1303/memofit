@@ -27,6 +27,11 @@ export interface UserProfileItem {
   created_at?: string | Date;
   updated_at?: string | Date;
   is_delete?: string;
+  admin_role?: {
+    id: number;
+    role_code: string;
+    name: string;
+  } | null;
   user_subscriptions?: UserSubscriptionSummary[];
 }
 

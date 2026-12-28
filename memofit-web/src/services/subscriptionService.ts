@@ -6,8 +6,11 @@ export interface SubscriptionPlan {
   name: string;
   description: string;
   duration_days: number;
+  billing_cycle?: string;
   price: number;
   discount_price?: number;
+  ai_daily_limit?: number | null;
+  allowed_menus?: string[] | null;
   features: string[];
   is_active: boolean;
 }
@@ -15,10 +18,10 @@ export interface SubscriptionPlan {
 export interface CheckoutSession {
   orderId: number;
   orderCode: string;
+  sessionId?: string | null;
   amount: number;
   plan: SubscriptionPlan;
   checkoutUrl: string;
-  qrCode: string;
 }
 
 export interface SubscriptionOrder {
@@ -64,10 +67,15 @@ export const subscriptionService = {
     return res.data;
   },
 
-  simulateWebhookSuccess: async (orderCode: string): Promise<any> => {
-    const res: any = await apiClient.post('/subscriptions/webhook', {
-      code: '00',
-      orderCode
+  redeemActivationCode: async (code: string): Promise<{ code: string; subscription: ActiveSubscription }> => {
+    const res: any = await apiClient.post('/subscriptions/redeem', { code });
+    return res.data;
+  },
+
+  verifySession: async (orderCode: string, sessionId?: string | null): Promise<{ success: boolean; status: string; orderId: number; orderCode: string }> => {
+    const res: any = await apiClient.post('/subscriptions/verify-session', {
+      orderCode,
+      ...(sessionId ? { sessionId } : {})
     });
     return res.data;
   }

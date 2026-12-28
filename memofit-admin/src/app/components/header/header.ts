@@ -3,17 +3,23 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnInit,
+  PLATFORM_ID,
+  computed,
   inject,
   Input,
-  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { LayoutService } from '../../services/layout.service';
+import { RbacService } from '../../services/rbac.service';
 import { getStoredUserRole } from '../../guards/role-routes';
 import { NotificationService } from '../../services/notification.service';
+import { ThemeService } from '../../shared/theme.service';
+import { LabelPipe } from '../../shared/pipes/label.pipe';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
 import {
   Notification,
   NotificationType,
@@ -22,21 +28,31 @@ import {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-header',
-  imports: [RouterLink, MatIconModule],
+  imports: [RouterLink, MatIconModule, LabelPipe, ButtonComponent],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
-export class Header {
+export class Header implements OnInit {
   @Input() title!: string;
 
   protected readonly notificationService = inject(NotificationService);
+  protected readonly themeService = inject(ThemeService);
+  private readonly rbacService = inject(RbacService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
   private readonly platformId = inject(PLATFORM_ID);
   protected readonly layout = inject(LayoutService);
   readonly userName = signal<string>(this.readStoredUserName());
-  readonly userRole = signal<string>(getStoredUserRole() || '');
-  readonly userInitial = signal<string>((this.userName().charAt(0) || 'A').toUpperCase());
+  private readonly storedRole = signal<string>(getStoredUserRole() || '');
+  readonly userRole = computed(() => this.rbacService.currentPermissions()?.role || this.storedRole());
+  readonly userInitial = computed(() => (this.userName().charAt(0) || 'A').toUpperCase());
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.userName.set(this.readStoredUserName());
+      this.storedRole.set(getStoredUserRole() || '');
+    }
+  }
   readonly isDropdownOpen = signal(false);
   readonly notifications = this.notificationService.notifications;
   readonly unreadCount = this.notificationService.unreadCount;

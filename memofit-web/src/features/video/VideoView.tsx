@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Play, Video as VideoIcon, Search, Clock } from 'lucide-react';
+import { Play, VideoCamera, MagnifyingGlass, Clock } from '@phosphor-icons/react';
 import { videoService, type InteractiveVideo } from '../../services/videoService';
 import { InteractiveVideoPlayer } from './InteractiveVideoPlayer';
 import { Skeleton } from '../../components/feedback/Skeleton';
@@ -56,7 +56,7 @@ export const VideoView: React.FC = () => {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <MagnifyingGlass className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
@@ -90,7 +90,7 @@ export const VideoView: React.FC = () => {
         </div>
       ) : filteredVideos.length === 0 ? (
         <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 space-y-2">
-          <VideoIcon className="w-10 h-10 text-slate-300 mx-auto" />
+          <VideoCamera className="w-10 h-10 text-slate-300 mx-auto" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Chưa tìm thấy video bài giảng phù hợp</p>
           <p className="text-xs text-slate-400 max-w-sm mx-auto">
             Hệ thống đang chuẩn bị thêm các video bài giảng mới. Vui lòng thử chọn cấp độ CEFR khác.
@@ -106,7 +106,7 @@ export const VideoView: React.FC = () => {
             >
               <div className="aspect-video bg-slate-950 relative flex items-center justify-center text-white">
                 <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-xs flex items-center justify-center group-hover:bg-white/20 transition">
-                  <Play className="w-4 h-4 fill-white ml-0.5" />
+                  <Play weight="fill" className="w-4 h-4 text-white ml-0.5" />
                 </div>
                 <span className="absolute bottom-2 right-2 px-2 py-0.5 bg-black/80 rounded-md text-[10px] font-mono text-white flex items-center gap-1">
                   <Clock className="w-3 h-3" />

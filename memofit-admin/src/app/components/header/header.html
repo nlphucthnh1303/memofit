@@ -1,59 +1,60 @@
 <header class="topbar">
   <div class="topbar-left">
-    <button type="button" class="mf-icon-btn topbar-menu-btn" aria-label="Mở menu" (click)="layout.openMobile()">
-      <mat-icon>menu</mat-icon>
-    </button>
+    <app-button class="topbar-menu-btn" [iconOnly]="true" icon="menu" title="Mở menu" (click)="layout.openMobile()" />
     <nav class="topbar-crumbs" aria-label="Breadcrumb">
-      <span class="topbar-crumb-root">Memofit Admin</span>
-      <mat-icon class="topbar-crumb-sep">chevron_right</mat-icon>
+      <span class="topbar-crumb-root">Memofit</span>
+      <mat-icon class="topbar-crumb-sep" aria-hidden="true">chevron_right</mat-icon>
       <span class="topbar-crumb-current">{{ title }}</span>
     </nav>
   </div>
 
   <div class="topbar-right">
+    <app-button
+      id="theme-toggle-btn"
+      [iconOnly]="true"
+      [icon]="themeService.isDarkMode() ? 'light_mode' : 'dark_mode'"
+      [title]="themeService.isDarkMode() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
+      (click)="themeService.toggleTheme()"
+    />
     <div class="topbar-notify" id="notification-center">
-      <button
-        id="notification-bell-btn"
-        type="button"
-        class="mf-icon-btn topbar-icon-btn"
-        (click)="toggleDropdown($event)"
-        [attr.aria-expanded]="isDropdownOpen()"
-        aria-label="Thông báo"
-      >
-        <mat-icon>notifications_none</mat-icon>
+      <span class="topbar-bell">
+        <app-button
+          id="notification-bell-btn"
+          [iconOnly]="true"
+          icon="notifications_none"
+          title="Thông báo"
+          [expanded]="isDropdownOpen()"
+          (click)="toggleDropdown($event)"
+        />
         @if (unreadCount() > 0) {
           <span class="topbar-badge">{{ unreadCount() > 99 ? '99+' : unreadCount() }}</span>
         }
-      </button>
+      </span>
 
       @if (isDropdownOpen()) {
         <div id="notification-dropdown" class="mf-dropdown notify-panel">
           <div class="notify-head">
             <h3 class="notify-title">Thông báo</h3>
             @if (unreadCount() > 0) {
-              <button id="mark-all-read-btn" type="button" class="mf-btn-link notify-mark" (click)="markAllAsRead($event)">
+              <app-button id="mark-all-read-btn" variant="link" size="sm" (click)="markAllAsRead($event)">
                 Đánh dấu tất cả đã đọc
-              </button>
+              </app-button>
             }
           </div>
 
           <div class="notify-list">
             @if (notifications().length === 0) {
-              <div class="mf-state">
-                <div class="mf-state-icon"><mat-icon>notifications_off</mat-icon></div>
-                <p class="mf-state-text">Không có thông báo nào</p>
-              </div>
+              <p class="notify-empty">Không có thông báo nào</p>
             } @else {
               @for (notification of notifications(); track notification.id) {
-                <button
-                  type="button"
+                <app-button
                   class="notify-item"
+                  variant="ghost"
+                  [block]="true"
                   [class.is-unread]="!notification.isRead"
                   (click)="onNotificationClick(notification)"
                 >
-                  <span class="notify-icon" [attr.data-kind]="notification.type">
-                    <mat-icon>{{ getNotificationIcon(notification.type) }}</mat-icon>
-                  </span>
+                  <mat-icon class="notify-icon" aria-hidden="true">{{ getNotificationIcon(notification.type) }}</mat-icon>
                   <span class="notify-body">
                     <span class="notify-item-title">
                       {{ notification.title }}
@@ -64,7 +65,7 @@
                     <span class="notify-item-text">{{ notification.message }}</span>
                     <span class="notify-item-time">{{ getRelativeTime(notification.createdAt) }}</span>
                   </span>
-                </button>
+                </app-button>
               }
             }
           </div>
@@ -72,11 +73,11 @@
       }
     </div>
 
-    <a routerLink="/dashboard/settings" class="topbar-user" aria-label="Cài đặt tài khoản">
+    <a routerLink="/dashboard/account" class="topbar-user" aria-label="Cài đặt tài khoản">
       <span class="mf-avatar topbar-avatar">{{ userInitial() }}</span>
       <span class="topbar-user-text">
         <span class="topbar-user-name">{{ userName() }}</span>
-        <span class="topbar-user-role">{{ userRole() }}</span>
+        <span class="topbar-user-role">{{ userRole() | mfLabel:'role':'' }}</span>
       </span>
     </a>
   </div>

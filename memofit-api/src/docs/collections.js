@@ -9,7 +9,9 @@ const collectionsPaths = {
       parameters: [
         { name: 'page', in: 'query', schema: { type: 'integer', default: 1 }, description: 'Số trang' },
         { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Số lượng bộ từ vựng mỗi trang' },
-        { name: 'search', in: 'query', schema: { type: 'string' }, description: 'Tìm kiếm theo tiêu đề' }
+        { name: 'search', in: 'query', schema: { type: 'string' }, description: 'Tìm kiếm theo tiêu đề' },
+        { name: 'sort', in: 'query', schema: { type: 'string', enum: ['order', 'desc', 'asc'] }, description: 'Sắp xếp' },
+        { name: 'is_public', in: 'query', schema: { type: 'string', enum: ['true', 'false'] }, description: 'Lọc trạng thái công khai' }
       ],
       responses: createResponses(200, 'Lấy danh sách bộ từ vựng thành công')
     },
@@ -30,7 +32,8 @@ const collectionsPaths = {
                 cover_image: { type: 'string', format: 'uri', example: 'https://example.com/cover.jpg' },
                 user_id: { type: 'integer', example: 2 },
                 is_public: { type: 'boolean', example: true },
-                is_system: { type: 'boolean', example: false }
+                is_system: { type: 'boolean', example: false },
+                order_index: { type: 'integer', example: 0 }
               }
             }
           }
@@ -78,7 +81,8 @@ const collectionsPaths = {
                 title: { type: 'string', example: 'Từ vựng IELTS Môi trường - Bản nâng cao' },
                 description: { type: 'string', example: 'Bổ sung thêm collocations và ví dụ thực tế' },
                 cover_image: { type: 'string', format: 'uri', example: 'https://example.com/cover2.jpg' },
-                is_public: { type: 'boolean', example: true }
+                is_public: { type: 'boolean', example: true },
+                order_index: { type: 'integer', example: 1 }
               }
             }
           }

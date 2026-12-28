@@ -1,0 +1,43 @@
+{
+  "cefrLevels": ["A1", "A2", "B1", "B2", "C1", "C2"],
+  "accessTiers": ["FREE", "PRO"],
+  "skills": ["FOUNDATION", "LISTENING", "READING", "SPEAKING", "WRITING"],
+  "partsBySkill": {
+    "FOUNDATION": ["GRAMMAR", "VOCAB"],
+    "LISTENING": ["PART_1", "PART_2", "PART_3", "PART_4"],
+    "READING": ["PART_5", "PART_6", "PART_7"],
+    "SPEAKING": ["SPEAKING_PART_1", "SPEAKING_PART_2", "SPEAKING_PART_3", "SPEAKING_PART_4", "SPEAKING_PART_5"],
+    "WRITING": ["WRITING_PART_1", "WRITING_PART_2", "WRITING_PART_3"]
+  },
+  "questionTypes": [
+    "MULTIPLE_CHOICE",
+    "CLOZE_TEST",
+    "COLLOCATION_MATCHING",
+    "SENTENCE_INSERTION",
+    "PARAPHRASE",
+    "SENTENCE_BUILDING",
+    "ERROR_CORRECTION",
+    "LISTEN_SELECT",
+    "DICTATION",
+    "GAP_FILL_AUDIO"
+  ],
+  "choiceQuestionTypes": ["MULTIPLE_CHOICE", "LISTEN_SELECT", "ERROR_CORRECTION", "SENTENCE_INSERTION", "PARAPHRASE"],
+  "partsOfSpeech": [
+    { "value": "noun", "label": "Danh từ" },
+    { "value": "verb", "label": "Động từ" },
+    { "value": "adjective", "label": "Tính từ" },
+    { "value": "adverb", "label": "Trạng từ" },
+    { "value": "preposition", "label": "Giới từ" },
+    { "value": "conjunction", "label": "Liên từ" },
+    { "value": "phrase", "label": "Cụm từ" }
+  ],
+  "pageSizes": [10, 20, 50],
+  "defaults": {
+    "pageSize": 20,
+    "unit": { "cefrLevel": "A2", "accessTier": "FREE" },
+    "vocabulary": { "pos": "noun" },
+    "template": { "skill": "READING", "part": "PART_5", "questionType": "MULTIPLE_CHOICE", "cefrLevel": "B1", "accessTier": "FREE" },
+    "speaking": { "part": "SPEAKING_PART_1", "cefrLevel": "B1", "accessTier": "PRO", "prepSeconds": 30, "speakSeconds": 45 },
+    "writing": { "part": "WRITING_PART_2", "cefrLevel": "B1", "accessTier": "FREE", "minWords": 60, "maxWords": 150 }
+  }
+}

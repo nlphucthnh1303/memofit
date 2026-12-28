@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { authService } from '../services/authService';
 
 export interface UserProfile {
   id: number | string;
@@ -17,7 +18,7 @@ interface AuthState {
   isOnboarded: boolean;
   setAuth: (user: UserProfile, accessToken: string, refreshToken: string) => void;
   setOnboarded: (status: boolean) => void;
-  logout: () => void;
+  logout: (revokeOnServer?: boolean) => void;
 }
 
 const STORAGE_KEY = 'memofit-web-auth';
@@ -37,7 +38,7 @@ const loadSavedAuth = (): { user: UserProfile | null; accessToken: string | null
 
 const saved = loadSavedAuth();
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: saved.user,
   accessToken: saved.accessToken,
   refreshToken: saved.refreshToken,
@@ -51,7 +52,11 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setOnboarded: (isOnboarded) => set({ isOnboarded }),
 
-  logout: () => {
+  logout: (revokeOnServer = true) => {
+    const token = get().accessToken;
+    if (revokeOnServer && token) {
+      authService.logout().catch(() => undefined);
+    }
     localStorage.removeItem(STORAGE_KEY);
     set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false });
   }

@@ -7,6 +7,7 @@ export interface Vocabulary {
   pos?: string | null;
   ipa?: string | null;
   meaning: string;
+  audio_url?: string | null;
   example_sentence?: string | null;
   example_meaning?: string | null;
 }

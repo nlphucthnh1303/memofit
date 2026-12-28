@@ -13,7 +13,7 @@
   flex-shrink: 0;
   background-color: var(--mf-sidebar);
   color: var(--mf-text-main);
-  border-right: 2px solid var(--mf-sidebar-line);
+  border-right: 1px solid var(--mf-sidebar-line);
   transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   user-select: none;
 }
@@ -49,37 +49,6 @@
   display: none;
 }
 
-.sidebar-collapse-btn,
-.sidebar-close-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--mf-radius-sm);
-  border: 1px solid var(--mf-sidebar-line);
-  background: var(--mf-bg-card);
-  color: var(--mf-sidebar-muted);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
-}
-
-.sidebar-collapse-btn:hover,
-.sidebar-close-btn:hover {
-  color: var(--mf-text-main);
-  background-color: var(--mf-bg-hover);
-  border-color: var(--mf-border-strong);
-}
-
-.sidebar-collapse-btn .mat-icon,
-.sidebar-close-btn .mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  line-height: 18px;
-}
-
 .admin-sidebar.is-collapsed .sidebar-collapse-btn {
   margin-top: 10px;
 }
@@ -90,18 +59,25 @@
 
 .sidebar-nav {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 12px 10px;
+  padding: 12px 10px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mf-border-strong) transparent;
   overflow-y: auto;
   overflow-x: hidden;
 }
 
 .admin-sidebar.is-collapsed .sidebar-nav {
   gap: 6px;
-  padding: 10px 8px;
-  overflow: visible;
+  padding: 10px 8px 16px;
+  scrollbar-width: none;
+}
+
+.admin-sidebar.is-collapsed .sidebar-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -117,49 +93,6 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-}
-
-.sidebar-group-toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 4px 10px;
-  border: none;
-  border-radius: 4px;
-  background: none;
-  cursor: pointer;
-  color: var(--mf-sidebar-muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: left;
-  transition: color 0.12s ease;
-}
-
-.sidebar-group-toggle:hover {
-  color: var(--mf-text-main);
-}
-
-.sidebar-group-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.sidebar-group-chevron {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  line-height: 16px;
-  transition: transform 0.2s ease;
-}
-
-.sidebar-group-chevron.is-closed {
-  transform: rotate(-90deg);
 }
 
 .sidebar-group-divider {
@@ -224,50 +157,9 @@
 .admin-sidebar.is-collapsed .sidebar-link {
   justify-content: center;
   padding: 9px 0;
-  border-left-width: 0;
 }
 
 .admin-sidebar.is-collapsed .sidebar-link-label {
-  display: none;
-}
-
-.sidebar-tooltip {
-  display: none;
-  position: absolute;
-  left: calc(100% + 12px);
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 6px 12px;
-  border-radius: var(--mf-radius-sm);
-  background-color: var(--mf-bg-card);
-  border: 1px solid var(--mf-border);
-  box-shadow: var(--mf-shadow-lg);
-  color: var(--mf-text-main);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 100;
-}
-
-.admin-sidebar.is-collapsed .sidebar-link:hover .sidebar-tooltip,
-.admin-sidebar.is-collapsed .sidebar-link:focus-visible .sidebar-tooltip {
-  display: block;
-}
-
-.sidebar-foot {
-  padding: 12px 18px;
-  border-top: 1px solid var(--mf-sidebar-line);
-  flex-shrink: 0;
-}
-
-.sidebar-foot-text {
-  font-size: 11px;
-  color: var(--mf-sidebar-muted);
-  white-space: nowrap;
-}
-
-.admin-sidebar.is-collapsed .sidebar-foot {
   display: none;
 }
 
@@ -292,7 +184,7 @@
   .admin-sidebar.is-mobile-open {
     transform: translateX(0);
     visibility: visible;
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--mf-shadow-xl);
   }
 
   .sidebar-collapse-btn {
@@ -308,9 +200,6 @@
     position: fixed;
     inset: 0;
     z-index: 999;
-    border: none;
-    padding: 0;
     background-color: var(--mf-overlay);
-    cursor: default;
   }
 }

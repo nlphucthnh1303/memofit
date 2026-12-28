@@ -167,6 +167,9 @@ exports.recordDailyActivity = async (userId, { wordsLearned = 0, studyTimeSecond
 };
 
 exports.getExecutiveAnalytics = async () => {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
   const [
     totalUsers,
     totalActiveLearners,
@@ -176,7 +179,10 @@ exports.getExecutiveAnalytics = async () => {
     activeSubscriptions,
     totalOrders,
     revenueAggregate,
-    recentUsers
+    recentUsers,
+    aiCallsToday,
+    aiCallsTotal,
+    questionsGrouped
   ] = await Promise.all([
     prisma.users.count({
       where: {
@@ -221,8 +227,22 @@ exports.getExecutiveAnalytics = async () => {
         status: true,
         created_at: true
       }
+    }),
+    prisma.ai_usage_logs.count({
+      where: { created_at: { gte: startOfDay } }
+    }),
+    prisma.ai_usage_logs.count(),
+    prisma.questions.groupBy({
+      by: ['toeic_part'],
+      where: { is_delete: '0' },
+      _count: { id: true }
     })
   ]);
+
+  const questionsByPart = questionsGrouped.map((row) => ({
+    part: row.toeic_part || 'OTHER',
+    count: row._count.id
+  }));
 
   return {
     overview: {
@@ -233,8 +253,67 @@ exports.getExecutiveAnalytics = async () => {
       totalSubscriptions,
       activeSubscriptions,
       totalOrders,
-      totalRevenueVnd: revenueAggregate._sum.amount ?? 0
+      totalRevenueVnd: revenueAggregate._sum.amount ?? 0,
+      aiCallsToday,
+      aiCallsTotal,
+      questionsByPart
     },
     recentUsers
   };
+};
+
+exports.getExecutiveSeries = async (daysParam = 7) => {
+  const days = Math.min(90, Math.max(1, Number(daysParam) || 7));
+  const end = new Date();
+  end.setHours(23, 59, 59, 999);
+  const start = new Date();
+  start.setDate(start.getDate() - (days - 1));
+  start.setHours(0, 0, 0, 0);
+
+  const [users, paidOrders] = await Promise.all([
+    prisma.users.findMany({
+      where: {
+        is_delete: '0',
+        role: { in: [ROLES.USER, ROLES.PRO_USER] },
+        created_at: { gte: start, lte: end }
+      },
+      select: { created_at: true }
+    }),
+    prisma.subscription_orders.findMany({
+      where: {
+        status: 'PAID',
+        OR: [
+          { paid_at: { gte: start, lte: end } },
+          { paid_at: null, created_at: { gte: start, lte: end } }
+        ]
+      },
+      select: { amount: true, paid_at: true, created_at: true }
+    })
+  ]);
+
+  const toDateKey = (value) => new Date(value).toISOString().slice(0, 10);
+  const buckets = new Map();
+  for (let i = 0; i < days; i += 1) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    const key = toDateKey(d);
+    buckets.set(key, { date: key, newLearners: 0, paidOrders: 0, revenueVnd: 0 });
+  }
+
+  for (const user of users) {
+    const key = toDateKey(user.created_at);
+    const bucket = buckets.get(key);
+    if (bucket) bucket.newLearners += 1;
+  }
+
+  for (const order of paidOrders) {
+    const key = toDateKey(order.paid_at || order.created_at);
+    const bucket = buckets.get(key);
+    if (bucket) {
+      bucket.paidOrders += 1;
+      bucket.revenueVnd += Number(order.amount || 0);
+    }
+  }
+
+  return Array.from(buckets.values());
 };

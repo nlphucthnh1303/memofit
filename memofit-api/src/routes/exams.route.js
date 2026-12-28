@@ -1,7 +1,8 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/auth");
-const { requireRole, STAFF_CONTENT } = require("../middleware/rbac.middleware");
+const { requirePermission } = require("../middleware/rbac.middleware");
+const { requireMenuAccess } = require("../services/subscriptionGuard.service");
 const validate = require("../middleware/validate");
 const {
   idParamSchema,
@@ -20,15 +21,15 @@ const {
 
 router.use(auth);
 
-router.post("/:id/submit", validate({ params: idParamSchema, body: submitExamSchema }), submitExam);
+router.post("/:id/submit", requireMenuAccess("exam"), validate({ params: idParamSchema, body: submitExamSchema }), submitExam);
 
 router.route("/")
-  .get(getExams)
-  .post(requireRole(STAFF_CONTENT), validate({ body: createExamSchema }), createExam);
+  .get(requireMenuAccess("exam"), getExams)
+  .post(requirePermission("EXAMS", "CREATE"), validate({ body: createExamSchema }), createExam);
 
 router.route("/:id")
-  .get(validate({ params: idParamSchema }), getExam)
-  .put(requireRole(STAFF_CONTENT), validate({ params: idParamSchema, body: updateExamSchema }), updateExam)
-  .delete(requireRole(STAFF_CONTENT), validate({ params: idParamSchema }), deleteExam);
+  .get(requireMenuAccess("exam"), validate({ params: idParamSchema }), getExam)
+  .put(requirePermission("EXAMS", "UPDATE"), validate({ params: idParamSchema, body: updateExamSchema }), updateExam)
+  .delete(requirePermission("EXAMS", "DELETE"), validate({ params: idParamSchema }), deleteExam);
 
 module.exports = router;

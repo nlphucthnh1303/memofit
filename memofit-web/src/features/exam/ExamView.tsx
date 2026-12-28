@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, HelpCircle, ArrowRight, ListChecks } from 'lucide-react';
+import { Clock, Question, ArrowRight } from '@phosphor-icons/react';
 import { examService, type ExamDetail, type ExamResultData, type ExamSummary } from '../../services/examService';
 import { type ApiError } from '../../services/apiClient';
 import { ExamIntroView } from './ExamIntroView';
@@ -10,6 +10,8 @@ import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { EmptyState } from '../../components/feedback/EmptyState';
 import { useToast } from '../../components/feedback/ToastContainer';
 import { Button } from '../../components/ui/button';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { CEFR_LEVELS } from '../../constants/cefrLevels';
 import { useGameStore } from '../../stores/gameStore';
 
 export const ExamView: React.FC = () => {
@@ -90,66 +92,81 @@ export const ExamView: React.FC = () => {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Kiểm tra xếp lớp CEFR</h1>
-        <p className="mt-1 text-sm text-ink-soft leading-relaxed max-w-lg">
-          Bài làm được chấm tự động và xếp bạn vào một trong sáu cấp độ, từ A1 đến C2.
-        </p>
-      </div>
+    <div className="w-full flex flex-col gap-8">
+      <PageHeader
+        title="Kiểm tra xếp lớp CEFR"
+        description="Bài làm được chấm tự động và xếp bạn vào một trong sáu cấp độ, từ A1 đến C2."
+      />
 
-      {isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
-        </div>
-      ) : loadError ? (
-        <ErrorAlert title="Không thể tải danh sách bài kiểm tra" message={loadError} onRetry={fetchExams} />
-      ) : exams.length === 0 ? (
-        <EmptyState
-          icon={<HelpCircle className="w-6 h-6" strokeWidth={1.75} />}
-          title="Chưa có bài kiểm tra nào"
-          description="Các bài kiểm tra xếp lớp mới sẽ sớm được cập nhật."
-        />
-      ) : (
-        <div className="flex flex-col gap-3">
-          {exams.map((exam) => (
-            <article key={exam.id} className="rounded-xl border border-line bg-surface p-5 flex flex-col gap-4">
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 shrink-0 rounded-xl bg-brand-soft text-brand-ink flex items-center justify-center">
-                  <ListChecks className="w-5 h-5" strokeWidth={2} />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-base font-semibold text-ink leading-snug">{exam.title}</h2>
-                  {exam.description && (
-                    <p className="mt-1 text-sm text-ink-soft leading-relaxed line-clamp-2">{exam.description}</p>
-                  )}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-ink-muted tabular-nums">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" strokeWidth={2} />
-                      {exam.time_limit_minutes} phút
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <HelpCircle className="w-3.5 h-3.5" strokeWidth={2} />
-                      {exam.total_questions} câu hỏi
-                    </span>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="min-w-0">
+          {isLoading ? (
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-36 w-full" />
+              <Skeleton className="h-36 w-full" />
+            </div>
+          ) : loadError ? (
+            <ErrorAlert title="Không thể tải danh sách bài kiểm tra" message={loadError} onRetry={fetchExams} />
+          ) : exams.length === 0 ? (
+            <EmptyState
+              icon={<Question className="size-6" />}
+              title="Chưa có bài kiểm tra nào"
+              description="Các bài kiểm tra xếp lớp mới sẽ sớm được cập nhật."
+            />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {exams.map((exam) => (
+                <article
+                  key={exam.id}
+                  className="rounded-2xl border-2 border-line bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+                >
+                  <div className="min-w-0">
+                    <h2 className="text-base font-extrabold text-ink leading-snug text-balance">{exam.title}</h2>
+                    {exam.description && (
+                      <p className="mt-1 text-sm text-ink-soft leading-relaxed line-clamp-2">{exam.description}</p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-ink-muted tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="size-3.5" />
+                        {exam.time_limit_minutes} phút
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Question className="size-3.5" />
+                        {exam.total_questions} câu hỏi
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </div>
-              <Button
-                variant="secondary"
-                fullWidth
-                isLoading={openingExamId === exam.id}
-                disabled={openingExamId !== null}
-                onClick={() => handleSelectExam(exam.id)}
-              >
-                <span>Xem thông tin & Vào thi</span>
-                {openingExamId !== exam.id && <ArrowRight className="w-4 h-4" strokeWidth={2} />}
-              </Button>
-            </article>
-          ))}
+                  <Button
+                    variant="secondary"
+                    className="shrink-0"
+                    isLoading={openingExamId === exam.id}
+                    disabled={openingExamId !== null}
+                    onClick={() => handleSelectExam(exam.id)}
+                  >
+                    <span>Xem thông tin & vào thi</span>
+                    {openingExamId !== exam.id && <ArrowRight data-icon="inline-end" />}
+                  </Button>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        <aside aria-labelledby="cefr-scale" className="rounded-2xl border-2 border-line bg-surface p-5 min-w-0">
+          <h2 id="cefr-scale" className="text-sm font-extrabold text-ink">Sáu cấp độ CEFR</h2>
+          <dl className="mt-3 flex flex-col gap-2.5">
+            {CEFR_LEVELS.map((level) => (
+              <div key={level.code} className="flex items-baseline gap-3">
+                <dt className="shrink-0 w-8 font-heading text-sm font-extrabold text-brand-ink">{level.code}</dt>
+                <dd className="text-sm text-ink-soft">
+                  {level.descriptor}
+                  <span className="text-ink-muted"> · {level.stage}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
+      </div>
     </div>
   );
 };

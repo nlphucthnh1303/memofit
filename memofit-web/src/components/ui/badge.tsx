@@ -4,25 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 const badgeVariants = cva(
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent font-bold whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&>svg]:pointer-events-none [&>svg]:size-3.5!",
+  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-md border-0 font-semibold whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3.5!",
   {
     variants: {
       variant: {
-        default: "bg-primary-soft text-success-ink border-success-line",
-        brand: "bg-brand-soft text-brand-ink border-brand-line",
-        neutral: "bg-muted text-ink-soft border-border",
-        secondary: "bg-muted text-ink-soft border-border",
-        accent: "bg-accent-soft text-accent-ink border-accent-edge/40",
-        success: "bg-success-soft text-success-ink border-success-line",
-        danger: "bg-danger-soft text-danger-ink border-danger-line",
-        destructive: "bg-danger-soft text-danger-ink border-danger-line",
-        outline: "border-border bg-surface text-foreground",
+        default: "bg-muted text-ink-soft",
+        brand: "bg-brand-soft text-brand-ink",
+        neutral: "bg-muted text-ink-soft",
+        secondary: "bg-muted text-ink-soft",
+        accent: "bg-accent-soft text-accent-ink",
+        success: "bg-success-soft text-success-ink",
+        danger: "bg-danger-soft text-danger-ink",
+        destructive: "bg-danger-soft text-danger-ink",
+        outline: "bg-muted text-ink-soft",
         ghost: "bg-transparent text-muted-foreground",
         link: "text-brand underline-offset-4 hover:underline"
       },
       size: {
-        sm: "h-5 px-2 py-0.5 text-[11px]",
-        md: "h-6 px-2.5 py-0.5 text-xs"
+        sm: "h-5 px-1.5 text-xs",
+        md: "h-6 px-2 text-xs"
       }
     },
     defaultVariants: {

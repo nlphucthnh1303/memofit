@@ -1,0 +1,35 @@
+{
+  "onboardingTimeGoals": [
+    {
+      "minutes": 10,
+      "label": "10 phút",
+      "sub": "Thong thả, bền bỉ"
+    },
+    {
+      "minutes": 15,
+      "label": "15 phút",
+      "sub": "Nhịp vừa phải"
+    },
+    {
+      "minutes": 30,
+      "label": "30 phút",
+      "sub": "Tăng tốc"
+    }
+  ],
+  "minuteOptions": [
+    10,
+    15,
+    20,
+    30,
+    45,
+    60
+  ],
+  "wordOptions": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    50
+  ]
+}

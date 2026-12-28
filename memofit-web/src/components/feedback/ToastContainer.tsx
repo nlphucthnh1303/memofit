@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
+import { CheckCircle, Warning, WarningCircle, Info, X } from '@phosphor-icons/react';
+import { IconButton } from '../ui/IconButton';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -18,10 +19,10 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 const toastIcons: Record<ToastType, React.ReactNode> = {
-  success: <CheckCircle2 className="w-4 h-4 text-success" strokeWidth={2} />,
-  error: <AlertCircle className="w-4 h-4 text-danger" strokeWidth={2} />,
-  warning: <AlertTriangle className="w-4 h-4 text-accent" strokeWidth={2} />,
-  info: <Info className="w-4 h-4 text-brand" strokeWidth={2} />
+  success: <CheckCircle className="w-4 h-4 text-success" />,
+  error: <WarningCircle className="w-4 h-4 text-danger" />,
+  warning: <Warning className="w-4 h-4 text-accent" />,
+  info: <Info className="w-4 h-4 text-brand" />
 };
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -59,18 +60,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.16 }}
-              className="pointer-events-auto w-full max-w-sm flex items-center gap-2.5 pl-3.5 pr-2 py-2.5 rounded-xl bg-surface border border-line shadow-float text-sm font-medium text-ink"
+              className="pointer-events-auto w-full max-w-sm flex items-center gap-2.5 pl-3.5 pr-2 py-2.5 rounded-xl bg-surface border-2 border-line shadow-float text-sm font-semibold text-ink"
             >
               <span className="shrink-0">{toastIcons[toast.type]}</span>
               <span className="flex-1 min-w-0 break-words">{toast.message}</span>
-              <button
-                type="button"
-                onClick={() => removeToast(toast.id)}
-                aria-label="Đóng thông báo"
-                className="shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
-              >
-                <X className="w-3.5 h-3.5" strokeWidth={2} />
-              </button>
+              <IconButton size="xs" label="Đóng thông báo" onClick={() => removeToast(toast.id)}>
+                <X />
+              </IconButton>
             </motion.div>
           ))}
         </AnimatePresence>

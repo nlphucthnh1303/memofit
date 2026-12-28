@@ -6,7 +6,7 @@ const { STAFF_CONTENT } = require("../middleware/rbac.middleware");
 
 exports.getCollections = async (req, res) => {
   const { page, limit, skip, take } = parsePagination(req.query);
-  const { search, sort = "desc" } = req.query;
+  const { search, sort = "order", is_public } = req.query;
   const userId = Number(req.user?.id || req.user?.userId || 0);
   const isStaff = STAFF_CONTENT.includes(req.user?.role);
 
@@ -19,12 +19,21 @@ exports.getCollections = async (req, res) => {
       ]
     })
   };
+  if (isStaff && (is_public === "true" || is_public === "false")) {
+    whereClause.is_public = is_public === "true";
+  }
   if (search) {
     whereClause.title = {
       contains: search,
       mode: "insensitive"
     };
   }
+
+  const orderBy = sort === "asc"
+    ? [{ created_at: "asc" }, { id: "asc" }]
+    : sort === "desc"
+      ? [{ created_at: "desc" }, { id: "desc" }]
+      : [{ order_index: "asc" }, { created_at: "desc" }, { id: "asc" }];
 
   const [rawCollections, total] = await prisma.$transaction([
     prisma.collections.findMany({
@@ -40,9 +49,7 @@ exports.getCollections = async (req, res) => {
           }
         }
       },
-      orderBy: {
-        created_at: sort === "asc" ? "asc" : "desc"
-      }
+      orderBy
     }),
     prisma.collections.count({ where: whereClause })
   ]);
@@ -72,7 +79,7 @@ exports.getCollection = async (req, res) => {
 };
 
 exports.createCollection = async (req, res) => {
-  const { user_id, title, description, cover_image, skill_category, cefr_level, access_tier, grammar_notes, is_system, is_public } = req.body;
+  const { user_id, title, description, cover_image, skill_category, cefr_level, access_tier, grammar_notes, is_system, is_public, order_index } = req.body;
   const collection = await prisma.collections.create({
     data: {
       user_id: user_id ? Number(user_id) : (req.user?.id || null),
@@ -84,7 +91,8 @@ exports.createCollection = async (req, res) => {
       access_tier: access_tier || 'FREE',
       grammar_notes: grammar_notes || null,
       is_system: is_system !== undefined ? Boolean(is_system) : true,
-      is_public: is_public !== undefined ? Boolean(is_public) : true
+      is_public: is_public !== undefined ? Boolean(is_public) : true,
+      order_index: order_index !== undefined ? Number(order_index) : 0
     }
   });
   return sendSuccess(res, collection, {

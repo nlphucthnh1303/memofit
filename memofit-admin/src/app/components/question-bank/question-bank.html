@@ -1,198 +1,401 @@
 <div class="mf-page">
   <app-page-header
-    title="Ngân Hàng Câu Hỏi & Kiểm Duyệt"
-    subtitle="Quản lý Template Chuẩn Lớp 1, rà soát câu hỏi đồng dạng từ Gemini AI và phân loại gói FREE / PRO"
+    title="Ngân hàng câu hỏi"
+    subtitle="Tạo, chỉnh sửa, duyệt câu hỏi, đánh dấu chuẩn mẫu và phân gói truy cập"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
     [secondaryActionDisabled]="isLoading()"
-    (secondaryActionClick)="loadQuestions()"
-    actionLabel="Duyệt tất cả câu chờ"
-    actionIcon="done_all"
-    [actionDisabled]="pendingCount() === 0"
-    (actionClick)="approveAllPending()">
+    (secondaryActionClick)="reload()"
+    actionLabel="Thêm câu hỏi"
+    actionIcon="add"
+    (actionClick)="openCreateQuestionModal()">
   </app-page-header>
+
+  @if (optionsError()) {
+    <div class="mf-alert is-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ optionsError() }}</span>
+    </div>
+  }
 
   <section class="mf-card">
     <div class="mf-tabs">
-      <div class="mf-tabs-list" role="tablist">
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'PENDING'" [attr.aria-selected]="activeFilter() === 'PENDING'" (click)="setFilter('PENDING')">Chờ phê duyệt</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'APPROVED'" [attr.aria-selected]="activeFilter() === 'APPROVED'" (click)="setFilter('APPROVED')">Đã phê duyệt</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'AI'" [attr.aria-selected]="activeFilter() === 'AI'" (click)="setFilter('AI')">Tạo bởi AI</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'REFERENCE'" [attr.aria-selected]="activeFilter() === 'REFERENCE'" (click)="setFilter('REFERENCE')">Template Chuẩn</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="activeFilter() === 'ALL'" [attr.aria-selected]="activeFilter() === 'ALL'" (click)="setFilter('ALL')">Tất cả</button>
-      </div>
-      <div class="mf-tabs-summary">
-        <span><b>{{ questions().length }}</b> câu hỏi</span>
-      </div>
+      <app-tabs [tabs]="bankTabs()" [active]="activeFilter()" (activeChange)="setTab($event)" ariaLabel="Trạng thái câu hỏi" />
     </div>
 
     <div class="mf-filter-row">
-      <div class="mf-filter-field">
-        <label for="bankSkillFilter">Kỹ năng TOEIC</label>
-        <select id="bankSkillFilter" class="mf-select" [ngModel]="skillFilter()" (ngModelChange)="skillFilter.set($event); onMetadataFilterChange()">
-          @for (s of skillOptions; track s.value) {
-            <option [value]="s.value">{{ s.label }}</option>
-          }
-        </select>
+      <div class="mf-filter-field content-filter-search">
+        <label for="bankSearch">Tìm kiếm</label>
+        <app-input
+          inputId="bankSearch"
+          type="search"
+          size="sm"
+          icon="search"
+          placeholder="Nội dung, giải thích, lời thoại"
+          [ngModel]="searchFilter()"
+          (ngModelChange)="onSearchChange($event)" />
       </div>
 
       <div class="mf-filter-field">
-        <label for="bankTierFilter">Gói truy cập</label>
-        <select id="bankTierFilter" class="mf-select" [ngModel]="tierFilter()" (ngModelChange)="tierFilter.set($event); onMetadataFilterChange()">
-          @for (t of tierOptions; track t.value) {
-            <option [value]="t.value">{{ t.label }}</option>
-          }
-        </select>
+        <label for="bankSkillFilter">Kỹ năng</label>
+        <app-select inputId="bankSkillFilter" size="sm" [ngModel]="skillFilter()" (ngModelChange)="setSkillFilter($event)" [options]="skillFilterOptions()" />
+      </div>
+
+      <div class="mf-filter-field">
+        <label for="bankPartFilter">Part</label>
+        <app-select inputId="bankPartFilter" size="sm" [disabled]="!skillFilter()" [ngModel]="partFilter()" (ngModelChange)="setFilter('part', $event)" [options]="partFilterOptions()" />
       </div>
 
       <div class="mf-filter-field">
         <label for="bankCefrFilter">Trình độ CEFR</label>
-        <select id="bankCefrFilter" class="mf-select" [ngModel]="cefrFilter()" (ngModelChange)="cefrFilter.set($event); onMetadataFilterChange()">
-          <option value="">Tất cả trình độ</option>
-          @for (lvl of cefrOptions.slice(1); track lvl) {
-            <option [value]="lvl">{{ lvl }}</option>
-          }
-        </select>
+        <app-select inputId="bankCefrFilter" size="sm" [ngModel]="cefrFilter()" (ngModelChange)="setFilter('cefr', $event)" [options]="cefrFilterOptions()" />
       </div>
 
-      @if (skillFilter() || tierFilter() || cefrFilter()) {
-        <button type="button" class="mf-btn mf-btn-outline mf-btn-sm" (click)="resetMetadataFilters()">
-          <mat-icon>filter_alt_off</mat-icon>
-          <span>Xoá lọc</span>
-        </button>
+      <div class="mf-filter-field">
+        <label for="bankTierFilter">Gói truy cập</label>
+        <app-select inputId="bankTierFilter" size="sm" [ngModel]="tierFilter()" (ngModelChange)="setFilter('tier', $event)" [options]="tierFilterOptions()" />
+      </div>
+
+      <div class="mf-filter-field">
+        <label for="bankBandFilter">Mức TOEIC</label>
+        <app-select inputId="bankBandFilter" size="sm" [ngModel]="bandFilter()" (ngModelChange)="setFilter('band', $event)" [options]="bandFilterOptions" />
+      </div>
+
+      @if (hasMetadataFilter()) {
+        <app-button size="sm" variant="ghost" icon="filter_alt_off" (click)="resetMetadataFilters()">Xóa lọc</app-button>
       }
+
+      <span class="mf-result-count content-filter-count"><b>{{ total() }}</b> câu hỏi</span>
     </div>
 
-    <div class="mf-table-wrap">
-      <table class="mf-table">
-        <thead>
-          <tr>
-            <th style="width: 64px">ID</th>
-            <th>Nội dung câu hỏi</th>
-            <th>Kỹ năng & Part</th>
-            <th>Dạng & Đáp án</th>
-            <th>Lớp & Gói</th>
-            <th>Trạng thái</th>
-            <th class="is-right">Thao tác</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading()) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách câu hỏi...</span></div>
-              </td>
-            </tr>
-          } @else if (errorMessage()) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <app-error-state [message]="errorMessage()" (retry)="loadQuestions()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (questions().length === 0) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>fact_check</mat-icon></div>
-                  <p class="mf-state-text">Không có câu hỏi nào theo bộ lọc này</p>
-                </div>
-              </td>
-            </tr>
-          } @else {
-            @for (q of questions(); track q.id) {
+    @if (selectedCount() > 0) {
+      <div class="content-bulk-bar" role="status">
+        <span>Đã chọn {{ selectedCount() }} câu hỏi</span>
+        <div class="content-bulk-actions">
+          <app-button size="sm" variant="primary" icon="check" [loading]="isBulkRunning()" (click)="bulkSetApproval(true)">Duyệt</app-button>
+          <app-button size="sm" variant="secondary" [disabled]="isBulkRunning()" (click)="bulkSetApproval(false)">Chuyển về chờ duyệt</app-button>
+          <app-button size="sm" variant="outline" [disabled]="isBulkRunning()" (click)="bulkSetTier('FREE')">Đổi FREE</app-button>
+          <app-button size="sm" variant="outline" [disabled]="isBulkRunning()" (click)="bulkSetTier('PRO')">Đổi PRO</app-button>
+          <app-button size="sm" variant="danger" icon="delete_outline" [disabled]="isBulkRunning()" (click)="bulkDelete()">Xóa</app-button>
+          <app-button size="sm" variant="ghost" (click)="clearSelection()">Bỏ chọn</app-button>
+        </div>
+      </div>
+    }
+
+    @if (isLoading() && questions().length === 0) {
+      <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải danh sách câu hỏi...</span></div>
+    } @else if (errorMessage()) {
+      <app-error-state [message]="errorMessage()" (retry)="reload()"></app-error-state>
+    } @else if (questions().length === 0) {
+      <div class="mf-state">
+        <div class="mf-state-icon"><mat-icon>fact_check</mat-icon></div>
+        <p class="mf-state-text">Không có câu hỏi nào khớp bộ lọc</p>
+      </div>
+    } @else {
+      <div class="content-detail-split">
+        <div class="mf-table-wrap">
+          <table class="mf-table">
+            <thead>
               <tr>
-                <td class="mf-code">#{{ q.id }}</td>
-                <td style="min-width: 260px; max-width: 400px">
-                  <div class="mf-entity">{{ q.question_text }}</div>
-                  <div class="flex flex-wrap gap-1.5 mt-1">
-                    @if (q.vocabularies) {
-                      <span class="mf-sub">Từ: {{ q.vocabularies.word }}</span>
-                    }
-                    @if (q.grammar_point) {
-                      <span class="mf-badge mf-badge-muted is-square">{{ q.grammar_point }}</span>
-                    }
-                    @if (q.collection) {
-                      <span class="mf-sub">{{ q.collection.title }}</span>
-                    }
-                  </div>
-                </td>
-                <td>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="mf-badge mf-badge-info is-square">{{ q.skill || 'READING' }}</span>
-                    @if (q.toeic_part) {
-                      <span class="mf-badge mf-badge-muted is-square">{{ q.toeic_part }}</span>
-                    }
-                    @if (q.cefr_level) {
-                      <span class="mf-badge mf-badge-primary is-square">{{ q.cefr_level }}</span>
-                    }
-                  </div>
-                </td>
-                <td style="max-width: 220px">
-                  <div class="flex flex-col gap-1 items-start">
-                    <span class="mf-badge mf-badge-info is-square">{{ q.question_type }}</span>
-                    <span class="mf-badge mf-badge-success is-square is-wrap">{{ q.correct_answer }}</span>
-                  </div>
-                </td>
-                <td>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    @if (q.is_reference) {
-                      <span class="mf-badge mf-badge-gold">Template Chuẩn</span>
-                    } @else if (q.is_ai_generated) {
-                      <span class="mf-badge mf-badge-violet">
-                        AI @if (q.template_id) { · từ #{{ q.template_id }} }
-                      </span>
-                    } @else {
-                      <span class="mf-badge mf-badge-muted">Thủ công</span>
-                    }
-                    <button
-                      type="button"
-                      class="mf-badge cursor-pointer"
-                      [class.mf-badge-gold]="q.access_tier === 'PRO'"
-                      [class.mf-badge-muted]="q.access_tier !== 'PRO'"
-                      (click)="toggleAccessTier(q)"
-                      title="Đổi gói FREE / PRO">
-                      {{ q.access_tier || 'FREE' }}
-                    </button>
-                  </div>
-                </td>
-                <td>
-                  @if (q.is_approved) {
-                    <span class="mf-badge mf-badge-success">Đã duyệt</span>
-                  } @else {
-                    <span class="mf-badge mf-badge-gold">Chờ duyệt</span>
-                  }
-                </td>
-                <td class="is-right">
-                  <div class="mf-row-actions">
-                    <button
-                      type="button"
-                      class="mf-icon-btn"
-                      [style.color]="q.is_reference ? 'var(--mf-accent-ink)' : null"
-                      (click)="toggleReferenceTemplate(q)"
-                      aria-label="Đánh dấu Template chuẩn"
-                      title="Gắn hoặc gỡ Template chuẩn Lớp 1">
-                      <mat-icon>{{ q.is_reference ? 'bookmark' : 'bookmark_border' }}</mat-icon>
-                    </button>
-                    @if (!q.is_approved) {
-                      <button type="button" class="mf-icon-btn" (click)="approveQuestion(q)" aria-label="Duyệt" title="Duyệt">
-                        <mat-icon>check_circle_outline</mat-icon>
-                      </button>
-                    }
-                    @if (q.is_approved) {
-                      <button type="button" class="mf-icon-btn is-warning" (click)="rejectQuestion(q)" aria-label="Hoãn" title="Hoãn">
-                        <mat-icon>pause_circle_outline</mat-icon>
-                      </button>
-                    }
-                    <button type="button" class="mf-icon-btn is-danger" (click)="deleteQuestion(q.id)" aria-label="Xoá" title="Xoá">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
-                  </div>
-                </td>
+                <th class="content-check-cell">
+                  <app-checkbox
+                    ariaLabel="Chọn tất cả câu hỏi trong trang"
+                    [checked]="allSelected()"
+                    [indeterminate]="someSelected()"
+                    (checkedChange)="toggleAll($event)" />
+                </th>
+                <th class="is-w-xs">ID</th>
+                <th>Câu hỏi</th>
+                <th>Phân loại</th>
+                <th>Trạng thái</th>
               </tr>
+            </thead>
+            <tbody>
+              @for (q of questions(); track q.id) {
+                <tr class="content-row-link" [class.is-selected]="detailId() === q.id" (click)="openDetail(q)">
+                  <td class="content-check-cell" (click)="$event.stopPropagation()">
+                    <app-checkbox
+                      [ariaLabel]="'Chọn câu hỏi ' + q.id"
+                      [checked]="isSelected(q.id)"
+                      (checkedChange)="toggleSelected(q.id, $event)" />
+                  </td>
+                  <td class="is-w-xs" (click)="$event.stopPropagation()">
+                    <app-button variant="link" [ariaLabel]="'Xem chi tiết câu hỏi ' + q.id" (click)="openDetail(q)">#{{ q.id }}</app-button>
+                  </td>
+                  <td class="content-question-cell">
+                    <div class="mf-entity mf-clamp-2">{{ q.question_text }}</div>
+                    <div class="mf-sub">
+                      {{ q.question_type | mfLabel:'questionType' }} ·
+                      @if (q.is_reference) {
+                        Template chuẩn
+                      } @else if (q.is_ai_generated) {
+                        AI sinh@if (q.template_id) { từ #{{ q.template_id }}}
+                      } @else {
+                        Nhập thủ công
+                      }
+                    </div>
+                  </td>
+                  <td class="is-nowrap">
+                    <div class="mf-entity">{{ q.skill | mfLabel:'skill' }}@if (q.toeic_part) { · {{ q.toeic_part | mfLabel:'part' }}}</div>
+                    <div class="mf-list-meta content-option-meta">
+                      @if (q.cefr_level) {
+                        <span class="mf-sub">{{ q.cefr_level }}</span>
+                      }
+                      @if (q.toeic_band) {
+                        <app-badge tone="neutral">{{ q.toeic_band }}</app-badge>
+                      }
+                      @if (q.access_tier === 'PRO') {
+                        <app-badge tone="pro">PRO</app-badge>
+                      } @else {
+                        <span class="mf-sub">{{ q.access_tier | mfLabel:'tier' }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    @if (q.moderation_status === 'REJECTED') {
+                      <app-badge tone="danger">Từ chối</app-badge>
+                    } @else if (q.is_approved) {
+                      <app-badge tone="success">Đã duyệt</app-badge>
+                    } @else {
+                      <app-badge tone="warning">Chờ duyệt</app-badge>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="content-detail-panel" aria-label="Chi tiết câu hỏi">
+          @if (detail(); as item) {
+            <div class="mf-panel-head">
+              <h2 class="mf-card-title">Câu hỏi #{{ item.id }}</h2>
+              @if (item.moderation_status === 'REJECTED') {
+                <app-badge tone="danger">Từ chối</app-badge>
+              } @else if (item.is_approved) {
+                <app-badge tone="success">Đã duyệt</app-badge>
+              } @else {
+                <app-badge tone="warning">Chờ duyệt</app-badge>
+              }
+            </div>
+
+            <p class="content-question-text">{{ item.question_text }}</p>
+
+            @if (item.passage; as passage) {
+              <div class="mf-card is-sub">
+                <h3 class="mf-section-title is-tight">Đoạn văn gốc: {{ passage.title }}</h3>
+                <p class="content-prose">{{ passage.content }}</p>
+              </div>
             }
+
+            @if (item.template; as tpl) {
+              <div class="mf-card is-sub">
+                <h3 class="mf-section-title is-tight">Đề gốc (Template #{{ tpl.id }})</h3>
+                <p class="content-prose">{{ tpl.question_text }}</p>
+              </div>
+            }
+
+            @if (resolveAssetUrl(item.image_url); as imageSrc) {
+              <img class="content-media" [src]="imageSrc" alt="Hình minh họa của câu hỏi" />
+            }
+
+            @if (resolveAssetUrl(item.audio_url); as audioSrc) {
+              <div>
+                <h3 class="mf-section-title is-tight">Audio nghe thử</h3>
+                <audio controls preload="none" [src]="audioSrc" style="width: 100%;"></audio>
+              </div>
+            }
+
+            @if (item.options?.length) {
+              <ul class="content-answer-list">
+                @for (option of item.options; track option) {
+                  <li [class.is-correct]="option === item.correct_answer">
+                    <span>{{ option }}</span>
+                    @if (option === item.correct_answer) {
+                      <span class="mf-sub">Đáp án đúng</span>
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <dl class="content-kv">
+                <dt>Đáp án đúng</dt>
+                <dd>{{ item.correct_answer }}</dd>
+              </dl>
+            }
+
+            @if (item.explanation) {
+              <div>
+                <h3 class="mf-section-title is-tight">Giải thích</h3>
+                <p class="content-prose">{{ item.explanation }}</p>
+              </div>
+            }
+
+            @if (item.transcript) {
+              <div>
+                <h3 class="mf-section-title is-tight">Lời thoại</h3>
+                <p class="content-prose">{{ item.transcript }}</p>
+              </div>
+            }
+
+            <hr class="mf-divider" />
+
+            <dl class="content-kv">
+              <dt>Dạng bài</dt>
+              <dd>{{ item.question_type | mfLabel:'questionType' }}</dd>
+              <dt>Kỹ năng</dt>
+              <dd>{{ item.skill | mfLabel:'skill' }}</dd>
+              <dt>Part</dt>
+              <dd>{{ item.toeic_part | mfLabel:'part' }}</dd>
+              <dt>Trình độ</dt>
+              <dd>{{ item.cefr_level || '—' }}</dd>
+              <dt>Điểm ngữ pháp</dt>
+              <dd>{{ item.grammar_point || '—' }}</dd>
+              <dt>Chủ đề</dt>
+              <dd>{{ item.collection?.title || '—' }}</dd>
+              <dt>Từ vựng</dt>
+              <dd>{{ item.vocabularies?.word || '—' }}</dd>
+              <dt>Nguồn</dt>
+              <dd>
+                @if (item.is_ai_generated) {
+                  AI sinh@if (item.template_id) { từ Template #{{ item.template_id }}}
+                } @else {
+                  Nhập thủ công
+                }
+              </dd>
+            </dl>
+
+            <hr class="mf-divider" />
+
+            <div class="content-field-stack">
+              <div class="mf-field">
+                <label for="detailTier" class="mf-label">Gói truy cập</label>
+                <app-select inputId="detailTier" [ngModel]="item.access_tier" (ngModelChange)="setAccessTier(item, $event)" [options]="tierOptions()" />
+              </div>
+              <div class="mf-field">
+                <label for="detailBand" class="mf-label">Độ khó TOEIC</label>
+                <app-select inputId="detailBand" [ngModel]="item.toeic_band || ''" (ngModelChange)="setToeicBand(item, $event)" [options]="bandOptions" />
+              </div>
+              @if (item.is_approved) {
+                <app-switch [checked]="!!item.is_reference" (checkedChange)="setReference(item, $event)">Chuẩn mẫu</app-switch>
+              }
+            </div>
+
+            <div class="content-actions">
+              <app-button variant="outline" icon="edit" (click)="openEditQuestionModal(item)">Sửa</app-button>
+              <app-button variant="danger" icon="delete_outline" (click)="deleteQuestion(item)">Xóa</app-button>
+              @if (item.moderation_status !== 'REJECTED') {
+                <app-button variant="secondary" icon="close" (click)="rejectQuestion(item)">Từ chối</app-button>
+              }
+              @if (item.is_approved) {
+                <app-button variant="secondary" (click)="setApproval(item, false)">Chuyển về chờ duyệt</app-button>
+              } @else {
+                <app-button variant="primary" icon="check" (click)="setApproval(item, true)">Duyệt &amp; Xuất bản</app-button>
+              }
+            </div>
+          } @else {
+            <div class="mf-state">
+              <p class="mf-state-text">Chọn một câu hỏi để xem chi tiết</p>
+            </div>
           }
-        </tbody>
-      </table>
-    </div>
+        </aside>
+      </div>
+
+      <app-content-pager
+        unit="câu hỏi"
+        [page]="page()"
+        [pageSize]="pageSize()"
+        [total]="total()"
+        [pageSizes]="options()?.pageSizes ?? []"
+        (pageChange)="goToPage($event)"
+        (pageSizeChange)="setPageSize($event)" />
+    }
   </section>
 </div>
+
+@if (isQuestionModalOpen()) {
+  <app-modal [heading]="questionForm().id ? 'Sửa câu hỏi #' + questionForm().id : 'Thêm câu hỏi mới'" size="lg" (closed)="closeQuestionModal()">
+    <div class="mf-form-grid">
+      <app-form-field label="Kỹ năng" forId="qSkill" [required]="true">
+        <app-select inputId="qSkill" [ngModel]="questionForm().skill" (ngModelChange)="onModalSkillChange($event)" [options]="skillOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Part TOEIC" forId="qPart">
+        <app-select inputId="qPart" [ngModel]="questionForm().part" (ngModelChange)="patchQuestionForm({ part: $event })" [options]="modalPartOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Dạng câu hỏi" forId="qType" [required]="true">
+        <app-select inputId="qType" [ngModel]="questionForm().questionType" (ngModelChange)="patchQuestionForm({ questionType: $event })" [options]="questionTypeOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Trình độ CEFR" forId="qCefr" [required]="true">
+        <app-select inputId="qCefr" [ngModel]="questionForm().cefrLevel" (ngModelChange)="patchQuestionForm({ cefrLevel: $event })" [options]="cefrOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Gói truy cập" forId="qTier">
+        <app-select inputId="qTier" [ngModel]="questionForm().accessTier" (ngModelChange)="patchQuestionForm({ accessTier: $event })" [options]="tierOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Độ khó TOEIC" forId="qBand">
+        <app-select inputId="qBand" [ngModel]="questionForm().toeicBand" (ngModelChange)="patchQuestionForm({ toeicBand: $event })" [options]="bandFormOptions" />
+      </app-form-field>
+
+      <div class="mf-span-all">
+        <app-form-field label="Nội dung câu hỏi" forId="qText" [required]="true">
+          <app-textarea placeholder="Nội dung câu hỏi" inputId="qText" [rows]="3" [ngModel]="questionForm().questionText" (ngModelChange)="patchQuestionForm({ questionText: $event })" />
+        </app-form-field>
+      </div>
+
+      @if (questionForm().questionType === 'MULTIPLE_CHOICE') {
+        <div class="mf-span-all">
+          <app-form-field label="Danh sách lựa chọn (mỗi dòng 1 đáp án)" forId="qOptions" [required]="true">
+            <app-textarea placeholder="Mỗi dòng một đáp án" inputId="qOptions" [rows]="4" [ngModel]="questionForm().optionsText" (ngModelChange)="patchQuestionForm({ optionsText: $event })" />
+          </app-form-field>
+        </div>
+      }
+
+      <app-form-field label="Đáp án đúng" forId="qAnswer" [required]="true">
+        <app-input placeholder="Ví dụ: A" inputId="qAnswer" [ngModel]="questionForm().correctAnswer" (ngModelChange)="patchQuestionForm({ correctAnswer: $event })" />
+      </app-form-field>
+
+      <app-form-field label="Điểm ngữ pháp" forId="qGrammar">
+        <app-input placeholder="Ví dụ: Thì quá khứ đơn" inputId="qGrammar" [ngModel]="questionForm().grammarPoint" (ngModelChange)="patchQuestionForm({ grammarPoint: $event })" />
+      </app-form-field>
+
+      <div class="mf-span-all">
+        <app-form-field label="Giải thích chi tiết" forId="qExplanation">
+          <app-textarea placeholder="Giải thích vì sao đáp án đúng" inputId="qExplanation" [rows]="2" [ngModel]="questionForm().explanation" (ngModelChange)="patchQuestionForm({ explanation: $event })" />
+        </app-form-field>
+      </div>
+
+      <div class="mf-span-all">
+        <app-form-field label="Lời thoại / Transcript (Listening)" forId="qTranscript">
+          <app-textarea placeholder="Lời thoại của đoạn audio" inputId="qTranscript" [rows]="2" [ngModel]="questionForm().transcript" (ngModelChange)="patchQuestionForm({ transcript: $event })" />
+        </app-form-field>
+      </div>
+
+      <app-form-field label="Đường dẫn ảnh (image_url)" forId="qImageUrl">
+        <app-input placeholder="/uploads/questions/q-01.png" inputId="qImageUrl" [mono]="true" [maxlength]="500" [ngModel]="questionForm().imageUrl" (ngModelChange)="patchQuestionForm({ imageUrl: $event })" />
+      </app-form-field>
+
+      <app-form-field label="Đường dẫn audio (audio_url)" forId="qAudioUrl">
+        <app-input placeholder="/uploads/questions/q-01.mp3" inputId="qAudioUrl" [mono]="true" [maxlength]="500" [ngModel]="questionForm().audioUrl" (ngModelChange)="patchQuestionForm({ audioUrl: $event })" />
+      </app-form-field>
+
+      <div class="mf-span-all flex flex-wrap gap-4">
+        <app-checkbox [checked]="questionForm().isApproved" (checkedChange)="patchQuestionForm({ isApproved: $event })">
+          Duyệt và xuất bản ngay
+        </app-checkbox>
+        <app-checkbox [checked]="questionForm().isReference" (checkedChange)="patchQuestionForm({ isReference: $event })">
+          Đánh dấu chuẩn mẫu
+        </app-checkbox>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="closeQuestionModal()">Hủy</app-button>
+      <app-button variant="primary" icon="save" [loading]="isSavingQuestion()" (click)="saveQuestion()">
+        {{ questionForm().id ? 'Lưu câu hỏi' : 'Tạo câu hỏi' }}
+      </app-button>
+    </div>
+  </app-modal>
+}

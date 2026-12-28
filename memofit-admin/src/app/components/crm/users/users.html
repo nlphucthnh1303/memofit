@@ -1,117 +1,186 @@
 <div class="mf-page">
   <app-page-header
-    title="CRM Quản Trị Học Viên"
-    subtitle="Theo dõi thông tin tổng thể người dùng, trạng thái gói dịch vụ và mức độ chuyên cần"
+    title="Học viên"
+    subtitle="Tài khoản, gói đang dùng và hoạt động học"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading"
+    [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="loadUsers()"
+    actionLabel="Thêm tài khoản"
+    actionIcon="person_add"
+    (actionClick)="openCreate()"
   />
 
   <section class="mf-card">
-    <div class="mf-tabs">
-      <div class="mf-tabs-list" role="tablist">
-        @for (tab of roleTabs; track tab.value) {
-          <button
-            type="button"
-            role="tab"
-            class="mf-tab"
-            [class.is-active]="selectedRole === tab.value"
-            [attr.aria-selected]="selectedRole === tab.value"
-            (click)="selectedRole = tab.value; applyFilter()"
-          >
-            <span>{{ tab.label }}</span>
-            <span class="mf-tab-count">{{ countByRole(tab.value) }}</span>
-          </button>
-        }
+    <div class="mf-filter-row">
+      <div class="mf-filter-field bz-filter-search">
+        <label for="crm-search">Tìm kiếm</label>
+        <app-input
+          type="search"
+          icon="search"
+          inputId="crm-search"
+          placeholder="Tên đăng nhập hoặc email"
+          [ngModel]="searchKeyword()"
+          (ngModelChange)="searchKeyword.set($event ?? '')"
+          (keydown.enter)="onServerFilterChange()"
+        />
       </div>
+      <div class="mf-filter-field">
+        <label for="crm-role">Vai trò</label>
+        <app-select inputId="crm-role" [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event); onServerFilterChange()">
+          <app-option value="">Tất cả học viên</app-option>
+          @for (role of reference()?.userRoles ?? []; track role) {
+            <app-option [value]="role">{{ role | mfLabel:'role' }}</app-option>
+          }
+        </app-select>
+      </div>
+      <div class="mf-filter-field">
+        <label for="crm-plan">Gói</label>
+        <app-select inputId="crm-plan" [ngModel]="planFilter()" (ngModelChange)="planFilter.set($event); onServerFilterChange()">
+          <app-option value="">Tất cả gói</app-option>
+          <app-option value="NONE">Chưa có gói</app-option>
+          @for (plan of planOptions(); track plan.code) {
+            <app-option [value]="plan.code">{{ plan.name }}</app-option>
+          }
+        </app-select>
+      </div>
+      <div class="mf-filter-field">
+        <label for="crm-status">Trạng thái</label>
+        <app-select inputId="crm-status" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); onServerFilterChange()">
+          <app-option value="">Tất cả trạng thái</app-option>
+          @for (status of reference()?.userStatuses ?? []; track status) {
+            <app-option [value]="status">{{ status | mfLabel:'userStatus' }}</app-option>
+          }
+        </app-select>
+      </div>
+      <div class="mf-filter-field">
+        <label for="crm-joined">Ngày tham gia</label>
+        <app-select inputId="crm-joined" [ngModel]="joinedFilter()" (ngModelChange)="joinedFilter.set($event); onServerFilterChange()">
+          <app-option [value]="0">Mọi thời điểm</app-option>
+          @for (range of reference()?.joinedRanges ?? []; track range.days) {
+            <app-option [value]="range.days">{{ range.label }}</app-option>
+          }
+        </app-select>
+      </div>
+      @if (activeFilterCount() > 0) {
+        <app-button variant="ghost" icon="close" (click)="clearFilters()">Xóa bộ lọc</app-button>
+      }
     </div>
 
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <div class="mf-search">
-          <mat-icon>search</mat-icon>
-          <input
-            type="text"
-            [(ngModel)]="searchKeyword"
-            (input)="onSearch()"
-            placeholder="Tìm theo tên đăng nhập hoặc email..."
-            aria-label="Tìm kiếm học viên"
-          />
+    <div class="bz-table-bar">
+      @if (selectedIds().length > 0) {
+        <span class="mf-result-count"><b>{{ selectedIds().length }}</b> tài khoản đã chọn</span>
+        <div class="bz-table-bar-actions">
+          <app-button size="sm" icon="download" (click)="exportSelection()">Xuất CSV</app-button>
+          <app-button size="sm" icon="lock_open" (click)="updateStatusForSelection('ACTIVE')">Mở khóa</app-button>
+          <app-button size="sm" variant="danger" icon="lock" (click)="updateStatusForSelection('BANNED')">Khóa</app-button>
         </div>
-      </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ filteredUsers.length }}</b> học viên</span>
-      </div>
+      } @else {
+        <span class="mf-result-count"><b>{{ visibleUsers().length }}</b> / {{ users().length }} tài khoản trên trang này</span>
+      }
     </div>
 
     <div class="mf-table-wrap">
-      <table class="mf-table">
+      <table class="mf-table is-wide">
         <thead>
           <tr>
-            <th>Học viên</th>
-            <th>Email</th>
-            <th>Gói tài khoản</th>
-            <th class="is-right">Chuỗi streak</th>
-            <th>Ngày tham gia</th>
+            <th class="bz-col-check">
+              <app-checkbox
+                ariaLabel="Chọn tất cả tài khoản đang hiển thị"
+                [checked]="allVisibleSelected()"
+                [indeterminate]="someVisibleSelected()"
+                (checkedChange)="toggleAll($event)"
+              />
+            </th>
+            <th [attr.aria-sort]="ariaSort('username')">
+              <app-button class="bz-sort" variant="ghost" size="sm" [iconEnd]="sortIcon('username')" (click)="sortBy('username')">Học viên</app-button>
+            </th>
+            <th>Vai trò</th>
+            <th>Gói</th>
+            <th class="is-right" [attr.aria-sort]="ariaSort('streak')">
+              <app-button class="bz-sort is-end" variant="ghost" size="sm" [iconEnd]="sortIcon('streak')" (click)="sortBy('streak')">Chuỗi ngày</app-button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('joined')">
+              <app-button class="bz-sort" variant="ghost" size="sm" [iconEnd]="sortIcon('joined')" (click)="sortBy('joined')">Tham gia</app-button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('lastLogin')">
+              <app-button class="bz-sort" variant="ghost" size="sm" [iconEnd]="sortIcon('lastLogin')" (click)="sortBy('lastLogin')">Đăng nhập gần nhất</app-button>
+            </th>
             <th>Trạng thái</th>
-            <th class="is-right">Hồ sơ</th>
+            <th class="is-right">Thao tác</th>
           </tr>
         </thead>
         <tbody>
-          @if (isLoading) {
+          @if (isLoading()) {
             <tr>
-              <td colspan="7" class="is-state">
+              <td colspan="9" class="is-state">
                 <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách học viên...</span></div>
               </td>
             </tr>
-          } @else if (errorMessage) {
+          } @else if (errorMessage()) {
             <tr>
-              <td colspan="7" class="is-state">
-                <app-error-state [message]="errorMessage" (retry)="loadUsers()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (filteredUsers.length === 0) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>person_search</mat-icon></div>
-                  <p class="mf-state-text">Không tìm thấy học viên nào.</p>
-                </div>
+              <td colspan="9" class="is-state">
+                <app-error-state [message]="errorMessage()" (retry)="loadUsers()"></app-error-state>
               </td>
             </tr>
           } @else {
-            @for (u of filteredUsers; track u.id) {
-              <tr>
+            @for (user of visibleUsers(); track user.id) {
+              <tr [class.is-selected]="isSelected(user.id)">
+                <td class="bz-col-check">
+                  <app-checkbox
+                    [ariaLabel]="'Chọn ' + user.username"
+                    [checked]="isSelected(user.id)"
+                    (checkedChange)="toggleRow(user.id, $event)"
+                  />
+                </td>
                 <td>
-                  <div class="flex items-center gap-2.5">
-                    <span class="mf-avatar">{{ (u.username || 'U').charAt(0).toUpperCase() }}</span>
+                  <div class="bz-identity">
+                    <span class="mf-avatar">{{ (user.username || 'U').charAt(0).toUpperCase() }}</span>
                     <div class="min-w-0">
-                      <a [routerLink]="['/dashboard/crm/users', u.id]" class="mf-entity-link">{{ u.username }}</a>
-                      <div class="mf-sub">ID #{{ u.id }}</div>
+                      <a [routerLink]="['/dashboard/crm/users', user.id]" class="mf-entity-link">{{ user.username }}</a>
+                      <div class="mf-sub">{{ user.email }}</div>
                     </div>
                   </div>
                 </td>
-                <td>{{ u.email }}</td>
+                <td>{{ user.role | mfLabel:'role' }}</td>
                 <td>
-                  @if (u.role === 'PRO_USER' || (u.user_subscriptions && u.user_subscriptions.length > 0)) {
-                    <span class="mf-badge mf-badge-gold">PRO</span>
+                  @if (user.user_subscriptions?.[0]?.plan; as plan) {
+                    <app-badge tone="pro">{{ plan.name }}</app-badge>
                   } @else {
-                    <span class="mf-badge mf-badge-muted">Miễn phí</span>
+                    <span class="mf-muted">Chưa có gói</span>
                   }
                 </td>
-                <td class="is-num">{{ u.current_streak || 0 }} ngày</td>
-                <td class="is-nowrap">{{ formatDate(u.created_at) }}</td>
+                <td class="is-num">{{ user.current_streak || 0 }} ngày</td>
+                <td class="is-nowrap mf-num">{{ formatDate(user.created_at) }}</td>
+                <td class="is-nowrap mf-num">{{ formatDateTime(user.last_login_at) }}</td>
                 <td>
-                  <span class="mf-badge" [class.mf-badge-success]="(u.status || 'ACTIVE') === 'ACTIVE'" [class.mf-badge-muted]="(u.status || 'ACTIVE') !== 'ACTIVE'">
-                    {{ u.status || 'ACTIVE' }}
-                  </span>
+                  <app-badge [tone]="user.status === 'ACTIVE' ? 'success' : user.status === 'BANNED' ? 'danger' : 'warning'">
+                    {{ user.status | mfLabel:'userStatus' }}
+                  </app-badge>
                 </td>
                 <td class="is-right">
-                  <a [routerLink]="['/dashboard/crm/users', u.id]" class="mf-btn mf-btn-secondary mf-btn-sm">
-                    <span>Hồ sơ 360°</span>
-                    <mat-icon>chevron_right</mat-icon>
-                  </a>
+                  <div class="mf-row-actions">
+                    <app-button
+                      size="sm"
+                      [variant]="user.status === 'BANNED' ? 'secondary' : 'danger'"
+                      [icon]="user.status === 'BANNED' ? 'lock_open' : 'lock'"
+                      (click)="toggleRowLock(user)"
+                    >
+                      {{ user.status === 'BANNED' ? 'Mở khóa' : 'Khóa' }}
+                    </app-button>
+                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa người dùng" (click)="deleteRowUser(user)" />
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="is-state">
+                  <div class="mf-state">
+                    <p class="mf-state-text">Không có tài khoản nào khớp bộ lọc.</p>
+                    @if (activeFilterCount() > 0 || searchKeyword()) {
+                      <app-button size="sm" (click)="clearFilters(); searchKeyword.set('')">Xóa bộ lọc</app-button>
+                    }
+                  </div>
                 </td>
               </tr>
             }
@@ -119,5 +188,59 @@
         </tbody>
       </table>
     </div>
+
+    <div class="mf-pager">
+      <div class="bz-pager-size">
+        <span>Mỗi trang</span>
+        <app-select size="sm" ariaLabel="Số dòng mỗi trang" [ngModel]="pageSize()" (ngModelChange)="changePageSize($event)">
+          @for (size of reference()?.pageSizes ?? []; track size) {
+            <app-option [value]="size">{{ size }}</app-option>
+          }
+        </app-select>
+        <span class="mf-num">· {{ total() }} tài khoản</span>
+      </div>
+      <div class="bz-pager-nav">
+        <app-button size="sm" icon="chevron_left" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">Trước</app-button>
+        <span class="mf-num">Trang {{ page() }} / {{ totalPages() }}</span>
+        <app-button size="sm" iconEnd="chevron_right" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">Sau</app-button>
+      </div>
+    </div>
   </section>
+
+  @if (isCreateOpen()) {
+    <app-modal heading="Thêm tài khoản" (closed)="isCreateOpen.set(false)">
+      <form id="crm-create-form" class="mf-form-grid" (ngSubmit)="submitCreate()">
+        <app-form-field label="Tên đăng nhập" [required]="true" forId="crm-new-username">
+          <app-input placeholder="Ví dụ: nguyenvana" inputId="crm-new-username" name="username" autocomplete="off" [ngModel]="form().username" (ngModelChange)="patchForm({ username: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Email" [required]="true" forId="crm-new-email">
+          <app-input placeholder="Ví dụ: hocvien@memofit.vn" type="email" inputId="crm-new-email" name="email" autocomplete="off" [ngModel]="form().email" (ngModelChange)="patchForm({ email: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Mật khẩu" [required]="true" forId="crm-new-password">
+          <app-input type="password" inputId="crm-new-password" name="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" [ngModel]="form().password" (ngModelChange)="patchForm({ password: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Số điện thoại" forId="crm-new-phone">
+          <app-input placeholder="Ví dụ: 0901234567" type="tel" inputId="crm-new-phone" name="phone" [ngModel]="form().phone_number" (ngModelChange)="patchForm({ phone_number: $event ?? '' })" />
+        </app-form-field>
+        <app-form-field label="Vai trò" forId="crm-new-role">
+          <app-select inputId="crm-new-role" name="role" placeholder="Mặc định: học viên" [ngModel]="form().role" (ngModelChange)="patchForm({ role: $event })">
+            @for (role of reference()?.userRoles ?? []; track role) {
+              <app-option [value]="role">{{ role | mfLabel:'role' }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+        <app-form-field label="Trạng thái" forId="crm-new-status">
+          <app-select inputId="crm-new-status" name="status" placeholder="Mặc định: đang hoạt động" [ngModel]="form().status" (ngModelChange)="patchForm({ status: $event })">
+            @for (status of reference()?.userStatuses ?? []; track status) {
+              <app-option [value]="status">{{ status | mfLabel:'userStatus' }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+      </form>
+      <div modalFooter>
+        <app-button (click)="isCreateOpen.set(false)">Hủy</app-button>
+        <app-button variant="primary" type="submit" form="crm-create-form" [loading]="isSaving()">Tạo tài khoản</app-button>
+      </div>
+    </app-modal>
+  }
 </div>

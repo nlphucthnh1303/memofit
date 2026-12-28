@@ -25,13 +25,38 @@ const createWritingPromptSchema = z.object({
   target_keywords: z.array(z.string().trim().min(1)).optional(),
   outline_hints: z.array(z.string().trim().min(1)).optional(),
   model_answer: z.string().optional().nullable(),
-  min_words: z.coerce.number().int().min(5).max(500).optional().default(60),
-  max_words: z.coerce.number().int().min(10).max(1000).optional().default(150),
+  min_words: z.coerce.number().int().min(5).max(500).optional(),
+  max_words: z.coerce.number().int().min(10).max(1000).optional(),
+  collection_id: z.coerce.number().int().positive().optional().nullable(),
+  stage_id: z.coerce.number().int().positive().optional().nullable()
+}).superRefine((data, ctx) => {
+  if (data.toeic_part === 'WRITING_PART_1') {
+    if (!Array.isArray(data.target_keywords) || data.target_keywords.length !== 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Writing Part 1 (câu 1-5) bắt buộc có đúng 2 từ khóa',
+        path: ['target_keywords']
+      });
+    }
+  }
+});
+
+const updateWritingPromptSchema = z.object({
+  title: z.string().trim().min(1).max(255).optional(),
+  level: z.enum(CEFR_LEVELS).optional(),
+  toeic_part: z.enum(WRITING_PARTS).optional(),
+  image_url: z.string().max(500).optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional(),
+  is_reference: z.boolean().optional(),
+  prompt_text: z.string().trim().min(5).optional(),
+  target_keywords: z.array(z.string().trim().min(1)).optional(),
+  outline_hints: z.array(z.string().trim().min(1)).optional(),
+  model_answer: z.string().optional().nullable(),
+  min_words: z.coerce.number().int().min(5).max(500).optional(),
+  max_words: z.coerce.number().int().min(10).max(1000).optional(),
   collection_id: z.coerce.number().int().positive().optional().nullable(),
   stage_id: z.coerce.number().int().positive().optional().nullable()
 });
-
-const updateWritingPromptSchema = createWritingPromptSchema.partial();
 
 const listWritingSubmissionsQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional(),

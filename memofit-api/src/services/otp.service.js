@@ -20,37 +20,28 @@ const OTP_MAX_ATTEMPTS = requirePositiveIntEnv('OTP_MAX_ATTEMPTS');
 const OTP_TTL_SECONDS = requirePositiveIntEnv('OTP_TTL_SECONDS');
 const OTP_RESEND_COOLDOWN_SECONDS = requirePositiveIntEnv('OTP_RESEND_COOLDOWN_SECONDS');
 
-const attemptsMap = new Map();
-
-const getAttempts = (key) => {
-  const entry = attemptsMap.get(key);
-  if (!entry) return 0;
-  return typeof entry === 'number' ? entry : (entry.count || 0);
+const hashOtp = (email, type, otp) => {
+  const pepper = process.env.JWT_SECRET || '';
+  return crypto
+    .createHmac('sha256', pepper)
+    .update(`${email.trim().toLowerCase()}|${type}|${otp}`)
+    .digest('hex');
 };
 
-const isLocked = (key, record) => {
-  const entry = attemptsMap.get(key);
-  if (!entry) return false;
-  const count = typeof entry === 'number' ? entry : (entry.count || 0);
-  if (count < OTP_MAX_ATTEMPTS) return false;
-  if (record && entry.lockedAt && new Date(record.created_at).getTime() > new Date(entry.lockedAt).getTime()) {
-    attemptsMap.delete(key);
+const safeHashEqual = (storedHash, candidateHash) => {
+  if (!storedHash || !candidateHash) {
     return false;
   }
-  return true;
-};
-
-const recordFailedAttempt = (key) => {
-  const next = getAttempts(key) + 1;
-  if (next >= OTP_MAX_ATTEMPTS) {
-    attemptsMap.set(key, { count: next, lockedAt: new Date() });
-  } else {
-    attemptsMap.set(key, { count: next });
+  const left = Buffer.from(storedHash, 'utf8');
+  const right = Buffer.from(candidateHash, 'utf8');
+  if (left.length !== right.length) {
+    return false;
   }
-  return next;
+  return crypto.timingSafeEqual(left, right);
 };
 
-const sendOtp = async (email, type = 'REGISTER') => {
+const sendOtp = async (rawEmail, type = 'REGISTER') => {
+  const email = rawEmail.trim().toLowerCase();
   const latestReset = await prisma.password_resets.findFirst({
     where: { email, type },
     orderBy: { created_at: 'desc' }
@@ -86,6 +77,7 @@ const sendOtp = async (email, type = 'REGISTER') => {
   }
 
   const otp = crypto.randomInt(100000, 1000000).toString();
+  const otpHash = hashOtp(email, type, otp);
   const expiresAt = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
 
   await prisma.password_resets.deleteMany({
@@ -95,14 +87,14 @@ const sendOtp = async (email, type = 'REGISTER') => {
   const record = await prisma.password_resets.create({
     data: {
       email,
-      otp,
+      otp: otpHash,
       type,
       expires_at: expiresAt,
-      user_id: user.id
+      user_id: user.id,
+      failed_attempts: 0,
+      locked_at: null
     }
   });
-
-  attemptsMap.delete(`${email}|${type}`);
 
   try {
     await sendOtpEmail(email, otp, type);
@@ -116,46 +108,44 @@ const sendOtp = async (email, type = 'REGISTER') => {
   return { expiresInSeconds: OTP_TTL_SECONDS };
 };
 
-const verifyOtp = async (email, otp, type = 'REGISTER') => {
-  const key = `${email}|${type}`;
-
+const verifyOtp = async (rawEmail, otp, type = 'REGISTER') => {
+  const email = rawEmail.trim().toLowerCase();
   const record = await prisma.password_resets.findFirst({
     where: { email, type },
     orderBy: { created_at: 'desc' }
   });
 
-  if (isLocked(key, record)) {
-    throw new AppError(429, 'OTP_LOCKED', `Nhập sai quá ${OTP_MAX_ATTEMPTS} lần, vui lòng yêu cầu mã mới`);
-  }
-
   if (!record) {
-    const nextAttempts = recordFailedAttempt(key);
-    if (nextAttempts >= OTP_MAX_ATTEMPTS) {
-      throw new AppError(429, 'OTP_LOCKED', `Nhập sai quá ${OTP_MAX_ATTEMPTS} lần, vui lòng yêu cầu mã mới`);
-    }
     throw new AppError(400, 'INVALID_OTP', 'Mã OTP không chính xác');
   }
 
+  if (record.locked_at || record.failed_attempts >= OTP_MAX_ATTEMPTS) {
+    throw new AppError(429, 'OTP_LOCKED', `Nhập sai quá ${OTP_MAX_ATTEMPTS} lần, vui lòng yêu cầu mã mới`);
+  }
+
   if (new Date() > new Date(record.expires_at)) {
-    attemptsMap.delete(key);
     await prisma.password_resets.deleteMany({
       where: { email, type }
     });
     throw new AppError(400, 'INVALID_OTP', 'Mã OTP đã hết hạn');
   }
 
-  if (record.otp !== otp) {
-    const nextAttempts = recordFailedAttempt(key);
-    if (nextAttempts >= OTP_MAX_ATTEMPTS) {
-      await prisma.password_resets.deleteMany({
-        where: { email, type }
-      });
+  const candidateHash = hashOtp(email, type, otp);
+  if (!safeHashEqual(record.otp, candidateHash)) {
+    const nextAttempts = record.failed_attempts + 1;
+    const isNowLocked = nextAttempts >= OTP_MAX_ATTEMPTS;
+    await prisma.password_resets.update({
+      where: { id: record.id },
+      data: {
+        failed_attempts: nextAttempts,
+        ...(isNowLocked ? { locked_at: new Date() } : {})
+      }
+    });
+    if (isNowLocked) {
       throw new AppError(429, 'OTP_LOCKED', `Nhập sai quá ${OTP_MAX_ATTEMPTS} lần, vui lòng yêu cầu mã mới`);
     }
     throw new AppError(400, 'INVALID_OTP', 'Mã OTP không chính xác');
   }
-
-  attemptsMap.delete(key);
 
   if (type === 'REGISTER') {
     const user = await prisma.users.findUnique({
@@ -174,6 +164,7 @@ const verifyOtp = async (email, otp, type = 'REGISTER') => {
         username: true,
         email: true,
         role: true,
+        token_version: true,
         avatar_url: true,
         current_streak: true
       }
@@ -191,7 +182,8 @@ const verifyOtp = async (email, otp, type = 'REGISTER') => {
     const tokens = jwtService.generateTokens({
       userId: updatedUser.id,
       email: updatedUser.email,
-      role
+      role,
+      tokenVersion: updatedUser.token_version
     });
 
     return {
@@ -212,5 +204,6 @@ const verifyOtp = async (email, otp, type = 'REGISTER') => {
 
 module.exports = {
   sendOtp,
-  verifyOtp
+  verifyOtp,
+  hashOtp
 };

@@ -1,5 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Headphones, Volume2, Square, Crown, CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import {
+  ArrowCounterClockwise,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle,
+  Crown,
+  Headphones,
+  Image as ImageIcon,
+  Lock,
+  PaperPlaneRight,
+  SpeakerHigh,
+  Stop,
+  XCircle
+} from '@phosphor-icons/react';
 import { toeicService, type ToeicExercise, type PracticeSubmitResult } from '../../services/toeicService';
 import { useSpeech } from '../../hooks/useSpeech';
 import { useGameStore } from '../../stores/gameStore';
@@ -10,38 +23,59 @@ import { Button } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs';
-import { Textarea } from '../../components/ui/textarea';
 import { Input } from '../../components/ui/input';
-import { ProgressBar } from '../../components/ui/ProgressBar';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { AudioPlayer } from '../../components/ui/AudioPlayer';
+import { ChoiceCard } from '../../components/ui/ChoiceCard';
+import { PracticeDeckResultView } from '../../components/toeic/PracticeDeckResultView';
+import {
+  DECK_PAGE_SIZE,
+  DeckPagination,
+  DeckTierFilterBar,
+  useFilteredPaginatedDecks,
+  type TierFilter
+} from '../../components/toeic/DeckFilterAndPagination';
+import partFilters from '../../content/partFilters.json';
 import { cn } from 'cn';
 import { type ApiError } from '../../services/apiClient';
+import { resolveAssetUrl } from '../../lib/assetUrl';
+import { formatAccessTier, formatPartLabel, formatQuestionType } from '../../lib/toeicLabels';
+import {
+  groupPracticeDecks,
+  isOptionCorrectAnswer,
+  submitDeckBatch,
+  type PracticeDeck
+} from '../../lib/practiceDecks';
 
 interface ListeningViewProps {
   onOpenPayment?: () => void;
 }
 
-const PART_FILTERS = [
-  { id: 'ALL', label: 'Tất cả' },
-  { id: 'PART_1', label: 'Part 1 · Tranh' },
-  { id: 'PART_2', label: 'Part 2 · Hỏi đáp' },
-  { id: 'PART_3', label: 'Part 3 · Hội thoại & Dictation' },
-  { id: 'PART_4', label: 'Part 4 · Bài nói' }
-];
+interface ListeningGroup {
+  key: string;
+  audioUrl: string | null;
+  items: { item: ToeicExercise; number: number }[];
+}
 
-const resolveAssetUrl = (path?: string | null) => {
-  if (!path) return null;
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const apiUrl = import.meta.env.VITE_API_URL || '';
-  const origin = apiUrl.replace(/\/api\/v1\/?$/, '');
-  return `${origin}${path}`;
-};
+const PART_FILTERS = partFilters.listening;
+const PLAYBACK_RATES = partFilters.playbackRates;
+const getDeckTier = (deck: PracticeDeck) => deck.accessTier;
+
+type DeckMode = 'PRACTICE' | 'RESULT' | 'REVIEW';
+type ReviewFilter = 'ALL' | 'CORRECT' | 'WRONG';
 
 export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) => {
   const { refreshStreak } = useGameStore();
   const { showToast } = useToast();
   const { isSpeaking, speak, stopSpeaking } = useSpeech();
 
-  const [partFilter, setPartFilter] = useState<string>('ALL');
+  const [partFilter, setPartFilter] = useState<string>(PART_FILTERS[0].id);
+  const [tierFilter, setTierFilter] = useState<TierFilter>('ALL');
+  const [page, setPage] = useState(1);
+  const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null);
+  const [deckMode, setDeckMode] = useState<DeckMode>('PRACTICE');
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('ALL');
+  const [submittedDecks, setSubmittedDecks] = useState<Record<string, boolean>>({});
   const [exercises, setExercises] = useState<ToeicExercise[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -49,7 +83,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
   const [answersMap, setAnswersMap] = useState<Record<number, string>>({});
   const [gapAnswersMap, setGapAnswersMap] = useState<Record<number, string[]>>({});
   const [resultsMap, setResultsMap] = useState<Record<number, PracticeSubmitResult>>({});
-  const [submittingId, setSubmittingId] = useState<number | null>(null);
+  const [isSubmittingDeck, setIsSubmittingDeck] = useState(false);
 
   const loadExercises = useCallback(async () => {
     setIsLoading(true);
@@ -57,7 +91,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
     try {
       const data = await toeicService.getPractice({
         skill: 'LISTENING',
-        ...(partFilter !== 'ALL' ? { part: partFilter } : {})
+        part: partFilter
       });
       setExercises(data.items);
     } catch (err) {
@@ -72,6 +106,58 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
     loadExercises();
   }, [loadExercises]);
 
+  const partExercises = useMemo(
+    () => exercises.filter((item) => (item.toeic_part || 'PART_1') === partFilter),
+    [exercises, partFilter]
+  );
+
+  const decks = useMemo(
+    () => groupPracticeDecks(partExercises, partFilter),
+    [partExercises, partFilter]
+  );
+
+  const {
+    counts: tierCounts,
+    filteredItems: filteredDecks,
+    paginatedItems: paginatedDecks,
+    safePage,
+    totalPages,
+    startIndex
+  } = useFilteredPaginatedDecks(decks, getDeckTier, tierFilter, page, DECK_PAGE_SIZE);
+
+  const selectedDeckIndex = useMemo(
+    () => (selectedDeckId !== null ? decks.findIndex((d) => d.id === selectedDeckId) : -1),
+    [decks, selectedDeckId]
+  );
+
+  const activeDeck = selectedDeckIndex >= 0 ? decks[selectedDeckIndex] : null;
+  const activeExercises = activeDeck ? activeDeck.items : [];
+
+  const handlePartChange = (nextPart: string) => {
+    stopSpeaking();
+    setPartFilter(nextPart);
+    setPage(1);
+    setSelectedDeckId(null);
+    setDeckMode('PRACTICE');
+    setReviewFilter('ALL');
+  };
+
+  const handleTierChange = (nextTier: TierFilter) => {
+    setTierFilter(nextTier);
+    setPage(1);
+  };
+
+  const handleSelectDeck = (deck: PracticeDeck) => {
+    stopSpeaking();
+    if (deck.isLocked && onOpenPayment) {
+      onOpenPayment();
+      return;
+    }
+    setSelectedDeckId(deck.id);
+    setReviewFilter('ALL');
+    setDeckMode(submittedDecks[deck.id] ? 'RESULT' : 'PRACTICE');
+  };
+
   const handlePlayAudio = (item: ToeicExercise) => {
     const scriptToRead =
       item.transcript ||
@@ -81,320 +167,662 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
     speak(scriptToRead, speed);
   };
 
-  const handleSubmit = async (item: ToeicExercise, payloadAnswer: string | string[]) => {
-    setSubmittingId(item.id);
+  const isQuestionAnswered = (item: ToeicExercise) => {
+    if (item.question_type === 'GAP_FILL_AUDIO') {
+      const arr = gapAnswersMap[item.id] || [];
+      return arr.some((v) => String(v || '').trim().length > 0);
+    }
+    return Boolean(answersMap[item.id]);
+  };
+
+  const handleSubmitDeck = async () => {
+    if (!activeDeck) return;
+    setIsSubmittingDeck(true);
     try {
-      const result = await toeicService.submitPractice(item.id, {
-        answer: payloadAnswer,
-        studyTimeSeconds: 45
-      });
-      setResultsMap((prev) => ({ ...prev, [item.id]: result }));
-      if (result.isCorrect) {
-        showToast('Tuyệt vời! Bài nghe đạt yêu cầu.', 'success');
+      const batchResults = await submitDeckBatch(
+        activeDeck.items,
+        (item) =>
+          item.question_type === 'GAP_FILL_AUDIO'
+            ? gapAnswersMap[item.id] || []
+            : answersMap[item.id] || '',
+        45
+      );
+      setResultsMap((prev) => ({ ...prev, ...batchResults }));
+      setExercises((prev) =>
+        prev.map((q) =>
+          batchResults[q.id]
+            ? { ...q, isAttempted: true, lastIsCorrect: batchResults[q.id].isCorrect }
+            : q
+        )
+      );
+      setSubmittedDecks((prev) => ({ ...prev, [activeDeck.id]: true }));
+      setReviewFilter('ALL');
+      setDeckMode('RESULT');
+      if (Object.values(batchResults).some((r) => r.isCorrect)) {
         refreshStreak().catch(() => {});
-      } else {
-        showToast('Hãy kiểm tra lại phần chữ bị gạch/thiếu bên dưới.', 'warning');
       }
     } catch (err) {
       const apiError = err as ApiError;
-      showToast(apiError?.message || 'Không thể chấm bài nghe', 'error');
+      showToast(apiError?.message || 'Không thể nộp bài nghe', 'error');
     } finally {
-      setSubmittingId(null);
+      setIsSubmittingDeck(false);
     }
   };
 
-  const solvedCount = useMemo(
-    () => Object.values(resultsMap).filter((r) => r.isCorrect).length,
-    [resultsMap]
+  const handleRetryDeck = () => {
+    if (!activeDeck) return;
+    stopSpeaking();
+    const ids = new Set(activeDeck.items.map((q) => q.id));
+    setAnswersMap((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => delete next[id]);
+      return next;
+    });
+    setGapAnswersMap((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => delete next[id]);
+      return next;
+    });
+    setResultsMap((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => delete next[id]);
+      return next;
+    });
+    setSubmittedDecks((prev) => ({ ...prev, [activeDeck.id]: false }));
+    setReviewFilter('ALL');
+    setDeckMode('PRACTICE');
+  };
+
+  const deckUnlockedItems = useMemo(
+    () => activeExercises.filter((item) => !item.isLocked),
+    [activeExercises]
   );
 
-  return (
-    <div className="flex flex-col gap-6" data-testid="listening-view">
-      <div className="rounded-2xl border-2 border-brand-edge/30 bg-brand text-on-brand p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <Badge variant="accent" size="sm" className="mb-2">
-            TRỤ CỘT 2 · LISTENING (PART 1 – 4)
-          </Badge>
-          <h1 className="font-heading text-2xl sm:text-3xl font-black tracking-tight">
-            Luyện Nghe TOEIC & Chép Chính Tả (Dictation)
-          </h1>
-          <p className="mt-1 text-sm text-on-brand/90 max-w-2xl">
-            Luyện nghe từ Part 1–4 kết hợp bài chép chính tả từng câu chấm bằng thuật toán Levenshtein giúp phát hiện chính xác từ nghe sót.
-          </p>
+  const deckSelectedCount = useMemo(
+    () => deckUnlockedItems.filter((item) => isQuestionAnswered(item)).length,
+    [deckUnlockedItems, answersMap, gapAnswersMap]
+  );
+
+  const deckCorrectCount = useMemo(
+    () => deckUnlockedItems.filter((item) => resultsMap[item.id]?.isCorrect).length,
+    [deckUnlockedItems, resultsMap]
+  );
+
+  const deckWrongCount = Math.max(0, deckUnlockedItems.length - deckCorrectCount);
+
+  const groupedVisible = useMemo(() => {
+    const groups: ListeningGroup[] = [];
+    const byKey = new Map<string, ListeningGroup>();
+
+    activeExercises.forEach((item, idx) => {
+      if (deckMode === 'REVIEW' && !item.isLocked) {
+        const res = resultsMap[item.id];
+        if (reviewFilter === 'CORRECT' && !res?.isCorrect) return;
+        if (reviewFilter === 'WRONG' && res?.isCorrect) return;
+      }
+      const audioSrc = resolveAssetUrl(item.audio_url);
+      const key = audioSrc ? `audio-${audioSrc}` : `item-${item.id}`;
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key, audioUrl: audioSrc, items: [] };
+        byKey.set(key, group);
+        groups.push(group);
+      }
+      group.items.push({ item, number: idx + 1 });
+    });
+
+    return { groups };
+  }, [activeExercises, deckMode, reviewFilter, resultsMap]);
+
+  const solvedCount = useMemo(
+    () => partExercises.filter((item) => resultsMap[item.id]?.isCorrect).length,
+    [partExercises, resultsMap]
+  );
+
+  const answeredCount = useMemo(
+    () => partExercises.filter((item) => Boolean(resultsMap[item.id])).length,
+    [partExercises, resultsMap]
+  );
+
+  const renderQuestionItem = (item: ToeicExercise, questionNumber: number, hasSharedAudio: boolean) => {
+    if (item.isLocked) {
+      return (
+        <div
+          key={item.id}
+          data-testid={`listening-question-${item.id}`}
+          className="rounded-2xl border border-accent-edge/40 bg-accent-soft/40 p-4 flex items-center justify-between gap-3 flex-wrap"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Lock className="size-4 text-accent shrink-0" />
+            <span className="text-sm font-bold text-ink truncate">
+              Câu {questionNumber}: Nội dung gói PRO
+            </span>
+          </div>
+          {onOpenPayment && (
+            <Button variant="accent" size="xs" onClick={onOpenPayment}>
+              <Crown data-icon="inline-start" />
+              <span>Mở khóa PRO</span>
+            </Button>
+          )}
         </div>
-        <div className="rounded-xl bg-surface/15 px-4 py-2.5 text-center shrink-0">
-          <div className="text-xs font-bold uppercase opacity-90">Hoàn thành phiên</div>
-          <div className="font-heading text-2xl font-black tabular-nums">
-            {solvedCount}/{exercises.length}
+      );
+    }
+
+    const result = resultsMap[item.id];
+    const imageSrc = resolveAssetUrl(item.image_url);
+    const audioSrc = resolveAssetUrl(item.audio_url);
+    const isReview = deckMode === 'REVIEW' && Boolean(result);
+    const userChoice = answersMap[item.id] || '';
+
+    return (
+      <div
+        key={item.id}
+        data-testid={`listening-question-${item.id}`}
+        className="flex flex-col gap-4 pb-6 last:pb-0 border-b last:border-b-0 border-line"
+      >
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge variant="brand" size="sm">Câu {questionNumber}</Badge>
+            <Badge variant="outline" size="sm">{formatQuestionType(item.question_type)}</Badge>
+            {isReview && (
+              <Badge variant={result.isCorrect ? 'success' : 'danger'} size="sm">
+                {result.isCorrect
+                  ? 'Đúng'
+                  : userChoice || (gapAnswersMap[item.id] || []).some((v) => v.trim())
+                    ? 'Sai'
+                    : 'Chưa trả lời'}
+              </Badge>
+            )}
+          </div>
+          {item.cefr_level && <Badge variant="secondary" size="sm">{item.cefr_level}</Badge>}
+        </div>
+
+        <h3 className="font-heading text-base font-extrabold text-ink leading-snug m-0">
+          {item.question_text}
+        </h3>
+
+        <div className={cn('grid gap-5', imageSrc ? 'grid-cols-1 lg:grid-cols-12 items-start' : 'grid-cols-1')}>
+          {imageSrc && (
+            <div className="lg:col-span-5 rounded-2xl border border-line bg-sunken overflow-hidden">
+              <img
+                src={imageSrc}
+                alt={item.question_text}
+                loading="lazy"
+                className="w-full h-auto block"
+              />
+            </div>
+          )}
+
+          <div className={cn('flex flex-col gap-4', imageSrc ? 'lg:col-span-7' : '')}>
+            {!hasSharedAudio && !audioSrc && (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-sunken p-3">
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => (isSpeaking ? stopSpeaking() : handlePlayAudio(item))}
+                >
+                  {isSpeaking ? <Stop data-icon="inline-start" /> : <SpeakerHigh data-icon="inline-start" />}
+                  <span>{isSpeaking ? 'Dừng phát' : 'Phát audio câu hỏi'}</span>
+                </Button>
+                <span className="text-xs font-semibold text-ink-muted tabular-nums">Tốc độ {speed}x</span>
+              </div>
+            )}
+
+            {item.question_type === 'GAP_FILL_AUDIO' && (
+              <div className="flex flex-col gap-3">
+                {item.metadata?.templateSentence && (
+                  <p className="rounded-xl bg-brand-soft/60 border border-brand-line p-3 text-sm font-semibold text-ink">
+                    {item.metadata.templateSentence}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(item.metadata?.answers || ['', '']).map((_, blankIdx) => {
+                    const currentArr = gapAnswersMap[item.id] || [];
+                    return (
+                      <Input
+                        key={blankIdx}
+                        label={`Chỗ trống [${blankIdx + 1}]`}
+                        placeholder={`Nhập từ nghe được ở vị trí ${blankIdx + 1}...`}
+                        value={currentArr[blankIdx] || ''}
+                        disabled={isReview}
+                        onChange={(e) => {
+                          const nextArr = [...currentArr];
+                          nextArr[blankIdx] = e.target.value;
+                          setGapAnswersMap((prev) => ({ ...prev, [item.id]: nextArr }));
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {Array.isArray(item.options) && item.options.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {item.options.map((opt) => {
+                  const isSelected = userChoice === opt;
+                  const isCorrectOpt = isReview && isOptionCorrectAnswer(opt, result?.correctAnswer);
+                  const isWrongSelected = isReview && isSelected && !result?.isCorrect;
+
+                  return (
+                    <Button
+                      key={opt}
+                      variant={!isReview && isSelected ? 'soft' : 'outline'}
+                      className={cn(
+                        'justify-between h-auto py-2.5 px-3.5 text-left whitespace-normal font-sans font-semibold tracking-normal',
+                        isReview && 'pointer-events-none',
+                        isCorrectOpt && 'border-success-line bg-success-soft text-success-ink',
+                        isWrongSelected && 'border-danger-line bg-danger-soft text-danger-ink'
+                      )}
+                      disabled={isSubmittingDeck}
+                      aria-disabled={isReview || undefined}
+                      onClick={() => {
+                        if (isReview) return;
+                        setAnswersMap((prev) => ({ ...prev, [item.id]: opt }));
+                      }}
+                    >
+                      <span>{opt}</span>
+                      {isCorrectOpt && <CheckCircle className="size-4 shrink-0" weight="fill" />}
+                      {isWrongSelected && <XCircle className="size-4 shrink-0" weight="fill" />}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
+
+            {isReview && (
+              <div
+                data-testid={`listening-explanation-${item.id}`}
+                className={cn(
+                  'rounded-xl border p-3.5 flex flex-col gap-2.5',
+                  result.isCorrect
+                    ? 'border-success-line bg-success-soft text-success-ink'
+                    : 'border-danger-line bg-danger-soft text-danger-ink'
+                )}
+              >
+                <div className="flex items-center gap-2 font-heading font-extrabold text-sm">
+                  {result.isCorrect ? <CheckCircle className="size-4" /> : <XCircle className="size-4" />}
+                  <span>
+                    {result.isCorrect
+                      ? 'Chính xác!'
+                      : `Chưa đúng. Đáp án đúng: ${result.correctAnswer || ''}`}
+                  </span>
+                </div>
+
+                {result.transcript && (
+                  <div className="text-xs text-ink bg-surface/80 rounded-xl p-3 border border-line">
+                    <span className="font-bold">Lời thoại: </span>
+                    <span>{result.transcript}</span>
+                  </div>
+                )}
+
+                {result.explanation && (
+                  <div className="text-xs leading-relaxed whitespace-pre-line">
+                    <span className="font-bold">Giải thích: </span>
+                    <span>{result.explanation}</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
+    );
+  };
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <Tabs value={partFilter} onValueChange={setPartFilter} className="w-full sm:w-auto">
-          <TabsList className="flex flex-wrap h-auto gap-1 bg-muted p-1 rounded-xl">
-            {PART_FILTERS.map((f) => (
-              <TabsTrigger key={f.id} value={f.id} className="rounded-lg font-heading font-bold text-xs sm:text-sm">
-                {f.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+  return (
+    <div className="flex flex-col gap-8" data-testid="listening-view">
+      <PageHeader
+        title="Luyện nghe TOEIC"
+        description="Chọn đề luyện nghe theo từng Part, hỗ trợ điều chỉnh tốc độ phát."
+        actions={
+          <span className="text-sm font-bold text-ink-soft tabular-nums">
+            Đã làm {answeredCount}/{partExercises.length} · Đúng {solvedCount}
+          </span>
+        }
+      />
 
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-bold text-ink-muted">Tốc độ đọc:</span>
-          {[0.85, 1, 1.15].map((rate) => (
-            <Button
-              key={rate}
-              size="xs"
-              variant={speed === rate ? 'brand' : 'outline'}
-              onClick={() => setSpeed(rate)}
-            >
-              {rate}x
-            </Button>
-          ))}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <Tabs value={partFilter} onValueChange={handlePartChange} className="min-w-0">
+            <TabsList>
+              {PART_FILTERS.map((f) => (
+                <TabsTrigger key={f.id} value={f.id}>
+                  {f.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+
+          {activeDeck && (
+            <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label="Tốc độ đọc">
+              <span className="text-xs font-bold text-ink-muted">Tốc độ đọc</span>
+              {PLAYBACK_RATES.map((rate) => (
+                <Button
+                  key={rate}
+                  size="xs"
+                  variant={speed === rate ? 'soft' : 'ghost'}
+                  aria-pressed={speed === rate}
+                  onClick={() => setSpeed(rate)}
+                >
+                  {rate}x
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
 
-      {isLoading ? (
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-52 rounded-2xl" />
-        </div>
-      ) : loadError ? (
-        <ErrorAlert title="Lỗi tải bài nghe" message={loadError} onRetry={loadExercises} />
-      ) : (
-        <div className="flex flex-col gap-5">
-          {exercises.map((item) => {
-            const result = resultsMap[item.id];
-            const imageSrc = resolveAssetUrl(item.image_url);
-            const audioSrc = resolveAssetUrl(item.audio_url);
+        {!activeDeck && !isLoading && !loadError && (
+          <DeckTierFilterBar value={tierFilter} onChange={handleTierChange} counts={tierCounts} />
+        )}
 
-            if (item.isLocked) {
-              return (
-                <Card key={item.id} className="border-accent-edge/40 bg-accent-soft/40">
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <Badge variant="accent" size="sm">
-                        PRO · {item.toeic_part}
-                      </Badge>
-                      <Lock className="size-4 text-accent" />
-                    </div>
-                    <CardTitle className="mt-1 flex items-center gap-2">
-                      <Crown className="size-5 text-accent" />
-                      <span>{item.question_text}</span>
-                    </CardTitle>
-                    <CardDescription>Nâng cấp tài khoản PRO để mở khóa các bài nghe Part 4 chuyên sâu.</CardDescription>
-                  </CardHeader>
-                  {onOpenPayment && (
-                    <CardContent>
-                      <Button variant="accent" size="sm" onClick={onOpenPayment}>
-                        Mở khóa PRO
-                      </Button>
-                    </CardContent>
-                  )}
-                </Card>
-              );
-            }
-
-            return (
-              <Card key={item.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="brand" size="sm">
-                        {item.toeic_part || 'LISTENING'}
-                      </Badge>
-                      <Badge variant="outline" size="sm">
-                        {item.question_type}
-                      </Badge>
-                    </div>
-                    <Badge variant="secondary" size="sm">
-                      {item.cefr_level || 'B1'}
-                    </Badge>
-                  </div>
-                  <CardTitle className="mt-2 text-lg font-extrabold text-ink">{item.question_text}</CardTitle>
-                </CardHeader>
-
-                <CardContent className="flex flex-col gap-4">
-                  {imageSrc && (
-                    <div className="rounded-2xl border-2 border-line bg-sunken overflow-hidden max-w-md">
-                      <img src={imageSrc} alt={item.question_text} className="w-full h-auto block" />
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-line bg-sunken p-3.5">
-                    {audioSrc ? (
-                      <audio controls src={audioSrc} className="h-9 max-w-full" />
-                    ) : (
-                      <>
-                        <Button
-                          variant="brand"
-                          size="sm"
-                          onClick={() => (isSpeaking ? stopSpeaking() : handlePlayAudio(item))}
-                        >
-                          {isSpeaking ? <Square data-icon="inline-start" /> : <Volume2 data-icon="inline-start" />}
-                          <span>{isSpeaking ? 'Dừng phát' : 'Phát audio câu hỏi'}</span>
-                        </Button>
-                        <span className="text-xs font-semibold text-ink-muted flex items-center gap-1.5">
-                          <Headphones className="size-3.5" />
-                          <span>Giọng đọc chuẩn Anh-Mỹ ({speed}x)</span>
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  {item.question_type === 'DICTATION' && (
-                    <div className="flex flex-col gap-3">
-                      <Textarea
-                        placeholder="Nghe audio và gõ lại chính xác toàn bộ câu tiếng Anh..."
-                        value={answersMap[item.id] || ''}
-                        onChange={(e) => setAnswersMap((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                      />
-                      <Button
-                        className="self-start"
-                        disabled={!answersMap[item.id]?.trim() || submittingId === item.id}
-                        isLoading={submittingId === item.id}
-                        onClick={() => handleSubmit(item, answersMap[item.id] || '')}
-                      >
-                        <Sparkles data-icon="inline-start" />
-                        <span>Chấm chính tả (Levenshtein)</span>
-                      </Button>
-                    </div>
-                  )}
-
-                  {item.question_type === 'GAP_FILL_AUDIO' && (
-                    <div className="flex flex-col gap-3">
-                      {item.metadata?.templateSentence && (
-                        <p className="rounded-xl bg-brand-soft/60 border border-brand-line p-3 text-sm font-semibold text-ink">
-                          {item.metadata.templateSentence}
-                        </p>
-                      )}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {(item.metadata?.answers || ['', '']).map((_, blankIdx) => {
-                          const currentArr = gapAnswersMap[item.id] || [];
-                          return (
-                            <Input
-                              key={blankIdx}
-                              label={`Chỗ trống [${blankIdx + 1}]`}
-                              placeholder={`Nhập từ nghe được ở vị trí ${blankIdx + 1}...`}
-                              value={currentArr[blankIdx] || ''}
-                              onChange={(e) => {
-                                const nextArr = [...currentArr];
-                                nextArr[blankIdx] = e.target.value;
-                                setGapAnswersMap((prev) => ({ ...prev, [item.id]: nextArr }));
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                      <Button
-                        className="self-start"
-                        disabled={submittingId === item.id}
-                        isLoading={submittingId === item.id}
-                        onClick={() => handleSubmit(item, gapAnswersMap[item.id] || [])}
-                      >
-                        Kiểm tra đáp án điền từ
-                      </Button>
-                    </div>
-                  )}
-
-                  {Array.isArray(item.options) && item.options.length > 0 && (
-                    <div className="flex flex-col gap-2.5">
-                      {item.options.map((opt) => (
-                        <Button
-                          key={opt}
-                          variant={answersMap[item.id] === opt ? 'brand' : 'outline'}
-                          className="justify-start h-auto py-3 px-4 text-left whitespace-normal"
-                          disabled={submittingId === item.id}
-                          onClick={() => {
-                            setAnswersMap((prev) => ({ ...prev, [item.id]: opt }));
-                            handleSubmit(item, opt);
-                          }}
-                        >
-                          {opt}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-
-                  {result && (
-                    <div
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+          </div>
+        ) : loadError ? (
+          <ErrorAlert title="Lỗi tải bài nghe" message={loadError} onRetry={loadExercises} />
+        ) : decks.length === 0 ? (
+          <Card>
+            <CardContent className="py-10 text-center text-sm text-ink-muted">
+              Chưa có bài nghe cho {formatPartLabel(partFilter)}.
+            </CardContent>
+          </Card>
+        ) : !activeDeck ? (
+          filteredDecks.length === 0 ? (
+            <Card>
+              <CardContent className="py-10 text-center text-sm text-ink-muted">
+                Không có đề {tierFilter === 'PRO' ? 'PRO' : 'Miễn phí'} nào trong {formatPartLabel(partFilter)}.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="flex flex-col gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="listening-card-list">
+                {paginatedDecks.map((deck, idx) => {
+                  const isDone = Boolean(submittedDecks[deck.id] || deck.isCompleted);
+                  const hasPartialProgress = !isDone && deck.attemptedCount > 0;
+                  const deckCorrect = submittedDecks[deck.id]
+                    ? deck.items.filter((q) => resultsMap[q.id]?.isCorrect).length
+                    : deck.correctCount;
+                  return (
+                    <ChoiceCard
+                      key={deck.id}
+                      onClick={() => handleSelectDeck(deck)}
+                      data-testid={`listening-card-${deck.id}`}
                       className={cn(
-                        'rounded-2xl border-2 p-4 flex flex-col gap-3',
-                        result.isCorrect
-                          ? 'border-success-line bg-success-soft text-success-ink'
-                          : 'border-danger-line bg-danger-soft text-danger-ink'
+                        'flex flex-col justify-between gap-4 p-5 h-full hover:border-primary/60 transition-colors',
+                        isDone && 'border-success-line/60'
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2 font-heading font-extrabold">
-                          <CheckCircle2 className="size-5" />
-                          <span>{result.isCorrect ? 'Đạt yêu cầu!' : 'Cần luyện nghe lại kỹ hơn'}</span>
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Badge variant="brand" size="sm">
+                              Đề {startIndex + idx + 1} · {formatPartLabel(partFilter)}
+                            </Badge>
+                            <Badge variant={deck.accessTier === 'PRO' ? 'accent' : 'default'} size="sm">
+                              {formatAccessTier(deck.accessTier)}
+                            </Badge>
+                            {!deck.isLocked && isDone && (
+                              <Badge variant="success" size="sm" data-testid={`listening-done-${deck.id}`}>
+                                Đã làm
+                              </Badge>
+                            )}
+                            {!deck.isLocked && hasPartialProgress && (
+                              <Badge variant="secondary" size="sm">
+                                Đang làm {deck.attemptedCount}/{deck.unlockedCount}
+                              </Badge>
+                            )}
+                          </div>
+                          {deck.isLocked ? (
+                            <Lock className="size-4 text-accent shrink-0" />
+                          ) : isDone ? (
+                            <span className="text-xs font-extrabold text-success-ink tabular-nums shrink-0">
+                              {deckCorrect}/{deck.unlockedCount}
+                            </span>
+                          ) : null}
                         </div>
-                        {result.dictationDetails && (
-                          <Badge variant={result.isCorrect ? 'success' : 'destructive'} size="sm">
-                            Độ chính xác: {result.dictationDetails.accuracyPercent}%
-                          </Badge>
-                        )}
+
+                        <div>
+                          <h3 className="font-heading text-base font-extrabold text-ink leading-snug line-clamp-2 m-0">
+                            {deck.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-ink-soft leading-relaxed m-0">
+                            {deck.items.length} câu hỏi
+                            {deck.cefrLevel ? ` · CEFR ${deck.cefrLevel}` : ''}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs font-semibold text-ink-muted tabular-nums flex-wrap">
+                          {deck.hasAudio && (
+                            <span className="inline-flex items-center gap-1">
+                              <Headphones className="size-3.5" />
+                              Có audio
+                            </span>
+                          )}
+                          {deck.hasImage && (
+                            <span className="inline-flex items-center gap-1">
+                              <ImageIcon className="size-3.5" />
+                              Có tranh
+                            </span>
+                          )}
+                        </div>
                       </div>
 
-                      {result.dictationDetails && (
-                        <div className="flex flex-col gap-2">
-                          <ProgressBar
-                            value={result.dictationDetails.accuracyPercent}
-                            tone={result.isCorrect ? 'primary' : 'accent'}
-                            size="sm"
-                          />
-                          <div className="flex flex-wrap gap-1.5 rounded-xl bg-surface p-3 border border-line text-sm">
-                            {result.dictationDetails.diff.map((tok, idx) => {
-                              if (tok.status === 'correct') {
-                                return (
-                                  <span key={idx} className="px-1.5 py-0.5 rounded bg-success-soft text-success-ink font-bold">
-                                    {tok.expected}
-                                  </span>
-                                );
-                              }
-                              if (tok.status === 'wrong') {
-                                return (
-                                  <span key={idx} className="px-1.5 py-0.5 rounded bg-danger-soft text-danger-ink font-bold">
-                                    <del>{tok.actual}</del> → {tok.expected}
-                                  </span>
-                                );
-                              }
-                              if (tok.status === 'missing') {
-                                return (
-                                  <span key={idx} className="px-1.5 py-0.5 rounded bg-accent-soft text-accent-ink font-bold">
-                                    [thiếu: {tok.expected}]
-                                  </span>
-                                );
-                              }
-                              return (
-                                <span key={idx} className="px-1.5 py-0.5 rounded bg-muted text-ink-muted line-through">
-                                  {tok.actual}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
+                      <div className="pt-2 border-t border-line flex items-center justify-between text-xs font-extrabold text-brand-ink">
+                        <span>
+                          {deck.isLocked
+                            ? 'Xem gói PRO'
+                            : submittedDecks[deck.id]
+                              ? 'Xem kết quả'
+                              : isDone
+                                ? 'Làm lại đề này'
+                                : 'Luyện nghe ngay'}
+                        </span>
+                        <ArrowRight className="size-4" />
+                      </div>
+                    </ChoiceCard>
+                  );
+                })}
+              </div>
 
-                      {result.transcript && (
-                        <div className="text-xs text-ink bg-surface/80 rounded-xl p-3 border border-line">
-                          <span className="font-bold">Transcript: </span>
-                          <span>{result.transcript}</span>
-                        </div>
-                      )}
+              <DeckPagination
+                page={safePage}
+                totalPages={totalPages}
+                totalItems={filteredDecks.length}
+                onPageChange={setPage}
+              />
+            </div>
+          )
+        ) : deckMode === 'RESULT' ? (
+          <PracticeDeckResultView
+            partLabel={formatPartLabel(partFilter)}
+            deckTitle={activeDeck.title}
+            totalQuestions={deckUnlockedItems.length}
+            correctCount={deckCorrectCount}
+            wrongCount={deckWrongCount}
+            onReview={() => {
+              setReviewFilter('ALL');
+              setDeckMode('REVIEW');
+            }}
+            onRetry={handleRetryDeck}
+            onBackToList={() => {
+              stopSpeaking();
+              setSelectedDeckId(null);
+            }}
+          />
+        ) : (
+          <div className="flex flex-col gap-5" data-testid="listening-practice-view">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                {deckMode === 'REVIEW' && (
+                  <Button variant="soft" size="sm" onClick={() => setDeckMode('RESULT')}>
+                    <ArrowLeft data-icon="inline-start" />
+                    <span>Kết quả</span>
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    stopSpeaking();
+                    setSelectedDeckId(null);
+                  }}
+                >
+                  <ArrowLeft data-icon="inline-start" />
+                  <span>Danh sách {formatPartLabel(partFilter)}</span>
+                </Button>
+              </div>
 
-                      {result.explanation && <p className="text-xs leading-relaxed">{result.explanation}</p>}
-                    </div>
-                  )}
+              {deckMode === 'REVIEW' ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    size="xs"
+                    variant={reviewFilter === 'ALL' ? 'brand' : 'outline'}
+                    onClick={() => setReviewFilter('ALL')}
+                  >
+                    Tất cả ({deckUnlockedItems.length})
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant={reviewFilter === 'CORRECT' ? 'brand' : 'outline'}
+                    onClick={() => setReviewFilter('CORRECT')}
+                  >
+                    Đúng ({deckCorrectCount})
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant={reviewFilter === 'WRONG' ? 'brand' : 'outline'}
+                    onClick={() => setReviewFilter('WRONG')}
+                  >
+                    Sai ({deckWrongCount})
+                  </Button>
+                  <Button variant="outline" size="xs" onClick={handleRetryDeck}>
+                    <ArrowCounterClockwise data-icon="inline-start" />
+                    <span>Làm lại</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={selectedDeckIndex <= 0}
+                    onClick={() => handleSelectDeck(decks[selectedDeckIndex - 1])}
+                  >
+                    <ArrowLeft data-icon="inline-start" />
+                    <span>Đề trước</span>
+                  </Button>
+                  <span className="text-xs font-bold text-ink-muted tabular-nums">
+                    {selectedDeckIndex + 1}/{decks.length}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={selectedDeckIndex >= decks.length - 1}
+                    onClick={() => handleSelectDeck(decks[selectedDeckIndex + 1])}
+                  >
+                    <span>Đề tiếp</span>
+                    <ArrowRight data-icon="inline-end" />
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {groupedVisible.groups.length === 0 ? (
+              <Card>
+                <CardContent className="py-10 text-center text-sm text-ink-muted">
+                  Không có câu hỏi nào khớp bộ lọc đã chọn.
                 </CardContent>
               </Card>
-            );
-          })}
-        </div>
-      )}
+            ) : (
+              groupedVisible.groups.map((group) => {
+                const allLocked = group.items.every((entry) => entry.item.isLocked);
+                if (allLocked) {
+                  const firstNumber = group.items[0]?.number || 1;
+                  const lastNumber = group.items[group.items.length - 1]?.number || firstNumber;
+                  return (
+                    <Card key={group.key} className="border-accent-edge/40 bg-accent-soft/40">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <Badge variant="accent" size="sm">PRO · {formatPartLabel(partFilter)}</Badge>
+                          <Lock className="size-4 text-accent" />
+                        </div>
+                        <CardTitle className="mt-1 flex items-center gap-2">
+                          <Crown className="size-5 text-accent" />
+                          <span>
+                            {firstNumber === lastNumber
+                              ? `Câu ${firstNumber} thuộc gói PRO`
+                              : `Nhóm câu ${firstNumber}–${lastNumber} thuộc gói PRO`}
+                          </span>
+                        </CardTitle>
+                        <CardDescription>Nâng cấp PRO để mở khóa toàn bộ bài nghe thực tế.</CardDescription>
+                      </CardHeader>
+                      {onOpenPayment && (
+                        <CardContent>
+                          <Button variant="accent" size="sm" onClick={onOpenPayment}>
+                            <Crown data-icon="inline-start" />
+                            <span>Mở khóa PRO</span>
+                          </Button>
+                        </CardContent>
+                      )}
+                    </Card>
+                  );
+                }
+
+                return (
+                  <Card key={group.key}>
+                    {group.audioUrl && (
+                      <CardHeader className="border-b border-line bg-sunken/70 pb-4">
+                        <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+                          <Badge variant="brand" size="sm">
+                            {formatPartLabel(partFilter)} · Câu {group.items[0].number}
+                            {group.items.length > 1 ? `–${group.items[group.items.length - 1].number}` : ''}
+                          </Badge>
+                        </div>
+                        <AudioPlayer src={group.audioUrl} label="Audio bài nghe" playbackRate={speed} />
+                      </CardHeader>
+                    )}
+                    <CardContent className="pt-6 flex flex-col gap-6">
+                      {group.items.map(({ item, number }) =>
+                        renderQuestionItem(item, number, Boolean(group.audioUrl))
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
+
+            {deckMode === 'PRACTICE' && deckUnlockedItems.length > 0 && (
+              <Card className="border-2 border-primary/25 bg-surface">
+                <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-heading text-sm font-extrabold text-ink">
+                      {activeDeck.title}
+                    </span>
+                    <span className="text-xs font-semibold text-ink-muted tabular-nums">
+                      Đã chọn {deckSelectedCount}/{deckUnlockedItems.length} câu hỏi
+                    </span>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    isLoading={isSubmittingDeck}
+                    disabled={isSubmittingDeck}
+                    onClick={handleSubmitDeck}
+                    data-testid="submit-deck-button"
+                  >
+                    <PaperPlaneRight data-icon="inline-start" />
+                    <span>Nộp bài ({deckSelectedCount}/{deckUnlockedItems.length})</span>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -33,7 +33,7 @@ apiClient.interceptors.response.use(
     const status = error.response?.status;
     const isLoginRequest = error.config?.url?.includes('/auth/login');
     if (status === 401 && !isLoginRequest) {
-      useAuthStore.getState().logout();
+      useAuthStore.getState().logout(false);
     }
     const message =
       error.response?.data?.error?.message ||

@@ -6,6 +6,8 @@ import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/button';
 import { DatePicker } from '../../components/ui/date-picker';
 import { CEFR_LEVELS } from '../../constants/cefrLevels';
+import { ChoiceCard } from '../../components/ui/ChoiceCard';
+import studyGoals from '../../content/studyGoals.json';
 
 interface StudyGoalsModalProps {
   isOpen: boolean;
@@ -14,15 +16,8 @@ interface StudyGoalsModalProps {
   onUpdated: (goals: StudyGoals) => void;
 }
 
-const minuteOptions = [10, 15, 20, 30, 45, 60];
-const wordOptions = [5, 10, 15, 20, 30, 50];
-
-const optionClass = (isActive: boolean) =>
-  `h-10 rounded-xl border-2 text-sm font-bold transition-colors tabular-nums ${
-    isActive
-      ? 'bg-brand-soft border-brand-line text-brand-ink'
-      : 'bg-surface border-line-strong text-ink-soft hover:bg-sunken'
-  }`;
+const { minuteOptions, wordOptions } = studyGoals;
+const optionClass = 'h-10 text-center text-sm font-bold tabular-nums';
 
 export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClose, currentGoals, onUpdated }) => {
   const { showToast } = useToast();
@@ -59,8 +54,8 @@ export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClos
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Cài đặt mục tiêu ôn thi TOEIC"
-      description="Chọn nhịp học và ngày thi dự kiến để Memofit nhắc lịch SM-2 phù hợp."
+      title="Cài đặt mục tiêu"
+      description="Chọn nhịp học và ngày thi dự kiến để Memofit xếp lịch ôn tập phù hợp."
       maxWidth="lg"
       footer={
         <div className="flex items-center justify-end gap-2">
@@ -68,7 +63,7 @@ export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClos
             Hủy
           </Button>
           <Button size="sm" onClick={handleSave} isLoading={isSubmitting}>
-            {isSubmitting ? 'Đang lưu...' : 'Lưu thay đổi'}
+            {isSubmitting ? 'Đang lưu…' : 'Lưu thay đổi'}
           </Button>
         </div>
       }
@@ -78,9 +73,9 @@ export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClos
           <legend className="text-sm font-bold text-ink mb-2">Thời gian học mỗi ngày</legend>
           <div className="grid grid-cols-3 gap-2">
             {minuteOptions.map((opt) => (
-              <button key={opt} type="button" aria-pressed={minutes === opt} onClick={() => setMinutes(opt)} className={optionClass(minutes === opt)}>
+              <ChoiceCard key={opt} variant="tile" selected={minutes === opt} onClick={() => setMinutes(opt)} className={optionClass}>
                 {opt} phút
-              </button>
+              </ChoiceCard>
             ))}
           </div>
         </fieldset>
@@ -89,9 +84,9 @@ export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClos
           <legend className="text-sm font-bold text-ink mb-2">Số từ vựng mới mỗi ngày</legend>
           <div className="grid grid-cols-3 gap-2">
             {wordOptions.map((opt) => (
-              <button key={opt} type="button" aria-pressed={words === opt} onClick={() => setWords(opt)} className={optionClass(words === opt)}>
+              <ChoiceCard key={opt} variant="tile" selected={words === opt} onClick={() => setWords(opt)} className={optionClass}>
                 {opt} từ
-              </button>
+              </ChoiceCard>
             ))}
           </div>
         </fieldset>
@@ -107,24 +102,22 @@ export const StudyGoalsModal: React.FC<StudyGoalsModalProps> = ({ isOpen, onClos
             {CEFR_LEVELS.map((level) => {
               const isActive = targetBand === level.code;
               return (
-                <button
+                <ChoiceCard
                   key={level.code}
-                  type="button"
-                  aria-pressed={isActive}
+                  variant="tile"
+                  selected={isActive}
                   onClick={() => setTargetBand(level.code)}
-                  className={`flex items-center gap-3 h-12 px-3 rounded-xl border-2 text-left transition-colors ${
-                    isActive ? 'bg-brand-soft border-brand-line' : 'bg-surface border-line-strong hover:bg-sunken'
-                  }`}
+                  className="flex items-center gap-3 h-12 px-3"
                 >
                   <span
                     className={`size-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-extrabold ${
-                      isActive ? 'bg-brand text-on-brand' : 'bg-sunken text-ink-soft'
+                      isActive ? 'bg-brand text-on-brand' : 'bg-active text-ink-soft'
                     }`}
                   >
                     {level.code}
                   </span>
                   <span className={`text-sm font-semibold ${isActive ? 'text-brand-ink' : 'text-ink'}`}>{level.descriptor}</span>
-                </button>
+                </ChoiceCard>
               );
             })}
           </div>

@@ -1,0 +1,432 @@
+<div class="mf-page">
+  <app-page-header
+    title="Thiết lập nền tảng"
+    subtitle="Unit, Lesson và từ vựng của lộ trình nền tảng"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="loadFoundation()">
+  </app-page-header>
+
+  @if (optionsError()) {
+    <div class="mf-alert is-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ optionsError() }}</span>
+    </div>
+  }
+
+  <div class="mf-stats is-3">
+    <div class="mf-stat">
+      <p class="mf-stat-label">Unit nền tảng</p>
+      <p class="mf-stat-value">{{ foundationUnits().length }}</p>
+      <div class="mf-stat-sub">{{ foundationTopics().length }} chủ đề</div>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Lesson</p>
+      <p class="mf-stat-value">{{ totalLessons() }}</p>
+      <div class="mf-stat-sub">Thuộc {{ foundationUnits().length }} Unit</div>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Từ vựng nền tảng</p>
+      <p class="mf-stat-value">{{ totalVocabularies() }}</p>
+      <div class="mf-stat-sub">Đã gắn vào Lesson</div>
+    </div>
+  </div>
+
+  <section class="mf-card">
+    @if (errorMessage()) {
+      <div class="mf-card-body">
+        <app-error-state [message]="errorMessage()" (retry)="loadFoundation()"></app-error-state>
+      </div>
+    } @else {
+      <div class="mf-filter-row">
+        <app-tabs variant="segment" [tabs]="foundationCefrTabs()" [(active)]="foundationCefrFilter" ariaLabel="Lọc Unit theo cấp độ CEFR" />
+        @if (foundationCefrFilter() !== 'ALL') {
+          <app-button size="sm" variant="outline" icon="edit" (click)="openEditCefrLevel(foundationCefrFilter())">
+            Sửa cấp độ {{ foundationCefrFilter() }}
+          </app-button>
+        }
+      </div>
+      <div class="content-master">
+        <aside class="content-master-list">
+          <div class="content-master-head">
+            <h2 class="mf-section-title is-tight">Unit ({{ filteredFoundationUnits().length }})</h2>
+            <app-button size="sm" variant="outline" icon="add" (click)="startCreateUnit()">Tạo Unit</app-button>
+          </div>
+
+          @if (isLoading() && foundationUnits().length === 0) {
+            <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải Unit...</span></div>
+          } @else if (filteredFoundationUnits().length === 0) {
+            <div class="mf-state">
+              <p class="mf-state-text">Chưa có Unit nào ở cấp độ này</p>
+            </div>
+          } @else {
+            <div class="content-row-list">
+              @for (unit of filteredFoundationUnits(); track unit.id) {
+                <app-list-row [selected]="!isCreatingUnit() && selectedUnitId() === unit.id" (click)="selectUnit(unit)">
+                  <span class="content-row-body">
+                    <span class="mf-entity">{{ unit.title }}</span>
+                    <span class="mf-list-meta">
+                      <app-badge tone="neutral">{{ unit.cefr_level }}</app-badge>
+                      <app-badge [tone]="unit.access_tier === 'PRO' ? 'pro' : 'neutral'">{{ unit.access_tier | mfLabel:'tier' }}</app-badge>
+                      <span class="mf-sub mf-num">{{ unit.totalLessons }} Lesson · {{ unit.totalVocabularies }} từ</span>
+                    </span>
+                  </span>
+                </app-list-row>
+              }
+            </div>
+          }
+        </aside>
+
+        <div class="content-master-detail">
+          @if (isCreatingUnit()) {
+            <div class="content-detail-head">
+              <h2 class="mf-card-title">Thêm Unit mới</h2>
+            </div>
+            <ng-container [ngTemplateOutlet]="unitFields" />
+            <div class="content-actions">
+              <app-button variant="ghost" (click)="cancelCreateUnit()">Hủy</app-button>
+              <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveFoundationUnit()">Tạo Unit</app-button>
+            </div>
+          } @else {
+            @if (selectedUnit(); as activeUnit) {
+            <div class="content-detail-head">
+              <div class="min-w-0">
+                <h2 class="mf-card-title">{{ activeUnit.title }}</h2>
+                @if (activeUnit.description) {
+                  <p class="mf-sub">{{ activeUnit.description }}</p>
+                }
+              </div>
+              <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa Unit" (click)="deleteFoundationUnit(activeUnit)" />
+            </div>
+
+            <app-tabs variant="segment" [tabs]="unitPaneTabs()" [(active)]="unitPane" ariaLabel="Nội dung của Unit" />
+
+            @if (unitPane() === 'LESSONS') {
+              <div class="content-sub-split">
+                <div class="mf-panel">
+                  <div class="mf-panel-head">
+                    <h3 class="mf-section-title is-tight">Lesson ({{ activeUnit.lessons.length }})</h3>
+                    <app-button size="sm" variant="outline" icon="add" (click)="openCreateLesson()">Thêm Lesson</app-button>
+                  </div>
+                  @if (activeUnit.lessons.length === 0) {
+                    <div class="mf-state">
+                      <p class="mf-state-text">Unit này chưa có Lesson</p>
+                    </div>
+                  } @else {
+                    <div role="listbox" aria-label="Danh sách Lesson" class="content-option-list is-bordered">
+                      @for (lesson of activeUnit.lessons; track lesson.id) {
+                        <div
+                          class="content-option is-row"
+                          role="option"
+                          tabindex="0"
+                          [class.is-active]="selectedLessonId() === lesson.id"
+                          [attr.aria-selected]="selectedLessonId() === lesson.id"
+                          (click)="selectLesson(lesson)"
+                          (keydown.enter)="selectLesson(lesson)"
+                          (keydown.space)="$event.preventDefault(); selectLesson(lesson)">
+                          <div class="min-w-0">
+                            <span class="mf-entity">{{ lesson.title }}</span>
+                            @if (lesson.topic_summary) {
+                              <div class="mf-sub mf-clamp-2">{{ lesson.topic_summary }}</div>
+                            }
+                            <span class="mf-list-meta content-option-meta">
+                              <app-badge [tone]="lesson.access_tier === 'PRO' ? 'pro' : 'neutral'">{{ lesson.access_tier | mfLabel:'tier' }}</app-badge>
+                              <span class="mf-sub mf-num">{{ lesson.totalVocabularies }} từ</span>
+                            </span>
+                          </div>
+                          <div class="mf-row-actions">
+                            <app-button [iconOnly]="true" icon="edit" title="Sửa Lesson" (click)="$event.stopPropagation(); openEditLesson(lesson)" />
+                            <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa Lesson" (click)="$event.stopPropagation(); deleteLesson(lesson)" />
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="mf-panel">
+                  @if (selectedLesson(); as activeLesson) {
+                    <div class="mf-panel-head">
+                      <h3 class="mf-section-title is-tight">Từ vựng ({{ activeLesson.vocabularies.length }})</h3>
+                      <div class="mf-row-actions">
+                        <app-button size="sm" variant="outline" icon="library_add" (click)="openAssignVocabModal()">Gán từ từ Kho</app-button>
+                        <app-button size="sm" variant="primary" icon="add" (click)="openAddVocab()">Thêm từ</app-button>
+                      </div>
+                    </div>
+                    @if (activeLesson.vocabularies.length === 0) {
+                      <div class="mf-state">
+                        <p class="mf-state-text">Lesson này chưa có từ vựng</p>
+                      </div>
+                    } @else {
+                      <div class="mf-table-wrap content-table-frame">
+                        <table class="mf-table">
+                          <thead>
+                            <tr>
+                              <th>Từ vựng</th>
+                              <th>Nghĩa và ví dụ</th>
+                              <th class="is-right">Thao tác</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (v of activeLesson.vocabularies; track v.id) {
+                              <tr>
+                                <td>
+                                  <div class="content-entity-cell">
+                                    @if (resolveAssetUrl(v.image_url); as src) {
+                                      <img [src]="src" [alt]="v.word" class="mf-thumb" />
+                                    }
+                                    <div class="min-w-0">
+                                      <span class="mf-entity">{{ v.word }}</span>
+                                      <div class="mf-sub">{{ v.pos }}@if (v.pos && v.ipa) { · }{{ v.ipa }}</div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div>{{ v.meaning }}</div>
+                                  @if (v.example_sentence) {
+                                    <div class="mf-sub mf-clamp-2">{{ v.example_sentence }}</div>
+                                  }
+                                </td>
+                                <td class="is-right">
+                                  <div class="mf-row-actions">
+                                    <app-button [iconOnly]="true" icon="edit" title="Sửa từ" (click)="openEditVocab(v)" />
+                                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa từ" (click)="deleteVocabFromLesson(v.id, v.word)" />
+                                  </div>
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    }
+                  } @else {
+                    <div class="mf-state">
+                      <p class="mf-state-text">Chọn một Lesson để xem từ vựng</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else if (unitPane() === 'INFO') {
+              <ng-container [ngTemplateOutlet]="unitFields" />
+              <div class="content-actions">
+                <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveFoundationUnit()">Lưu thông tin Unit</app-button>
+              </div>
+            } @else {
+              <div class="mf-panel-head">
+                <h3 class="mf-section-title is-tight">Công thức ngữ pháp ({{ unitGrammarNotes().length }})</h3>
+                <app-button size="sm" variant="outline" icon="add" (click)="addGrammarNote()">Thêm công thức</app-button>
+              </div>
+              @if (unitGrammarNotes().length === 0) {
+                <div class="mf-state">
+                  <p class="mf-state-text">Unit này chưa có công thức ngữ pháp</p>
+                </div>
+              }
+              @for (note of unitGrammarNotes(); track $index; let idx = $index) {
+                <div class="content-section">
+                  <div class="content-section-head">
+                    <h4 class="mf-section-title is-tight">Công thức {{ idx + 1 }}</h4>
+                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa công thức" (click)="removeGrammarNote(idx)" />
+                  </div>
+                  <div class="mf-form-grid">
+                    <app-form-field label="Tên cấu trúc" [forId]="'noteTitle-' + idx">
+                      <app-input placeholder="Ví dụ: Thì hiện tại đơn" [inputId]="'noteTitle-' + idx" [ngModel]="note.title" (ngModelChange)="patchGrammarNote(idx, { title: $event })" />
+                    </app-form-field>
+                    <app-form-field label="Công thức ngắn" [forId]="'noteFormula-' + idx">
+                      <app-input placeholder="S + V(s/es) + O" [inputId]="'noteFormula-' + idx" [ngModel]="note.formula" (ngModelChange)="patchGrammarNote(idx, { formula: $event })" />
+                    </app-form-field>
+                    <div class="mf-span-all">
+                      <app-form-field label="Giải thích quy tắc" [forId]="'noteExplanation-' + idx">
+                        <app-textarea placeholder="Giải thích cách dùng và lưu ý" [inputId]="'noteExplanation-' + idx" [rows]="2" [ngModel]="note.explanation" (ngModelChange)="patchGrammarNote(idx, { explanation: $event })" />
+                      </app-form-field>
+                    </div>
+                    <div class="mf-span-all">
+                      <app-form-field label="Câu ví dụ (mỗi dòng một câu)" [forId]="'noteExamples-' + idx">
+                        <app-textarea placeholder="Mỗi dòng một câu ví dụ" [inputId]="'noteExamples-' + idx" [rows]="2" [ngModel]="note.examples.join('\n')" (ngModelChange)="updateGrammarNoteExamples(idx, $event)" />
+                      </app-form-field>
+                    </div>
+                  </div>
+                </div>
+              }
+              <div class="content-actions">
+                <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveGrammarNotes()">Lưu ngữ pháp</app-button>
+              </div>
+            }
+            } @else {
+              <div class="mf-state">
+                <p class="mf-state-text">Chọn một Unit ở danh sách bên trái</p>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  </section>
+</div>
+
+<ng-template #unitFields>
+  <div class="content-section">
+    <h3 class="mf-section-title">Định danh</h3>
+    <div class="mf-form-grid">
+      <app-form-field label="Số thứ tự Unit" forId="unitNumber">
+        <app-input placeholder="Ví dụ: 1" inputId="unitNumber" type="number" [min]="1" [ngModel]="unitForm().number" (ngModelChange)="patchUnit({ number: $event })" />
+      </app-form-field>
+      <app-form-field label="Tên Unit" forId="unitTitle" [required]="true">
+        <app-input placeholder="Ví dụ: General Business" inputId="unitTitle" [maxlength]="255" [ngModel]="unitForm().title" (ngModelChange)="patchUnit({ title: $event })" />
+      </app-form-field>
+      <div class="mf-span-all">
+        <app-form-field label="Mô tả Unit" forId="unitDescription">
+          <app-textarea placeholder="Mô tả ngắn nội dung Unit" inputId="unitDescription" [rows]="2" [ngModel]="unitForm().description" (ngModelChange)="patchUnit({ description: $event })" />
+        </app-form-field>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h3 class="mf-section-title">Phân loại và liên kết</h3>
+    <div class="mf-form-grid">
+      <app-form-field label="Trình độ CEFR" forId="unitCefr">
+        <app-select inputId="unitCefr" [ngModel]="unitForm().cefr" (ngModelChange)="patchUnit({ cefr: $event })" [options]="cefrOptions()" />
+      </app-form-field>
+      <app-form-field label="Gói truy cập" forId="unitTier">
+        <app-select inputId="unitTier" [ngModel]="unitForm().tier" (ngModelChange)="patchUnit({ tier: $event })" [options]="tierOptions()" />
+      </app-form-field>
+      <app-form-field label="Bộ sưu tập ngữ pháp liên kết" forId="unitCollection">
+        <app-select inputId="unitCollection" [searchable]="true" [ngModel]="unitForm().collectionId" (ngModelChange)="patchUnit({ collectionId: $event })" [options]="unitCollectionOptions()" />
+      </app-form-field>
+      <app-form-field label="Đường dẫn ảnh đại diện" forId="unitImage">
+        <app-input placeholder="/uploads/units/unit-01.png" inputId="unitImage" [mono]="true" [maxlength]="500" [ngModel]="unitForm().imageUrl" (ngModelChange)="patchUnit({ imageUrl: $event })" />
+      </app-form-field>
+    </div>
+  </div>
+</ng-template>
+
+@if (isLessonModalOpen()) {
+  <app-modal [heading]="lessonForm().id ? 'Sửa Lesson' : 'Thêm Lesson'" [subtitle]="selectedUnit()?.title" (closed)="isLessonModalOpen.set(false)">
+    <div class="mf-form-grid">
+      <app-form-field label="Số Lesson" forId="lessonNumber">
+        <app-input placeholder="Ví dụ: 1" inputId="lessonNumber" type="number" [min]="1" [ngModel]="lessonForm().number" (ngModelChange)="patchLesson({ number: $event })" />
+      </app-form-field>
+      <app-form-field label="Gói truy cập" forId="lessonTier">
+        <app-select inputId="lessonTier" [ngModel]="lessonForm().tier" (ngModelChange)="patchLesson({ tier: $event })" [options]="tierOptions()" />
+      </app-form-field>
+      <div class="mf-span-all">
+        <app-form-field label="Tên Lesson" forId="lessonTitle" [required]="true">
+          <app-input placeholder="Ví dụ: Cuộc họp và thông báo nội bộ" inputId="lessonTitle" [maxlength]="255" [ngModel]="lessonForm().title" (ngModelChange)="patchLesson({ title: $event })" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Tóm tắt nội dung" forId="lessonSummary">
+          <app-textarea placeholder="Tóm tắt nội dung Lesson" inputId="lessonSummary" [rows]="2" [ngModel]="lessonForm().summary" (ngModelChange)="patchLesson({ summary: $event })" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Đường dẫn ảnh minh họa" forId="lessonImage">
+          <app-input placeholder="/uploads/lessons/lesson-01.png" inputId="lessonImage" [mono]="true" [maxlength]="500" [ngModel]="lessonForm().imageUrl" (ngModelChange)="patchLesson({ imageUrl: $event })" />
+        </app-form-field>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="isLessonModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSaving()" (click)="saveLesson()">{{ lessonForm().id ? 'Lưu Lesson' : 'Thêm Lesson' }}</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (isVocabModalOpen()) {
+  <app-modal [heading]="vocabForm().id ? 'Sửa từ vựng' : 'Thêm từ vựng'" [subtitle]="selectedLesson()?.title" size="lg" (closed)="isVocabModalOpen.set(false)">
+    <div class="mf-form-grid">
+      <app-form-field label="Từ vựng" forId="vocabWord" [required]="true">
+        <app-input placeholder="Ví dụ: agenda" inputId="vocabWord" [ngModel]="vocabForm().word" (ngModelChange)="patchVocab({ word: $event })" />
+      </app-form-field>
+      <app-form-field label="Loại từ" forId="vocabPos">
+        <app-select inputId="vocabPos" [ngModel]="vocabForm().pos" (ngModelChange)="patchVocab({ pos: $event })" [options]="posOptions()" />
+      </app-form-field>
+      <app-form-field label="Phiên âm IPA" forId="vocabIpa">
+        <app-input placeholder="/əˈdʒendə/" inputId="vocabIpa" [ngModel]="vocabForm().ipa" (ngModelChange)="patchVocab({ ipa: $event })" />
+      </app-form-field>
+      <app-form-field label="Nghĩa tiếng Việt" forId="vocabMeaning" [required]="true">
+        <app-input placeholder="Ví dụ: chương trình nghị sự" inputId="vocabMeaning" [ngModel]="vocabForm().meaning" (ngModelChange)="patchVocab({ meaning: $event })" />
+      </app-form-field>
+      <div class="mf-span-all">
+        <app-form-field label="Câu ví dụ tiếng Anh" forId="vocabExample">
+          <app-textarea placeholder="Please send me the agenda before the meeting." inputId="vocabExample" [rows]="2" [ngModel]="vocabForm().example" (ngModelChange)="patchVocab({ example: $event })" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Nghĩa của câu ví dụ" forId="vocabExampleMeaning">
+          <app-textarea placeholder="Nghĩa tiếng Việt của câu ví dụ" inputId="vocabExampleMeaning" [rows]="2" [ngModel]="vocabForm().exampleMeaning" (ngModelChange)="patchVocab({ exampleMeaning: $event })" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Đường dẫn hình ảnh" forId="vocabImage">
+          <app-input placeholder="/uploads/vocab/agenda.png" inputId="vocabImage" [mono]="true" [maxlength]="500" [ngModel]="vocabForm().imageUrl" (ngModelChange)="patchVocab({ imageUrl: $event })" />
+        </app-form-field>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="isVocabModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSaving()" (click)="saveLessonVocab()">{{ vocabForm().id ? 'Lưu thay đổi' : 'Thêm từ' }}</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (isCefrModalOpen()) {
+  <app-modal [heading]="'Sửa cấp độ CEFR ' + cefrDraft().level" size="sm" (closed)="isCefrModalOpen.set(false)">
+    <div class="mf-form-grid">
+      <div class="mf-span-all">
+        <app-form-field label="Tên cấp độ" forId="cefrTitle" [required]="true">
+          <app-input placeholder="Ví dụ: Sơ cấp" inputId="cefrTitle" [ngModel]="cefrDraft().title" (ngModelChange)="patchCefrDraft({ title: $event })" />
+        </app-form-field>
+      </div>
+      <div class="mf-span-all">
+        <app-form-field label="Mô tả" forId="cefrDesc">
+          <app-textarea placeholder="Mô tả năng lực của cấp độ" inputId="cefrDesc" [rows]="3" [ngModel]="cefrDraft().description" (ngModelChange)="patchCefrDraft({ description: $event })" />
+        </app-form-field>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="isCefrModalOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSaving()" (click)="saveCefrLevel()">Lưu cấp độ</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (isAssignVocabOpen()) {
+  <app-modal heading="Gán từ vựng từ Kho từ vựng" [subtitle]="selectedUnit()?.title" size="lg" (closed)="isAssignVocabOpen.set(false)">
+    <div class="mf-form-grid">
+      <div class="mf-span-all">
+        <app-input
+          type="search"
+          icon="search"
+          placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt"
+          ariaLabel="Tìm từ trong kho"
+          [ngModel]="assignVocabSearch()"
+          (ngModelChange)="assignVocabSearch.set($event || '')"
+        />
+      </div>
+      <div class="mf-span-all">
+        <div class="content-option-list is-bordered" style="max-height: 320px; overflow-y: auto;">
+          @for (v of filteredBankVocabularies(); track v.id) {
+            <div class="content-option is-row">
+              <app-checkbox
+                [checked]="selectedBankVocabIds().includes(v.id ?? 0)"
+                (checkedChange)="toggleBankVocab(v.id ?? 0)"
+              >
+                <span><b>{{ v.word }}</b> — {{ v.meaning }}</span>
+              </app-checkbox>
+            </div>
+          } @empty {
+            <p class="mf-state-text">Không tìm thấy từ vựng phù hợp</p>
+          }
+        </div>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="isAssignVocabOpen.set(false)">Hủy</app-button>
+      <app-button variant="primary" [loading]="isSaving()" [disabled]="selectedBankVocabIds().length === 0" (click)="confirmAssignVocabularies()">
+        Gán {{ selectedBankVocabIds().length }} từ vào Unit
+      </app-button>
+    </div>
+  </app-modal>
+}

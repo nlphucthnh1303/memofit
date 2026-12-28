@@ -41,3 +41,12 @@ exports.getExecutiveOverview = async (req, res, next) => {
     return next(error);
   }
 };
+
+exports.getExecutiveSeries = async (req, res, next) => {
+  try {
+    const data = await analyticsService.getExecutiveSeries(req.query.days);
+    return sendSuccess(res, data);
+  } catch (error) {
+    return next(error);
+  }
+};

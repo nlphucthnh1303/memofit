@@ -1,5 +1,7 @@
 const prisma = require('../lib/prisma');
-const { notFound } = require('../utils/apiResponse');
+const { notFound, badRequest } = require('../utils/apiResponse');
+
+const FORBIDDEN_DB_KEYS = new Set(['DATABASE_URL', 'SHADOW_DATABASE_URL', 'DIRECT_URL']);
 
 exports.getAllConfigs = async (onlyPublic = false) => {
   const where = onlyPublic ? { is_public: true } : {};
@@ -16,8 +18,12 @@ exports.getConfigByKey = async (configKey) => {
 };
 
 exports.updateConfig = async (configKey, data) => {
+  const normalizedKey = String(configKey || '').trim().toUpperCase();
+  if (FORBIDDEN_DB_KEYS.has(normalizedKey)) {
+    throw badRequest('Kết nối cơ sở dữ liệu được giữ cố định trong tệp môi trường máy chủ');
+  }
   return await prisma.system_configurations.upsert({
-    where: { config_key: configKey },
+    where: { config_key: normalizedKey },
     update: {
       config_value: data.config_value,
       data_type: data.data_type || 'STRING',
@@ -25,7 +31,7 @@ exports.updateConfig = async (configKey, data) => {
       is_public: data.is_public !== undefined ? data.is_public : false
     },
     create: {
-      config_key: configKey,
+      config_key: normalizedKey,
       config_value: data.config_value,
       data_type: data.data_type || 'STRING',
       description: data.description !== undefined ? data.description : null,

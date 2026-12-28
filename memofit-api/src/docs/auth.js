@@ -46,6 +46,14 @@ const authPaths = {
       responses: createResponses(200, 'Đăng nhập thành công')
     }
   },
+  '/auth/logout': {
+    post: {
+      tags: ['auth'],
+      summary: 'Đăng xuất và thu hồi token hiện tại trên máy chủ',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Đăng xuất thành công')
+    }
+  },
   '/auth/refresh': {
     post: {
       tags: ['auth'],

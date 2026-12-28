@@ -1,50 +1,26 @@
 <div class="mf-page">
   <app-page-header
-    title="Cài Đặt Tài Khoản"
-    subtitle="Quản lý tài khoản quản trị và bảo mật phiên đăng nhập"
+    title="Cài đặt tài khoản"
+    subtitle="Mật khẩu và phiên đăng nhập của bạn"
   />
 
-  <div class="mf-split">
-    <section class="mf-card">
-      <div class="mf-card-header">
-        <div>
-          <h2 class="mf-card-title">Đổi mật khẩu tài khoản</h2>
-          <p class="mf-card-subtitle">Bảo mật đăng nhập</p>
+  <section class="mf-card">
+    <div class="mf-setting-list">
+      <div class="mf-setting-row">
+        <div class="mf-setting-text">
+          <h2 class="mf-setting-title">Mật khẩu</h2>
+          <p class="mf-prose">Dùng mật khẩu riêng cho tài khoản quản trị, gồm chữ, số và ký tự đặc biệt.</p>
         </div>
-        <span class="mf-stat-icon"><mat-icon>lock</mat-icon></span>
+        <app-button variant="secondary" icon="password" (click)="resetpassword()">Đổi mật khẩu</app-button>
       </div>
-      <div class="mf-card-body flex flex-col gap-4">
-        <p class="m-0 mf-muted" style="line-height: 1.6">
-          Chúng tôi khuyên bạn nên sử dụng mật khẩu mạnh bao gồm chữ cái, số và ký tự đặc biệt để đảm bảo an toàn cho dữ liệu học tập. Đổi mật khẩu định kỳ giúp tăng cường bảo mật.
-        </p>
-        <div>
-          <button type="button" (click)="resetpassword()" class="mf-btn mf-btn-primary">
-            <mat-icon>password</mat-icon>
-            <span>Đổi mật khẩu ngay</span>
-          </button>
-        </div>
-      </div>
-    </section>
 
-    <section class="mf-card">
-      <div class="mf-card-header">
-        <div>
-          <h2 class="mf-card-title">Đăng xuất</h2>
-          <p class="mf-card-subtitle">Phiên đăng nhập hiện tại</p>
+      <div class="mf-setting-row">
+        <div class="mf-setting-text">
+          <h2 class="mf-setting-title">Phiên đăng nhập</h2>
+          <p class="mf-prose">Đăng xuất khỏi trình duyệt này. Thay đổi chưa lưu trên các biểu mẫu đang mở sẽ mất.</p>
         </div>
-        <span class="mf-stat-icon" style="background: var(--mf-error-soft); color: var(--mf-error)"><mat-icon>logout</mat-icon></span>
+        <app-button variant="danger" icon="logout" (click)="logout()">Đăng xuất</app-button>
       </div>
-      <div class="mf-card-body flex flex-col gap-4">
-        <p class="m-0 mf-muted" style="line-height: 1.6">
-          Đăng xuất khỏi thiết bị này. Đảm bảo bạn đã lưu các tiến trình học tập hiện tại.
-        </p>
-        <div>
-          <button type="button" (click)="logout()" class="mf-btn mf-btn-danger">
-            <mat-icon>logout</mat-icon>
-            <span>Đăng xuất</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </div>

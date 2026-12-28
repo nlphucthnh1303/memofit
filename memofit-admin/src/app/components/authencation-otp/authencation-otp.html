@@ -3,41 +3,34 @@
   <main class="mf-auth-main">
     <div class="mf-auth-card">
       <span class="mf-logo mf-auth-mobile-logo">
-        <span class="mf-logo-mark" aria-label="Logo slot"></span>
+        <span class="mf-logo-mark"><img src="/logo-mark.png" alt="MemoFit" class="mf-logo-mark-img" /></span>
         <span class="mf-logo-text">
-          <span class="mf-logo-name">Memofit</span>
-          <span class="mf-logo-tag">Admin Console</span>
+          <span class="mf-logo-name">MemoFit</span>
+          <span class="mf-logo-tag">Quản trị</span>
         </span>
       </span>
 
       <div>
-        <h1 class="mf-auth-title">Xác thực OTP</h1>
-        <p class="mf-auth-subtitle">Mã xác minh đã được gửi đến email: <b>{{ emailSend }}</b></p>
+        <h1 class="mf-auth-title">Nhập mã xác thực</h1>
+        <p class="mf-auth-subtitle">Mã 6 số đã được gửi đến <b>{{ emailSend }}</b></p>
       </div>
 
       <form [formGroup]="otpForm" (ngSubmit)="onSubmit()" class="mf-auth-form">
-        <div class="mf-otp-inputs">
-          <input type="text" maxlength="1" id="otp1" formControlName="otp1" aria-label="Ký tự OTP 1" inputmode="numeric" />
-          <input type="text" maxlength="1" id="otp2" formControlName="otp2" aria-label="Ký tự OTP 2" inputmode="numeric" />
-          <input type="text" maxlength="1" id="otp3" formControlName="otp3" aria-label="Ký tự OTP 3" inputmode="numeric" />
-          <input type="text" maxlength="1" id="otp4" formControlName="otp4" aria-label="Ký tự OTP 4" inputmode="numeric" />
-          <input type="text" maxlength="1" id="otp5" formControlName="otp5" aria-label="Ký tự OTP 5" inputmode="numeric" />
-          <input type="text" maxlength="1" id="otp6" formControlName="otp6" aria-label="Ký tự OTP 6" inputmode="numeric" />
-        </div>
+        <app-otp-input formControlName="otp" />
 
-        <button type="submit" [disabled]="otpForm.invalid" class="mf-btn mf-btn-primary mf-btn-lg mf-btn-block">Xác thực</button>
+        <app-button type="submit" variant="primary" size="lg" [block]="true" [disabled]="otpForm.invalid">Xác thực</app-button>
       </form>
 
-      <p class="m-0 mf-muted">
-        Bạn chưa nhận được mã?
-        <button type="button" class="mf-btn-link" style="font-size: 13px" (click)="onResendOtp()" [disabled]="!canReset()">
-          Gửi lại mã sau {{ formatTime(countdown()) }}
-        </button>
+      <p class="mf-auth-resend">
+        <span>Chưa nhận được mã?</span>
+        <app-button variant="link" [disabled]="!canReset()" (click)="onResendOtp()">
+          {{ canReset() ? 'Gửi lại mã' : 'Gửi lại sau ' + formatTime(countdown()) }}
+        </app-button>
       </p>
     </div>
   </main>
 </div>
 
-<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
-  <p style="color: white; font-size: 14px">Vui lòng đợi trong giây lát...</p>
+<ngx-spinner bdColor="rgba(16, 40, 42, 0.5)" size="medium" color="#ffffff" type="ball-scale-multiple" [fullScreen]="true">
+  <p class="mf-overlay-text">Đang xác thực...</p>
 </ngx-spinner>

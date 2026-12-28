@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Play, Pause, ArrowLeft, Volume2, Globe, Sparkles } from 'lucide-react';
+import { Play, Pause, ArrowLeft, SpeakerHigh, Globe, Sparkle } from '@phosphor-icons/react';
 import { type InteractiveVideo, type VideoSubtitle } from '../../services/videoService';
 
 interface InteractiveVideoPlayerProps {
@@ -109,7 +109,7 @@ export const InteractiveVideoPlayer: React.FC<InteractiveVideoPlayerProps> = ({
             onClick={handleTogglePlay}
             className="w-14 h-14 rounded-full bg-white text-slate-950 hover:scale-105 flex items-center justify-center shadow-lg transition"
           >
-            {isPlaying ? <Pause className="w-6 h-6 fill-slate-950" /> : <Play className="w-6 h-6 fill-slate-950 ml-0.5" />}
+            {isPlaying ? <Pause weight="fill" className="w-6 h-6 text-slate-950" /> : <Play weight="fill" className="w-6 h-6 text-slate-950 ml-0.5" />}
           </button>
         </div>
 
@@ -137,7 +137,7 @@ export const InteractiveVideoPlayer: React.FC<InteractiveVideoPlayerProps> = ({
       {selectedWord && (
         <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <Volume2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <SpeakerHigh className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span className="font-bold text-slate-900 dark:text-white">{selectedWord}</span>
             <span className="text-slate-500 dark:text-slate-400">• Đã phát âm chuẩn giọng bản xứ</span>
           </div>
@@ -148,7 +148,7 @@ export const InteractiveVideoPlayer: React.FC<InteractiveVideoPlayerProps> = ({
       {isDictationMode && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+            <Sparkle className="w-3.5 h-3.5 text-indigo-500" />
             <span>Chế độ Luyện Nghe & Chép Chính Tả:</span>
           </div>
           <textarea

@@ -1,0 +1,484 @@
+<div class="mf-page">
+  <app-page-header
+    title="Thiết lập 4 kỹ năng"
+    subtitle="Đề và Template của Listening, Reading, Speaking và Writing theo từng Part"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="templatesLoading()"
+    (secondaryActionClick)="loadSkillData()">
+  </app-page-header>
+
+  @if (optionsError()) {
+    <div class="mf-alert is-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ optionsError() }}</span>
+    </div>
+  }
+
+  <div class="mf-stats is-3">
+    <div class="mf-stat">
+      <p class="mf-stat-label">Chuẩn mẫu</p>
+      <p class="mf-stat-value">{{ referenceTemplates().length }}</p>
+      <div class="mf-stat-sub">{{ templateVariantCount() }} biến thể đã sinh</div>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Đề Speaking</p>
+      <p class="mf-stat-value">{{ speakingPrompts().length }}</p>
+      <div class="mf-stat-sub">{{ proSpeakingCount() }} đề thuộc gói PRO</div>
+    </div>
+    <div class="mf-stat">
+      <p class="mf-stat-label">Đề Writing</p>
+      <p class="mf-stat-value">{{ writingPrompts().length }}</p>
+      <div class="mf-stat-sub">{{ proWritingCount() }} đề thuộc gói PRO</div>
+    </div>
+  </div>
+
+  <section class="mf-card">
+    <div class="mf-tabs">
+      <app-tabs [tabs]="skillTabs()" [active]="activeSkill()" (activeChange)="selectSkill($event)" ariaLabel="Kỹ năng TOEIC" />
+    </div>
+
+    @if (activeSkill() === 'SPEAKING') {
+    <div class="mf-filter-row">
+      <app-tabs variant="segment" [tabs]="partTabs()" [active]="activePart()" (activeChange)="selectPart($event)" ariaLabel="Lọc đề Speaking theo Part" />
+      <span class="mf-result-count content-filter-count"><b>{{ speakingPrompts().length }}</b> đề</span>
+      <app-button size="sm" variant="primary" icon="add" (click)="openCreateSpeaking()">Thêm đề Speaking</app-button>
+    </div>
+
+      @if (speakingLoading()) {
+        <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải đề Speaking...</span></div>
+      } @else if (speakingError()) {
+        <app-error-state [message]="speakingError()" (retry)="loadSpeakingPrompts()"></app-error-state>
+      } @else if (speakingPrompts().length === 0) {
+        <div class="mf-state">
+          <p class="mf-state-text">Không có đề Speaking nào khớp bộ lọc</p>
+        </div>
+      } @else {
+        <div class="mf-table-wrap">
+          <table class="mf-table">
+            <thead>
+              <tr>
+                <th class="is-w-xs">ID</th>
+                <th>Tiêu đề & đề bài</th>
+                <th>Part</th>
+                <th class="is-right">Thời lượng</th>
+                <th class="is-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sp of pagedSpeakingPrompts(); track sp.id) {
+                <tr [class.is-selected]="speakingForm().id === sp.id">
+                  <td class="mf-code">#{{ sp.id }}</td>
+                  <td>
+                    <div class="mf-entity">{{ sp.title }}</div>
+                    <div class="mf-sub mf-clamp-2">{{ sp.prompt_text }}</div>
+                    @if (sp.access_tier === 'PRO' || sp.is_reference) {
+                      <div class="mf-list-meta content-option-meta">
+                        @if (sp.access_tier === 'PRO') {
+                          <app-badge tone="pro">PRO</app-badge>
+                        }
+                        @if (sp.is_reference) {
+                          <app-badge tone="brand">Đề chuẩn</app-badge>
+                        }
+                      </div>
+                    }
+                  </td>
+                  <td class="is-nowrap">
+                    <div class="mf-entity">{{ sp.toeic_part | mfLabel:'part' }}</div>
+                    <div class="mf-sub">{{ sp.level }}</div>
+                  </td>
+                  <td class="is-num is-nowrap">
+                    <div>Chuẩn bị {{ sp.prep_seconds }} giây</div>
+                    <div class="mf-sub">Trả lời {{ sp.speak_seconds }} giây</div>
+                  </td>
+                  <td class="is-right">
+                    <div class="mf-row-actions">
+                      <app-button [iconOnly]="true" icon="edit" title="Sửa đề Speaking" (click)="editSpeakingPrompt(sp)" />
+                      <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa đề Speaking" (click)="deleteSpeakingPrompt(sp)" />
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-content-pager unit="đề" [page]="speakingPage()" [pageSize]="speakingPageSize()" [total]="speakingPrompts().length" [pageSizes]="listPageSizes" (pageChange)="speakingPage.set($event)" (pageSizeChange)="setSpeakingPageSize($event)" />
+      }
+
+    @if (isSpeakingModalOpen()) {
+      <app-modal [heading]="speakingForm().id ? 'Sửa đề Speaking #' + speakingForm().id : 'Thêm đề Speaking'" size="lg" (closed)="closeSpeakingModal()">
+          <div class="content-section">
+            <h4 class="mf-section-title">Phân loại</h4>
+            <div class="mf-form-grid is-tight">
+              <app-form-field label="Part" forId="spPart">
+                <app-select inputId="spPart" [ngModel]="speakingForm().part" (ngModelChange)="patchSpeaking({ part: $event })" [options]="speakingPartOptions()" />
+              </app-form-field>
+              <app-form-field label="Trình độ CEFR" forId="spLevel">
+                <app-select inputId="spLevel" [ngModel]="speakingForm().level" (ngModelChange)="patchSpeaking({ level: $event })" [options]="cefrOptions()" />
+              </app-form-field>
+              <app-form-field label="Gói truy cập" forId="spTier">
+                <app-select inputId="spTier" [ngModel]="speakingForm().tier" (ngModelChange)="patchSpeaking({ tier: $event })" [options]="tierOptions()" />
+              </app-form-field>
+              <app-form-field label="Chủ đề nền tảng" forId="spCollection">
+                <app-select inputId="spCollection" [searchable]="true" [ngModel]="speakingForm().collectionId" (ngModelChange)="patchSpeaking({ collectionId: $event })" [options]="topicOptions()" />
+              </app-form-field>
+              <app-form-field label="Chuẩn bị" forId="spPrep">
+                <app-input placeholder="Ví dụ: 30" inputId="spPrep" type="number" suffix="giây" [min]="0" [max]="120" [stepSize]="1" [ngModel]="speakingForm().prepSeconds" (ngModelChange)="patchSpeaking({ prepSeconds: $event })" />
+              </app-form-field>
+              <app-form-field label="Trả lời" forId="spSpeak">
+                <app-input placeholder="Ví dụ: 45" inputId="spSpeak" type="number" suffix="giây" [min]="5" [max]="180" [stepSize]="5" [ngModel]="speakingForm().speakSeconds" (ngModelChange)="patchSpeaking({ speakSeconds: $event })" />
+              </app-form-field>
+            </div>
+            <app-switch [checked]="speakingForm().isReference" (checkedChange)="patchSpeaking({ isReference: $event })">Dùng làm đề chuẩn</app-switch>
+          </div>
+
+          <div class="content-section">
+            <h4 class="mf-section-title">Nội dung đề</h4>
+            <div class="content-field-stack">
+              <app-form-field label="Tiêu đề" forId="spTitle" [required]="true">
+                <app-input placeholder="Ví dụ: Read Aloud: Airport Announcement" inputId="spTitle" [maxlength]="255" [ngModel]="speakingForm().title" (ngModelChange)="patchSpeaking({ title: $event })" />
+              </app-form-field>
+              <app-form-field label="Đoạn đọc hoặc câu hỏi" forId="spPrompt" [required]="true">
+                <app-textarea placeholder="Nội dung học viên cần đọc hoặc trả lời" inputId="spPrompt" [rows]="3" [ngModel]="speakingForm().promptText" (ngModelChange)="patchSpeaking({ promptText: $event })" />
+              </app-form-field>
+              <app-form-field label="Bối cảnh hoặc bảng thông tin" forId="spContext">
+                <app-textarea placeholder="Bối cảnh, lịch trình hoặc bảng thông tin đi kèm" inputId="spContext" [rows]="2" [ngModel]="speakingForm().contextText" (ngModelChange)="patchSpeaking({ contextText: $event })" />
+              </app-form-field>
+              <app-form-field label="Từ khóa mục tiêu (cách nhau bằng dấu phẩy)" forId="spKeywords">
+                <app-input placeholder="boarding, gate, departure" inputId="spKeywords" [ngModel]="speakingForm().keywordsText" (ngModelChange)="patchSpeaking({ keywordsText: $event })" />
+              </app-form-field>
+              <app-form-field label="Bài nói mẫu" forId="spSample">
+                <app-textarea placeholder="Bài nói mẫu dùng để đối chiếu" inputId="spSample" [rows]="3" [ngModel]="speakingForm().sampleAnswer" (ngModelChange)="patchSpeaking({ sampleAnswer: $event })" />
+              </app-form-field>
+            </div>
+          </div>
+
+          <div class="content-section">
+            <h4 class="mf-section-title">Tư liệu nghe và hình ảnh</h4>
+            <div class="content-field-stack">
+              <app-form-field label="Đường dẫn hình ảnh" forId="spImage">
+                <app-input placeholder="/uploads/speaking/part1.png" inputId="spImage" [mono]="true" [maxlength]="500" [ngModel]="speakingForm().imageUrl" (ngModelChange)="patchSpeaking({ imageUrl: $event })" />
+              </app-form-field>
+              <app-form-field label="Đường dẫn audio" forId="spAudio">
+                <app-input placeholder="/uploads/speaking/part1.mp3" inputId="spAudio" [mono]="true" [maxlength]="500" [ngModel]="speakingForm().audioUrl" (ngModelChange)="patchSpeaking({ audioUrl: $event })" />
+              </app-form-field>
+              @if (resolveAssetUrl(speakingForm().audioUrl); as spAudioSrc) {
+                <audio controls preload="none" [src]="spAudioSrc" style="width: 100%;"></audio>
+              }
+            </div>
+          </div>
+        <div modalFooter>
+          <app-button variant="secondary" (click)="closeSpeakingModal()">Hủy</app-button>
+          <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveSpeakingPrompt()">{{ speakingForm().id ? 'Lưu thay đổi' : 'Tạo đề Speaking' }}</app-button>
+        </div>
+      </app-modal>
+    }
+    } @else if (activeSkill() === 'WRITING') {
+    <div class="mf-filter-row">
+      <app-tabs variant="segment" [tabs]="partTabs()" [active]="activePart()" (activeChange)="selectPart($event)" ariaLabel="Lọc đề Writing theo Part" />
+      <span class="mf-result-count content-filter-count"><b>{{ writingPrompts().length }}</b> đề</span>
+      <app-button size="sm" variant="primary" icon="add" (click)="openCreateWriting()">Thêm đề Writing</app-button>
+    </div>
+
+      @if (writingLoading()) {
+        <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải đề Writing...</span></div>
+      } @else if (writingError()) {
+        <app-error-state [message]="writingError()" (retry)="loadWritingPrompts()"></app-error-state>
+      } @else if (writingPrompts().length === 0) {
+        <div class="mf-state">
+          <p class="mf-state-text">Không có đề Writing nào khớp bộ lọc</p>
+        </div>
+      } @else {
+        <div class="mf-table-wrap">
+          <table class="mf-table">
+            <thead>
+              <tr>
+                <th class="is-w-xs">ID</th>
+                <th>Tiêu đề & đề bài</th>
+                <th>Part</th>
+                <th class="is-right">Độ dài</th>
+                <th class="is-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (wr of pagedWritingPrompts(); track wr.id) {
+                <tr [class.is-selected]="writingForm().id === wr.id">
+                  <td class="mf-code">#{{ wr.id }}</td>
+                  <td>
+                    <div class="mf-entity">{{ wr.title }}</div>
+                    <div class="mf-sub mf-clamp-2">{{ wr.prompt_text }}</div>
+                    @if (wr.access_tier === 'PRO' || wr.is_reference) {
+                      <div class="mf-list-meta content-option-meta">
+                        @if (wr.access_tier === 'PRO') {
+                          <app-badge tone="pro">PRO</app-badge>
+                        }
+                        @if (wr.is_reference) {
+                          <app-badge tone="brand">Đề chuẩn</app-badge>
+                        }
+                      </div>
+                    }
+                  </td>
+                  <td class="is-nowrap">
+                    <div class="mf-entity">{{ wr.toeic_part | mfLabel:'part' }}</div>
+                    <div class="mf-sub">{{ wr.level }}</div>
+                  </td>
+                  <td class="is-num is-nowrap">
+                    <div>{{ wr.min_words }}–{{ wr.max_words }} từ</div>
+                    <div class="mf-sub">{{ wr.target_keywords?.length ?? 0 }} từ khóa</div>
+                  </td>
+                  <td class="is-right">
+                    <div class="mf-row-actions">
+                      <app-button [iconOnly]="true" icon="edit" title="Sửa đề Writing" (click)="editWritingPrompt(wr)" />
+                      <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa đề Writing" (click)="deleteWritingPrompt(wr)" />
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-content-pager unit="đề" [page]="writingPage()" [pageSize]="writingPageSize()" [total]="writingPrompts().length" [pageSizes]="listPageSizes" (pageChange)="writingPage.set($event)" (pageSizeChange)="setWritingPageSize($event)" />
+      }
+
+    @if (isWritingModalOpen()) {
+      <app-modal [heading]="writingForm().id ? 'Sửa đề Writing #' + writingForm().id : 'Thêm đề Writing'" size="lg" (closed)="closeWritingModal()">
+          <div class="content-section">
+            <h4 class="mf-section-title">Phân loại</h4>
+            <div class="mf-form-grid is-tight">
+              <app-form-field label="Part" forId="wrPart">
+                <app-select inputId="wrPart" [ngModel]="writingForm().part" (ngModelChange)="patchWriting({ part: $event })" [options]="writingPartOptions()" />
+              </app-form-field>
+              <app-form-field label="Trình độ CEFR" forId="wrLevel">
+                <app-select inputId="wrLevel" [ngModel]="writingForm().level" (ngModelChange)="patchWriting({ level: $event })" [options]="cefrOptions()" />
+              </app-form-field>
+              <app-form-field label="Gói truy cập" forId="wrTier">
+                <app-select inputId="wrTier" [ngModel]="writingForm().tier" (ngModelChange)="patchWriting({ tier: $event })" [options]="tierOptions()" />
+              </app-form-field>
+              <app-form-field label="Chủ đề nền tảng" forId="wrCollection">
+                <app-select inputId="wrCollection" [searchable]="true" [ngModel]="writingForm().collectionId" (ngModelChange)="patchWriting({ collectionId: $event })" [options]="topicOptions()" />
+              </app-form-field>
+              <app-form-field label="Số từ tối thiểu" forId="wrMinWords">
+                <app-input placeholder="Ví dụ: 60" inputId="wrMinWords" type="number" suffix="từ" [min]="5" [max]="500" [stepSize]="5" [ngModel]="writingForm().minWords" (ngModelChange)="patchWriting({ minWords: $event })" />
+              </app-form-field>
+              <app-form-field label="Số từ tối đa" forId="wrMaxWords">
+                <app-input placeholder="Ví dụ: 150" inputId="wrMaxWords" type="number" suffix="từ" [min]="10" [max]="1000" [stepSize]="10" [ngModel]="writingForm().maxWords" (ngModelChange)="patchWriting({ maxWords: $event })" />
+              </app-form-field>
+            </div>
+            <app-switch [checked]="writingForm().isReference" (checkedChange)="patchWriting({ isReference: $event })">Dùng làm đề chuẩn</app-switch>
+          </div>
+
+          <div class="content-section">
+            <h4 class="mf-section-title">Nội dung đề</h4>
+            <div class="content-field-stack">
+              <app-form-field label="Tiêu đề" forId="wrTitle" [required]="true">
+                <app-input placeholder="Ví dụ: Write a sentence based on a picture" inputId="wrTitle" [maxlength]="255" [ngModel]="writingForm().title" (ngModelChange)="patchWriting({ title: $event })" />
+              </app-form-field>
+              <app-form-field label="Yêu cầu đề bài" forId="wrPrompt" [required]="true">
+                <app-textarea placeholder="Yêu cầu học viên cần thực hiện" inputId="wrPrompt" [rows]="3" [ngModel]="writingForm().promptText" (ngModelChange)="patchWriting({ promptText: $event })" />
+              </app-form-field>
+              <app-form-field label="Từ vựng bắt buộc (cách nhau bằng dấu phẩy)" forId="wrKeywords">
+                <app-input placeholder="meeting, schedule" inputId="wrKeywords" [ngModel]="writingForm().keywordsText" (ngModelChange)="patchWriting({ keywordsText: $event })" />
+              </app-form-field>
+              <app-form-field label="Gợi ý dàn ý (mỗi dòng một ý)" forId="wrHints">
+                <app-textarea placeholder="Mỗi dòng một ý gợi ý" inputId="wrHints" [rows]="3" [ngModel]="writingForm().hintsText" (ngModelChange)="patchWriting({ hintsText: $event })" />
+              </app-form-field>
+              <app-form-field label="Bài viết mẫu" forId="wrModelAnswer">
+                <app-textarea placeholder="Bài viết mẫu dùng để đối chiếu" inputId="wrModelAnswer" [rows]="3" [ngModel]="writingForm().modelAnswer" (ngModelChange)="patchWriting({ modelAnswer: $event })" />
+              </app-form-field>
+            </div>
+          </div>
+
+          <div class="content-section">
+            <h4 class="mf-section-title">Hình ảnh</h4>
+            <app-form-field label="Đường dẫn tranh cho Part 1" forId="wrImage">
+              <app-input placeholder="/uploads/writing/part1.png" inputId="wrImage" [mono]="true" [maxlength]="500" [ngModel]="writingForm().imageUrl" (ngModelChange)="patchWriting({ imageUrl: $event })" />
+            </app-form-field>
+          </div>
+        <div modalFooter>
+          <app-button variant="secondary" (click)="closeWritingModal()">Hủy</app-button>
+          <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveWritingPrompt()">{{ writingForm().id ? 'Lưu thay đổi' : 'Tạo đề Writing' }}</app-button>
+        </div>
+      </app-modal>
+    }
+    } @else {
+    <div class="mf-filter-row">
+      <app-tabs variant="segment" [tabs]="partTabs()" [active]="activePart()" (activeChange)="selectPart($event)" ariaLabel="Lọc câu hỏi theo Part" />
+      <app-file-picker accept=".xlsx,.xls,.json" label="Nhập từ file (.xlsx / .json)" icon="upload_file" (picked)="importTemplatesFromFile($event)" />
+      <span class="mf-result-count content-filter-count"><b>{{ referenceTemplates().length }}</b> câu hỏi</span>
+      <app-button size="sm" variant="primary" icon="add" (click)="openCreateTemplate()">Thêm câu hỏi</app-button>
+    </div>
+
+      @if (templatesLoading()) {
+        <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải câu hỏi...</span></div>
+      } @else if (templatesError()) {
+        <app-error-state [message]="templatesError()" (retry)="loadTemplates()"></app-error-state>
+      } @else if (referenceTemplates().length === 0) {
+        <div class="mf-state">
+          <p class="mf-state-text">Không có câu hỏi nào khớp bộ lọc</p>
+        </div>
+      } @else {
+        <div class="mf-table-wrap">
+          <table class="mf-table">
+            <thead>
+              <tr>
+                <th class="is-w-xs">ID</th>
+                <th>Câu hỏi mẫu</th>
+                <th>Phân loại</th>
+                <th>Đáp án</th>
+                <th class="is-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (tpl of pagedTemplates(); track tpl.id) {
+                <tr [class.is-selected]="templateForm().id === tpl.id">
+                  <td class="mf-code">#{{ tpl.id }}</td>
+                  <td>
+                    <div class="mf-entity mf-clamp-2">{{ tpl.question_text }}</div>
+                    @if (tpl.grammar_point) {
+                      <div class="mf-sub">{{ tpl.grammar_point }}</div>
+                    }
+                  </td>
+                  <td class="is-nowrap">
+                    <div class="mf-entity">{{ tpl.skill | mfLabel:'skill' }}@if (tpl.toeic_part) { · {{ tpl.toeic_part | mfLabel:'part' }}}</div>
+                    <div class="mf-sub">{{ tpl.question_type | mfLabel:'questionType' }}@if (tpl.cefr_level) { · {{ tpl.cefr_level }}}</div>
+                    @if (tpl.access_tier === 'PRO') {
+                      <app-badge tone="pro">PRO</app-badge>
+                    }
+                  </td>
+                  <td class="is-w-sm">
+                    <div>{{ tpl.correct_answer }}</div>
+                    <div class="mf-sub mf-num">{{ tpl._count?.variants ?? 0 }} biến thể</div>
+                  </td>
+                  <td class="is-right">
+                    <div class="mf-row-actions">
+                      <app-button [iconOnly]="true" icon="edit" title="Sửa câu hỏi" (click)="editTemplate(tpl)" />
+                      <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa câu hỏi" (click)="deleteTemplate(tpl)" />
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-content-pager unit="câu hỏi" [page]="templatePage()" [pageSize]="templatePageSize()" [total]="referenceTemplates().length" [pageSizes]="listPageSizes" (pageChange)="templatePage.set($event)" (pageSizeChange)="setTemplatePageSize($event)" />
+      }
+      <div class="content-list-foot">
+        <a routerLink="/dashboard/ai-studio/question-generator" class="mf-btn-link">Sinh biến thể từ Template</a>
+      </div>
+
+    @if (isTemplateModalOpen()) {
+      <app-modal [heading]="templateForm().id ? 'Sửa câu hỏi #' + templateForm().id : 'Tạo câu hỏi'" size="lg" (closed)="closeTemplateModal()">
+          <div class="content-section">
+            <h4 class="mf-section-title">Phân loại</h4>
+            <div class="mf-form-grid is-tight">
+              <app-form-field label="Kỹ năng" forId="tplSkill">
+                <app-select inputId="tplSkill" [ngModel]="templateForm().skill" (ngModelChange)="setTemplateSkill($event)" [options]="skillOptions()" />
+              </app-form-field>
+              <app-form-field label="Part" forId="tplPart">
+                <app-select inputId="tplPart" [ngModel]="templateForm().part" (ngModelChange)="patchTemplate({ part: $event })" [options]="templateFormPartOptions()" />
+              </app-form-field>
+              <app-form-field label="Dạng bài tập" forId="tplMode">
+                <app-select inputId="tplMode" [ngModel]="templateForm().mode" (ngModelChange)="patchTemplate({ mode: $event })" [options]="questionTypeOptions()" />
+              </app-form-field>
+              <app-form-field label="Trình độ CEFR" forId="tplCefr">
+                <app-select inputId="tplCefr" [ngModel]="templateForm().cefr" (ngModelChange)="patchTemplate({ cefr: $event })" [options]="cefrOptions()" />
+              </app-form-field>
+              <app-form-field label="Mức TOEIC" forId="tplBand">
+                <app-select inputId="tplBand" [ngModel]="templateForm().toeicBand" (ngModelChange)="patchTemplate({ toeicBand: $event })" [options]="toeicBandOptions" />
+              </app-form-field>
+              <app-form-field label="Gói truy cập" forId="tplTier">
+                <app-select inputId="tplTier" [ngModel]="templateForm().tier" (ngModelChange)="patchTemplate({ tier: $event })" [options]="tierOptions()" />
+              </app-form-field>
+              <app-form-field label="Chủ đề nền tảng" forId="tplCollection">
+                <app-select inputId="tplCollection" [searchable]="true" [ngModel]="templateForm().collectionId" (ngModelChange)="patchTemplate({ collectionId: $event })" [options]="topicOptions()" />
+              </app-form-field>
+            </div>
+          </div>
+
+          @if (templateLayout().mediaFirst) {
+          @if (templateHasMedia()) {
+          <div class="content-section">
+            <h4 class="mf-section-title">{{ templateLayout().mediaTitle }}</h4>
+            <div class="content-field-stack">
+              @if (templateLayout().showTranscript) {
+              <app-form-field [label]="templateLayout().transcriptLabel" forId="tplTranscript">
+                <app-textarea [placeholder]="templateLayout().transcriptPlaceholder" inputId="tplTranscript" [rows]="2" [ngModel]="templateForm().transcript" (ngModelChange)="patchTemplate({ transcript: $event })" />
+              </app-form-field>
+              }
+              @if (templateLayout().showAudio) {
+              <app-form-field label="Đường dẫn audio" forId="tplAudio">
+                <app-input placeholder="/uploads/listening/part1.mp3" inputId="tplAudio" [mono]="true" [maxlength]="500" [ngModel]="templateForm().audioUrl" (ngModelChange)="patchTemplate({ audioUrl: $event })" />
+              </app-form-field>
+              @if (resolveAssetUrl(templateForm().audioUrl); as tplAudioSrc) {
+                <audio controls preload="none" [src]="tplAudioSrc" style="width: 100%;"></audio>
+              }
+              }
+              @if (templateLayout().showImage) {
+              <app-form-field label="Đường dẫn hình ảnh" forId="tplImage">
+                <app-input placeholder="/uploads/questions/part1.png" inputId="tplImage" [mono]="true" [maxlength]="500" [ngModel]="templateForm().imageUrl" (ngModelChange)="patchTemplate({ imageUrl: $event })" />
+              </app-form-field>
+              }
+            </div>
+          </div>
+          }
+          }
+          <div class="content-section">
+            <h4 class="mf-section-title">Nội dung câu hỏi</h4>
+            <div class="content-field-stack">
+              @if (templateLayout().showGrammar) {
+              <app-form-field label="Điểm ngữ pháp mục tiêu" forId="tplGrammar">
+                <app-input placeholder="Ví dụ: Thì hiện tại hoàn thành" inputId="tplGrammar" [maxlength]="150" [ngModel]="templateForm().grammarPoint" (ngModelChange)="patchTemplate({ grammarPoint: $event })" />
+              </app-form-field>
+              }
+              <app-form-field [label]="templateLayout().questionLabel" forId="tplQuestion" [required]="true">
+                <app-textarea [placeholder]="templateLayout().questionPlaceholder" inputId="tplQuestion" [rows]="templateLayout().questionRows" [ngModel]="templateForm().questionText" (ngModelChange)="patchTemplate({ questionText: $event })" />
+              </app-form-field>
+              @if (templateUsesOptions()) {
+                <app-form-field label="Các lựa chọn (mỗi dòng một phương án)" forId="tplOptions">
+                  <app-textarea placeholder="Mỗi dòng một phương án" inputId="tplOptions" [rows]="4" [ngModel]="templateForm().optionsText" (ngModelChange)="patchTemplate({ optionsText: $event })" />
+                </app-form-field>
+              }
+              <app-form-field label="Đáp án đúng" forId="tplCorrect" [required]="true">
+                <app-input placeholder="Ví dụ: A" inputId="tplCorrect" [ngModel]="templateForm().correctAnswer" (ngModelChange)="patchTemplate({ correctAnswer: $event })" />
+              </app-form-field>
+              <app-form-field label="Giải thích đáp án" forId="tplExplanation">
+                <app-textarea placeholder="Giải thích vì sao đáp án đúng" inputId="tplExplanation" [rows]="2" [ngModel]="templateForm().explanation" (ngModelChange)="patchTemplate({ explanation: $event })" />
+              </app-form-field>
+            </div>
+          </div>
+          @if (!templateLayout().mediaFirst) {
+          @if (templateHasMedia()) {
+          <div class="content-section">
+            <h4 class="mf-section-title">{{ templateLayout().mediaTitle }}</h4>
+            <div class="content-field-stack">
+              @if (templateLayout().showTranscript) {
+              <app-form-field [label]="templateLayout().transcriptLabel" forId="tplTranscript">
+                <app-textarea [placeholder]="templateLayout().transcriptPlaceholder" inputId="tplTranscript" [rows]="2" [ngModel]="templateForm().transcript" (ngModelChange)="patchTemplate({ transcript: $event })" />
+              </app-form-field>
+              }
+              @if (templateLayout().showAudio) {
+              <app-form-field label="Đường dẫn audio" forId="tplAudio">
+                <app-input placeholder="/uploads/listening/part1.mp3" inputId="tplAudio" [mono]="true" [maxlength]="500" [ngModel]="templateForm().audioUrl" (ngModelChange)="patchTemplate({ audioUrl: $event })" />
+              </app-form-field>
+              @if (resolveAssetUrl(templateForm().audioUrl); as tplAudioSrc) {
+                <audio controls preload="none" [src]="tplAudioSrc" style="width: 100%;"></audio>
+              }
+              }
+              @if (templateLayout().showImage) {
+              <app-form-field label="Đường dẫn hình ảnh" forId="tplImage">
+                <app-input placeholder="/uploads/questions/part1.png" inputId="tplImage" [mono]="true" [maxlength]="500" [ngModel]="templateForm().imageUrl" (ngModelChange)="patchTemplate({ imageUrl: $event })" />
+              </app-form-field>
+              }
+            </div>
+          </div>
+          }
+          }
+        <div modalFooter>
+          <app-button variant="secondary" (click)="closeTemplateModal()">Hủy</app-button>
+          <app-button variant="primary" icon="save" [loading]="isSaving()" (click)="saveReferenceTemplate()">{{ templateForm().id ? 'Lưu thay đổi' : 'Tạo câu hỏi' }}</app-button>
+        </div>
+      </app-modal>
+    }
+    }
+  </section>
+</div>

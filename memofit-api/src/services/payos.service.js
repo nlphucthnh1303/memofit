@@ -1,16 +1,21 @@
-const { PayOS } = require("@payos/node");
+const { PayOS } = require('@payos/node');
+const integrationConfigService = require('./integrationConfig.service');
+const { AppError } = require('../utils/apiResponse');
 
-const clientId = process.env.PAYOS_CLIENT_ID;
-const apiKey = process.env.PAYOS_API_KEY;
-const checksumKey = process.env.PAYOS_CHECKSUM_KEY;
+const getPayosClient = async () => {
+  const clientId = await integrationConfigService.getIntegrationValue('PAYOS_CLIENT_ID', 'PAYOS_CLIENT_ID');
+  const apiKey = await integrationConfigService.getIntegrationValue('PAYOS_API_KEY', 'PAYOS_API_KEY');
+  const checksumKey = await integrationConfigService.getIntegrationValue('PAYOS_CHECKSUM_KEY', 'PAYOS_CHECKSUM_KEY');
 
-if (!clientId || !apiKey || !checksumKey) {
-  throw new Error("Missing required PayOS environment variables: PAYOS_CLIENT_ID, PAYOS_API_KEY, PAYOS_CHECKSUM_KEY");
-}
+  if (!clientId || !apiKey || !checksumKey) {
+    throw new AppError(503, 'PAYOS_UNAVAILABLE', 'Dịch vụ thanh toán PayOS chưa được cấu hình đầy đủ');
+  }
 
-const payos = new PayOS({ clientId, apiKey, checksumKey });
+  return new PayOS({ clientId, apiKey, checksumKey });
+};
 
 const createPaymentLink = async ({ orderCode, amount, description, returnUrl, cancelUrl }) => {
+  const payos = await getPayosClient();
   const paymentData = {
     orderCode,
     amount,
@@ -23,11 +28,18 @@ const createPaymentLink = async ({ orderCode, amount, description, returnUrl, ca
 };
 
 const verifyPaymentWebhook = async (webhookBody) => {
+  const payos = await getPayosClient();
   return await payos.webhooks.verify(webhookBody);
+};
+
+const getPaymentLinkInfo = async (orderCode) => {
+  const payos = await getPayosClient();
+  return await payos.paymentRequests.get(Number(orderCode));
 };
 
 module.exports = {
   createPaymentLink,
   verifyPaymentWebhook,
-  payos
+  getPaymentLinkInfo,
+  getPayosClient
 };

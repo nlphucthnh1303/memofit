@@ -8,6 +8,7 @@ export interface DialogConfig<D = unknown> {
 }
 
 export const DIALOG_DATA = new InjectionToken<unknown>('DialogData');
+export const DIALOG_OPTIONS = new InjectionToken<DialogConfig>('DialogOptions');
 
 export class DialogRef<R = unknown> {
   private readonly _afterClosed = new Subject<R | undefined>();

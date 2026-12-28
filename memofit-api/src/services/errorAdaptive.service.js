@@ -1,5 +1,6 @@
 const prisma = require('../lib/prisma');
 const { notFound } = require('../utils/apiResponse');
+const subscriptionGuard = require('./subscriptionGuard.service');
 
 const logUserError = async (
   {
@@ -64,11 +65,16 @@ const logUserError = async (
   });
 };
 
+const formatPartLabelText = (part) => {
+  if (!part) return '';
+  return String(part).replace(/(?:[A-Z]+_)?PART_(\d)/g, 'Part $1');
+};
+
 const getAdaptiveOverview = async (userId) => {
   const uid = Number(userId);
   const now = new Date();
 
-  const [errorLogs, weakProgress, dueSrsCount, foundationTopic, readingSample, listeningSample, writingSample] =
+  const [rawErrorLogs, weakProgress, dueSrsCount, foundationTopic, readingSample, listeningSample, writingSample] =
     await Promise.all([
       prisma.user_error_logs.findMany({
         where: { user_id: uid, resolved: false },
@@ -81,12 +87,13 @@ const getAdaptiveOverview = async (userId) => {
           }
         },
         orderBy: [{ occurrence_count: 'desc' }, { last_occurred_at: 'desc' }],
-        take: 12
+        take: 30
       }),
       prisma.user_vocabulary_progress.findMany({
         where: {
           user_id: uid,
           is_delete: '0',
+          vocabularies: { is_delete: '0' },
           OR: [{ status: 'warning' }, { status: 'learning' }, { ease_factor: { lt: 2.5 } }]
         },
         include: {
@@ -101,13 +108,14 @@ const getAdaptiveOverview = async (userId) => {
         where: {
           user_id: uid,
           is_delete: '0',
+          vocabularies: { is_delete: '0' },
           OR: [{ next_review_date: { lte: now } }, { next_review_date: null }]
         }
       }),
       prisma.collections.findFirst({
         where: { skill_category: 'FOUNDATION', is_delete: '0', is_public: true },
         select: { id: true, title: true, cefr_level: true, access_tier: true },
-        orderBy: { id: 'asc' }
+        orderBy: { order_index: 'asc' }
       }),
       prisma.questions.findFirst({
         where: { skill: 'READING', is_approved: true, is_delete: '0' },
@@ -126,6 +134,20 @@ const getAdaptiveOverview = async (userId) => {
       })
     ]);
 
+  const errorMap = new Map();
+  const errorLogs = [];
+  for (const log of rawErrorLogs) {
+    const key = `${log.skill}:${log.toeic_part || ''}:${log.error_pattern}`;
+    const existing = errorMap.get(key);
+    if (existing) {
+      existing.occurrence_count += log.occurrence_count || 1;
+    } else {
+      const cloned = { ...log };
+      errorMap.set(key, cloned);
+      errorLogs.push(cloned);
+    }
+  }
+
   const weakVocabularies = weakProgress
     .map((p) => ({
       progressId: p.id,
@@ -140,13 +162,13 @@ const getAdaptiveOverview = async (userId) => {
       tab: 'foundation',
       label: 'Nền tảng TOEIC',
       title: foundationTopic.title,
-      subtitle: `${dueSrsCount} từ cần ôn tập theo lịch SM-2`,
+      subtitle: `${dueSrsCount} từ cần ôn tập hôm nay`,
       targetId: foundationTopic.id,
       accessTier: foundationTopic.access_tier
     },
     readingSample && {
       tab: 'reading',
-      label: `Reading ${readingSample.toeic_part || 'PART_5'}`,
+      label: `Reading ${formatPartLabelText(readingSample.toeic_part) || 'Part 5'}`,
       title: readingSample.grammar_point || 'Luyện đọc hiểu ngữ cảnh',
       subtitle: readingSample.question_text?.slice(0, 72) || '',
       targetId: readingSample.id,
@@ -154,15 +176,15 @@ const getAdaptiveOverview = async (userId) => {
     },
     listeningSample && {
       tab: 'listening',
-      label: `Listening ${listeningSample.toeic_part || 'PART_1'}`,
-      title: listeningSample.question_type === 'DICTATION' ? 'Nghe chép chính tả' : 'Luyện nghe TOEIC',
+      label: `Listening ${formatPartLabelText(listeningSample.toeic_part) || 'Part 1'}`,
+      title: 'Luyện nghe TOEIC',
       subtitle: listeningSample.question_text?.slice(0, 72) || '',
       targetId: listeningSample.id,
       accessTier: listeningSample.access_tier
     },
     writingSample && {
       tab: 'writing',
-      label: `Writing ${writingSample.toeic_part || 'WRITING_PART_1'}`,
+      label: `Writing ${formatPartLabelText(writingSample.toeic_part) || 'Part 1'}`,
       title: writingSample.title || 'Luyện viết theo từ khóa',
       subtitle: `Trình độ ${writingSample.level || 'B1'}`,
       targetId: writingSample.id,
@@ -173,7 +195,7 @@ const getAdaptiveOverview = async (userId) => {
   return {
     unresolvedErrorCount: errorLogs.length,
     dueSrsCount,
-    errorLogs,
+    errorLogs: errorLogs.slice(0, 12),
     weakVocabularies,
     dailyMix
   };
@@ -181,7 +203,8 @@ const getAdaptiveOverview = async (userId) => {
 
 const getAdaptiveDrillQuestions = async (userId) => {
   const uid = Number(userId);
-  const [errorLogs, weakProgress] = await Promise.all([
+  const [accessCtx, errorLogs, weakProgress] = await Promise.all([
+    subscriptionGuard.getUserAccessContext(uid),
     prisma.user_error_logs.findMany({
       where: { user_id: uid, resolved: false },
       orderBy: [{ occurrence_count: 'desc' }, { last_occurred_at: 'desc' }],
@@ -202,6 +225,7 @@ const getAdaptiveDrillQuestions = async (userId) => {
     where: {
       is_delete: '0',
       is_approved: true,
+      ...(accessCtx.isPro ? {} : { access_tier: 'FREE' }),
       OR: [
         ...(errorQuestionIds.length > 0 ? [{ id: { in: errorQuestionIds } }] : []),
         ...(weakVocabIds.length > 0 ? [{ vocabulary_id: { in: weakVocabIds } }] : []),
@@ -225,7 +249,7 @@ const getAdaptiveDrillQuestions = async (userId) => {
       errorPattern: e.error_pattern,
       occurrenceCount: e.occurrence_count
     })),
-    questions: questions.map(({ correct_answer, wrong_answers, explanation, ...safe }) => safe)
+    questions: questions.map(({ correct_answer, wrong_answers, explanation, transcript, metadata, ...safe }) => safe)
   };
 };
 
@@ -238,10 +262,17 @@ const resolveErrorLog = async (userId, logId) => {
   if (!existing) {
     throw notFound('Không tìm thấy bản ghi lỗi sai');
   }
-  return prisma.user_error_logs.update({
-    where: { id },
+  await prisma.user_error_logs.updateMany({
+    where: {
+      user_id: uid,
+      skill: existing.skill,
+      toeic_part: existing.toeic_part,
+      error_pattern: existing.error_pattern,
+      resolved: false
+    },
     data: { resolved: true }
   });
+  return prisma.user_error_logs.findUnique({ where: { id } });
 };
 
 module.exports = {

@@ -28,6 +28,7 @@ export interface QuestionItem {
   skill?: 'FOUNDATION' | 'LISTENING' | 'READING' | 'SPEAKING' | 'WRITING';
   toeic_part?: string | null;
   cefr_level?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+  toeic_band?: '450' | '650' | '800+' | null;
   grammar_point?: string | null;
   vocabulary_tags?: string[] | null;
   audio_url?: string | null;
@@ -44,6 +45,20 @@ export interface QuestionItem {
   template_id?: number | null;
   is_ai_generated: boolean;
   is_approved: boolean;
+  moderation_status?: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejection_reason?: string | null;
+  passage?: {
+    id: number;
+    title: string;
+    content: string;
+    level?: string;
+  } | null;
+  template?: {
+    id: number;
+    question_text: string;
+    options?: string[] | null;
+    correct_answer: string;
+  } | null;
   vocabularies?: {
     word: string;
     meaning: string;

@@ -1,81 +1,115 @@
 <div class="mf-page">
-  <app-page-header
-    title="Quản Lý Đề Thi & Kỳ Thi Xếp Lớp"
-    subtitle="Thiết lập các đề thi đánh giá và xếp lớp theo khung năng lực CEFR"
-    secondaryActionLabel="Làm mới"
-    secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading()"
-    (secondaryActionClick)="loadExams()"
-    actionLabel="Tạo đề thi mới"
-    actionIcon="add"
-    (actionClick)="openCreateModal()">
+  <app-page-header title="Đề thi TOEIC" subtitle="Dựng đề luyện theo Part và đề thi thử TOEIC đầy đủ">
+    <app-button icon="refresh" [disabled]="isLoading()" (click)="loadExams()">Làm mới</app-button>
+    <app-button variant="primary" icon="add" (click)="openCreateModal()">Tạo đề thi</app-button>
   </app-page-header>
 
-  <section class="mf-card">
-    <div class="mf-toolbar">
-      <div class="mf-toolbar-left">
-        <h2 class="mf-card-title">Danh sách đề thi</h2>
+  <section class="cat-pane" aria-label="Danh sách đề thi">
+    <div class="cat-filterbar">
+      <div class="cat-filter is-grow">
+        <app-input
+          type="search"
+          icon="search"
+          placeholder="Tìm theo tên đề thi"
+          ariaLabel="Tìm đề thi"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchChange($event)"
+          [ngModelOptions]="{ standalone: true }"
+        />
       </div>
-      <div class="mf-toolbar-right">
-        <span class="mf-result-count"><b>{{ exams().length }}</b> đề thi</span>
+      <div class="cat-filter">
+        <app-select ariaLabel="Lọc theo trạng thái" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event || ''); page.set(1); loadExams()" [ngModelOptions]="{ standalone: true }">
+          <app-option value="">Tất cả trạng thái</app-option>
+          <app-option value="PUBLISHED">Đã xuất bản</app-option>
+          <app-option value="DRAFT">Nháp</app-option>
+        </app-select>
+      </div>
+      <div class="cat-filter">
+        <app-select ariaLabel="Lọc theo gói" [ngModel]="tierFilter()" (ngModelChange)="tierFilter.set($event || ''); page.set(1); loadExams()" [ngModelOptions]="{ standalone: true }">
+          <app-option value="">Tất cả gói</app-option>
+          <app-option value="FREE">FREE</app-option>
+          <app-option value="PRO">PRO</app-option>
+        </app-select>
+      </div>
+      <div class="cat-filter">
+        <app-select ariaLabel="Sắp xếp theo ngày tạo" [ngModel]="sortOrder()" (ngModelChange)="onSortChange($event)" [ngModelOptions]="{ standalone: true }">
+          <app-option value="desc">Mới tạo trước</app-option>
+          <app-option value="asc">Cũ trước</app-option>
+        </app-select>
+      </div>
+      <div class="cat-summary">
+        <span><b>{{ total() }}</b> đề thi</span>
       </div>
     </div>
+
     <div class="mf-table-wrap">
       <table class="mf-table">
         <thead>
           <tr>
-            <th style="width: 72px">ID</th>
+            <th class="is-w-xs">Mã</th>
             <th>Tên đề thi</th>
-            <th class="is-right">Thời gian</th>
-            <th class="is-right">Số câu hỏi</th>
-            <th>Mô tả</th>
+            <th class="is-right">Thời lượng</th>
+            <th class="is-right">Số câu yêu cầu</th>
+            <th class="is-right">Điểm đạt</th>
+            <th>Ngày tạo</th>
             <th class="is-right">Thao tác</th>
           </tr>
         </thead>
         <tbody>
           @if (isLoading()) {
             <tr>
-              <td colspan="6" class="is-state">
+              <td colspan="7" class="is-state">
                 <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách đề thi...</span></div>
               </td>
             </tr>
           } @else if (errorMessage()) {
             <tr>
-              <td colspan="6" class="is-state">
+              <td colspan="7" class="is-state">
                 <app-error-state [message]="errorMessage()" (retry)="loadExams()"></app-error-state>
               </td>
             </tr>
-          } @else if (exams().length === 0) {
-            <tr>
-              <td colspan="6" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>assignment</mat-icon></div>
-                  <p class="mf-state-title">Chưa có đề thi nào</p>
-                  <p class="mf-state-text">Tạo đề thi đầu tiên để bắt đầu gán câu hỏi.</p>
-                </div>
-              </td>
-            </tr>
           } @else {
-            @for (ex of exams(); track ex.id) {
+            @for (exam of exams(); track exam.id) {
               <tr>
-                <td class="mf-code">#{{ ex.id }}</td>
-                <td>
-                  <a [routerLink]="['/dashboard/exams', ex.id]" class="mf-entity-link">{{ ex.title }}</a>
+                <td class="mf-code">#{{ exam.id }}</td>
+                <td class="is-w-lg cat-col-main">
+                  <a [routerLink]="['/dashboard/exams', exam.id]" class="mf-entity-link">{{ exam.title }}</a>
+                  <div class="mf-list-meta content-option-meta">
+                    <app-badge [tone]="exam.status === 'PUBLISHED' ? 'success' : 'warning'">
+                      {{ exam.status === 'PUBLISHED' ? 'Đã xuất bản' : 'Nháp' }}
+                    </app-badge>
+                    <app-badge [tone]="exam.access_tier === 'PRO' ? 'pro' : 'neutral'">
+                      {{ exam.access_tier || 'FREE' }}
+                    </app-badge>
+                    <span class="mf-sub">
+                      {{ exam.exam_type === 'PART_PRACTICE' ? ('Theo Part ' + (exam.toeic_part || '')) : 'Thi thử TOEIC' }}
+                    </span>
+                  </div>
+                  @if (exam.description) {
+                    <div class="mf-sub mf-clamp-2">{{ exam.description }}</div>
+                  }
                 </td>
-                <td class="is-num">{{ ex.time_limit_minutes }} phút</td>
-                <td class="is-num">{{ ex.total_questions }} câu</td>
-                <td class="mf-muted" style="max-width: 360px">
-                  <span class="mf-clamp-2">{{ ex.description || '—' }}</span>
-                </td>
+                <td class="is-num">{{ exam.time_limit_minutes ?? '—' }} phút</td>
+                <td class="is-num">{{ exam.total_questions ?? '—' }} câu</td>
+                <td class="is-num">{{ exam.passing_score ?? '—' }}</td>
+                <td class="mf-muted is-nowrap">{{ exam.created_at ? (exam.created_at | date: 'dd/MM/yyyy') : '—' }}</td>
                 <td class="is-right">
                   <div class="mf-row-actions">
-                    <a [routerLink]="['/dashboard/exams', ex.id]" class="mf-btn mf-btn-secondary mf-btn-sm">Quản lý câu hỏi</a>
-                    <button type="button" class="mf-icon-btn" (click)="openEditModal(ex)" aria-label="Sửa đề thi" title="Sửa">
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button type="button" class="mf-icon-btn is-danger" (click)="deleteExam(ex.id)" aria-label="Xoá đề thi" title="Xoá">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
+                    <a [routerLink]="['/dashboard/exams', exam.id]" class="cat-link">Soạn câu hỏi</a>
+                    @if (exam.status !== 'PUBLISHED') {
+                      <app-button size="sm" variant="primary" icon="publish" [loading]="publishingId() === exam.id" (click)="publishExam(exam)">Xuất bản</app-button>
+                    }
+                    <app-button [iconOnly]="true" icon="edit" title="Sửa đề thi" (click)="openEditModal(exam)" />
+                    <app-button [iconOnly]="true" variant="danger" icon="delete_outline" title="Xóa đề thi" (click)="pendingDelete.set(exam)" />
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="is-state">
+                  <div class="cat-empty is-center">
+                    <p class="cat-empty-title">{{ searchTerm() ? 'Không có đề thi khớp từ khóa' : 'Chưa có đề thi nào' }}</p>
+                    <p class="cat-empty-text">{{ searchTerm() ? 'Thử từ khóa khác.' : 'Tạo đề thi đầu tiên rồi gán câu hỏi từ ngân hàng.' }}</p>
                   </div>
                 </td>
               </tr>
@@ -84,45 +118,95 @@
         </tbody>
       </table>
     </div>
+
+    <div class="cat-pager">
+      <span>Hiển thị <b>{{ rangeStart() }}–{{ rangeEnd() }}</b> trong <b>{{ total() }}</b> đề thi</span>
+      <div class="cat-inline">
+        <app-button size="sm" icon="chevron_left" [disabled]="page() <= 1 || isLoading()" (click)="goToPage(page() - 1)">Trước</app-button>
+        <span>Trang {{ page() }}/{{ totalPages() }}</span>
+        <app-button size="sm" iconEnd="chevron_right" [disabled]="page() >= totalPages() || isLoading()" (click)="goToPage(page() + 1)">Sau</app-button>
+      </div>
+    </div>
   </section>
 </div>
 
 @if (isExamModalOpen()) {
-  <div class="mf-modal-overlay" role="dialog" aria-modal="true">
-    <button type="button" (click)="closeExamModal()" class="fixed inset-0 cursor-default" aria-label="Đóng cửa sổ"></button>
-    <form [formGroup]="examForm" (ngSubmit)="saveExam()" class="mf-modal relative">
-      <div class="mf-modal-header">
-        <h3 class="mf-modal-title">{{ isEditingExam() ? 'Cập nhật đề thi' : 'Tạo đề thi mới' }}</h3>
-        <button type="button" class="mf-icon-btn" (click)="closeExamModal()" aria-label="Đóng"><mat-icon>close</mat-icon></button>
+  <app-modal [heading]="editingId() ? 'Sửa đề thi' : 'Tạo đề thi'" (closed)="closeExamModal()">
+    <form id="examForm" class="cat-form" [formGroup]="examForm" (ngSubmit)="saveExam()">
+      <app-form-field label="Tên đề thi" forId="examTitle" [required]="true" [control]="examForm.get('title')">
+        <app-input inputId="examTitle" formControlName="title" placeholder="Ví dụ: Đề thi thử TOEIC Full Test 01" />
+      </app-form-field>
+      <div class="cat-form-row is-3">
+        <app-form-field label="Loại đề" forId="examType">
+          <app-select inputId="examType" formControlName="exam_type">
+            <app-option value="FULL_MOCK">Thi thử đầy đủ</app-option>
+            <app-option value="PART_PRACTICE">Đề theo từng Part</app-option>
+          </app-select>
+        </app-form-field>
+        <app-form-field label="Trạng thái" forId="examStatus">
+          <app-select inputId="examStatus" formControlName="status">
+            <app-option value="DRAFT">Nháp</app-option>
+            <app-option value="PUBLISHED">Xuất bản</app-option>
+          </app-select>
+        </app-form-field>
+        <app-form-field label="Gói truy cập" forId="examTier">
+          <app-select inputId="examTier" formControlName="access_tier">
+            <app-option value="FREE">FREE</app-option>
+            <app-option value="PRO">PRO</app-option>
+          </app-select>
+        </app-form-field>
       </div>
-
-      <div class="mf-modal-body">
-        <div class="mf-field">
-          <label for="examTitle" class="mf-label">Tên đề thi<span class="mf-required">*</span></label>
-          <input id="examTitle" type="text" formControlName="title" placeholder="Ví dụ: Đề Thi Đánh Giá Xếp Lớp CEFR Toàn Diện" class="mf-input" />
+      @if (examForm.get('exam_type')?.value === 'PART_PRACTICE') {
+        <div class="cat-form-row">
+          <app-form-field label="Kỹ năng" forId="examSkill">
+            <app-select inputId="examSkill" formControlName="skill">
+              <app-option value="LISTENING">Listening</app-option>
+              <app-option value="READING">Reading</app-option>
+              <app-option value="SPEAKING">Speaking</app-option>
+              <app-option value="WRITING">Writing</app-option>
+            </app-select>
+          </app-form-field>
+          <app-form-field label="Part TOEIC" forId="examPart">
+            <app-select inputId="examPart" formControlName="toeic_part">
+              <app-option value="PART_1">Part 1 (6 câu)</app-option>
+              <app-option value="PART_2">Part 2 (25 câu)</app-option>
+              <app-option value="PART_3">Part 3 (39 câu)</app-option>
+              <app-option value="PART_4">Part 4 (30 câu)</app-option>
+              <app-option value="PART_5">Part 5 (30 câu)</app-option>
+              <app-option value="PART_6">Part 6 (16 câu)</app-option>
+              <app-option value="PART_7">Part 7 (54 câu)</app-option>
+            </app-select>
+          </app-form-field>
         </div>
-
-        <div class="mf-form-grid">
-          <div class="mf-field">
-            <label for="examTimeLimit" class="mf-label">Thời gian làm bài (phút)</label>
-            <input id="examTimeLimit" type="number" formControlName="time_limit_minutes" class="mf-input" />
-          </div>
-          <div class="mf-field">
-            <label for="examTotalQuestions" class="mf-label">Tổng số câu hỏi</label>
-            <input id="examTotalQuestions" type="number" formControlName="total_questions" class="mf-input" />
-          </div>
-        </div>
-
-        <div class="mf-field">
-          <label for="examDescription" class="mf-label">Mô tả hướng dẫn thi</label>
-          <textarea id="examDescription" formControlName="description" rows="3" placeholder="Hướng dẫn thí sinh các quy định khi làm bài..." class="mf-textarea"></textarea>
-        </div>
+      }
+      <div class="cat-form-row is-3">
+        <app-form-field label="Thời gian làm bài" forId="examTimeLimit" [required]="true" [control]="examForm.get('time_limit_minutes')">
+          <app-input placeholder="Ví dụ: 120" inputId="examTimeLimit" type="number" [min]="1" suffix="phút" formControlName="time_limit_minutes" />
+        </app-form-field>
+        <app-form-field label="Số câu yêu cầu" forId="examTotalQuestions" [required]="true" [control]="examForm.get('total_questions')">
+          <app-input placeholder="Ví dụ: 200" inputId="examTotalQuestions" type="number" [min]="1" suffix="câu" formControlName="total_questions" />
+        </app-form-field>
+        <app-form-field label="Điểm đạt" forId="examPassingScore" [control]="examForm.get('passing_score')">
+          <app-input placeholder="Ví dụ: 600" inputId="examPassingScore" type="number" [min]="0" [max]="100" suffix="/100" formControlName="passing_score" />
+        </app-form-field>
       </div>
-
-      <div class="mf-modal-footer">
-        <button type="button" (click)="closeExamModal()" class="mf-btn mf-btn-secondary">Hủy</button>
-        <button type="submit" [disabled]="examForm.invalid" class="mf-btn mf-btn-primary">Lưu đề thi</button>
-      </div>
+      <app-form-field label="Hướng dẫn làm bài" forId="examDescription">
+        <app-textarea inputId="examDescription" formControlName="description" [rows]="3" placeholder="Quy định thí sinh cần biết trước khi làm bài" />
+      </app-form-field>
     </form>
-  </div>
+    <div modalFooter>
+      <app-button (click)="closeExamModal()">Hủy</app-button>
+      <app-button variant="primary" type="submit" form="examForm" [loading]="isSaving()" [disabled]="examForm.invalid">Lưu đề thi</app-button>
+    </div>
+  </app-modal>
+}
+
+@if (pendingDelete(); as target) {
+  <app-modal heading="Xóa đề thi" size="sm" (closed)="pendingDelete.set(null)">
+    <p class="cat-section-note">Xóa đề thi "{{ target.title }}"? Học viên sẽ không còn thấy đề này.</p>
+    <div modalFooter>
+      <app-button (click)="pendingDelete.set(null)">Hủy</app-button>
+      <app-button variant="danger-solid" [loading]="isDeleting()" (click)="confirmDelete()">Xóa đề thi</app-button>
+    </div>
+  </app-modal>
 }

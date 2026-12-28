@@ -1,13 +1,13 @@
 <div class="mf-toolbar">
   <div class="mf-toolbar-left">
-    <div class="mf-search">
-      <mat-icon>search</mat-icon>
-      <input
-        type="text"
+    <div class="mf-toolbar-search">
+      <app-input
+        type="search"
+        icon="search"
         [placeholder]="searchPlaceholder()"
-        [value]="searchValue()"
-        (input)="onSearchInput($event)"
-        [attr.aria-label]="searchPlaceholder()"
+        [ariaLabel]="searchPlaceholder()"
+        [ngModel]="searchValue()"
+        (ngModelChange)="searchChange.emit($event ?? '')"
       />
     </div>
     <ng-content select="[toolbarLeft]"></ng-content>
@@ -16,33 +16,24 @@
   <div class="mf-toolbar-right">
     <ng-content></ng-content>
     @if (activeFiltersCount() > 0) {
-      <button type="button" class="mf-btn mf-btn-ghost mf-btn-sm" (click)="clearFilters.emit()">
-        <mat-icon>close</mat-icon>
-        <span>Xóa bộ lọc</span>
-      </button>
+      <app-button variant="ghost" size="sm" icon="close" (click)="clearFilters.emit()">Xóa bộ lọc</app-button>
     }
 
     @if (columns().length > 0) {
       <div class="relative">
-        <button
-          type="button"
-          class="mf-filter-toggle"
-          [class.is-open]="isColumnMenuOpen()"
+        <app-button
+          variant="secondary"
+          size="sm"
+          icon="view_column"
+          [expanded]="isColumnMenuOpen()"
           (click)="toggleColumnMenu()"
-          [attr.aria-expanded]="isColumnMenuOpen()"
-        >
-          <mat-icon>view_column</mat-icon>
-          <span>Cột</span>
-        </button>
+        >Cột</app-button>
 
         @if (isColumnMenuOpen()) {
-          <div class="mf-dropdown" style="right: 0; top: calc(100% + 6px)">
-            <div class="mf-sub" style="padding: 4px 10px 6px">Tùy biến cột</div>
+          <div class="mf-dropdown is-end mf-column-menu">
+            <div class="mf-dropdown-label">Cột hiển thị</div>
             @for (col of columns(); track col.key) {
-              <label class="mf-dropdown-item">
-                <input type="checkbox" [checked]="col.visible" (change)="onToggleColumn(col.key)" />
-                <span>{{ col.label }}</span>
-              </label>
+              <app-checkbox [checked]="col.visible" (checkedChange)="onToggleColumn(col.key)">{{ col.label }}</app-checkbox>
             }
           </div>
         }

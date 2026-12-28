@@ -1,66 +1,98 @@
 <div class="mf-page">
-  <app-page-header
-    title="Quản Lý Mẫu Prompt Gemini AI"
-    subtitle="Tuỳ chỉnh system instructions, lựa chọn mô hình và tham số nhiệt độ cho các tác vụ AI"
-    secondaryActionLabel="Làm mới"
-    secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading()"
-    (secondaryActionClick)="loadTemplates()"
-    actionLabel="Lưu cấu hình prompt"
-    actionIcon="save"
-    (actionClick)="saveAllTemplates()">
+  <app-page-header title="Mẫu prompt Gemini" subtitle="System instructions, mô hình và temperature cho từng tác vụ AI">
+    <app-button icon="refresh" [disabled]="isLoading()" (click)="loadTemplates()">Làm mới</app-button>
+    <app-button variant="primary" icon="save" [loading]="isSaving()" [disabled]="dirtyIds().length === 0" (click)="saveAllTemplates()">
+      {{ dirtyIds().length > 0 ? 'Lưu ' + dirtyIds().length + ' thay đổi' : 'Lưu thay đổi' }}
+    </app-button>
   </app-page-header>
 
-  @if (saveSuccessMessage()) {
-    <div class="mf-alert is-success">
-      <mat-icon>check_circle</mat-icon>
-      <span>{{ saveSuccessMessage() }}</span>
-    </div>
-  }
-
   @if (isLoading()) {
-    <div class="mf-card">
-      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải danh sách mẫu prompt...</span></div>
-    </div>
+    <section class="cat-pane">
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải mẫu prompt...</span></div>
+    </section>
   } @else if (errorMessage()) {
-    <div class="mf-card">
+    <section class="cat-pane">
       <app-error-state [message]="errorMessage()" (retry)="loadTemplates()"></app-error-state>
-    </div>
+    </section>
   } @else if (templates().length === 0) {
-    <div class="mf-card">
-      <div class="mf-state">
-        <div class="mf-state-icon"><mat-icon>tune</mat-icon></div>
-        <p class="mf-state-text">Chưa có mẫu prompt nào được cấu hình.</p>
+    <section class="cat-pane">
+      <div class="cat-empty is-center">
+        <p class="cat-empty-title">Chưa có mẫu prompt</p>
+        <p class="cat-empty-text">Máy chủ chưa trả về tác vụ AI nào để cấu hình.</p>
       </div>
-    </div>
+    </section>
   } @else {
-    <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
-      @for (t of templates(); track t.id) {
-        <section class="mf-card flex flex-col">
-          <div class="mf-card-header">
-            <h2 class="mf-card-title">{{ t.title }}</h2>
-            <span class="mf-badge mf-badge-muted is-square">{{ t.id }}</span>
-          </div>
-          <div class="mf-card-body flex flex-col gap-4">
-            <div class="mf-field">
-              <label class="mf-label" [attr.for]="'model-' + t.id">Mô hình AI</label>
-              <select [id]="'model-' + t.id" [(ngModel)]="t.model" class="mf-select">
-                @for (m of models; track m) {
-                  <option [value]="m">{{ m }}</option>
-                }
-              </select>
-            </div>
-            <div class="mf-field">
-              <div class="flex justify-between items-center">
-                <label class="mf-label" [attr.for]="'temp-' + t.id">Độ ngẫu nhiên (Temperature)</label>
-                <span class="mf-badge mf-badge-primary mf-num">{{ t.temperature }}</span>
+    <div class="cat-layout is-list-narrow">
+      <section class="cat-pane" aria-label="Tác vụ AI">
+        <div class="cat-pane-head">
+          <h2 class="cat-pane-title">Tác vụ AI</h2>
+          <span class="cat-pane-meta">{{ templates().length }} tác vụ</span>
+        </div>
+        <div class="cat-pane-body is-flush">
+          @for (template of templates(); track template.id) {
+            <app-list-row [selected]="template.id === selectedId()" (click)="selectedId.set(template.id)">
+              <div class="cat-row-main">
+                <p class="cat-row-title">{{ template.title }}</p>
+                <div class="cat-row-meta">
+                  <span>{{ template.model }}</span>
+                  <span>temperature {{ template.temperature }}</span>
+                </div>
               </div>
-              <input [id]="'temp-' + t.id" type="range" min="0" max="1" step="0.05" [(ngModel)]="t.temperature" class="w-full" style="accent-color: var(--mf-primary)" />
+              @if (isDirty(template.id)) {
+                <app-badge tone="warning">Chưa lưu</app-badge>
+              }
+            </app-list-row>
+          }
+        </div>
+      </section>
+
+      @if (selectedTemplate(); as template) {
+        <section class="cat-pane" aria-label="Cấu hình mẫu prompt">
+          <div class="cat-pane-head">
+            <div>
+              <h2 class="cat-pane-title">{{ template.title }}</h2>
+              <p class="cat-pane-meta">Mã tác vụ: {{ template.id }}</p>
             </div>
+            <div class="cat-pane-actions">
+              <app-button size="sm" variant="ghost" icon="undo" [disabled]="!isDirty(template.id)" (click)="revertSelected()">Hoàn tác</app-button>
+            </div>
+          </div>
+          <div class="cat-pane-body">
+            <div class="cat-form-row">
+              <div class="mf-field">
+                <label class="mf-label" for="promptModel">Mô hình</label>
+                <app-select inputId="promptModel" [ngModel]="template.model" (ngModelChange)="patchSelected({ model: $event })" [ngModelOptions]="{ standalone: true }">
+                  @for (model of modelOptions(); track model) {
+                    <app-option [value]="model">{{ model }}</app-option>
+                  }
+                </app-select>
+              </div>
+              <div class="mf-field">
+                <label class="mf-label" for="promptTemperature">Temperature</label>
+                <app-slider
+                  inputId="promptTemperature"
+                  [min]="0"
+                  [max]="1"
+                  [stepSize]="0.05"
+                  [ngModel]="template.temperature"
+                  (ngModelChange)="patchSelected({ temperature: $event })"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </div>
+            </div>
+            <p class="cat-hint">Temperature thấp cho kết quả ổn định (chấm bài, sửa lỗi); cao hơn cho nội dung đa dạng (soạn bài đọc, sinh câu hỏi).</p>
             <div class="mf-field">
-              <label class="mf-label" [attr.for]="'system-prompt-' + t.id">System instructions</label>
-              <textarea [id]="'system-prompt-' + t.id" [(ngModel)]="t.system_prompt" rows="8" class="mf-textarea is-mono"></textarea>
+              <label class="mf-label" for="promptSystem">System instructions</label>
+              <app-textarea placeholder="Mô tả vai trò, phong cách và ràng buộc cho Gemini"
+                inputId="promptSystem"
+                [rows]="16"
+                [mono]="true"
+                [ngModel]="template.system_prompt"
+                (ngModelChange)="patchSelected({ system_prompt: $event })"
+                [ngModelOptions]="{ standalone: true }"
+              />
             </div>
+            <p class="cat-hint">{{ template.system_prompt.length }} ký tự</p>
           </div>
         </section>
       }

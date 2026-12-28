@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Clock } from 'lucide-react';
+import { BookOpen, Clock } from '@phosphor-icons/react';
 import { type HeatmapDay } from '../../services/analyticsService';
 
 interface StreakHeatmapProps {
@@ -71,13 +71,13 @@ export const StreakHeatmap: React.FC<StreakHeatmapProps> = ({ records, year }) =
   }, [todayWeekIndex]);
 
   return (
-    <section aria-labelledby="heatmap-title" className="rounded-xl border border-line bg-surface p-5 flex flex-col gap-4 min-w-0">
+    <section aria-labelledby="heatmap-title" className="rounded-2xl border-2 border-line bg-surface p-5 flex flex-col gap-4 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 id="heatmap-title" className="text-base font-semibold text-ink">
+          <h2 id="heatmap-title" className="text-base font-extrabold text-ink">
             Biểu đồ nhiệt chuỗi ngày học ({year})
           </h2>
-          <p className="text-xs text-ink-soft mt-0.5">Mỗi ô tương ứng một ngày, màu càng đậm cường độ học càng cao</p>
+          <p className="text-xs text-ink-soft mt-0.5">Mỗi ô là một ngày. Màu càng đậm, bạn học càng nhiều.</p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-ink-muted shrink-0">
           <span>Ít</span>

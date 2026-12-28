@@ -5,13 +5,13 @@ import { ToastService } from '../../shared/ui/toast/toast.service';
 import { DialogService } from '../../shared/ui/dialog/dialog.service';
 import { ConfirmDialogComponent } from '../../shared/ui/dialog/confirm-dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
-import { MatIconModule } from '@angular/material/icon';
+import { ButtonComponent } from '../../shared/ui/button/button.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-settings',
   standalone: true,
-  imports: [PageHeaderComponent, MatIconModule],
+  imports: [PageHeaderComponent, ButtonComponent],
   templateUrl: './settings.html'
 })
 export class Settings {
@@ -29,10 +29,10 @@ export class Settings {
     const dialogRef = this.dialogService.open(ConfirmDialogComponent, {
       width: '450px',
       data: {
-        title: 'Đăng Xuất',
-        message: 'Bạn có chắc chắn muốn đăng xuất? Dữ liệu đăng nhập sẽ bị xóa !',
+        title: 'Đăng xuất',
+        message: 'Bạn sẽ cần đăng nhập lại để tiếp tục làm việc.',
         type: 'info',
-        confirmText: 'Đăng Xuất'
+        confirmText: 'Đăng xuất'
       }
     });
 
@@ -48,7 +48,7 @@ export class Settings {
           sessionStorage.removeItem('storage_type');
           sessionStorage.removeItem('is_otp_verified');
         }
-        this.toastService.show('Đăng Xuất Thành Công', 'success');
+        this.toastService.show('Đã đăng xuất', 'success');
         this.router.navigate(['/login']);
       } else if (result === false) {
         this.toastService.show('Đã hủy thao tác.', 'info');

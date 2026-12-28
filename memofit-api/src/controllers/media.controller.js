@@ -1,6 +1,7 @@
 const prisma = require("../lib/prisma");
 const { sendSuccess, notFound, badRequest } = require("../utils/apiResponse");
 const { parsePagination, buildMeta } = require("../utils/pagination");
+const { synthesizeText } = require("../services/tts.service");
 
 exports.handleUpload = async (req, res) => {
   if (!req.file) {
@@ -162,5 +163,13 @@ exports.saveSubtitles = async (req, res) => {
 
   return sendSuccess(res, { count: created.count }, {
     message: `Đã lưu thành công ${created.count} phân đoạn phụ đề song ngữ`
+  });
+};
+
+exports.synthesizeSpeech = async (req, res) => {
+  const { text } = req.body;
+  const result = await synthesizeText(text);
+  return sendSuccess(res, result, {
+    message: "Tạo âm thanh thành công"
   });
 };

@@ -3,6 +3,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
+import { LinkButton } from '../../components/ui/LinkButton';
 import { authService } from '../../services/authService';
 import { type ApiError } from '../../services/apiClient';
 
@@ -64,8 +65,8 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Tạo tài khoản học viên"
-      description="Đăng ký tài khoản để bắt đầu lộ trình học cá nhân hóa"
+      title="Tạo tài khoản"
+      description="Đăng ký miễn phí để bắt đầu luyện TOEIC"
       maxWidth="sm"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -104,19 +105,13 @@ export const RegisterModal: React.FC<RegisterModalProps> = ({
           isLoading={isLoading}
           className="w-full mt-1"
         >
-          Tiếp tục xác thực OTP
+          Đăng ký
         </Button>
 
         <div className="text-center">
-          <span className="text-[15px] text-ink-soft">
+          <span className="text-sm text-ink-soft">
             Đã có tài khoản?{' '}
-            <button
-              type="button"
-              onClick={onSwitchToLogin}
-              className="font-bold text-brand-ink hover:underline underline-offset-2"
-            >
-              Đăng nhập
-            </button>
+            <LinkButton onClick={onSwitchToLogin}>Đăng nhập</LinkButton>
           </span>
         </div>
       </form>

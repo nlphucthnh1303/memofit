@@ -1,0 +1,84 @@
+{
+  "groups": [
+    {
+      "id": "skills",
+      "label": "Luyện kỹ năng"
+    },
+    {
+      "id": "progress",
+      "label": "Ôn tập & đánh giá"
+    }
+  ],
+  "items": [
+    {
+      "id": "dashboard",
+      "label": "Tổng quan tiến độ",
+      "shortLabel": "Tổng quan",
+      "group": "progress",
+      "icon": "target"
+    },
+    {
+      "id": "foundation",
+      "label": "Nền tảng TOEIC",
+      "shortLabel": "Nền tảng",
+      "group": "skills",
+      "icon": "bookOpen"
+    },
+    {
+      "id": "listening",
+      "label": "Listening (P1–4)",
+      "shortLabel": "Nghe",
+      "group": "skills",
+      "icon": "headphones"
+    },
+    {
+      "id": "reading",
+      "label": "Reading (P5–7)",
+      "shortLabel": "Đọc",
+      "group": "skills",
+      "icon": "fileText"
+    },
+    {
+      "id": "speaking",
+      "label": "Speaking (P1–5)",
+      "shortLabel": "Nói",
+      "group": "skills",
+      "icon": "mic"
+    },
+    {
+      "id": "writing",
+      "label": "Writing (P1–3)",
+      "shortLabel": "Viết",
+      "group": "skills",
+      "icon": "penLine"
+    },
+    {
+      "id": "adaptive",
+      "label": "Mục tiêu & Lỗi sai",
+      "shortLabel": "Mục tiêu",
+      "group": "progress",
+      "icon": "target"
+    },
+    {
+      "id": "srs",
+      "label": "Ôn tập từ vựng",
+      "shortLabel": "Ôn tập",
+      "group": "progress",
+      "icon": "repeat"
+    },
+    {
+      "id": "notebook",
+      "label": "Sổ tay từ vựng",
+      "shortLabel": "Sổ tay",
+      "group": "progress",
+      "icon": "bookOpen"
+    },
+    {
+      "id": "profile",
+      "label": "Hồ sơ học viên",
+      "shortLabel": "Hồ sơ",
+      "group": "progress",
+      "icon": "userRound"
+    }
+  ]
+}

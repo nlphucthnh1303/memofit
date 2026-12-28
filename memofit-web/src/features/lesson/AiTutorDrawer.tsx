@@ -1,5 +1,5 @@
-import React from 'react';
-import { Sparkles, Lightbulb, X, ArrowRight, Eye } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Lightbulb, X, ArrowRight, Eye } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button, Spinner } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
@@ -33,6 +33,15 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
 }) => {
   const showAnswer = feedback?.revealAnswer !== false;
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onContinue();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onContinue]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -59,14 +68,11 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
               <div className="flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5">
                   <span className="size-9 rounded-xl bg-danger-soft text-danger-ink flex items-center justify-center shrink-0">
-                    <X className="size-5" strokeWidth={2.5} />
+                    <X className="size-5" />
                   </span>
-                  <div>
-                    <h2 className="font-heading text-lg font-extrabold text-danger-ink">
-                      {showAnswer ? 'Phân tích chi tiết' : 'Gợi ý Socratic — Tự kiểm tra lại'}
-                    </h2>
-                    <p className="text-xs text-ink-muted">Gia sư AI khóa ngữ cảnh bài học</p>
-                  </div>
+                  <h2 className="font-heading text-lg font-extrabold text-ink">
+                    {showAnswer ? 'Giải thích đáp án' : 'Gợi ý để bạn tự tìm đáp án'}
+                  </h2>
                 </div>
                 {feedback?.error_pattern && (
                   <Badge variant="brand" size="sm">
@@ -77,29 +83,26 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl border-2 border-line bg-sunken p-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Bạn đã chọn</p>
+                  <p className="text-xs font-bold text-ink-muted">Bạn đã chọn</p>
                   <p className="mt-1 text-base font-bold text-ink break-words">{userAnswer || '(Để trống)'}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-ink-muted">Đáp án đúng</p>
+                  <p className="text-xs font-bold text-ink-muted">Đáp án đúng</p>
                   <p className="mt-1 text-base font-extrabold text-success-ink break-words">
-                    {showAnswer ? correctAnswer : 'Đang ẩn — hãy xem gợi ý bên dưới để tự suy ra'}
+                    {showAnswer ? correctAnswer : 'Đang ẩn. Hãy dùng gợi ý bên dưới.'}
                   </p>
                 </div>
               </div>
 
               <div className="rounded-2xl bg-surface border-2 border-line p-4 flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="size-4 text-brand" strokeWidth={2.2} />
-                  <span className="font-heading text-sm font-extrabold text-ink">
-                    {showAnswer ? 'Giải thích từ Gia sư AI' : 'Manh mối Socratic'}
-                  </span>
-                </div>
+                <span className="font-heading text-sm font-extrabold text-ink">
+                  {showAnswer ? 'Giải thích từ gia sư AI' : 'Gợi ý từ gia sư AI'}
+                </span>
 
                 {isLoading ? (
                   <div className="flex items-center gap-2 py-2 text-sm text-ink-muted">
                     <Spinner className="size-4 text-brand" />
-                    <span>Gia sư AI đang phân tích ngữ cảnh câu hỏi...</span>
+                    <span>Gia sư AI đang phân tích câu hỏi…</span>
                   </div>
                 ) : (
                   <p className="text-sm text-ink-soft leading-relaxed">{feedback?.explanation || ''}</p>
@@ -114,7 +117,7 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
 
                 {feedback?.suggestion && (
                   <div className="flex items-start gap-2 rounded-xl bg-accent-soft px-3.5 py-2.5 text-xs text-accent-ink">
-                    <Lightbulb className="size-4 shrink-0 mt-0.5" strokeWidth={2.2} />
+                    <Lightbulb className="size-4 shrink-0 mt-0.5" />
                     <span className="font-semibold">{feedback.suggestion}</span>
                   </div>
                 )}
@@ -130,10 +133,10 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
                     onClick={onRequestFullExplain}
                   >
                     <Eye data-icon="inline-start" />
-                    <span>Xem đáp án & giải thích đầy đủ</span>
+                    <span>Xem đáp án và giải thích</span>
                   </Button>
                 )}
-                <Button variant="danger" size="lg" className="sm:flex-1" onClick={onContinue}>
+                <Button variant="primary" size="lg" className="sm:flex-1" onClick={onContinue}>
                   <span>Tiếp tục luyện tập</span>
                   <ArrowRight data-icon="inline-end" />
                 </Button>

@@ -3,73 +3,54 @@
   <main class="mf-auth-main">
     <div class="mf-auth-card">
       <span class="mf-logo mf-auth-mobile-logo">
-        <span class="mf-logo-mark" aria-label="Logo slot"></span>
+        <span class="mf-logo-mark"><img src="/logo-mark.png" alt="MemoFit" class="mf-logo-mark-img" /></span>
         <span class="mf-logo-text">
-          <span class="mf-logo-name">Memofit</span>
-          <span class="mf-logo-tag">Admin Console</span>
+          <span class="mf-logo-name">MemoFit</span>
+          <span class="mf-logo-tag">Quản trị</span>
         </span>
       </span>
 
       <div>
         <h1 class="mf-auth-title">Đăng nhập quản trị</h1>
-        <p class="mf-auth-subtitle">Hệ thống quản lý nội dung và vận hành nền tảng Memofit</p>
+        <p class="mf-auth-subtitle">Dùng tài khoản nhân sự Memofit của bạn.</p>
       </div>
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="mf-auth-form">
-        <div class="mf-field">
-          <label for="email" class="mf-label">Địa chỉ email</label>
-          <input
+        <app-form-field label="Địa chỉ email" forId="email" [error]="emailError()">
+          <app-input
             type="email"
-            id="email"
+            inputId="email"
             formControlName="email"
             placeholder="admin@memofit.vn"
             autocomplete="username"
-            class="mf-input"
-            [class.is-invalid]="loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)"
+            [invalid]="!!emailError()"
           />
-          @if (loginForm.get('email')?.invalid && (loginForm.get('email')?.dirty || loginForm.get('email')?.touched)) {
-            <span class="mf-field-error">
-              @if (loginForm.get('email')?.errors?.['required']) { Email không được để trống }
-              @if (loginForm.get('email')?.errors?.['email']) { Vui lòng nhập email hợp lệ }
-            </span>
-          }
-        </div>
+        </app-form-field>
 
-        <div class="mf-field">
-          <div class="flex justify-between items-center">
-            <label for="password" class="mf-label">Mật khẩu</label>
-            <a href="/forgot-password" class="mf-btn-link" style="font-size: 12px">Quên mật khẩu?</a>
-          </div>
-          <input
+        <app-form-field label="Mật khẩu" forId="password" [error]="passwordError()">
+          <app-input
             type="password"
-            id="password"
+            inputId="password"
             formControlName="password"
-            placeholder="••••••••"
+            placeholder="Nhập mật khẩu"
             autocomplete="current-password"
-            class="mf-input"
-            [class.is-invalid]="loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)"
+            [invalid]="!!passwordError()"
           />
-          @if (loginForm.get('password')?.invalid && (loginForm.get('password')?.dirty || loginForm.get('password')?.touched)) {
-            <span class="mf-field-error">
-              @if (loginForm.get('password')?.errors?.['required']) { Mật khẩu không được để trống }
-              @if (loginForm.get('password')?.errors?.['minlength']) { Tối thiểu 6 ký tự }
-            </span>
-          }
+        </app-form-field>
+
+        <div class="mf-auth-row">
+          <app-checkbox formControlName="rememberMe" inputId="rememberMe">Ghi nhớ đăng nhập</app-checkbox>
+          <a routerLink="/forgot-password" class="mf-btn-link">Quên mật khẩu?</a>
         </div>
 
-        <label class="mf-check" for="rememberMe">
-          <input type="checkbox" id="rememberMe" formControlName="rememberMe" />
-          <span>Ghi nhớ phiên đăng nhập</span>
-        </label>
-
-        <button type="submit" [disabled]="loginForm.invalid" class="mf-btn mf-btn-primary mf-btn-lg mf-btn-block">
+        <app-button type="submit" variant="primary" size="lg" [block]="true" [disabled]="loginForm.invalid">
           Đăng nhập vào hệ thống
-        </button>
+        </app-button>
       </form>
     </div>
   </main>
 </div>
 
-<ngx-spinner bdColor="rgba(6, 30, 27, 0.6)" size="medium" color="#E9B949" type="ball-scale-multiple" [fullScreen]="true">
-  <p style="color: white; font-size: 14px">Đang xác thực thông tin...</p>
+<ngx-spinner bdColor="rgba(16, 40, 42, 0.5)" size="medium" color="#ffffff" type="ball-scale-multiple" [fullScreen]="true">
+  <p class="mf-overlay-text">Đang xác thực thông tin...</p>
 </ngx-spinner>

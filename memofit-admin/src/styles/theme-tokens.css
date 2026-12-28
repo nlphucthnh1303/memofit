@@ -3,86 +3,158 @@
   --mf-primary-hover: #0f6460;
   --mf-primary-edge: #0a4c48;
   --mf-primary-soft: #e3f3f2;
-  --mf-primary-ring: 0 0 0 3px rgba(19, 122, 117, 0.22);
+  --mf-primary-ring: 0 0 0 3px rgba(19, 122, 117, 0.18);
 
   --mf-brand: #17968f;
   --mf-brand-hover: #137a75;
   --mf-brand-edge: #0d5753;
   --mf-brand-soft: #e3f3f2;
-  --mf-brand-line: #8ad3cf;
+  --mf-brand-line: #9bcfcb;
   --mf-brand-ink: #0d5753;
 
   --mf-sidebar: #ffffff;
-  --mf-sidebar-deep: #f3f5f8;
-  --mf-sidebar-line: #e5e5e5;
-  --mf-sidebar-text: #5c6370;
-  --mf-sidebar-muted: #777777;
+  --mf-sidebar-deep: #f1f4f3;
+  --mf-sidebar-line: #dde3e2;
+  --mf-sidebar-text: #45575a;
+  --mf-sidebar-muted: #64767a;
 
-  --mf-accent: #ffc800;
-  --mf-accent-hover: #f0bc00;
-  --mf-accent-edge: #e5a400;
-  --mf-accent-soft: #fff7d6;
-  --mf-accent-ink: #6e4800;
+  --mf-accent: #f2b90f;
+  --mf-accent-hover: #e3ac06;
+  --mf-accent-edge: #c99400;
+  --mf-accent-soft: #fbf1cf;
+  --mf-accent-ink: #5c4300;
+  --mf-accent-line: #ecd58b;
 
   --mf-on-dark: #ffffff;
   --mf-on-primary: #ffffff;
+  --mf-on-primary-soft: #d6ecea;
 
-  --mf-bg-app: #f7f8fa;
+  --mf-bg-app: #f4f6f5;
   --mf-bg-card: #ffffff;
-  --mf-bg-subtle: #f3f5f8;
-  --mf-bg-hover: #f3f5f8;
-  --mf-bg-muted: #ebebef;
-  --mf-bg-table-header: #f7f8fa;
-  --mf-bg-chip: #e6f7ff;
+  --mf-bg-subtle: #f1f4f3;
+  --mf-bg-hover: #eef2f1;
+  --mf-bg-muted: #e6ebea;
+  --mf-bg-table-header: #f6f8f7;
+  --mf-bg-chip: #eef2f1;
 
-  --mf-border: #e5e5e5;
-  --mf-border-light: #f0f2f5;
-  --mf-border-strong: #d0d5dd;
+  --mf-border: #dde3e2;
+  --mf-border-light: #e9eeed;
+  --mf-border-strong: #c3cdcb;
 
-  --mf-text-main: #3c3c3c;
-  --mf-text-sub: #5c6370;
-  --mf-text-muted: #6b7280;
-  --mf-text-faint: #9ca3af;
+  --mf-text-main: #18282a;
+  --mf-text-sub: #45575a;
+  --mf-text-muted: #64767a;
+  --mf-text-faint: #8fa0a3;
 
-  --mf-success: #16a34a;
-  --mf-warning: #ff9600;
-  --mf-error: #ff4b4b;
-  --mf-error-hover: #ef3b3b;
-  --mf-error-edge: #ea2b2b;
-  --mf-error-soft: #ffe8e8;
-  --mf-error-line: #fca5a5;
+  --mf-success: #1b8a4b;
+  --mf-success-line: #a9d9bd;
+  --mf-warning: #d98200;
+  --mf-error: #d93a3a;
+  --mf-error-hover: #c42f2f;
+  --mf-error-edge: #b02626;
+  --mf-error-soft: #fbe9e8;
+  --mf-error-line: #eeb4b1;
   --mf-info: #17968f;
 
-  --mf-badge-success-bg: #dcfce7;
-  --mf-badge-success-text: #166534;
-  --mf-badge-warning-bg: #fff3e0;
-  --mf-badge-warning-text: #9a5200;
-  --mf-badge-error-bg: #ffe8e8;
-  --mf-badge-error-text: #b91c1c;
+  --mf-badge-success-bg: #e6f4ec;
+  --mf-badge-success-text: #17633a;
+  --mf-badge-warning-bg: #fbf0dd;
+  --mf-badge-warning-text: #8a5200;
+  --mf-badge-error-bg: #fbe9e8;
+  --mf-badge-error-text: #a52a2a;
   --mf-badge-info-bg: #e3f3f2;
   --mf-badge-info-text: #0d5753;
-  --mf-badge-gold-bg: #fff7d6;
-  --mf-badge-gold-text: #7a5200;
+  --mf-badge-gold-bg: #fbf1cf;
+  --mf-badge-gold-text: #5c4300;
   --mf-badge-primary-bg: #e3f3f2;
   --mf-badge-primary-text: #0d5753;
-  --mf-badge-muted-bg: #ebebef;
-  --mf-badge-muted-text: #5c6370;
-  --mf-badge-violet-bg: #f3e8ff;
-  --mf-badge-violet-text: #6b21a8;
+  --mf-badge-muted-bg: #eef2f1;
+  --mf-badge-muted-text: #45575a;
+  --mf-badge-violet-bg: #eef2f1;
+  --mf-badge-violet-text: #45575a;
 
-  --mf-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
-  --mf-shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
-  --mf-shadow-xl: 0 24px 48px rgba(15, 23, 42, 0.22);
-  --mf-overlay: rgba(15, 23, 42, 0.48);
+  --mf-shadow-sm: 0 1px 2px rgba(16, 40, 42, 0.06);
+  --mf-shadow-lg: 0 10px 24px -6px rgba(16, 40, 42, 0.16);
+  --mf-shadow-xl: 0 24px 48px -12px rgba(16, 40, 42, 0.28);
+  --mf-overlay: rgba(16, 40, 42, 0.5);
 
-  --mf-radius-sm: 8px;
-  --mf-radius-md: 12px;
-  --mf-radius-lg: 14px;
-  --mf-radius-xl: 16px;
+  --mf-radius-sm: 6px;
+  --mf-radius-md: 8px;
+  --mf-radius-lg: 10px;
+  --mf-radius-xl: 12px;
+
+  --mf-space-1: 4px;
+  --mf-space-2: 8px;
+  --mf-space-3: 12px;
+  --mf-space-4: 16px;
+  --mf-space-5: 20px;
+  --mf-space-6: 24px;
+  --mf-space-8: 32px;
+  --mf-space-10: 40px;
+  --mf-control-h: 36px;
+  --mf-control-h-sm: 32px;
+  --mf-control-h-lg: 42px;
 
   --mf-sidebar-width: 260px;
   --mf-sidebar-collapsed: 72px;
   --mf-topbar-height: 58px;
   --mf-font: "Be Vietnam Pro", "Nunito", system-ui, -apple-system, sans-serif;
   --mf-font-heading: "Nunito", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+:root.dark {
+  --mf-primary: #2bb3ac;
+  --mf-primary-hover: #3ac4bd;
+  --mf-primary-edge: #1b8c86;
+  --mf-primary-soft: rgba(43, 179, 172, 0.16);
+  --mf-primary-ring: 0 0 0 3px rgba(43, 179, 172, 0.28);
+
+  --mf-brand: #2bb3ac;
+  --mf-brand-hover: #3ac4bd;
+  --mf-brand-edge: #1b8c86;
+  --mf-brand-soft: rgba(43, 179, 172, 0.16);
+  --mf-brand-line: rgba(43, 179, 172, 0.42);
+  --mf-brand-ink: #99ece7;
+
+  --mf-sidebar: #11191b;
+  --mf-sidebar-deep: #0b1113;
+  --mf-sidebar-line: #233235;
+  --mf-sidebar-text: #c2d0d2;
+  --mf-sidebar-muted: #889a9d;
+
+  --mf-bg-app: #0c1214;
+  --mf-bg-card: #141d20;
+  --mf-bg-subtle: #192427;
+  --mf-bg-hover: #1e2b2f;
+  --mf-bg-muted: #243337;
+  --mf-bg-table-header: #182326;
+  --mf-bg-chip: #1e2b2f;
+
+  --mf-border: #26363a;
+  --mf-border-light: #1e2c30;
+  --mf-border-strong: #354a4f;
+
+  --mf-text-main: #edf3f4;
+  --mf-text-sub: #b7c6c8;
+  --mf-text-muted: #889a9d;
+  --mf-text-faint: #637578;
+
+  --mf-badge-success-bg: rgba(27, 138, 75, 0.2);
+  --mf-badge-success-text: #7be2a7;
+  --mf-badge-warning-bg: rgba(217, 130, 0, 0.2);
+  --mf-badge-warning-text: #ffd180;
+  --mf-badge-error-bg: rgba(217, 58, 58, 0.2);
+  --mf-badge-error-text: #ff9c9c;
+  --mf-badge-info-bg: rgba(43, 179, 172, 0.2);
+  --mf-badge-info-text: #99ece7;
+  --mf-badge-gold-bg: rgba(242, 185, 15, 0.2);
+  --mf-badge-gold-text: #ffe082;
+  --mf-badge-primary-bg: rgba(43, 179, 172, 0.2);
+  --mf-badge-primary-text: #99ece7;
+  --mf-badge-muted-bg: #1e2b2f;
+  --mf-badge-muted-text: #b7c6c8;
+
+  --mf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --mf-shadow-lg: 0 10px 24px -6px rgba(0, 0, 0, 0.5);
+  --mf-shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
 }

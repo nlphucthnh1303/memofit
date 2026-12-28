@@ -1,16 +1,16 @@
 <div class="mf-page">
   <app-page-header
-    title="Tổng Quan Báo Cáo Điều Hành"
-    subtitle="Chỉ số tổng hợp kinh doanh, quy mô học viên và tài nguyên học liệu trên toàn hệ sinh thái"
+    title="Tổng quan"
+    subtitle="Việc đang chờ xử lý và tình hình vận hành hiện tại"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
     [secondaryActionDisabled]="isLoading()"
-    (secondaryActionClick)="loadOverview()"
+    (secondaryActionClick)="refresh()"
   />
 
   @if (isLoading()) {
     <div class="mf-card">
-      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang cập nhật số liệu phân tích điều hành...</span></div>
+      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải số liệu...</span></div>
     </div>
   } @else if (errorMessage()) {
     <div class="mf-card">
@@ -18,116 +18,139 @@
     </div>
   } @else {
     <div class="mf-stats">
-      <div class="mf-stat is-success">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Doanh thu PayOS</p>
-            <h3 class="mf-stat-value">{{ formatPrice(overview()?.totalRevenueVnd) }}</h3>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>payments</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview()?.totalOrders || 0 }} đơn hàng ghi nhận</div>
-      </div>
-
       <div class="mf-stat">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Tổng Học Viên</p>
-            <h3 class="mf-stat-value">{{ overview()?.totalUsers || 0 }}</h3>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>group</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview()?.totalActiveLearners || 0 }} tài khoản hoạt động</div>
+        <p class="mf-stat-label">Tổng học viên</p>
+        <h3 class="mf-stat-value">{{ overview()?.totalUsers || 0 }}</h3>
+        <div class="mf-stat-sub">{{ overview()?.totalActiveLearners || 0 }} tài khoản đang hoạt động</div>
       </div>
-
-      <div class="mf-stat is-accent">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Thuê bao PRO đang chạy</p>
-            <h3 class="mf-stat-value">{{ overview()?.activeSubscriptions || 0 }}</h3>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>workspace_premium</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview()?.totalSubscriptions || 0 }} lượt đăng ký tích lũy</div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Thuê bao đang hiệu lực</p>
+        <h3 class="mf-stat-value">{{ overview()?.activeSubscriptions || 0 }}</h3>
+        <div class="mf-stat-sub">{{ overview()?.totalSubscriptions || 0 }} lượt đăng ký từ trước đến nay</div>
       </div>
-
-      <div class="mf-stat is-info">
-        <div class="mf-stat-top">
-          <div>
-            <p class="mf-stat-label">Tài nguyên học liệu</p>
-            <h3 class="mf-stat-value">{{ overview()?.totalVocabularies || 0 }} <span class="mf-stat-unit">từ</span></h3>
-          </div>
-          <span class="mf-stat-icon"><mat-icon>auto_stories</mat-icon></span>
-        </div>
-        <div class="mf-stat-sub">{{ overview()?.totalExams || 0 }} đề thi kiểm tra</div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Đơn hàng</p>
+        <h3 class="mf-stat-value">{{ overview()?.totalOrders || 0 }}</h3>
+        <div class="mf-stat-sub"><a routerLink="/dashboard/executive-analytics" class="mf-btn-link">Xem báo cáo doanh thu</a></div>
+      </div>
+      <div class="mf-stat">
+        <p class="mf-stat-label">Học liệu</p>
+        <h3 class="mf-stat-value">{{ overview()?.totalVocabularies || 0 }} <span class="mf-stat-unit">từ</span></h3>
+        <div class="mf-stat-sub">{{ overview()?.totalExams || 0 }} đề thi</div>
       </div>
     </div>
+  }
 
-    <section class="mf-card">
+  <div class="bz-overview-grid">
+    <section class="mf-card" aria-labelledby="queue-title">
       <div class="mf-card-header">
-        <div>
-          <h2 class="mf-card-title">Học viên đăng ký gần nhất</h2>
-          <p class="mf-card-subtitle">Danh sách học viên vừa tạo tài khoản trên hệ thống</p>
-        </div>
-        <a routerLink="/dashboard/crm/users" class="mf-btn mf-btn-secondary mf-btn-sm">
-          <span>Xem tất cả học viên</span>
-          <mat-icon>arrow_forward</mat-icon>
-        </a>
+        <h2 class="mf-card-title" id="queue-title">Việc cần xử lý</h2>
       </div>
+      <ul class="bz-queue">
+        <li>
+          <a routerLink="/dashboard/billing/orders" class="bz-queue-row">
+            <span class="bz-queue-text">
+              <span class="bz-queue-name">Đơn hàng chờ thanh toán</span>
+              <span class="mf-sub">Đơn PayOS chưa ghi nhận tiền về</span>
+            </span>
+            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().pendingOrders }" />
+          </a>
+        </li>
+        <li>
+          <a routerLink="/dashboard/billing/subscriptions" class="bz-queue-row">
+            <span class="bz-queue-text">
+              <span class="bz-queue-name">Thuê bao hết hạn trong 7 ngày</span>
+              <span class="mf-sub">Cần nhắc gia hạn hoặc quét quá hạn</span>
+            </span>
+            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().expiringSubscriptions }" />
+          </a>
+        </li>
+        <li>
+          <a routerLink="/dashboard/question-bank" class="bz-queue-row">
+            <span class="bz-queue-text">
+              <span class="bz-queue-name">Câu hỏi chờ duyệt</span>
+              <span class="mf-sub">Câu hỏi do AI sinh chưa được kiểm duyệt</span>
+            </span>
+            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().pendingQuestions }" />
+          </a>
+        </li>
+        <li>
+          <a routerLink="/dashboard/crm/users" class="bz-queue-row">
+            <span class="bz-queue-text">
+              <span class="bz-queue-name">Tài khoản chờ xác thực</span>
+              <span class="mf-sub">Đã đăng ký nhưng chưa nhập mã xác thực</span>
+            </span>
+            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().unverifiedAccounts }" />
+          </a>
+        </li>
+        <li>
+          <a routerLink="/dashboard/crm/users" class="bz-queue-row">
+            <span class="bz-queue-text">
+              <span class="bz-queue-name">Tài khoản đang bị khóa</span>
+              <span class="mf-sub">Xem lại lý do khóa và mở khóa khi phù hợp</span>
+            </span>
+            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().bannedAccounts }" />
+          </a>
+        </li>
+      </ul>
+    </section>
 
+    <section class="mf-card" aria-labelledby="recent-title">
+      <div class="mf-card-header">
+        <h2 class="mf-card-title" id="recent-title">Học viên mới đăng ký</h2>
+        <a routerLink="/dashboard/crm/users" class="mf-btn-link">Tất cả học viên</a>
+      </div>
       <div class="mf-table-wrap">
         <table class="mf-table">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Tên học viên</th>
-              <th>Email</th>
+              <th>Học viên</th>
               <th>Vai trò</th>
               <th>Trạng thái</th>
               <th class="is-right">Ngày tạo</th>
             </tr>
           </thead>
           <tbody>
-            @if (recentUsers().length === 0) {
+            @for (u of recentUsers(); track u.id) {
               <tr>
-                <td colspan="6" class="is-state">
-                  <div class="mf-state">
-                    <div class="mf-state-icon"><mat-icon>person_off</mat-icon></div>
-                    <p class="mf-state-text">Chưa có học viên nào trong hệ thống.</p>
+                <td>
+                  <div class="bz-identity">
+                    <span class="mf-avatar">{{ (u.username || 'U').charAt(0).toUpperCase() }}</span>
+                    <div class="min-w-0">
+                      <a [routerLink]="['/dashboard/crm/users', u.id]" class="mf-entity-link">{{ u.username }}</a>
+                      <div class="mf-sub">{{ u.email }}</div>
+                    </div>
                   </div>
                 </td>
+                <td>{{ u.role | mfLabel:'role' }}</td>
+                <td>
+                  <app-badge [tone]="u.status === 'ACTIVE' ? 'success' : u.status === 'BANNED' ? 'danger' : 'warning'">
+                    {{ u.status | mfLabel:'userStatus' }}
+                  </app-badge>
+                </td>
+                <td class="is-right is-nowrap mf-num">{{ formatDate(u.created_at) }}</td>
               </tr>
-            } @else {
-              @for (user of recentUsers(); track user.id) {
-                <tr>
-                  <td class="mf-code">#{{ user.id }}</td>
-                  <td>
-                    <div class="flex items-center gap-2.5">
-                      <span class="mf-avatar">{{ (user.username || 'U').charAt(0).toUpperCase() }}</span>
-                      <span class="mf-entity">{{ user.username }}</span>
-                    </div>
-                  </td>
-                  <td>{{ user.email }}</td>
-                  <td>
-                    <span
-                      class="mf-badge"
-                      [class.mf-badge-violet]="user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'"
-                      [class.mf-badge-gold]="user.role === 'PRO_USER'"
-                      [class.mf-badge-muted]="user.role === 'USER'"
-                    >{{ user.role }}</span>
-                  </td>
-                  <td>
-                    <span class="mf-badge" [class.mf-badge-success]="user.status === 'ACTIVE'" [class.mf-badge-error]="user.status !== 'ACTIVE'">
-                      {{ user.status }}
-                    </span>
-                  </td>
-                  <td class="is-num mf-muted">{{ formatDate(user.created_at) }}</td>
-                </tr>
-              }
+            } @empty {
+              <tr>
+                <td colspan="4" class="is-state">
+                  <div class="mf-state"><p class="mf-state-text">{{ isLoading() ? 'Đang tải...' : 'Chưa có học viên nào đăng ký.' }}</p></div>
+                </td>
+              </tr>
             }
           </tbody>
         </table>
       </div>
     </section>
-  }
+  </div>
 </div>
+
+<ng-template #queueValue let-queue>
+  @if (queue.error) {
+    <span class="bz-queue-error" [attr.title]="queue.error">Không tải được</span>
+  } @else if (queue.count === null) {
+    <span class="mf-spinner is-sm"></span>
+  } @else {
+    <span class="bz-queue-count" [class.is-zero]="queue.count === 0">{{ queue.count }}</span>
+  }
+  <mat-icon class="bz-queue-chevron" aria-hidden="true">chevron_right</mat-icon>
+</ng-template>

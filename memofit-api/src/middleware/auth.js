@@ -24,12 +24,42 @@ const resolveUser = async (token) => {
 
   const account = await prisma.users.findUnique({
     where: { id: Number(verified.userId) },
-    select: { id: true, email: true, role: true, status: true, is_delete: true }
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      role_id: true,
+      status: true,
+      is_delete: true,
+      token_version: true,
+      admin_role: {
+        select: {
+          id: true,
+          role_code: true,
+          name: true,
+          admin_permissions: {
+            select: { module: true, action: true }
+          }
+        }
+      }
+    }
   });
 
-  if (!account || account.is_delete !== '0' || account.status !== 'ACTIVE' || !account.role) {
+  if (
+    !account ||
+    account.is_delete !== '0' ||
+    account.status !== 'ACTIVE' ||
+    !account.role ||
+    Number(verified.tokenVersion ?? 0) !== account.token_version
+  ) {
     return null;
   }
+
+  const roleCode = account.admin_role ? account.admin_role.role_code : account.role;
+  const isSuperAdmin = account.role === 'SUPER_ADMIN' || roleCode === 'SUPER_ADMIN';
+  const permissions = account.admin_role
+    ? account.admin_role.admin_permissions.map((p) => `${p.module}.${p.action}`)
+    : [];
 
   return {
     ...verified,
@@ -37,6 +67,11 @@ const resolveUser = async (token) => {
     userId: account.id,
     email: account.email,
     role: account.role,
+    role_id: account.role_id,
+    roleCode,
+    roleName: account.admin_role ? account.admin_role.name : null,
+    isSuperAdmin,
+    permissions,
     status: account.status
   };
 };

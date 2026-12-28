@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { LandingHeroView } from './features/landing/LandingHeroView';
 import { RegisterModal } from './features/auth/RegisterModal';
@@ -7,25 +7,64 @@ import { LoginModal } from './features/auth/LoginModal';
 import { ForgotPasswordModal } from './features/auth/ForgotPasswordModal';
 import { OnboardingQuestionnaireModal } from './features/onboarding/OnboardingQuestionnaireModal';
 import { FoundationView } from './features/foundation/FoundationView';
+import { LearnerDashboardView } from './features/dashboard/LearnerDashboardView';
 import { ListeningView } from './features/listening/ListeningView';
 import { ReadingView } from './features/reading/ReadingView';
 import { SpeakingView } from './features/speaking/SpeakingView';
 import { WritingView } from './features/writing/WritingView';
 import { AdaptiveView } from './features/adaptive/AdaptiveView';
-import { ExamView } from './features/exam/ExamView';
 import { PaymentModal } from './features/payment/PaymentModal';
 import { SrsReviewView } from './features/srs/SrsReviewView';
+import { NotebookView } from './features/notebook/NotebookView';
 import { UserProfileView } from './features/profile/UserProfileView';
 import { useGameStore } from './stores/gameStore';
 import { useAuthStore } from './stores/authStore';
 import { useToast } from './components/feedback/ToastContainer';
+import { subscriptionService } from './services/subscriptionService';
 
 export function App() {
-  const { activeTab } = useGameStore();
+  const { activeTab, enabledMenus, refreshAccessContext, setPro } = useGameStore();
   const { isAuthenticated } = useAuthStore();
   const { showToast } = useToast();
 
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const params = new URLSearchParams(window.location.search);
+    const paymentStatus = params.get('payment');
+    const orderCode = params.get('orderCode');
+    const sessionId = params.get('session_id');
+    if (!paymentStatus) return;
+
+    const cleanUrl = () => {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    };
+
+    if (paymentStatus === 'cancel') {
+      showToast('Bạn đã hủy phiên thanh toán Stripe', 'info');
+      cleanUrl();
+      return;
+    }
+
+    if (paymentStatus === 'success' && orderCode) {
+      subscriptionService
+        .verifySession(orderCode, sessionId)
+        .then(async (res) => {
+          if (res?.success) {
+            setPro(true);
+            await refreshAccessContext().catch(() => {});
+            showToast('Thanh toán Stripe thành công! Gói PRO đã được kích hoạt.', 'success');
+          } else {
+            showToast('Đơn hàng đang chờ xác nhận thanh toán từ Stripe', 'info');
+          }
+        })
+        .catch(() => {
+          showToast('Không thể xác thực trạng thái thanh toán Stripe', 'error');
+        })
+        .finally(cleanUrl);
+    }
+  }, [isAuthenticated, refreshAccessContext, setPro, showToast]);
 
   const [authModal, setAuthModal] = useState<'LOGIN' | 'REGISTER' | 'OTP' | 'FORGOT' | 'ONBOARDING' | null>(null);
   const [pendingEmail, setPendingEmail] = useState('');
@@ -82,13 +121,6 @@ export function App() {
           }}
           onSwitchToRegister={() => setAuthModal('REGISTER')}
           onSwitchToForgot={() => setAuthModal('FORGOT')}
-          onSwitchToOtp={(email) => {
-            setPendingEmail(email);
-            setOtpInitialError(null);
-            setOtpInitialCooldown(0);
-            setOtpInitialSent(false);
-            setAuthModal('OTP');
-          }}
         />
 
         <ForgotPasswordModal
@@ -116,15 +148,27 @@ export function App() {
   return (
     <AppShell onOpenPayment={() => setIsPaymentOpen(true)}>
       <div className="flex flex-col w-full">
-        {activeTab === 'foundation' && <FoundationView onOpenPayment={() => setIsPaymentOpen(true)} />}
-        {activeTab === 'listening' && <ListeningView onOpenPayment={() => setIsPaymentOpen(true)} />}
-        {activeTab === 'reading' && <ReadingView onOpenPayment={() => setIsPaymentOpen(true)} />}
-        {activeTab === 'speaking' && <SpeakingView onOpenPayment={() => setIsPaymentOpen(true)} />}
-        {activeTab === 'writing' && <WritingView onOpenPayment={() => setIsPaymentOpen(true)} />}
-        {activeTab === 'adaptive' && <AdaptiveView />}
-        {activeTab === 'srs' && <SrsReviewView />}
-        {activeTab === 'exam' && <ExamView />}
-        {activeTab === 'profile' && <UserProfileView onOpenPayment={() => setIsPaymentOpen(true)} />}
+        {enabledMenus.includes(activeTab) ? (
+          <>
+            {activeTab === 'dashboard' && <LearnerDashboardView />}
+            {activeTab === 'foundation' && <FoundationView onOpenPayment={() => setIsPaymentOpen(true)} />}
+            {activeTab === 'listening' && <ListeningView onOpenPayment={() => setIsPaymentOpen(true)} />}
+            {activeTab === 'reading' && <ReadingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+            {activeTab === 'speaking' && <SpeakingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+            {activeTab === 'writing' && <WritingView onOpenPayment={() => setIsPaymentOpen(true)} />}
+            {activeTab === 'adaptive' && <AdaptiveView />}
+            {activeTab === 'srs' && <SrsReviewView />}
+            {activeTab === 'notebook' && <NotebookView />}
+            {activeTab === 'profile' && <UserProfileView onOpenPayment={() => setIsPaymentOpen(true)} />}
+          </>
+        ) : (
+          <div className="mx-auto max-w-md my-12 rounded-2xl border-2 border-line bg-surface p-6 text-center">
+            <p className="font-heading text-base font-bold text-ink">Tính năng hiện đang bị khóa</p>
+            <p className="mt-2 text-sm text-ink-muted">
+              Tính năng này chưa được bật cho gói cước hoặc tài khoản của bạn.
+            </p>
+          </div>
+        )}
       </div>
 
       {authModal === 'ONBOARDING' && (

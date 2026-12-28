@@ -203,20 +203,25 @@ exports.getPromptById = async (promptId, userId = null, isStaff = false) => {
 };
 
 exports.createPrompt = async (payload) => {
+  const part = payload.toeic_part || 'WRITING_PART_3';
+  const defaultMinWords = part === 'WRITING_PART_3' ? 300 : part === 'WRITING_PART_2' ? 50 : 5;
+  const defaultMaxWords = part === 'WRITING_PART_3' ? 600 : part === 'WRITING_PART_2' ? 200 : 50;
+  const keywords = part === 'WRITING_PART_1' ? (payload.target_keywords || []).slice(0, 2) : [];
+
   return prisma.writing_prompts.create({
     data: {
       title: payload.title,
       level: payload.level || 'B1',
-      toeic_part: payload.toeic_part || 'WRITING_PART_3',
+      toeic_part: part,
       image_url: payload.image_url || null,
       access_tier: payload.access_tier || 'FREE',
       is_reference: Boolean(payload.is_reference),
       prompt_text: payload.prompt_text,
-      target_keywords: payload.target_keywords || [],
+      target_keywords: keywords,
       outline_hints: payload.outline_hints || [],
       model_answer: payload.model_answer || null,
-      min_words: payload.min_words ?? 60,
-      max_words: payload.max_words ?? 150,
+      min_words: payload.min_words ?? defaultMinWords,
+      max_words: payload.max_words ?? defaultMaxWords,
       collection_id: payload.collection_id ? Number(payload.collection_id) : null,
       stage_id: payload.stage_id ? Number(payload.stage_id) : null,
       is_delete: '0'
@@ -334,10 +339,12 @@ exports.createSubmission = async (userId, payload) => {
     await subscriptionGuard.assertTierAccess(uid, prompt.access_tier);
   }
 
-  const resolvedKeywords =
-    payload.targetKeywords && payload.targetKeywords.length > 0
-      ? payload.targetKeywords
-      : normalizeKeywordList(prompt?.target_keywords);
+  const activePart = prompt?.toeic_part || 'WRITING_PART_3';
+  const resolvedKeywords = activePart === 'WRITING_PART_1'
+    ? (payload.targetKeywords && payload.targetKeywords.length > 0
+        ? payload.targetKeywords.slice(0, 2)
+        : normalizeKeywordList(prompt?.target_keywords).slice(0, 2))
+    : [];
 
   const metrics = analyzeTextMetrics(payload.content, resolvedKeywords);
   const resolvedTitle =
@@ -371,7 +378,7 @@ exports.createSubmission = async (userId, payload) => {
     });
   }
 
-  const creditState = await subscriptionGuard.consumeAiCredit(uid);
+  await subscriptionGuard.assertAiQuota(uid);
 
   const evaluation = await aiService.evaluateParagraph({
     promptText: prompt?.prompt_text || resolvedTitle,
@@ -383,6 +390,8 @@ exports.createSubmission = async (userId, payload) => {
     minWords: prompt?.min_words || 60,
     maxWords: prompt?.max_words || 150
   });
+
+  const creditState = await subscriptionGuard.consumeAiCredit(uid, 'WRITING_EVALUATE');
 
   const createdSubmission = await prisma.$transaction(async (tx) => {
     const created = await tx.writing_submissions.create({
@@ -482,9 +491,12 @@ exports.evaluateSubmission = async (userId, submissionId, payload = {}) => {
 
   const metrics = analyzeTextMetrics(nextContent, resolvedKeywords);
 
+  await subscriptionGuard.assertAiQuota(uid);
+
   const evaluation = await aiService.evaluateParagraph({
     promptText: existing.prompt?.prompt_text || nextTitle || 'Bài viết tự do',
     level: existing.prompt?.level || 'B1',
+    toeicPart: existing.prompt?.toeic_part || 'WRITING_PART_3',
     content: nextContent,
     targetKeywords: metrics.targetKeywords,
     usedKeywords: metrics.usedKeywords,
@@ -492,7 +504,9 @@ exports.evaluateSubmission = async (userId, submissionId, payload = {}) => {
     maxWords: existing.prompt?.max_words || 150
   });
 
-  return await prisma.$transaction(async (tx) => {
+  const creditState = await subscriptionGuard.consumeAiCredit(uid, 'WRITING_EVALUATE');
+
+  const updated = await prisma.$transaction(async (tx) => {
     const updated = await tx.writing_submissions.update({
       where: { id: existing.id },
       data: {
@@ -537,6 +551,11 @@ exports.evaluateSubmission = async (userId, submissionId, payload = {}) => {
 
     return updated;
   });
+
+  return {
+    ...updated,
+    aiCreditsRemaining: creditState.aiCreditsRemaining
+  };
 };
 
 exports.deleteSubmission = async (userId, submissionId) => {

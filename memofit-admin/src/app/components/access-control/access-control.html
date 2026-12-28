@@ -1,0 +1,737 @@
+<div class="mf-page">
+  <app-page-header
+    title="Phân quyền"
+    subtitle="Quyền theo vai trò, theo tài khoản, theo gói đăng ký và theo chức năng"
+    secondaryActionLabel="Làm mới"
+    secondaryActionIcon="refresh"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="loadAll()"
+  />
+
+  @if (isLoading() && !catalog()) {
+    <section class="mf-card">
+      <div class="mf-loading ac-state"><span class="mf-spinner"></span><span>Đang tải dữ liệu phân quyền…</span></div>
+    </section>
+  } @else if (errorMessage()) {
+    <section class="mf-card">
+      <app-error-state [message]="errorMessage()" (retry)="loadAll()" />
+    </section>
+  } @else {
+    <app-tabs [tabs]="tabs()" [(active)]="activeTab" ariaLabel="Cấp độ phân quyền" />
+
+    @switch (activeTab()) {
+      @case ('roles') {
+        <div class="ac-layout">
+          <aside class="mf-card ac-side" aria-label="Danh sách vai trò">
+            <div class="ac-side-head">
+              <h2 class="ac-side-title">Vai trò</h2>
+              <app-button size="sm" icon="add" (click)="openCreateRole()">Tạo vai trò</app-button>
+            </div>
+            <div class="ac-rows">
+              @for (role of roles(); track role.id) {
+                <app-list-row [selected]="role.id === selectedRoleId()" (click)="selectRole(role)">
+                  <span class="ac-row-main">
+                    <span class="ac-row-title">{{ role.name }}</span>
+                    <span class="ac-row-sub">{{ role.role_code }} · {{ accountCountOf(role) }} tài khoản</span>
+                  </span>
+                  <span class="ac-row-meta">{{ permissionCountOf(role) }}/{{ totalPermissionCount() }}</span>
+                </app-list-row>
+              }
+            </div>
+          </aside>
+
+          <section class="mf-card ac-main">
+            @if (selectedRole(); as role) {
+              <header class="ac-main-head">
+                <div class="ac-main-heading">
+                  <h2 class="ac-main-title">{{ role.name }}</h2>
+                  <p class="mf-sub">{{ role.description || 'Chưa có mô tả' }}</p>
+                  <div class="ac-meta">
+                    <app-badge [tone]="role.is_system ? 'brand' : 'neutral'">{{ role.is_system ? 'Mặc định' : 'Tự tạo' }}</app-badge>
+                    <span>{{ accountCountOf(role) }} tài khoản</span>
+                    <span>{{ roleDraftCount() }}/{{ totalPermissionCount() }} quyền</span>
+                  </div>
+                </div>
+                <div class="ac-main-actions">
+                  @if (!role.is_system && !isFullAccessRole()) {
+                    <app-button
+                      variant="danger"
+                      [loading]="deletingRoleId() === role.id"
+                      (click)="deleteRole(role)"
+                    >
+                      Xóa vai trò
+                    </app-button>
+                  }
+                  <app-button variant="ghost" [disabled]="!isRoleDirty()" (click)="resetRoleDraft()">Hoàn tác</app-button>
+                  <app-button
+                    variant="primary"
+                    [disabled]="!isRoleDirty() || isFullAccessRole()"
+                    [loading]="isSavingRole()"
+                    (click)="saveRole()"
+                  >
+                    Lưu quyền
+                  </app-button>
+                </div>
+              </header>
+
+              @if (isFullAccessRole()) {
+                <p class="ac-note">Vai trò này luôn có toàn bộ quyền và không chỉnh được.</p>
+              }
+
+              <div class="mf-table-wrap">
+                <table class="mf-table ac-matrix">
+                  <thead>
+                    <tr>
+                      <th scope="col">Phân hệ</th>
+                      @for (action of actions(); track action.code) {
+                        <th scope="col" class="is-center">{{ action.label }}</th>
+                      }
+                      <th scope="col" class="is-right">Đã cấp</th>
+                    </tr>
+                  </thead>
+                  @for (group of moduleGroups(); track group.code) {
+                    <tbody>
+                      <tr class="ac-group-row">
+                        <th scope="colgroup" [attr.colspan]="actions().length + 2">{{ group.label }}</th>
+                      </tr>
+                      @for (module of group.modules; track module.code) {
+                        <tr>
+                          <th scope="row">
+                            <div class="ac-module">
+                            <app-checkbox
+                              [checked]="moduleGrantedCount(module) === module.actions.length"
+                              [indeterminate]="moduleGrantedCount(module) > 0 && moduleGrantedCount(module) < module.actions.length"
+                              [disabled]="isFullAccessRole()"
+                              [ariaLabel]="'Tất cả quyền của ' + module.label"
+                              (checkedChange)="toggleModule(module)"
+                            />
+                            <span class="ac-module-text">
+                              <span class="mf-entity">{{ module.label }}</span>
+                              <span class="mf-sub">{{ module.description }}</span>
+                            </span>
+                            </div>
+                          </th>
+                          @for (action of actions(); track action.code) {
+                            <td class="is-center">
+                              @if (moduleSupports(module, action.code)) {
+                                <app-checkbox
+                                  [checked]="isGranted(module.code, action.code)"
+                                  [disabled]="isFullAccessRole()"
+                                  [ariaLabel]="action.label + ' ' + module.label"
+                                  (checkedChange)="togglePermission(module.code, action.code)"
+                                />
+                              } @else {
+                                <span class="ac-na" aria-hidden="true">—</span>
+                              }
+                            </td>
+                          }
+                          <td class="is-num">{{ moduleGrantedCount(module) }}/{{ module.actions.length }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  }
+                </table>
+              </div>
+            } @else {
+              <p class="ac-empty">Chưa có vai trò nào.</p>
+            }
+          </section>
+        </div>
+      }
+
+      @case ('accounts') {
+        <div class="ac-layout">
+          <aside class="mf-card ac-side" aria-label="Danh sách tài khoản">
+            <div class="ac-side-head is-stack">
+              <div class="ac-side-head">
+                <h2 class="ac-side-title">Tài khoản</h2>
+                <app-button size="sm" icon="person_add" (click)="openCreateStaff()">Tạo nhân viên</app-button>
+              </div>
+              <app-input
+                type="search"
+                icon="search"
+                placeholder="Tìm theo tên hoặc email"
+                ariaLabel="Tìm tài khoản"
+                [ngModel]="accountQuery()"
+                (ngModelChange)="accountQuery.set($event)"
+              />
+              <app-tabs variant="segment" [tabs]="accountTypeTabs()" [(active)]="accountType" ariaLabel="Loại tài khoản" />
+            </div>
+            <div class="ac-rows">
+              @for (user of filteredUsers(); track user.id) {
+                <app-list-row [selected]="user.id === selectedUserId()" (click)="selectUser(user)">
+                  <span class="mf-avatar" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
+                  <span class="ac-row-main">
+                    <span class="ac-row-title">{{ user.username }}</span>
+                    <span class="ac-row-sub">{{ user.email }}</span>
+                  </span>
+                  <span class="ac-row-meta">{{ user.admin_role?.name || (user.role | mfLabel: 'role') }}</span>
+                </app-list-row>
+              } @empty {
+                <p class="ac-empty">Không có tài khoản phù hợp.</p>
+              }
+            </div>
+          </aside>
+
+          <section class="mf-card ac-main">
+            @if (selectedUser(); as user) {
+              <header class="ac-main-head">
+                <div class="ac-identity">
+                  <span class="mf-avatar is-lg" aria-hidden="true">{{ user.username.charAt(0).toUpperCase() }}</span>
+                  <div class="ac-main-heading">
+                    <h2 class="ac-main-title">{{ user.username }}</h2>
+                    <p class="mf-sub">{{ user.email }}</p>
+                  </div>
+                </div>
+                <dl class="ac-facts">
+                  <div>
+                    <dt>Vai trò</dt>
+                    <dd>{{ user.admin_role?.name || (user.role | mfLabel: 'role') }}</dd>
+                  </div>
+                  <div>
+                    <dt>Gói</dt>
+                    <dd>{{ selectedUserPlanLabel() }}</dd>
+                  </div>
+                  <div>
+                    <dt>Trạng thái</dt>
+                    <dd>
+                      <app-badge [tone]="user.status === 'ACTIVE' ? 'success' : 'neutral'">
+                        {{ user.status | mfLabel: 'userStatus' }}
+                      </app-badge>
+                    </dd>
+                  </div>
+                </dl>
+              </header>
+
+              @if (selectedUserIsStaff() && user.role !== 'SUPER_ADMIN') {
+                <section class="ac-section" aria-label="Quản lý tài khoản nhân viên">
+                  <div class="ac-section-head">
+                    <h3 class="ac-section-title">Quản lý nhân viên</h3>
+                    <div class="ac-main-actions">
+                      <app-select
+                        size="sm"
+                        placeholder="Chọn vai trò"
+                        ariaLabel="Vai trò nhân viên"
+                        [(ngModel)]="editStaffRoleId"
+                      >
+                        @for (r of roles(); track r.id) {
+                          <app-option [value]="r.id">{{ r.name }}</app-option>
+                        }
+                      </app-select>
+                      <app-button size="sm" variant="primary" [loading]="isUpdatingStaff()" (click)="assignStaffRole(user)">
+                        Gán vai trò
+                      </app-button>
+                      <app-button
+                        size="sm"
+                        [variant]="user.status === 'ACTIVE' ? 'danger' : 'primary'"
+                        [loading]="isUpdatingStaff()"
+                        (click)="toggleAccountStatus(user)"
+                      >
+                        {{ user.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Mở khóa' }}
+                      </app-button>
+                    </div>
+                  </div>
+                </section>
+              }
+
+              @if (!selectedUserIsStaff()) {
+              <section class="ac-section" aria-labelledby="ac-overrides-title">
+                <div class="ac-section-head">
+                  <h3 id="ac-overrides-title" class="ac-section-title">Ngoại lệ riêng của tài khoản</h3>
+                  <app-button size="sm" icon="add" (click)="openOverride()">Thêm ngoại lệ</app-button>
+                </div>
+                @if (selectedUserOverrides().length > 0) {
+                  <div class="mf-table-wrap">
+                    <table class="mf-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Quyền</th>
+                          <th scope="col">Hiệu lực</th>
+                          <th scope="col">Giá trị</th>
+                          <th scope="col">Hết hạn</th>
+                          <th scope="col">Lý do</th>
+                          <th scope="col">Người cấp</th>
+                          <th scope="col" class="is-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (override of selectedUserOverrides(); track override.id) {
+                          <tr>
+                            <td class="mf-entity">{{ targetLabel(override.target) }}</td>
+                            <td>
+                              <app-badge [tone]="override.effect === 'DENY' ? 'danger' : 'success'">
+                                {{ effectLabel(override.effect) }}
+                              </app-badge>
+                            </td>
+                            <td>{{ override.value ?? '—' }}</td>
+                            <td class="is-nowrap">{{ override.expiresAt ? (override.expiresAt | date: 'dd/MM/yyyy') : 'Không hết hạn' }}</td>
+                            <td class="mf-muted">{{ override.reason }}</td>
+                            <td>{{ override.grantedBy }}</td>
+                            <td class="is-right">
+                              <app-button
+                                variant="danger"
+                                [iconOnly]="true"
+                                icon="delete_outline"
+                                title="Gỡ ngoại lệ"
+                                [loading]="removingOverrideId() === override.id"
+                                (click)="removeOverride(override)"
+                              />
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="ac-empty">Tài khoản này chưa có ngoại lệ. Quyền lấy hoàn toàn từ vai trò và gói.</p>
+                }
+              </section>
+              }
+
+              @if (selectedUserIsStaff()) {
+                <section class="ac-section" aria-labelledby="ac-inherit-title">
+                  <div class="ac-section-head">
+                    <h3 id="ac-inherit-title" class="ac-section-title">Quyền từ vai trò</h3>
+                    @if (selectedUserRole(); as role) {
+                      <app-button variant="link" size="sm" (click)="editRoleFromFeature(role)">Sửa vai trò {{ role.name }}</app-button>
+                    }
+                  </div>
+                  @if (selectedUserRole()) {
+                    <div class="mf-table-wrap">
+                      <table class="mf-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Phân hệ</th>
+                            <th scope="col">Hành động được cấp</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (module of allModules(); track module.code) {
+                            <tr>
+                              <td class="mf-entity">{{ module.label }}</td>
+                              <td>
+                                <span class="ac-chips">
+                                  @for (action of actions(); track action.code) {
+                                    @if (userGrantedActions(module).includes(action.code)) {
+                                      <span class="mf-chip">{{ action.label }}</span>
+                                    }
+                                  }
+                                  @if (userGrantedActions(module).length === 0) {
+                                    <span class="mf-muted">Không có quyền</span>
+                                  }
+                                </span>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="ac-empty">Vai trò của tài khoản này chưa được cấu hình quyền.</p>
+                  }
+                </section>
+              } @else {
+                <section class="ac-section" aria-labelledby="ac-plan-title">
+                  <div class="ac-section-head">
+                    <h3 id="ac-plan-title" class="ac-section-title">Quyền lợi từ gói {{ selectedUserPlanLabel() }}</h3>
+                    <app-button variant="link" size="sm" (click)="activeTab.set('plans')">Sửa quyền lợi gói</app-button>
+                  </div>
+                  <div class="mf-table-wrap">
+                    <table class="mf-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Chức năng</th>
+                          <th scope="col">Quyền lợi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (feature of allLearnerFeatures(); track feature.code) {
+                          <tr>
+                            <td class="mf-entity">{{ feature.label }}</td>
+                            <td>
+                              @if (hasEntitlement(selectedUserPlanCode(), feature.code)) {
+                                {{ formatEntitlement(feature, entitlementOf(selectedUserPlanCode(), feature.code)) }}
+                              } @else {
+                                <span class="mf-muted">Chưa cấu hình</span>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              }
+            } @else {
+              <p class="ac-empty">Chọn một tài khoản để xem quyền.</p>
+            }
+          </section>
+        </div>
+      }
+
+      @case ('plans') {
+        <section class="mf-card">
+          <div class="mf-table-wrap">
+            <table class="mf-table ac-matrix ac-plan-matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Chức năng học viên</th>
+                  @for (plan of planColumns(); track plan.code) {
+                    <th scope="col">
+                      <span class="ac-plan-name">{{ plan.label }}</span>
+                      <span class="ac-plan-code">{{ plan.code }}{{ plan.isActive ? '' : ' · đang tắt' }}</span>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              @for (group of learnerFeatureGroups(); track group.code) {
+                <tbody>
+                  <tr class="ac-group-row">
+                    <th scope="colgroup" [attr.colspan]="planColumns().length + 1">{{ group.label }}</th>
+                  </tr>
+                  @for (feature of group.features; track feature.code) {
+                    <tr>
+                      <th scope="row">
+                        <div class="ac-module">
+                          <span class="ac-module-text">
+                            <span class="mf-entity">{{ feature.label }}</span>
+                            <span class="mf-sub">{{ feature.description }}</span>
+                          </span>
+                        </div>
+                      </th>
+                      @for (plan of planColumns(); track plan.code) {
+                        <td>
+                          @switch (feature.kind) {
+                            @case ('BOOLEAN') {
+                              <app-switch
+                                [checked]="entitlementOf(plan.code, feature.code) === true"
+                                [ariaLabel]="feature.label + ' cho ' + plan.label"
+                                (checkedChange)="setEntitlement(plan.code, feature.code, $event)"
+                              />
+                            }
+                            @case ('LIMIT') {
+                              <app-input
+                                type="number"
+                                size="sm"
+                                placeholder="Không giới hạn"
+                                [min]="0"
+                                [suffix]="feature.unit"
+                                [ariaLabel]="feature.label + ' cho ' + plan.label"
+                                [ngModel]="entitlementOf(plan.code, feature.code)"
+                                (ngModelChange)="setEntitlement(plan.code, feature.code, $event)"
+                              />
+                            }
+                            @case ('SCOPE') {
+                              <app-select
+                                size="sm"
+                                placeholder="Chưa cấu hình"
+                                [ariaLabel]="feature.label + ' cho ' + plan.label"
+                                [ngModel]="entitlementOf(plan.code, feature.code)"
+                                (ngModelChange)="setEntitlement(plan.code, feature.code, $event)"
+                              >
+                                @for (option of feature.options; track option) {
+                                  <app-option [value]="option">{{ option }}</app-option>
+                                }
+                              </app-select>
+                            }
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              }
+              <tfoot>
+                <tr>
+                  <th scope="row">Lưu thay đổi</th>
+                  @for (plan of planColumns(); track plan.code) {
+                    <td>
+                      <app-button
+                        size="sm"
+                        variant="primary"
+                        [disabled]="!isPlanDirty(plan.code)"
+                        [loading]="savingPlanCode() === plan.code"
+                        (click)="savePlan(plan.code)"
+                      >
+                        Lưu {{ plan.label }}
+                      </app-button>
+                    </td>
+                  }
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      }
+
+      @case ('features') {
+        <div class="ac-layout">
+          <aside class="mf-card ac-side" aria-label="Danh sách chức năng">
+            <div class="ac-side-head is-stack">
+              <app-input
+                type="search"
+                icon="search"
+                placeholder="Tìm chức năng"
+                ariaLabel="Tìm chức năng"
+                [ngModel]="featureQuery()"
+                (ngModelChange)="featureQuery.set($event)"
+              />
+              <app-tabs variant="segment" [tabs]="accountTypeTabs()" [(active)]="featureScope" ariaLabel="Nhóm chức năng" />
+            </div>
+            <div class="ac-rows">
+              @for (entry of filteredFeatures(); track entry.code) {
+                <app-list-row [selected]="entry.code === selectedFeatureCode()" (click)="selectedFeatureCode.set(entry.code)">
+                  <span class="ac-row-main">
+                    <span class="ac-row-title">{{ entry.label }}</span>
+                    <span class="ac-row-sub">{{ entry.groupLabel }}</span>
+                  </span>
+                  @if (!isFeatureEnabled(entry.code)) {
+                    <span class="ac-row-meta">Đang tắt</span>
+                  }
+                </app-list-row>
+              } @empty {
+                <p class="ac-empty">Không có chức năng phù hợp.</p>
+              }
+            </div>
+          </aside>
+
+          <section class="mf-card ac-main">
+            @if (selectedFeature(); as feature) {
+              <header class="ac-main-head">
+                <div class="ac-main-heading">
+                  <h2 class="ac-main-title">{{ feature.label }}</h2>
+                  <p class="mf-sub">{{ feature.description }}</p>
+                  <div class="ac-meta">
+                    <span class="mf-code">{{ feature.code }}</span>
+                    <span>{{ feature.groupLabel }}</span>
+                    @if (featureNote(feature.code); as note) {
+                      <span>{{ note }}</span>
+                    }
+                  </div>
+                </div>
+                <app-switch
+                  [checked]="isFeatureEnabled(feature.code)"
+                  [disabled]="savingFeatureCode() === feature.code"
+                  (checkedChange)="toggleFeature(feature.code, $event)"
+                >
+                  {{ isFeatureEnabled(feature.code) ? 'Đang bật' : 'Đang tắt' }}
+                </app-switch>
+              </header>
+
+              @if (feature.staffModule; as module) {
+                <section class="ac-section" aria-labelledby="ac-feature-roles">
+                  <div class="ac-section-head">
+                    <h3 id="ac-feature-roles" class="ac-section-title">Vai trò được dùng chức năng này</h3>
+                  </div>
+                  <div class="mf-table-wrap">
+                    <table class="mf-table ac-matrix">
+                      <thead>
+                        <tr>
+                          <th scope="col">Vai trò</th>
+                          @for (action of actions(); track action.code) {
+                            @if (moduleSupports(module, action.code)) {
+                              <th scope="col" class="is-center">{{ action.label }}</th>
+                            }
+                          }
+                          <th scope="col" class="is-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (role of roles(); track role.id) {
+                          <tr>
+                            <th scope="row" class="mf-entity">{{ role.name }}</th>
+                            @for (action of actions(); track action.code) {
+                              @if (moduleSupports(module, action.code)) {
+                                <td class="is-center">
+                                  @if (roleHasAction(role, module.code, action.code)) {
+                                    <mat-icon class="ac-yes" [attr.aria-label]="'Có quyền ' + action.label">check</mat-icon>
+                                  } @else {
+                                    <span class="ac-na" [attr.aria-label]="'Không có quyền ' + action.label">—</span>
+                                  }
+                                </td>
+                              }
+                            }
+                            <td class="is-right">
+                              <app-button variant="link" size="sm" (click)="editRoleFromFeature(role)">Sửa vai trò</app-button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              }
+
+              @if (feature.learnerFeature; as learnerFeature) {
+                <section class="ac-section" aria-labelledby="ac-feature-plans">
+                  <div class="ac-section-head">
+                    <h3 id="ac-feature-plans" class="ac-section-title">Quyền lợi theo gói</h3>
+                    <app-button variant="link" size="sm" (click)="activeTab.set('plans')">Sửa quyền lợi gói</app-button>
+                  </div>
+                  <div class="mf-table-wrap">
+                    <table class="mf-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Gói</th>
+                          <th scope="col">Quyền lợi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (plan of planColumns(); track plan.code) {
+                          <tr>
+                            <td class="mf-entity">{{ plan.label }}</td>
+                            <td>
+                              @if (hasEntitlement(plan.code, learnerFeature.code)) {
+                                {{ formatEntitlement(learnerFeature, entitlementOf(plan.code, learnerFeature.code)) }}
+                              } @else {
+                                <span class="mf-muted">Chưa cấu hình</span>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              }
+
+              <section class="ac-section" aria-labelledby="ac-feature-overrides">
+                <div class="ac-section-head">
+                  <h3 id="ac-feature-overrides" class="ac-section-title">Ngoại lệ theo tài khoản ({{ selectedFeatureOverrides().length }})</h3>
+                </div>
+                @if (selectedFeatureOverrides().length > 0) {
+                  <div class="mf-table-wrap">
+                    <table class="mf-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Tài khoản</th>
+                          <th scope="col">Quyền</th>
+                          <th scope="col">Hiệu lực</th>
+                          <th scope="col">Giá trị</th>
+                          <th scope="col">Hết hạn</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (override of selectedFeatureOverrides(); track override.id) {
+                          <tr>
+                            <td>
+                              <app-button variant="link" size="sm" (click)="openAccount(override.username)">{{ override.username }}</app-button>
+                            </td>
+                            <td>{{ targetLabel(override.target) }}</td>
+                            <td>
+                              <app-badge [tone]="override.effect === 'DENY' ? 'danger' : 'success'">
+                                {{ effectLabel(override.effect) }}
+                              </app-badge>
+                            </td>
+                            <td>{{ override.value ?? '—' }}</td>
+                            <td class="is-nowrap">{{ override.expiresAt ? (override.expiresAt | date: 'dd/MM/yyyy') : 'Không hết hạn' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="ac-empty">Chưa có tài khoản nào được cấp hoặc chặn riêng chức năng này.</p>
+                }
+              </section>
+            } @else {
+              <p class="ac-empty">Chọn một chức năng để xem ai được dùng.</p>
+            }
+          </section>
+        </div>
+      }
+    }
+  }
+
+  @if (isCreateRoleOpen()) {
+    <app-modal heading="Tạo vai trò" size="sm" (closed)="isCreateRoleOpen.set(false)">
+      <app-form-field label="Mã vai trò" [required]="true" forId="newRoleCode">
+        <app-input inputId="newRoleCode" placeholder="EDITOR_LEAD" [uppercase]="true" [(ngModel)]="newRoleCode" />
+      </app-form-field>
+      <app-form-field label="Tên vai trò" [required]="true" forId="newRoleName">
+        <app-input inputId="newRoleName" placeholder="Trưởng nhóm biên tập" [(ngModel)]="newRoleName" />
+      </app-form-field>
+      <app-form-field label="Mô tả" forId="newRoleDescription">
+        <app-textarea placeholder="Mô tả phạm vi công việc của vai trò" inputId="newRoleDescription" [rows]="3" [(ngModel)]="newRoleDescription" />
+      </app-form-field>
+      <div modalFooter>
+        <app-button (click)="isCreateRoleOpen.set(false)">Hủy</app-button>
+        <app-button variant="primary" [loading]="isCreatingRole()" (click)="createRole()">Tạo vai trò</app-button>
+      </div>
+    </app-modal>
+  }
+
+  @if (isCreateStaffOpen()) {
+    <app-modal heading="Tạo tài khoản nhân viên" size="sm" (closed)="isCreateStaffOpen.set(false)">
+      <app-form-field label="Tên đăng nhập" [required]="true" forId="newStaffUsername">
+        <app-input inputId="newStaffUsername" placeholder="nhanvien01" [(ngModel)]="newStaffUsername" />
+      </app-form-field>
+      <app-form-field label="Email" [required]="true" forId="newStaffEmail">
+        <app-input inputId="newStaffEmail" type="email" placeholder="nhanvien@memofit.vn" [(ngModel)]="newStaffEmail" />
+      </app-form-field>
+      <app-form-field label="Mật khẩu" [required]="true" forId="newStaffPassword">
+        <app-input inputId="newStaffPassword" type="password" placeholder="Tối thiểu 8 ký tự" [(ngModel)]="newStaffPassword" />
+      </app-form-field>
+      <app-form-field label="Vai trò" [required]="true" forId="newStaffRoleId">
+        <app-select inputId="newStaffRoleId" placeholder="Chọn vai trò" [(ngModel)]="newStaffRoleId">
+          @for (r of roles(); track r.id) {
+            <app-option [value]="r.id">{{ r.name }}</app-option>
+          }
+        </app-select>
+      </app-form-field>
+      <div modalFooter>
+        <app-button (click)="isCreateStaffOpen.set(false)">Hủy</app-button>
+        <app-button variant="primary" [loading]="isCreatingStaff()" (click)="createStaff()">Tạo nhân viên</app-button>
+      </div>
+    </app-modal>
+  }
+
+  @if (isOverrideOpen() && selectedUser(); as user) {
+    <app-modal heading="Thêm ngoại lệ" [subtitle]="user.username + ' · ' + user.email" (closed)="isOverrideOpen.set(false)">
+      <div class="mf-form-grid">
+        <app-form-field label="Phạm vi" forId="overrideScope">
+          <app-select inputId="overrideScope" [(ngModel)]="overrideDraft.scope" (changed)="overrideDraft.target = ''">
+            @for (type of catalog()?.accountTypes ?? []; track type.code) {
+              <app-option [value]="type.code">{{ type.label }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+        <app-form-field label="Hiệu lực" forId="overrideEffect">
+          <app-select inputId="overrideEffect" [(ngModel)]="overrideDraft.effect">
+            @for (effect of catalog()?.overrideEffects ?? []; track effect.code) {
+              <app-option [value]="effect.code">{{ effect.label }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+      </div>
+      <app-form-field label="Quyền" [required]="true" forId="overrideTarget">
+        <app-select
+          inputId="overrideTarget"
+          placeholder="Chọn quyền"
+          [searchable]="true"
+          [options]="overrideTargets()"
+          [(ngModel)]="overrideDraft.target"
+        />
+      </app-form-field>
+      <div class="mf-form-grid">
+        <app-form-field label="Giá trị" forId="overrideValue">
+          <app-input inputId="overrideValue" placeholder="20 hoặc Part 1–5" [(ngModel)]="overrideDraft.value" />
+        </app-form-field>
+        <app-form-field label="Thời hạn" forId="overrideDuration">
+          <app-select inputId="overrideDuration" [(ngModel)]="overrideDraft.durationDays">
+            @for (duration of catalog()?.overrideDurations ?? []; track duration.label) {
+              <app-option [value]="duration.days">{{ duration.label }}</app-option>
+            }
+          </app-select>
+        </app-form-field>
+      </div>
+      <app-form-field label="Lý do" [required]="true" forId="overrideReason">
+        <app-textarea placeholder="Lý do cấp hoặc thu hồi quyền cho tài khoản này" inputId="overrideReason" [rows]="3" [(ngModel)]="overrideDraft.reason" />
+      </app-form-field>
+      <div modalFooter>
+        <app-button (click)="isOverrideOpen.set(false)">Hủy</app-button>
+        <app-button variant="primary" [loading]="isSavingOverride()" (click)="saveOverride()">Thêm ngoại lệ</app-button>
+      </div>
+    </app-modal>
+  }
+</div>

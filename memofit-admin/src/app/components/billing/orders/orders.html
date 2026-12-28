@@ -1,120 +1,158 @@
 <div class="mf-page">
   <app-page-header
-    title="Quản Lý Đơn Hàng & Đối Soát PayOS"
-    subtitle="Báo cáo chi tiết các giao dịch thanh toán VietQR PayOS và trạng thái dòng tiền"
+    title="Đơn hàng Stripe"
+    subtitle="Đối soát đơn thanh toán thẻ với trạng thái ghi nhận từ Stripe"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
-    [secondaryActionDisabled]="isLoading"
-    (secondaryActionClick)="loadOrders()"
+    [secondaryActionDisabled]="isLoading()"
+    (secondaryActionClick)="refresh()"
   />
 
-  <div class="mf-stats is-3">
-    <div class="mf-stat is-success">
-      <div class="mf-stat-top">
-        <div>
-          <p class="mf-stat-label">Doanh thu đã thu</p>
-          <div class="mf-stat-value">{{ formatPrice(totalRevenue) }}</div>
-        </div>
-        <span class="mf-stat-icon"><mat-icon>payments</mat-icon></span>
+  <div class="bz-split" [class.has-side]="!!selectedOrder()">
+    <section class="mf-card bz-split-main">
+      <div class="mf-tabs">
+        <app-tabs [tabs]="statusTabs()" [active]="activeStatus()" (activeChange)="selectStatus($event)" ariaLabel="Trạng thái đơn hàng" />
       </div>
-      <div class="mf-stat-sub">Khớp lệnh thành công qua PayOS</div>
-    </div>
-    <div class="mf-stat">
-      <div class="mf-stat-top">
-        <div>
-          <p class="mf-stat-label">Đơn hàng thành công</p>
-          <div class="mf-stat-value">{{ paidCount }} <span class="mf-stat-unit">đơn</span></div>
-        </div>
-        <span class="mf-stat-icon"><mat-icon>task_alt</mat-icon></span>
-      </div>
-      <div class="mf-stat-sub">Đã cấp quyền PRO cho học viên</div>
-    </div>
-    <div class="mf-stat is-accent">
-      <div class="mf-stat-top">
-        <div>
-          <p class="mf-stat-label">Đang chờ xử lý</p>
-          <div class="mf-stat-value">{{ pendingCount }} <span class="mf-stat-unit">đơn</span></div>
-        </div>
-        <span class="mf-stat-icon"><mat-icon>hourglass_empty</mat-icon></span>
-      </div>
-      <div class="mf-stat-sub">Chờ quét mã VietQR ngân hàng</div>
-    </div>
-  </div>
 
-  <section class="mf-card">
-    <div class="mf-tabs">
-      <div class="mf-tabs-list" role="tablist">
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="selectedStatus === ''" [attr.aria-selected]="selectedStatus === ''" (click)="onFilterStatus('')">Tất cả đơn</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="selectedStatus === 'PAID'" [attr.aria-selected]="selectedStatus === 'PAID'" (click)="onFilterStatus('PAID')">Đã thanh toán</button>
-        <button type="button" role="tab" class="mf-tab" [class.is-active]="selectedStatus === 'PENDING'" [attr.aria-selected]="selectedStatus === 'PENDING'" (click)="onFilterStatus('PENDING')">Chờ thanh toán</button>
-      </div>
-      <div class="mf-tabs-summary">
-        <span><b>{{ orders.length }}</b> đơn hiển thị</span>
-      </div>
-    </div>
-
-    <div class="mf-table-wrap">
-      <table class="mf-table">
-        <thead>
-          <tr>
-            <th>Mã đơn PayOS</th>
-            <th>Khách hàng</th>
-            <th>Gói đăng ký</th>
-            <th class="is-right">Số tiền</th>
-            <th>Trạng thái</th>
-            <th>Thời gian tạo</th>
-            <th>Thời gian khớp</th>
-          </tr>
-        </thead>
-        <tbody>
-          @if (isLoading) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải dữ liệu đơn hàng...</span></div>
-              </td>
-            </tr>
-          } @else if (errorMessage) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <app-error-state [message]="errorMessage" (retry)="loadOrders()"></app-error-state>
-              </td>
-            </tr>
-          } @else if (orders.length === 0) {
-            <tr>
-              <td colspan="7" class="is-state">
-                <div class="mf-state">
-                  <div class="mf-state-icon"><mat-icon>receipt_long</mat-icon></div>
-                  <p class="mf-state-text">Không tìm thấy đơn hàng nào.</p>
-                </div>
-              </td>
-            </tr>
-          } @else {
-            @for (ord of orders; track ord.id) {
-              <tr>
-                <td class="mf-code is-nowrap">#{{ ord.orderCode }}</td>
-                <td>
-                  <div class="mf-entity">{{ ord.user?.username || 'Khách' }}</div>
-                  <div class="mf-sub">{{ ord.user?.email }}</div>
-                </td>
-                <td>{{ ord.plan?.name || ord.planType }}</td>
-                <td class="is-num mf-entity">{{ formatPrice(ord.amount) }}</td>
-                <td>
-                  <span
-                    class="mf-badge"
-                    [class.mf-badge-success]="ord.status === 'PAID'"
-                    [class.mf-badge-gold]="ord.status === 'PENDING'"
-                    [class.mf-badge-error]="ord.status === 'CANCELLED'"
-                  >
-                    {{ ord.status === 'PAID' ? 'Đã thanh toán' : (ord.status === 'PENDING' ? 'Chờ khớp lệnh' : 'Đã hủy') }}
-                  </span>
-                </td>
-                <td class="is-nowrap mf-muted">{{ formatDate(ord.createdAt) }}</td>
-                <td class="is-nowrap">{{ formatDate(ord.paidAt) }}</td>
-              </tr>
+      <div class="mf-filter-row">
+        <div class="mf-filter-field bz-filter-search">
+          <label for="order-search">Tìm trong trang này</label>
+          <app-input
+            type="search"
+            icon="search"
+            inputId="order-search"
+            placeholder="Mã đơn, tên đăng nhập hoặc email"
+            [ngModel]="searchKeyword()"
+            (ngModelChange)="searchKeyword.set($event ?? '')"
+          />
+        </div>
+        <div class="mf-filter-field">
+          <label for="order-range">Thời gian tạo</label>
+          <app-select inputId="order-range" [ngModel]="rangeFilter()" (ngModelChange)="rangeFilter.set($event)">
+            <app-option [value]="0">Mọi thời điểm</app-option>
+            @for (range of reference()?.orderRanges ?? []; track range.days) {
+              <app-option [value]="range.days">{{ range.label }}</app-option>
             }
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+          </app-select>
+        </div>
+        <dl class="bz-inline-totals">
+          <div>
+            <dt>Đã thanh toán</dt>
+            <dd>{{ formatPrice(pageAmounts()['PAID']) }}</dd>
+          </div>
+          <div>
+            <dt>Chờ thanh toán</dt>
+            <dd>{{ formatPrice(pageAmounts()['PENDING']) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="mf-table-wrap">
+        <table class="mf-table is-wide">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Học viên</th>
+              <th>Gói</th>
+              <th class="is-right">Số tiền</th>
+              <th>Trạng thái</th>
+              <th>Tạo lúc</th>
+              <th>Thanh toán lúc</th>
+              <th class="is-right">Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr>
+                <td colspan="8" class="is-state">
+                  <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải đơn hàng...</span></div>
+                </td>
+              </tr>
+            } @else if (errorMessage()) {
+              <tr>
+                <td colspan="8" class="is-state">
+                  <app-error-state [message]="errorMessage()" (retry)="loadOrders()"></app-error-state>
+                </td>
+              </tr>
+            } @else {
+              @for (order of visibleOrders(); track order.id) {
+                <tr [class.is-selected]="selectedOrder()?.id === order.id">
+                  <td class="mf-code is-nowrap">#{{ order.orderCode }}</td>
+                  <td>
+                    <span class="mf-entity">{{ order.user?.username || '—' }}</span>
+                    <div class="mf-sub">{{ order.user?.email }}</div>
+                  </td>
+                  <td>{{ order.plan?.name || order.planType || '—' }}</td>
+                  <td class="is-num">{{ formatPrice(order.amount) }}</td>
+                  <td><app-badge [tone]="statusTone(order.status)">{{ order.status | mfLabel:'orderStatus' }}</app-badge></td>
+                  <td class="is-nowrap mf-num">{{ formatDateTime(order.createdAt) }}</td>
+                  <td class="is-nowrap mf-num">{{ formatDateTime(order.paidAt) }}</td>
+                  <td class="is-right">
+                    <app-button
+                      [iconOnly]="true"
+                      icon="chevron_right"
+                      [title]="'Xem đơn #' + order.orderCode"
+                      [pressed]="selectedOrder()?.id === order.id"
+                      (click)="selectedOrder.set(order)"
+                    />
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="is-state">
+                    <div class="mf-state"><p class="mf-state-text">Không có đơn hàng nào khớp bộ lọc.</p></div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mf-pager">
+        <span class="mf-num">{{ visibleOrders().length }} / {{ orders().length }} đơn trên trang này · tổng {{ total() }}</span>
+        <div class="bz-pager-nav">
+          <app-button size="sm" icon="chevron_left" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">Trước</app-button>
+          <span class="mf-num">Trang {{ page() }} / {{ totalPages() }}</span>
+          <app-button size="sm" iconEnd="chevron_right" [disabled]="page() >= totalPages()" (click)="goToPage(page() + 1)">Sau</app-button>
+        </div>
+      </div>
+    </section>
+
+    @if (selectedOrder(); as order) {
+      <aside class="mf-card bz-split-side" aria-label="Chi tiết đơn hàng">
+        <div class="mf-card-header">
+          <div class="min-w-0">
+            <h2 class="mf-card-title">Đơn #{{ order.orderCode }}</h2>
+            <app-badge [tone]="statusTone(order.status)">{{ order.status | mfLabel:'orderStatus' }}</app-badge>
+          </div>
+          <app-button [iconOnly]="true" icon="close" title="Đóng chi tiết" (click)="selectedOrder.set(null)" />
+        </div>
+        <div class="mf-card-body bz-stack">
+          <p class="bz-side-amount">{{ formatPrice(order.amount) }}</p>
+          <dl class="mf-dl">
+            <dt>Gói</dt><dd>{{ order.plan?.name || order.planType || '—' }}</dd>
+            <dt>Mã gói</dt><dd class="mf-code">{{ order.plan?.plan_code || order.planType || '—' }}</dd>
+            <dt>Giá gói hiện tại</dt><dd class="mf-num">{{ order.plan ? formatPrice(order.plan.discount_price ?? order.plan.price) : '—' }}</dd>
+            <dt>Học viên</dt><dd>{{ order.user?.username || '—' }}</dd>
+            <dt>Email</dt><dd class="bz-break">{{ order.user?.email || '—' }}</dd>
+            <dt>Tạo lúc</dt><dd class="mf-num">{{ formatDateTime(order.createdAt) }}</dd>
+            <dt>Thanh toán lúc</dt><dd class="mf-num">{{ formatDateTime(order.paidAt) }}</dd>
+            <dt>Thời gian chờ</dt><dd class="mf-num">{{ minutesToPay(order) }}</dd>
+            <dt>Mã phiên Stripe</dt><dd class="mf-code bz-break">{{ order.payosPaymentLinkId || '—' }}</dd>
+          </dl>
+          <div class="bz-action-list is-flush">
+            @if (order.status === 'PENDING') {
+              <app-button variant="primary" [block]="true" icon="check_circle" [loading]="isReconciling()" (click)="approve(order)">Duyệt đơn &amp; Kích hoạt Pro</app-button>
+            }
+            <app-button [block]="true" icon="sync" [loading]="isReconciling()" (click)="reconcile(order)">Đối soát lại với Stripe</app-button>
+            <app-button [block]="true" icon="content_copy" (click)="copyOrderCode(order)">Sao chép mã đơn</app-button>
+            @if (order.user?.id; as learnerId) {
+              <a [routerLink]="['/dashboard/crm/users', learnerId]" class="mf-btn mf-btn-secondary mf-btn-block">Mở hồ sơ học viên</a>
+            }
+          </div>
+        </div>
+      </aside>
+    }
+  </div>
 </div>

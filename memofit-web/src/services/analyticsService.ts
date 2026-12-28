@@ -88,7 +88,12 @@ export const analyticsService = {
     return res.data;
   },
 
-  updateStudyGoals: async (data: { dailyTargetMinutes?: number; dailyWordsTarget?: number; targetBand?: string }) => {
+  updateStudyGoals: async (data: {
+    dailyTargetMinutes?: number;
+    dailyWordsTarget?: number;
+    targetBand?: string;
+    skillTrack?: 'TWO_SKILLS' | 'FOUR_SKILLS';
+  }) => {
     const res: any = await apiClient.put('/users/me/study-goals', data);
     return res.data;
   }

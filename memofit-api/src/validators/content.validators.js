@@ -36,7 +36,8 @@ const createCollectionSchema = z.object({
   access_tier: z.enum(['FREE', 'PRO']).optional().nullable(),
   grammar_notes: z.any().optional().nullable(),
   is_public: z.boolean().optional(),
-  is_system: z.boolean().optional()
+  is_system: z.boolean().optional(),
+  order_index: z.coerce.number().int().min(0).optional()
 });
 
 const updateCollectionSchema = z.object({
@@ -49,7 +50,8 @@ const updateCollectionSchema = z.object({
   access_tier: z.enum(['FREE', 'PRO']).optional().nullable(),
   grammar_notes: z.any().optional().nullable(),
   is_public: z.boolean().optional(),
-  is_system: z.boolean().optional()
+  is_system: z.boolean().optional(),
+  order_index: z.coerce.number().int().min(0).optional()
 });
 
 const singleVocabularySchema = z.object({
@@ -112,7 +114,9 @@ const confirmImportSchema = z.object({
     pos: z.string().optional().nullable(),
     ipa: z.string().optional().nullable(),
     example_sentence: z.string().optional().nullable(),
-    example_meaning: z.string().optional().nullable()
+    example_meaning: z.string().optional().nullable(),
+    audio_url: z.string().max(500).optional().nullable(),
+    collocations: z.union([z.array(z.string()), z.string()]).optional().nullable()
   })).min(1)
 });
 
@@ -164,7 +168,8 @@ const createQuestionSchema = z.object({
   wrong_answers: z.any().optional().nullable(),
   explanation: z.string().optional().nullable(),
   is_ai_generated: z.boolean().optional(),
-  is_approved: z.boolean().optional()
+  is_approved: z.boolean().optional(),
+  toeic_band: z.enum(['450', '650', '800+']).optional().nullable()
 }).superRefine((data, ctx) => {
   if (data.question_type === 'MULTIPLE_CHOICE') {
     if (!Array.isArray(data.options) || data.options.length < 2 || data.options.length > 6) {
@@ -208,13 +213,19 @@ const updateQuestionSchema = z.object({
   wrong_answers: z.any().optional().nullable(),
   explanation: z.string().optional().nullable(),
   is_ai_generated: z.boolean().optional(),
-  is_approved: z.boolean().optional()
+  is_approved: z.boolean().optional(),
+  toeic_band: z.enum(['450', '650', '800+']).optional().nullable()
 });
 
 const createMultipleQuestionsSchema = z.array(createQuestionSchema).min(1);
 
 const moderateQuestionSchema = z.object({
   is_approved: z.boolean().optional(),
+  moderation_status: z.enum(['PENDING', 'APPROVED', 'REJECTED']).optional(),
+  rejection_reason: z.string().max(1000).optional().nullable(),
+  access_tier: z.enum(['FREE', 'PRO']).optional(),
+  toeic_band: z.enum(['450', '650', '800+']).optional().nullable(),
+  explanation: z.string().optional().nullable(),
   question_text: z.string().min(5).optional(),
   correct_answer: z.string().min(1).optional(),
   wrong_answers: z.any().optional().nullable()
@@ -223,6 +234,11 @@ const moderateQuestionSchema = z.object({
 const createExamSchema = z.object({
   title: z.string().min(1).max(255),
   description: z.string().optional().nullable(),
+  exam_type: z.enum(['PART_PRACTICE', 'FULL_MOCK']).optional().default('FULL_MOCK'),
+  skill: z.enum(['LISTENING', 'READING', 'SPEAKING', 'WRITING']).optional().nullable(),
+  toeic_part: z.string().trim().max(30).optional().nullable(),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional().default('DRAFT'),
+  access_tier: z.enum(['FREE', 'PRO']).optional().default('FREE'),
   total_questions: z.coerce.number().int().positive(),
   time_limit_minutes: z.coerce.number().int().positive(),
   duration_minutes: z.coerce.number().int().positive().optional().nullable(),
@@ -232,6 +248,11 @@ const createExamSchema = z.object({
 const updateExamSchema = z.object({
   title: z.string().min(1).max(255).optional(),
   description: z.string().optional().nullable(),
+  exam_type: z.enum(['PART_PRACTICE', 'FULL_MOCK']).optional(),
+  skill: z.enum(['LISTENING', 'READING', 'SPEAKING', 'WRITING']).optional().nullable(),
+  toeic_part: z.string().trim().max(30).optional().nullable(),
+  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
+  access_tier: z.enum(['FREE', 'PRO']).optional(),
   total_questions: z.coerce.number().int().positive().optional(),
   time_limit_minutes: z.coerce.number().int().positive().optional(),
   duration_minutes: z.coerce.number().int().positive().optional().nullable(),
@@ -290,6 +311,10 @@ const saveSubtitlesSchema = z.object({
   subtitles: z.array(subtitleItemSchema)
 });
 
+const ttsBodySchema = z.object({
+  text: z.string().trim().min(1, "Nội dung cần đọc không được để trống").max(500, "Nội dung tối đa 500 ký tự")
+});
+
 module.exports = {
   idParamSchema,
   vocabIdParamSchema,
@@ -319,5 +344,6 @@ module.exports = {
   subtitleItemSchema,
   createVideoSchema,
   updateVideoSchema,
-  saveSubtitlesSchema
+  saveSubtitlesSchema,
+  ttsBodySchema
 };

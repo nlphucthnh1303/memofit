@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const validate = require('../middleware/validate');
+const { requireMenuAccess } = require('../services/subscriptionGuard.service');
 const {
   idParamSchema,
   recordReviewSchema,
@@ -19,8 +20,8 @@ const {
 
 router.use(auth);
 
-router.get('/due', getDueReviews);
-router.post('/review', validate({ body: recordReviewSchema }), recordReview);
+router.get('/due', requireMenuAccess('srs'), getDueReviews);
+router.post('/review', requireMenuAccess('srs'), validate({ body: recordReviewSchema }), recordReview);
 
 router.post('/', validate({ body: createUserVocabularyProgressSchema }), createUserVocabularyProgress);
 

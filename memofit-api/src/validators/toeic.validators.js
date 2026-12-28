@@ -19,6 +19,13 @@ const submitPracticeSchema = z.object({
   studyTimeSeconds: z.coerce.number().int().min(0).optional().default(0)
 });
 
+const grammarNoteItemSchema = z.object({
+  title: z.string().min(1),
+  formula: z.string().min(1),
+  explanation: z.string().min(1),
+  examples: z.array(z.string()).default([])
+});
+
 const createFoundationUnitSchema = z.object({
   collection_id: z.coerce.number().int().positive().optional().nullable(),
   unit_number: z.coerce.number().int().min(1).optional().default(1),
@@ -27,10 +34,25 @@ const createFoundationUnitSchema = z.object({
   cefr_level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional().default('A2'),
   access_tier: z.enum(['FREE', 'PRO']).optional().default('FREE'),
   image_url: z.string().max(500).optional().nullable(),
+  grammar_notes: z.array(grammarNoteItemSchema).optional(),
   order_index: z.coerce.number().int().min(0).optional().default(0)
 });
 
 const updateFoundationUnitSchema = createFoundationUnitSchema.partial();
+
+const assignUnitVocabulariesSchema = z.object({
+  vocabulary_ids: z.array(z.coerce.number().int().positive()).min(1, 'Vui lòng chọn ít nhất 1 từ vựng'),
+  lesson_id: z.coerce.number().int().positive().optional().nullable()
+});
+
+const cefrLevelParamSchema = z.object({
+  level: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'])
+});
+
+const updateCefrLevelSchema = z.object({
+  title: z.string().trim().min(1).max(255),
+  description: z.string().max(1000).optional().nullable()
+});
 
 const createFoundationLessonSchema = z.object({
   unit_id: z.coerce.number().int().positive(),
@@ -72,8 +94,8 @@ const createSpeakingPromptSchema = z.object({
   context_text: z.string().optional().nullable(),
   image_url: z.string().max(500).optional().nullable(),
   audio_url: z.string().max(500).optional().nullable(),
-  prep_seconds: z.coerce.number().int().min(5).max(120).optional().default(30),
-  speak_seconds: z.coerce.number().int().min(10).max(180).optional().default(45),
+  prep_seconds: z.coerce.number().int().min(0).max(120).optional().default(45),
+  speak_seconds: z.coerce.number().int().min(5).max(180).optional().default(45),
   target_keywords: z.array(z.string().trim().min(1)).optional(),
   sample_answer: z.string().optional().nullable(),
   access_tier: z.enum(['FREE', 'PRO']).optional().default('PRO'),
@@ -86,7 +108,8 @@ const createSpeakingSubmissionSchema = z.object({
   promptId: z.coerce.number().int().positive().optional().nullable(),
   transcript: z.string().trim().min(1, 'Nội dung bài nói không được để trống').max(4000),
   durationSeconds: z.coerce.number().int().min(0).max(300).optional().default(30),
-  targetKeywords: z.array(z.string().trim().min(1)).optional()
+  targetKeywords: z.array(z.string().trim().min(1)).optional(),
+  audioBase64: z.string().max(10000000).optional().nullable()
 });
 
 const generateIsomorphicSchema = z.object({
@@ -106,6 +129,9 @@ module.exports = {
   submitPracticeSchema,
   createFoundationUnitSchema,
   updateFoundationUnitSchema,
+  assignUnitVocabulariesSchema,
+  cefrLevelParamSchema,
+  updateCefrLevelSchema,
   createFoundationLessonSchema,
   updateFoundationLessonSchema,
   updateFoundationTopicSchema,

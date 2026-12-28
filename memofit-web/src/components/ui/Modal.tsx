@@ -1,6 +1,7 @@
 import React, { useEffect, useId } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X } from '@phosphor-icons/react';
+import { IconButton } from './IconButton';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -66,32 +67,27 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[92dvh] flex flex-col bg-surface rounded-t-2xl sm:rounded-2xl border border-line shadow-float`}
+            className={`relative z-10 w-full ${maxWidthClass[maxWidth]} max-h-[92dvh] flex flex-col bg-surface rounded-t-2xl sm:rounded-2xl border-2 border-line shadow-float`}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3 border-b border-line">
+              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b-2 border-line">
                 <div className="min-w-0">
                   {title && (
-                    <h2 id={titleId} className="text-lg font-semibold tracking-tight text-ink">
+                    <h2 id={titleId} className="font-heading text-lg font-extrabold tracking-tight text-ink">
                       {title}
                     </h2>
                   )}
                   {description && <p className="text-sm text-ink-soft mt-1 leading-relaxed">{description}</p>}
                 </div>
                 {showCloseButton && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Đóng"
-                    className="shrink-0 -mr-1.5 -mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center text-ink-muted hover:text-ink hover:bg-sunken transition-colors"
-                  >
-                    <X className="w-4 h-4" strokeWidth={2} />
-                  </button>
+                  <IconButton label="Đóng" className="-mr-1.5 -mt-0.5" onClick={onClose}>
+                    <X />
+                  </IconButton>
                 )}
               </div>
             )}
             <div className="px-6 py-5 overflow-y-auto">{children}</div>
-            {footer && <div className="px-6 py-4 border-t border-line bg-sunken/50 rounded-b-2xl">{footer}</div>}
+            {footer && <div className="px-6 py-4 border-t-2 border-line bg-sunken/50 rounded-b-2xl">{footer}</div>}
           </motion.div>
         </div>
       )}

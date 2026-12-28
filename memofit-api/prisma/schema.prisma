@@ -61,6 +61,21 @@ model system_configurations {
   updated_at   DateTime? @updatedAt @db.Timestamp(6)
 }
 
+model integration_configs {
+  id           Int       @id @default(autoincrement())
+  service_code String    @db.VarChar(60)
+  service_name String    @db.VarChar(120)
+  config_key   String    @unique @db.VarChar(100)
+  config_value String    @db.Text
+  is_secret    Boolean   @default(false)
+  is_enabled   Boolean   @default(true)
+  description  String?   @db.Text
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  updated_at   DateTime? @updatedAt @db.Timestamp(6)
+
+  @@index([service_code])
+}
+
 model ai_prompt_templates {
   id            Int       @id @default(autoincrement())
   prompt_code   String    @unique @db.VarChar(100)
@@ -110,6 +125,7 @@ model users {
   ai_credits_remaining     Int                        @default(5)
   ai_credits_reset_at      DateTime?                  @db.Timestamp(6)
   last_login_at            DateTime?                  @db.Timestamp(6)
+  token_version            Int                        @default(0)
   created_at               DateTime?                  @default(now()) @db.Timestamp(6)
   updated_at               DateTime?                  @updatedAt @db.Timestamp(6)
   is_delete                String                     @default("0") @db.Bit(1)
@@ -127,17 +143,24 @@ model users {
   writing_submissions      writing_submissions[]
   speaking_submissions     speaking_submissions[]
   user_error_logs          user_error_logs[]
+  user_menu_override       user_menu_overrides?
+  ai_usage_logs            ai_usage_logs[]
+  practice_attempts        practice_attempts[]
 }
 
 model password_resets {
-  id         Int      @id @default(autoincrement())
-  otp        String   @db.VarChar(6)
-  expires_at DateTime
-  created_at DateTime @default(now())
-  user_id    Int?
-  email      String
-  type       String   @default("REGISTER")
-  user       users?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  id              Int       @id @default(autoincrement())
+  otp             String    @db.VarChar(64)
+  expires_at      DateTime
+  created_at      DateTime  @default(now())
+  user_id         Int?
+  email           String
+  type            String    @default("REGISTER")
+  failed_attempts Int       @default(0)
+  locked_at       DateTime? @db.Timestamp(6)
+  user            users?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([email, type])
 }
 
 model user_streak_history {
@@ -158,23 +181,90 @@ model user_study_goals {
   daily_target_minutes Int       @default(15)
   daily_words_target   Int       @default(10)
   target_band          String?   @db.VarChar(50)
+  skill_track          String    @default("FOUR_SKILLS") @db.VarChar(20)
   updated_at           DateTime? @updatedAt @db.Timestamp(6)
   user                 users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
 
+model practice_attempts {
+  id          Int      @id @default(autoincrement())
+  user_id     Int
+  skill       String   @db.VarChar(30)
+  toeic_part  String?  @db.VarChar(20)
+  topic_id    Int?
+  question_id Int?
+  is_correct  Boolean  @default(false)
+  score       Float?
+  created_at  DateTime @default(now())
+  user        users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, skill])
+  @@index([user_id, created_at])
+}
+
 model subscription_plans {
-  id                 Int                   @id @default(autoincrement())
-  plan_code          String                @unique @db.VarChar(50)
-  name               String                @db.VarChar(100)
-  description        String?               @db.Text
-  duration_days      Int
-  price              Int
-  discount_price     Int?
-  features           Json?
-  is_active          Boolean               @default(true)
-  created_at         DateTime?             @default(now()) @db.Timestamp(6)
-  user_subscriptions user_subscriptions[]
+  id                  Int                   @id @default(autoincrement())
+  plan_code           String                @unique @db.VarChar(50)
+  name                String                @db.VarChar(100)
+  description         String?               @db.Text
+  duration_days       Int
+  billing_cycle       String                @default("MONTHLY") @db.VarChar(20)
+  price               Int
+  discount_price      Int?
+  ai_daily_limit      Int?
+  allowed_menus       Json?
+  features            Json?
+  is_active           Boolean               @default(true)
+  created_at          DateTime?             @default(now()) @db.Timestamp(6)
+  user_subscriptions  user_subscriptions[]
   subscription_orders subscription_orders[]
+  activation_codes    activation_codes[]
+}
+
+model activation_codes {
+  id            Int                @id @default(autoincrement())
+  code          String             @unique @db.VarChar(40)
+  plan_id       Int
+  duration_days Int?
+  max_uses      Int                @default(1)
+  used_count    Int                @default(0)
+  status        String             @default("ACTIVE") @db.VarChar(20)
+  expires_at    DateTime?          @db.Timestamp(6)
+  created_by    Int?
+  redeemed_by   Int?
+  redeemed_at   DateTime?          @db.Timestamp(6)
+  created_at    DateTime?          @default(now()) @db.Timestamp(6)
+  plan          subscription_plans @relation(fields: [plan_id], references: [id], onDelete: Cascade)
+}
+
+model plan_menu_configs {
+  id             Int       @id @default(autoincrement())
+  plan_code      String    @unique @db.VarChar(50)
+  enabled_menus  Json
+  ai_daily_limit Int?
+  updated_at     DateTime? @updatedAt @db.Timestamp(6)
+}
+
+model user_menu_overrides {
+  id                      Int       @id @default(autoincrement())
+  user_id                 Int       @unique
+  menu_overrides          Json?
+  ai_daily_limit_override Int?
+  updated_at              DateTime? @updatedAt @db.Timestamp(6)
+  user                    users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model ai_usage_logs {
+  id           Int       @id @default(autoincrement())
+  user_id      Int
+  feature_code String    @db.VarChar(60)
+  model_name   String?   @db.VarChar(100)
+  status       String    @default("SUCCESS") @db.VarChar(20)
+  created_at   DateTime  @default(now()) @db.Timestamp(6)
+  user         users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@index([created_at])
 }
 
 model user_subscriptions {
@@ -268,12 +358,16 @@ model path_stages {
 }
 
 model reading_passages {
-  id         Int           @id @default(autoincrement())
-  title      String        @db.VarChar(255)
-  content    String        @db.Text
-  level      String?       @db.VarChar(50)
-  audio_url  String?       @db.VarChar(500)
-  created_at DateTime?     @default(now()) @db.Timestamp(6)
+  id              Int           @id @default(autoincrement())
+  title           String        @db.VarChar(255)
+  content         String        @db.Text
+  level           String?       @db.VarChar(50)
+  audio_url       String?       @db.VarChar(500)
+  passage_type    String        @default("SINGLE") @db.VarChar(20)
+  sections        Json?
+  is_ai_generated Boolean       @default(false)
+  is_approved     Boolean       @default(true)
+  created_at      DateTime?     @default(now()) @db.Timestamp(6)
   updated_at DateTime?     @updatedAt @db.Timestamp(6)
   is_delete  String        @default("0") @db.Bit(1)
   stages     path_stages[]
@@ -292,6 +386,7 @@ model collections {
   grammar_notes   Json?
   is_system       Boolean           @default(true)
   is_public       Boolean           @default(true)
+  order_index     Int               @default(0)
   created_at      DateTime?         @default(now()) @db.Timestamp(6)
   is_delete       String            @default("0") @db.Bit(1)
   users            users?             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -311,6 +406,7 @@ model foundation_units {
   cefr_level    String?              @default("A2") @db.VarChar(20)
   access_tier   String               @default("FREE") @db.VarChar(20)
   image_url     String?              @db.VarChar(500)
+  grammar_notes Json?
   order_index   Int                  @default(0)
   is_delete     String               @default("0") @db.Bit(1)
   created_at    DateTime?            @default(now()) @db.Timestamp(6)
@@ -413,9 +509,12 @@ model questions {
   correct_answer  String?
   wrong_answers   Json?
   explanation     String?           @db.Text
-  is_ai_generated Boolean?          @default(false)
-  is_approved     Boolean?          @default(true)
-  created_at      DateTime?         @default(now()) @db.Timestamp(6)
+  is_ai_generated   Boolean?          @default(false)
+  is_approved       Boolean?          @default(true)
+  moderation_status String            @default("APPROVED") @db.VarChar(20)
+  rejection_reason  String?           @db.Text
+  toeic_band        String?           @db.VarChar(20)
+  created_at        DateTime?         @default(now()) @db.Timestamp(6)
   is_delete       String            @default("0") @db.Bit(1)
   exam_questions  exam_questions[]
   quiz_results    quiz_results[]
@@ -435,6 +534,11 @@ model exams {
   id                 Int              @id @default(autoincrement())
   title              String           @db.VarChar(255)
   description        String?
+  exam_type          String           @default("FULL_MOCK") @db.VarChar(20)
+  skill              String?          @db.VarChar(30)
+  toeic_part         String?          @db.VarChar(30)
+  status             String           @default("PUBLISHED") @db.VarChar(20)
+  access_tier        String           @default("FREE") @db.VarChar(20)
   total_questions    Int?
   duration_minutes   Int?
   passing_score      Int?

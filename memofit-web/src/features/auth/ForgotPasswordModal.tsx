@@ -3,6 +3,7 @@ import { Modal } from '../../components/ui/Modal';
 import { Input } from '../../components/ui/input';
 import { Button } from '../../components/ui/button';
 import { FormError } from '../../components/ui/FormError';
+import { LinkButton } from '../../components/ui/LinkButton';
 import { type ApiError } from '../../services/apiClient';
 import { authService } from '../../services/authService';
 
@@ -116,13 +117,9 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           </Button>
 
           <div className="text-center">
-            <button
-              type="button"
-              onClick={onSwitchToLogin}
-              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
-            >
+            <LinkButton tone="muted" className="text-sm" onClick={onSwitchToLogin}>
               Quay lại đăng nhập
-            </button>
+            </LinkButton>
           </div>
         </form>
       ) : (
@@ -131,7 +128,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             label="Mã OTP 6 chữ số"
             placeholder="123456"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
             maxLength={6}
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -160,13 +157,9 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
           </Button>
 
           <div className="text-center">
-            <button
-              type="button"
-              onClick={() => setStep('EMAIL')}
-              className="text-sm font-semibold text-ink-soft hover:text-ink hover:underline underline-offset-2"
-            >
+            <LinkButton tone="muted" className="text-sm" onClick={() => setStep('EMAIL')}>
               Gửi lại tới email khác
-            </button>
+            </LinkButton>
           </div>
         </form>
       )}

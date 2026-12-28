@@ -8,28 +8,20 @@
   <div class="mf-page-actions">
     <ng-content></ng-content>
     @if (secondaryActionLabel()) {
-      <button
-        type="button"
-        class="mf-btn mf-btn-secondary"
+      <app-button
+        variant="secondary"
+        [icon]="secondaryActionIcon()"
         [disabled]="secondaryActionDisabled()"
         (click)="onSecondaryActionClick()"
-      >
-        @if (secondaryActionIcon()) {
-          <mat-icon>{{ secondaryActionIcon() }}</mat-icon>
-        }
-        <span>{{ secondaryActionLabel() }}</span>
-      </button>
+      >{{ secondaryActionLabel() }}</app-button>
     }
     @if (computedActionLabel()) {
-      <button
-        type="button"
-        class="mf-btn mf-btn-primary"
+      <app-button
+        variant="primary"
+        [icon]="computedActionIcon()"
         [disabled]="actionDisabled()"
         (click)="onActionClick()"
-      >
-        <mat-icon>{{ computedActionIcon() }}</mat-icon>
-        <span>{{ computedActionLabel() }}</span>
-      </button>
+      >{{ computedActionLabel() }}</app-button>
     }
   </div>
 </div>

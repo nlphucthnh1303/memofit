@@ -1,1 +1,14 @@
-{}
+{
+  "sqltools.connections": [
+    {
+      "name": "memofit_db (app instance)",
+      "driver": "PostgreSQL",
+      "database": "memofit_db",
+      "username": "postgres",
+      "connectString": "postgresql://postgres@localhost/memofit_db?host=/tmp",
+      "askForPassword": false,
+      "connectionTimeout": 15,
+      "previewLimit": 50
+    }
+  ]
+}

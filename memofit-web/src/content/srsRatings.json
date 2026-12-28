@@ -1,0 +1,30 @@
+[
+  {
+    "rating": 1,
+    "shortcut": "1",
+    "label": "Học lại",
+    "guide": "Chưa nhớ được nghĩa của từ",
+    "tone": "danger"
+  },
+  {
+    "rating": 2,
+    "shortcut": "2",
+    "label": "Khó",
+    "guide": "Nhớ ra nhưng phải nghĩ rất lâu",
+    "tone": "accent"
+  },
+  {
+    "rating": 3,
+    "shortcut": "3",
+    "label": "Tốt",
+    "guide": "Nhớ đúng sau một chút suy nghĩ",
+    "tone": "brand"
+  },
+  {
+    "rating": 5,
+    "shortcut": "4",
+    "label": "Dễ",
+    "guide": "Nhớ ngay, không cần suy nghĩ",
+    "tone": "success"
+  }
+]
