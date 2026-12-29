@@ -493,8 +493,18 @@ th[aria-sort="descending"] .bz-sort .mf-btn {
 .bz-report-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: var(--mf-space-5);
+}
+
+.bz-report-grid > .mf-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.bz-report-grid .bz-report-table {
+  flex: 1;
+  height: 100%;
 }
 
 .bz-report-table th {
@@ -512,7 +522,8 @@ th[aria-sort="descending"] .bz-sort .mf-btn {
   color: var(--mf-text-muted);
 }
 
-.bz-report-table tr:last-child th {
+.bz-report-table tr:last-child th,
+.bz-report-table tr:last-child td {
   border-bottom: none;
 }
 

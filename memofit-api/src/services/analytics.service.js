@@ -239,10 +239,17 @@ exports.getExecutiveAnalytics = async () => {
     })
   ]);
 
-  const questionsByPart = questionsGrouped.map((row) => ({
-    part: row.toeic_part || 'OTHER',
-    count: row._count.id
-  }));
+  const partOrder = ['PART_1', 'PART_2', 'PART_3', 'PART_4', 'PART_5', 'PART_6', 'PART_7', 'GRAMMAR', 'OTHER'];
+  const questionsByPart = questionsGrouped
+    .map((row) => ({
+      part: row.toeic_part || 'OTHER',
+      count: row._count.id
+    }))
+    .sort((a, b) => {
+      const ia = partOrder.indexOf(a.part);
+      const ib = partOrder.indexOf(b.part);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
 
   return {
     overview: {
@@ -291,7 +298,13 @@ exports.getExecutiveSeries = async (daysParam = 7) => {
     })
   ]);
 
-  const toDateKey = (value) => new Date(value).toISOString().slice(0, 10);
+  const toDateKey = (value) => {
+    const dt = new Date(value);
+    const yyyy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
   const buckets = new Map();
   for (let i = 0; i < days; i += 1) {
     const d = new Date(start);

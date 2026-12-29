@@ -183,6 +183,8 @@ export class ExecutiveAnalyticsComponent implements OnInit {
   }
 
   formatDate(value: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (match) return `${Number(match[3])}/${Number(match[2])}/${match[1]}`;
     return new Date(value).toLocaleDateString('vi-VN');
   }
 
