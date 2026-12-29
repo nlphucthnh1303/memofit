@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle,
-  Crown,
   FileText,
   Lock,
   PaperPlaneRight,
@@ -298,8 +297,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onOpenPayment }) => {
             </span>
           </div>
           {onOpenPayment && (
-            <Button variant="accent" size="xs" onClick={onOpenPayment}>
-              <Crown data-icon="inline-start" />
+            <Button variant="primary" size="xs" onClick={onOpenPayment}>
               <span>Mở khóa PRO</span>
             </Button>
           )}
@@ -643,15 +641,13 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onOpenPayment }) => {
                           <Lock className="size-4 text-accent" />
                         </div>
                         <CardTitle className="mt-1 flex items-center gap-2">
-                          <Crown className="size-5 text-accent" />
                           <span>{group.passage.title} ({group.items.length} câu hỏi)</span>
                         </CardTitle>
                         <CardDescription>Đoạn đọc và bộ câu hỏi này thuộc gói PRO.</CardDescription>
                       </CardHeader>
                       {onOpenPayment && (
                         <CardContent>
-                          <Button variant="accent" size="sm" onClick={onOpenPayment}>
-                            <Crown data-icon="inline-start" />
+                          <Button variant="primary" size="sm" onClick={onOpenPayment}>
                             <span>Mở khóa PRO</span>
                           </Button>
                         </CardContent>

@@ -15,3 +15,8 @@ exports.updateReadingPassage = async (req, res) => {
   const passage = await readingPassageService.updateReadingPassage(req.params.id, req.body);
   return sendSuccess(res, passage);
 };
+
+exports.deleteReadingPassage = async (req, res) => {
+  await readingPassageService.deleteReadingPassage(req.params.id);
+  return sendSuccess(res, { deleted: true });
+};

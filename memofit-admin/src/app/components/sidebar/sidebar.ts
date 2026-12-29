@@ -115,8 +115,7 @@ export class Sidebar implements OnInit {
       id: 'overview',
       label: 'Tổng quan',
       items: [
-        { link: '/dashboard/overview', label: 'Bảng điều khiển', icon: 'space_dashboard', exact: true },
-        { link: '/dashboard/executive-analytics', label: 'Báo cáo điều hành', icon: 'query_stats' }
+        { link: '/dashboard/overview', label: 'Bảng điều khiển', icon: 'space_dashboard', exact: true }
       ]
     },
     {

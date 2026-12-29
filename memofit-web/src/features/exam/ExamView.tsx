@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Clock,
-  Crown,
   Eye,
   Lock,
   MagnifyingGlass,
@@ -386,11 +385,10 @@ export const ExamView: React.FC<ExamViewProps> = ({ onOpenPayment }) => {
                       <Button
                         type="button"
                         size="sm"
-                        variant="accent"
+                        variant="primary"
                         fullWidth
                         onClick={() => handleCardAction(exam)}
                       >
-                        <Crown data-icon="inline-start" />
                         <span>Mở khóa gói PRO</span>
                       </Button>
                     ) : attempt ? (

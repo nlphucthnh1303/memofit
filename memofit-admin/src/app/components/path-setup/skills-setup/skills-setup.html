@@ -303,7 +303,7 @@
     } @else {
     <div class="mf-filter-row">
       <app-tabs variant="segment" [tabs]="partTabs()" [active]="activePart()" (activeChange)="selectPart($event)" ariaLabel="Lọc câu hỏi theo Part" />
-      <app-file-picker accept=".xlsx,.xls,.json" label="Nhập từ file (.xlsx / .json)" icon="upload_file" (picked)="importTemplatesFromFile($event)" />
+      <app-file-picker accept=".xlsx,.json" label="Nhập từ file (.xlsx / .json)" icon="upload_file" (picked)="importTemplatesFromFile($event)" />
       <span class="mf-result-count content-filter-count"><b>{{ referenceTemplates().length }}</b> câu hỏi</span>
       <app-button size="sm" variant="primary" icon="add" (click)="openCreateTemplate()">Thêm câu hỏi</app-button>
     </div>

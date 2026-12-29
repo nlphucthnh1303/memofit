@@ -151,7 +151,7 @@
           <app-button size="sm" variant="secondary" icon="download" (click)="downloadTemplate()">Tải file mẫu</app-button>
         </div>
         <app-file-picker
-          accept=".xlsx, .xls"
+          accept=".xlsx"
           label="Kéo thả file Excel vào đây"
           [disabled]="isPreviewing()"
           (picked)="onImportFilePicked($event)" />

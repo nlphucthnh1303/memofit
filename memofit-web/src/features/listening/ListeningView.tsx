@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle,
-  Crown,
   Headphones,
   Image as ImageIcon,
   Lock,
@@ -299,8 +298,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
             </span>
           </div>
           {onOpenPayment && (
-            <Button variant="accent" size="xs" onClick={onOpenPayment}>
-              <Crown data-icon="inline-start" />
+            <Button variant="primary" size="xs" onClick={onOpenPayment}>
               <span>Mở khóa PRO</span>
             </Button>
           )}
@@ -752,7 +750,6 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
                           <Lock className="size-4 text-accent" />
                         </div>
                         <CardTitle className="mt-1 flex items-center gap-2">
-                          <Crown className="size-5 text-accent" />
                           <span>
                             {firstNumber === lastNumber
                               ? `Câu ${firstNumber} thuộc gói PRO`
@@ -763,8 +760,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
                       </CardHeader>
                       {onOpenPayment && (
                         <CardContent>
-                          <Button variant="accent" size="sm" onClick={onOpenPayment}>
-                            <Crown data-icon="inline-start" />
+                          <Button variant="primary" size="sm" onClick={onOpenPayment}>
                             <span>Mở khóa PRO</span>
                           </Button>
                         </CardContent>

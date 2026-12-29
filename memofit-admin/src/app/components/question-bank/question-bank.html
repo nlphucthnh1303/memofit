@@ -36,39 +36,43 @@
           (ngModelChange)="onSearchChange($event)" />
       </div>
 
-      <div class="mf-filter-field">
-        <label for="bankSkillFilter">Kỹ năng</label>
-        <app-select inputId="bankSkillFilter" size="sm" [ngModel]="skillFilter()" (ngModelChange)="setSkillFilter($event)" [options]="skillFilterOptions()" />
-      </div>
+      @if (!isPassagesTab()) {
+        <div class="mf-filter-field">
+          <label for="bankSkillFilter">Kỹ năng</label>
+          <app-select inputId="bankSkillFilter" size="sm" [ngModel]="skillFilter()" (ngModelChange)="setSkillFilter($event)" [options]="skillFilterOptions()" />
+        </div>
 
-      <div class="mf-filter-field">
-        <label for="bankPartFilter">Part</label>
-        <app-select inputId="bankPartFilter" size="sm" [disabled]="!skillFilter()" [ngModel]="partFilter()" (ngModelChange)="setFilter('part', $event)" [options]="partFilterOptions()" />
-      </div>
+        <div class="mf-filter-field">
+          <label for="bankPartFilter">Part</label>
+          <app-select inputId="bankPartFilter" size="sm" [disabled]="!skillFilter()" [ngModel]="partFilter()" (ngModelChange)="setFilter('part', $event)" [options]="partFilterOptions()" />
+        </div>
+      }
 
       <div class="mf-filter-field">
         <label for="bankCefrFilter">Trình độ CEFR</label>
         <app-select inputId="bankCefrFilter" size="sm" [ngModel]="cefrFilter()" (ngModelChange)="setFilter('cefr', $event)" [options]="cefrFilterOptions()" />
       </div>
 
-      <div class="mf-filter-field">
-        <label for="bankTierFilter">Gói truy cập</label>
-        <app-select inputId="bankTierFilter" size="sm" [ngModel]="tierFilter()" (ngModelChange)="setFilter('tier', $event)" [options]="tierFilterOptions()" />
-      </div>
+      @if (!isPassagesTab()) {
+        <div class="mf-filter-field">
+          <label for="bankTierFilter">Gói truy cập</label>
+          <app-select inputId="bankTierFilter" size="sm" [ngModel]="tierFilter()" (ngModelChange)="setFilter('tier', $event)" [options]="tierFilterOptions()" />
+        </div>
 
-      <div class="mf-filter-field">
-        <label for="bankBandFilter">Mức TOEIC</label>
-        <app-select inputId="bankBandFilter" size="sm" [ngModel]="bandFilter()" (ngModelChange)="setFilter('band', $event)" [options]="bandFilterOptions" />
-      </div>
+        <div class="mf-filter-field">
+          <label for="bankBandFilter">Mức TOEIC</label>
+          <app-select inputId="bankBandFilter" size="sm" [ngModel]="bandFilter()" (ngModelChange)="setFilter('band', $event)" [options]="bandFilterOptions" />
+        </div>
+      }
 
       @if (hasMetadataFilter()) {
         <app-button size="sm" variant="ghost" icon="filter_alt_off" (click)="resetMetadataFilters()">Xóa lọc</app-button>
       }
 
-      <span class="mf-result-count content-filter-count"><b>{{ total() }}</b> câu hỏi</span>
+      <span class="mf-result-count content-filter-count"><b>{{ total() }}</b> {{ isPassagesTab() ? 'bài đọc' : 'câu hỏi' }}</span>
     </div>
 
-    @if (selectedCount() > 0) {
+    @if (!isPassagesTab() && selectedCount() > 0) {
       <div class="content-bulk-bar" role="status">
         <span>Đã chọn {{ selectedCount() }} câu hỏi</span>
         <div class="content-bulk-actions">
@@ -82,10 +86,128 @@
       </div>
     }
 
-    @if (isLoading() && questions().length === 0) {
-      <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>Đang tải danh sách câu hỏi...</span></div>
+    @if (isLoading() && (isPassagesTab() ? passages().length === 0 : questions().length === 0)) {
+      <div class="mf-loading is-roomy"><span class="mf-spinner"></span><span>{{ isPassagesTab() ? 'Đang tải danh sách bài đọc...' : 'Đang tải danh sách câu hỏi...' }}</span></div>
     } @else if (errorMessage()) {
       <app-error-state [message]="errorMessage()" (retry)="reload()"></app-error-state>
+    } @else if (isPassagesTab()) {
+      @if (passages().length === 0) {
+        <div class="mf-state">
+          <div class="mf-state-icon"><mat-icon>auto_stories</mat-icon></div>
+          <p class="mf-state-text">Không có bài đọc nào khớp bộ lọc</p>
+        </div>
+      } @else {
+        <div class="content-detail-split">
+          <div class="mf-table-wrap">
+            <table class="mf-table">
+              <thead>
+                <tr>
+                  <th class="is-w-xs">ID</th>
+                  <th>Bài đọc</th>
+                  <th>Phân loại</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of passages(); track p.id) {
+                  <tr class="content-row-link" [class.is-selected]="passageDetailId() === p.id" (click)="openPassageDetail(p)">
+                    <td class="is-w-xs" (click)="$event.stopPropagation()">
+                      <app-button variant="link" [ariaLabel]="'Xem chi tiết bài đọc ' + p.id" (click)="openPassageDetail(p)">#{{ p.id }}</app-button>
+                    </td>
+                    <td class="content-question-cell">
+                      <div class="mf-entity mf-clamp-2">{{ p.title }}</div>
+                      <div class="mf-sub">
+                        {{ p.is_ai_generated ? 'AI soạn' : 'Nhập thủ công' }} · {{ p.question_count ?? 0 }} câu hỏi
+                      </div>
+                    </td>
+                    <td class="is-nowrap">
+                      <div class="mf-entity">{{ p.level || 'B1' }}</div>
+                      <div class="mf-sub">{{ formatPassageType(p.passage_type) }}</div>
+                    </td>
+                    <td>
+                      @if (p.is_approved) {
+                        <app-badge tone="success">Đã duyệt</app-badge>
+                      } @else {
+                        <app-badge tone="warning">Chờ duyệt</app-badge>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="content-detail-panel" aria-label="Chi tiết bài đọc">
+            @if (passageDetail(); as pItem) {
+              <div class="mf-panel-head">
+                <h2 class="mf-card-title">Bài đọc #{{ pItem.id }}</h2>
+                @if (pItem.is_approved) {
+                  <app-badge tone="success">Đã duyệt</app-badge>
+                } @else {
+                  <app-badge tone="warning">Chờ duyệt</app-badge>
+                }
+              </div>
+
+              <p class="content-question-text">{{ pItem.title }}</p>
+              @if (pItem.content) {
+                <p class="content-prose">{{ pItem.content }}</p>
+              }
+              @for (sec of pItem.sections ?? []; track $index) {
+                <div style="border-top: 1px solid var(--mf-border-light); padding-top: 8px;">
+                  @if (sec.label || sec.title) {
+                    <h3 class="mf-section-title is-tight">{{ sec.label }} {{ sec.title }}</h3>
+                  }
+                  <p class="content-prose">{{ sec.content }}</p>
+                </div>
+              }
+
+              @if (resolveAssetUrl(pItem.audio_url); as pAudioSrc) {
+                <div>
+                  <h3 class="mf-section-title is-tight">Audio nghe thử</h3>
+                  <audio controls preload="none" [src]="pAudioSrc" style="width: 100%;"></audio>
+                </div>
+              }
+
+              <hr class="mf-divider" />
+
+              <dl class="content-kv">
+                <dt>Trình độ CEFR</dt>
+                <dd>{{ pItem.level || 'B1' }}</dd>
+                <dt>Loại đoạn</dt>
+                <dd>{{ formatPassageType(pItem.passage_type) }}</dd>
+                <dt>Câu hỏi gắn kèm</dt>
+                <dd>{{ pItem.question_count ?? 0 }} câu</dd>
+                <dt>Nguồn</dt>
+                <dd>{{ pItem.is_ai_generated ? 'AI soạn' : 'Nhập thủ công' }}</dd>
+              </dl>
+
+              <div class="content-actions">
+                <app-button variant="primary" icon="add" (click)="openCreateQuestionFromPassage(pItem)">Tạo câu hỏi</app-button>
+                <app-button variant="outline" icon="edit" (click)="openEditPassageModal(pItem)">Sửa</app-button>
+                <app-button variant="danger" icon="delete_outline" (click)="deletePassage(pItem)">Xóa</app-button>
+                @if (pItem.is_approved) {
+                  <app-button variant="secondary" (click)="setPassageApproval(pItem, false)">Chuyển về chờ duyệt</app-button>
+                } @else {
+                  <app-button variant="primary" icon="check" (click)="setPassageApproval(pItem, true)">Duyệt &amp; xuất bản</app-button>
+                }
+              </div>
+            } @else {
+              <div class="mf-state">
+                <p class="mf-state-text">Chọn một bài đọc để xem chi tiết</p>
+              </div>
+            }
+          </aside>
+        </div>
+
+        <app-content-pager
+          unit="bài đọc"
+          [page]="page()"
+          [pageSize]="pageSize()"
+          [total]="total()"
+          [pageSizes]="options()?.pageSizes ?? []"
+          (pageChange)="goToPage($event)"
+          (pageSizeChange)="setPageSize($event)" />
+      }
     } @else if (questions().length === 0) {
       <div class="mf-state">
         <div class="mf-state-icon"><mat-icon>fact_check</mat-icon></div>
@@ -274,7 +396,7 @@
               </div>
               <div class="mf-field">
                 <label for="detailBand" class="mf-label">Độ khó TOEIC</label>
-                <app-select inputId="detailBand" [ngModel]="item.toeic_band || ''" (ngModelChange)="setToeicBand(item, $event)" [options]="bandOptions" />
+                <app-select inputId="detailBand" [ngModel]="item.toeic_band || ''" (ngModelChange)="setToeicBand(item, $event)" [options]="bandFormOptions" />
               </div>
               @if (item.is_approved) {
                 <app-switch [checked]="!!item.is_reference" (checkedChange)="setReference(item, $event)">Chuẩn mẫu</app-switch>
@@ -340,13 +462,23 @@
         <app-select inputId="qBand" [ngModel]="questionForm().toeicBand" (ngModelChange)="patchQuestionForm({ toeicBand: $event })" [options]="bandFormOptions" />
       </app-form-field>
 
+      @if (questionForm().passageId) {
+        <div
+          class="mf-span-all"
+          style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--mf-border); border-radius: var(--mf-radius-md); padding: 8px 12px; font-size: 13px;"
+        >
+          <span>Đang gắn vào bài đọc #{{ questionForm().passageId }}{{ questionForm().passageTitle ? ' · ' + questionForm().passageTitle : '' }}</span>
+          <app-button size="sm" variant="ghost" (click)="patchQuestionForm({ passageId: null, passageTitle: '' })">Bỏ gắn</app-button>
+        </div>
+      }
+
       <div class="mf-span-all">
         <app-form-field label="Nội dung câu hỏi" forId="qText" [required]="true">
           <app-textarea placeholder="Nội dung câu hỏi" inputId="qText" [rows]="3" [ngModel]="questionForm().questionText" (ngModelChange)="patchQuestionForm({ questionText: $event })" />
         </app-form-field>
       </div>
 
-      @if (questionForm().questionType === 'MULTIPLE_CHOICE') {
+      @if (requiresOptions(questionForm().questionType)) {
         <div class="mf-span-all">
           <app-form-field label="Danh sách lựa chọn (mỗi dòng 1 đáp án)" forId="qOptions" [required]="true">
             <app-textarea placeholder="Mỗi dòng một đáp án" inputId="qOptions" [rows]="4" [ngModel]="questionForm().optionsText" (ngModelChange)="patchQuestionForm({ optionsText: $event })" />
@@ -396,6 +528,42 @@
       <app-button variant="primary" icon="save" [loading]="isSavingQuestion()" (click)="saveQuestion()">
         {{ questionForm().id ? 'Lưu câu hỏi' : 'Tạo câu hỏi' }}
       </app-button>
+    </div>
+  </app-modal>
+}
+
+@if (isPassageModalOpen()) {
+  <app-modal [heading]="'Sửa bài đọc #' + passageForm().id" size="lg" (closed)="closePassageModal()">
+    <div class="mf-form-grid">
+      <div class="mf-span-all">
+        <app-form-field label="Tiêu đề" forId="pTitle" [required]="true">
+          <app-input inputId="pTitle" [ngModel]="passageForm().title" (ngModelChange)="patchPassageForm({ title: $event })" />
+        </app-form-field>
+      </div>
+
+      <app-form-field label="Trình độ CEFR" forId="pCefr">
+        <app-select inputId="pCefr" [ngModel]="passageForm().level" (ngModelChange)="patchPassageForm({ level: $event })" [options]="cefrOptions()" />
+      </app-form-field>
+
+      <app-form-field label="Đường dẫn audio (audio_url)" forId="pAudioUrl">
+        <app-input inputId="pAudioUrl" [mono]="true" [maxlength]="500" [ngModel]="passageForm().audioUrl" (ngModelChange)="patchPassageForm({ audioUrl: $event })" />
+      </app-form-field>
+
+      <div class="mf-span-all">
+        <app-form-field label="Nội dung bài đọc" forId="pContent" [required]="true">
+          <app-textarea inputId="pContent" [rows]="10" [ngModel]="passageForm().content" (ngModelChange)="patchPassageForm({ content: $event })" />
+        </app-form-field>
+      </div>
+
+      <div class="mf-span-all">
+        <app-checkbox [checked]="passageForm().isApproved" (checkedChange)="patchPassageForm({ isApproved: $event })">
+          Duyệt và xuất bản ngay
+        </app-checkbox>
+      </div>
+    </div>
+    <div modalFooter>
+      <app-button variant="secondary" (click)="closePassageModal()">Hủy</app-button>
+      <app-button variant="primary" icon="save" [loading]="isSavingPassage()" (click)="savePassage()">Lưu bài đọc</app-button>
     </div>
   </app-modal>
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Fire, Crown, SignOut, List, Moon, Sun } from '@phosphor-icons/react';
+import { Fire, SignOut, List, Moon, Sun } from '@phosphor-icons/react';
 import { useGameStore } from '../../stores/gameStore';
 import { useAuthStore } from '../../stores/authStore';
 import { analyticsService } from '../../services/analyticsService';
@@ -129,7 +129,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPayment }) => {
                   aria-label="Nâng cấp PRO"
                   onClick={onOpenPayment}
                 >
-                  <Crown data-icon="inline-start" />
                   <span className="hidden sm:inline">Nâng cấp PRO</span>
                 </Button>
               )

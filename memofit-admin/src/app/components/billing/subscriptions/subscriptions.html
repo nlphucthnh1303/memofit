@@ -10,27 +10,6 @@
     <app-button icon="published_with_changes" [loading]="isScanning()" (click)="triggerScan()">Quét thuê bao quá hạn</app-button>
   </app-page-header>
 
-  @if (activeStatus() === 'ACTIVE' && !errorMessage()) {
-    <div class="mf-stats">
-      <div class="mf-stat">
-        <p class="mf-stat-label">Đang hiệu lực</p>
-        <h3 class="mf-stat-value">{{ total() }}</h3>
-      </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Hết hạn trong 7 ngày</p>
-        <h3 class="mf-stat-value">{{ expiringSoon() }}</h3>
-      </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Hết hạn trong 30 ngày</p>
-        <h3 class="mf-stat-value">{{ expiringMonth() }}</h3>
-      </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Bật tự gia hạn</p>
-        <h3 class="mf-stat-value">{{ autoRenewCount() }}</h3>
-      </div>
-    </div>
-  }
-
   <section class="mf-card">
     <div class="mf-tabs">
       <app-tabs [tabs]="statusTabs()" [active]="activeStatus()" (activeChange)="selectStatus($event)" ariaLabel="Trạng thái thuê bao" />

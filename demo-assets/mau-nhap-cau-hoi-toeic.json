@@ -1,0 +1,42 @@
+[
+  {
+    "skill": "READING",
+    "toeic_part": "PART_5",
+    "toeic_band": "650",
+    "cefr_level": "B1",
+    "question_type": "MULTIPLE_CHOICE",
+    "question_text": "Ms. Sato asked the accounting team to _______ the quarterly expense report before Friday.",
+    "options": [
+      "review",
+      "reviews",
+      "reviewed",
+      "reviewing"
+    ],
+    "correct_answer": "review",
+    "explanation": "Sau cấu trúc ask someone to + động từ nguyên mẫu không to (to review).",
+    "transcript": null,
+    "audio_url": null,
+    "image_url": null,
+    "access_tier": "FREE"
+  },
+  {
+    "skill": "LISTENING",
+    "toeic_part": "PART_1",
+    "toeic_band": "450",
+    "cefr_level": "A2",
+    "question_type": "MULTIPLE_CHOICE",
+    "question_text": "Look at the picture and listen to the four statements. Choose the best description.",
+    "options": [
+      "(A) Statement A",
+      "(B) Statement B",
+      "(C) Statement C",
+      "(D) Statement D"
+    ],
+    "correct_answer": "(B) Statement B",
+    "explanation": "Người trong ảnh đang trao đổi tài liệu tại bàn làm việc.",
+    "transcript": "(B) They are reviewing a document together at a table.",
+    "audio_url": "/uploads/crawled/audio/5407bd135e5d6d3f9d06eda1ed3ff9df50c5e55d.mp3",
+    "image_url": "/uploads/crawled/image/00663a4eda8e7e47932de0b7e4d9ea7535a7489a.jpeg",
+    "access_tier": "FREE"
+  }
+]

@@ -81,9 +81,6 @@ export class SubscriptionsComponent implements OnInit {
     });
   });
 
-  readonly expiringSoon = computed(() => this.countExpiringWithin(7));
-  readonly expiringMonth = computed(() => this.countExpiringWithin(30));
-  readonly autoRenewCount = computed(() => this.subscriptions().filter((item) => item.is_auto_renew).length);
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.limit())));
 
   ngOnInit(): void {
@@ -218,13 +215,6 @@ export class SubscriptionsComponent implements OnInit {
 
   formatDate(value?: string | Date | null): string {
     return value ? new Date(value).toLocaleDateString('vi-VN') : '—';
-  }
-
-  private countExpiringWithin(days: number): number {
-    return this.subscriptions().filter((item) => {
-      const remaining = this.remainingDays(item);
-      return remaining >= 0 && remaining <= days;
-    }).length;
   }
 
   private readError(err: HttpErrorResponse, fallback: string): string {

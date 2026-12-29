@@ -39,6 +39,7 @@ export class AiReadingStudioComponent implements OnInit {
   readonly requestedWords = signal<string[]>([]);
   readonly draftContent = signal('');
   readonly savedPassages = signal<ReadingPassage[]>([]);
+  readonly savedPassagesTotal = signal(0);
   readonly isDiscardModalOpen = signal(false);
 
   readonly studioForm: FormGroup = this.fb.group({
@@ -63,7 +64,7 @@ export class AiReadingStudioComponent implements OnInit {
     const text = this.draftContent().trim();
     return text ? text.split(/\s+/).length : 0;
   });
-  readonly recentPassages = computed(() => this.savedPassages().slice(-5).reverse());
+  readonly recentPassages = computed(() => this.savedPassages().slice(0, 5));
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -76,8 +77,12 @@ export class AiReadingStudioComponent implements OnInit {
   }
 
   loadSavedPassages(): void {
-    this.curriculumService.getReadingPassages().subscribe({
-      next: (res) => this.savedPassages.set(res.data || []),
+    this.curriculumService.getReadingPassages({ includeUnapproved: 'true', page: 1, limit: 20 }).subscribe({
+      next: (res) => {
+        const list = res.data || [];
+        this.savedPassages.set(list);
+        this.savedPassagesTotal.set(res.meta?.total ?? list.length);
+      },
       error: (err) => this.toastService.show(readApiError(err, 'Không thể tải kho bài đọc'), 'error')
     });
   }

@@ -35,7 +35,7 @@
       <section class="cat-pane" aria-label="Bài đọc mới lưu">
         <div class="cat-pane-head">
           <h2 class="cat-pane-title">Mới lưu vào kho</h2>
-          <span class="cat-pane-meta">{{ savedPassages().length }} bài trong kho</span>
+          <span class="cat-pane-meta">{{ savedPassagesTotal() }} bài trong kho</span>
         </div>
         <ul class="cat-rows">
           @for (passage of recentPassages(); track passage.id) {

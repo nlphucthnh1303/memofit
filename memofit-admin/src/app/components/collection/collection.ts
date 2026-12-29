@@ -17,6 +17,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
 import { ContentPagerComponent } from '../../shared/components/content-pager/content-pager.component';
 import { SelectOption, UI_KIT } from '../../shared/ui';
+import { environment } from '../../environments/environment';
 
 type CollectionRow = Collections & { vocabulary_count?: number; is_public?: boolean };
 
@@ -56,6 +57,7 @@ export class Collection implements OnInit {
 
   private searchSubject = new Subject<string>();
   private imageUrl = '';
+  private readonly apiOrigin = environment.apiUrl.replace(/\/api(?:\/v1)?\/?$/, '');
   collectionForm!: FormGroup;
 
   private sanitizer = inject(DomSanitizer);
@@ -168,11 +170,17 @@ export class Collection implements OnInit {
     });
   }
 
+  resolveAssetUrl(path?: string | null): string | null {
+    if (!path) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return `${this.apiOrigin}${path}`;
+  }
+
   onEditCollection(collection: CollectionRow): void {
     this.isEditMode.set(true);
     this.currentCollectionId.set(collection.id!);
     this.imageUrl = collection.cover_image || '';
-    this.imagePreview.set(collection.cover_image || null);
+    this.imagePreview.set(this.resolveAssetUrl(collection.cover_image));
     this.collectionForm.reset({
       collectionTitle: collection.title,
       collectionDescription: collection.description,

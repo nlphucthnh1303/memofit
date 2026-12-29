@@ -692,7 +692,9 @@
         <app-form-field label="Phạm vi" forId="overrideScope">
           <app-select inputId="overrideScope" [(ngModel)]="overrideDraft.scope" (changed)="overrideDraft.target = ''">
             @for (type of catalog()?.accountTypes ?? []; track type.code) {
-              <app-option [value]="type.code">{{ type.label }}</app-option>
+              @if (type.code === 'LEARNER') {
+                <app-option [value]="type.code">{{ type.label }}</app-option>
+              }
             }
           </app-select>
         </app-form-field>

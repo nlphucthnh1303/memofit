@@ -7,7 +7,6 @@ import {
   Cards,
   CaretRight,
   CheckCircle,
-  Crown,
   Image as ImageIcon,
   ListBullets,
   Lock,
@@ -606,7 +605,6 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
         <Card className="border-accent-edge/40 bg-accent-soft/40">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Crown className="size-5 text-accent" />
               <span>{activeUnit.title} thuộc gói PRO</span>
             </CardTitle>
             <CardDescription>
@@ -635,8 +633,7 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
               ))}
             </div>
             {onOpenPayment && (
-              <Button variant="accent" className="self-start" onClick={onOpenPayment}>
-                <Crown data-icon="inline-start" />
+              <Button variant="primary" className="self-start" onClick={onOpenPayment}>
                 <span>Mở khóa ngay với gói PRO</span>
               </Button>
             )}

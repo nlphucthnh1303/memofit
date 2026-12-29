@@ -36,7 +36,7 @@ const emptyPlanForm = (): PlanForm => ({
   price: null,
   discount_price: null,
   ai_daily_limit: null,
-  allowed_menus: ['dashboard', 'foundation', 'srs', 'listening', 'reading'],
+  allowed_menus: ['dashboard', 'foundation', 'srs', 'listening', 'reading', 'speaking', 'writing', 'exam'],
   features: [''],
   is_active: true
 });

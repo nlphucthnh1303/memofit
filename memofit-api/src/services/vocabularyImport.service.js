@@ -10,8 +10,22 @@ const VALID_PARTS_OF_SPEECH = [
   'adverb',
   'preposition',
   'conjunction',
-  'interjection'
+  'interjection',
+  'phrase'
 ];
+
+const readCellText = (value) => {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') {
+    if (Array.isArray(value.richText)) {
+      return value.richText.map((part) => part?.text || '').join('').trim();
+    }
+    if (typeof value.text === 'string') return value.text.trim();
+    if (typeof value.hyperlink === 'string') return value.hyperlink.trim();
+    if (value.result !== undefined && value.result !== null) return String(value.result).trim();
+  }
+  return String(value).trim();
+};
 
 exports.buildImportTemplateWorkbook = async () => {
   const workbook = new ExcelJS.Workbook();
@@ -61,24 +75,23 @@ exports.previewImportTemplate = async (file) => {
   worksheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
     if (rowNumber === 1) return;
 
-    const word = row.getCell(1).value;
-    const pos = row.getCell(2).value;
-    const ipa = row.getCell(3).value;
-    const meaning = row.getCell(4).value;
-    const example_sentence = row.getCell(5).value;
-    const example_meaning = row.getCell(6).value;
-    const rawAudio = row.getCell(7).value;
-    const rawCollocations = row.getCell(8).value;
-    const audio_url = rawAudio ? String(rawAudio).trim() : null;
+    const word = readCellText(row.getCell(1).value);
+    const rawPos = readCellText(row.getCell(2).value);
+    const pos = rawPos ? rawPos.toLowerCase() : null;
+    const ipa = readCellText(row.getCell(3).value) || null;
+    const meaning = readCellText(row.getCell(4).value);
+    const example_sentence = readCellText(row.getCell(5).value) || null;
+    const example_meaning = readCellText(row.getCell(6).value) || null;
+    const audio_url = readCellText(row.getCell(7).value) || null;
+    const rawCollocations = readCellText(row.getCell(8).value);
     const collocations = rawCollocations
-      ? String(rawCollocations).split(',').map((s) => s.trim()).filter(Boolean)
+      ? rawCollocations.split(',').map((s) => s.trim()).filter(Boolean)
       : null;
 
     const errors = [];
     if (!word) errors.push('Từ vựng không được để trống');
-    if (!ipa) errors.push('IPA không được để trống');
-    if (pos && !VALID_PARTS_OF_SPEECH.includes(pos.toString())) {
-      errors.push(`Loại từ '${pos}' không hợp lệ`);
+    if (pos && !VALID_PARTS_OF_SPEECH.includes(pos)) {
+      errors.push(`Loại từ '${rawPos}' không hợp lệ`);
     }
     if (!meaning) errors.push('Nghĩa không được để trống');
 

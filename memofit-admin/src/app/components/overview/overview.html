@@ -1,156 +1,367 @@
 <div class="mf-page">
   <app-page-header
-    title="Tổng quan"
-    subtitle="Việc đang chờ xử lý và tình hình vận hành hiện tại"
+    title="Bảng điều khiển"
+    subtitle="Tổng quan vận hành, doanh thu, học viên và kho nội dung tính đến hiện tại"
     secondaryActionLabel="Làm mới"
     secondaryActionIcon="refresh"
     [secondaryActionDisabled]="isLoading()"
     (secondaryActionClick)="refresh()"
   />
 
-  @if (isLoading()) {
-    <div class="mf-card">
-      <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải số liệu...</span></div>
-    </div>
-  } @else if (errorMessage()) {
-    <div class="mf-card">
-      <app-error-state [message]="errorMessage()" (retry)="loadOverview()"></app-error-state>
-    </div>
-  } @else {
-    <div class="mf-stats">
-      <div class="mf-stat">
-        <p class="mf-stat-label">Tổng học viên</p>
-        <h3 class="mf-stat-value">{{ overview()?.totalUsers || 0 }}</h3>
-        <div class="mf-stat-sub">{{ overview()?.totalActiveLearners || 0 }} tài khoản đang hoạt động</div>
+  @if (canAnalytics()) {
+    @if (isLoading()) {
+      <div class="mf-card">
+        <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải số liệu tổng quan...</span></div>
       </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Thuê bao đang hiệu lực</p>
-        <h3 class="mf-stat-value">{{ overview()?.activeSubscriptions || 0 }}</h3>
-        <div class="mf-stat-sub">{{ overview()?.totalSubscriptions || 0 }} lượt đăng ký từ trước đến nay</div>
+    } @else if (errorMessage()) {
+      <div class="mf-card">
+        <app-error-state [message]="errorMessage()" (retry)="loadOverview()"></app-error-state>
       </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Đơn hàng</p>
-        <h3 class="mf-stat-value">{{ overview()?.totalOrders || 0 }}</h3>
-        <div class="mf-stat-sub"><a routerLink="/dashboard/executive-analytics" class="mf-btn-link">Xem báo cáo doanh thu</a></div>
+    } @else {
+      <div class="mf-stats">
+        <div class="mf-stat">
+          <p class="mf-stat-label">Tổng học viên</p>
+          <h3 class="mf-stat-value">{{ formatCount(overview()?.totalUsers ?? 0) }}</h3>
+          <div class="mf-stat-sub">{{ formatCount(overview()?.totalActiveLearners ?? 0) }} tài khoản đang hoạt động</div>
+        </div>
+        <div class="mf-stat">
+          <p class="mf-stat-label">Thuê bao đang hiệu lực</p>
+          <h3 class="mf-stat-value">{{ formatCount(overview()?.activeSubscriptions ?? 0) }}</h3>
+          <div class="mf-stat-sub">{{ formatCount(overview()?.totalSubscriptions ?? 0) }} lượt đăng ký từ trước đến nay</div>
+        </div>
+        <div class="mf-stat">
+          <p class="mf-stat-label">Doanh thu đã thu</p>
+          <h3 class="mf-stat-value">{{ formatPrice(overview()?.totalRevenueVnd ?? 0) }}</h3>
+          <div class="mf-stat-sub">
+            {{ formatCount(overview()?.totalOrders ?? 0) }} đơn hàng
+            @if (canOrders()) {
+              · <a routerLink="/dashboard/billing/orders" class="mf-btn-link">Xem đơn hàng</a>
+            }
+          </div>
+        </div>
+        <div class="mf-stat">
+          <p class="mf-stat-label">Học liệu</p>
+          <h3 class="mf-stat-value">{{ formatCount(overview()?.totalVocabularies ?? 0) }} <span class="mf-stat-unit">từ</span></h3>
+          <div class="mf-stat-sub">{{ formatCount(overview()?.totalExams ?? 0) }} đề thi</div>
+        </div>
       </div>
-      <div class="mf-stat">
-        <p class="mf-stat-label">Học liệu</p>
-        <h3 class="mf-stat-value">{{ overview()?.totalVocabularies || 0 }} <span class="mf-stat-unit">từ</span></h3>
-        <div class="mf-stat-sub">{{ overview()?.totalExams || 0 }} đề thi</div>
-      </div>
-    </div>
-  }
 
-  <div class="bz-overview-grid">
-    <section class="mf-card" aria-labelledby="queue-title">
-      <div class="mf-card-header">
-        <h2 class="mf-card-title" id="queue-title">Việc cần xử lý</h2>
-      </div>
-      <ul class="bz-queue">
-        <li>
-          <a routerLink="/dashboard/billing/orders" class="bz-queue-row">
-            <span class="bz-queue-text">
-              <span class="bz-queue-name">Đơn hàng chờ thanh toán</span>
-              <span class="mf-sub">Đơn Stripe chưa ghi nhận tiền về</span>
-            </span>
-            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().pendingOrders }" />
-          </a>
-        </li>
-        <li>
-          <a routerLink="/dashboard/billing/subscriptions" class="bz-queue-row">
-            <span class="bz-queue-text">
-              <span class="bz-queue-name">Thuê bao hết hạn trong 7 ngày</span>
-              <span class="mf-sub">Cần nhắc gia hạn hoặc quét quá hạn</span>
-            </span>
-            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().expiringSubscriptions }" />
-          </a>
-        </li>
-        <li>
-          <a routerLink="/dashboard/question-bank" class="bz-queue-row">
-            <span class="bz-queue-text">
-              <span class="bz-queue-name">Câu hỏi chờ duyệt</span>
-              <span class="mf-sub">Câu hỏi do AI sinh chưa được kiểm duyệt</span>
-            </span>
-            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().pendingQuestions }" />
-          </a>
-        </li>
-        <li>
-          <a routerLink="/dashboard/crm/users" class="bz-queue-row">
-            <span class="bz-queue-text">
-              <span class="bz-queue-name">Tài khoản chờ xác thực</span>
-              <span class="mf-sub">Đã đăng ký nhưng chưa nhập mã xác thực</span>
-            </span>
-            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().unverifiedAccounts }" />
-          </a>
-        </li>
-        <li>
-          <a routerLink="/dashboard/crm/users" class="bz-queue-row">
-            <span class="bz-queue-text">
-              <span class="bz-queue-name">Tài khoản đang bị khóa</span>
-              <span class="mf-sub">Xem lại lý do khóa và mở khóa khi phù hợp</span>
-            </span>
-            <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().bannedAccounts }" />
-          </a>
-        </li>
-      </ul>
-    </section>
+      <section class="mf-card" aria-labelledby="series-title">
+        <div class="mf-card-header">
+          <h2 class="mf-card-title" id="series-title">Diễn biến theo ngày</h2>
+          @if (seriesTabs().length > 0) {
+            <app-tabs variant="segment" [tabs]="seriesTabs()" [active]="seriesDays()" (activeChange)="selectSeries($event)" ariaLabel="Khoảng thời gian" />
+          }
+        </div>
+        @if (isSeriesLoading()) {
+          <div class="mf-loading"><span class="mf-spinner"></span><span>Đang tải số liệu theo ngày...</span></div>
+        } @else if (seriesError()) {
+          <app-error-state [message]="seriesError()" (retry)="loadSeries()"></app-error-state>
+        } @else if (series().length === 0) {
+          <div class="mf-state"><p class="mf-state-text">Không có số liệu trong khoảng thời gian này.</p></div>
+        } @else {
+          <div class="bz-chart-body">
+            <div class="bz-metric-tabs" role="tablist" aria-label="Chỉ số biểu đồ">
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="activeMetric() === 'revenueVnd'"
+                class="bz-metric-pill"
+                [class.is-active]="activeMetric() === 'revenueVnd'"
+                (click)="selectMetric('revenueVnd')"
+              >
+                <span class="bz-metric-label">Doanh thu</span>
+                <span class="bz-metric-val mf-num">{{ formatPrice(seriesTotals().revenueVnd) }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="activeMetric() === 'paidOrders'"
+                class="bz-metric-pill"
+                [class.is-active]="activeMetric() === 'paidOrders'"
+                (click)="selectMetric('paidOrders')"
+              >
+                <span class="bz-metric-label">Đơn đã thanh toán</span>
+                <span class="bz-metric-val mf-num">{{ formatCount(seriesTotals().paidOrders) }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="activeMetric() === 'newLearners'"
+                class="bz-metric-pill"
+                [class.is-active]="activeMetric() === 'newLearners'"
+                (click)="selectMetric('newLearners')"
+              >
+                <span class="bz-metric-label">Học viên mới</span>
+                <span class="bz-metric-val mf-num">{{ formatCount(seriesTotals().newLearners) }}</span>
+              </button>
+            </div>
 
-    <section class="mf-card" aria-labelledby="recent-title">
-      <div class="mf-card-header">
-        <h2 class="mf-card-title" id="recent-title">Học viên mới đăng ký</h2>
-        <a routerLink="/dashboard/crm/users" class="mf-btn-link">Tất cả học viên</a>
+            <div class="bz-chart-stage">
+              <div class="bz-chart-yaxis" aria-hidden="true">
+                @for (tick of seriesTicks(); track $index) {
+                  <span class="mf-num">{{ formatAxisTick(tick) }}</span>
+                }
+              </div>
+
+              <div class="bz-chart-plot" (mouseleave)="hoveredPoint.set(null)">
+                <div class="bz-chart-gridlines" aria-hidden="true">
+                  @for (tick of seriesTicks(); track $index) {
+                    <span class="bz-chart-gridline"></span>
+                  }
+                </div>
+
+                <div class="bz-chart-bars" [style.grid-template-columns]="'repeat(' + seriesBars().length + ', minmax(0, 1fr))'">
+                  @for (bar of seriesBars(); track bar.point.date) {
+                    <button
+                      type="button"
+                      class="bz-chart-bar-btn"
+                      [class.is-hovered]="hoveredPoint()?.date === bar.point.date"
+                      [attr.aria-label]="bar.fullDate + ': Doanh thu ' + formatPrice(bar.point.revenueVnd) + ', ' + bar.point.paidOrders + ' đơn, ' + bar.point.newLearners + ' học viên'"
+                      [title]="bar.fullDate + ' · Doanh thu: ' + formatPrice(bar.point.revenueVnd) + ' · ' + bar.point.paidOrders + ' đơn · ' + bar.point.newLearners + ' học viên'"
+                      (mouseenter)="hoveredPoint.set(bar.point)"
+                      (focus)="hoveredPoint.set(bar.point)"
+                    >
+                      <span class="bz-chart-bar-track">
+                        <span
+                          class="bz-chart-bar-fill"
+                          [class.is-zero]="bar.value === 0"
+                          [style.height.%]="bar.value === 0 ? 2 : bar.heightPct"
+                        ></span>
+                      </span>
+                    </button>
+                  }
+                </div>
+
+                <div class="bz-chart-xaxis" [style.grid-template-columns]="'repeat(' + seriesBars().length + ', minmax(0, 1fr))'" aria-hidden="true">
+                  @for (bar of seriesBars(); track bar.point.date) {
+                    <span class="bz-chart-xlabel mf-num">{{ bar.showLabel ? bar.shortDate : '' }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="bz-chart-foot">
+              @if (hoveredPoint(); as pt) {
+                <span class="mf-num">
+                  <b>{{ formatDate(pt.date) }}</b> · Doanh thu: {{ formatPrice(pt.revenueVnd) }} · {{ formatCount(pt.paidOrders) }} đơn đã thanh toán · {{ formatCount(pt.newLearners) }} học viên mới
+                </span>
+              } @else {
+                <span class="mf-sub">Rê chuột hoặc chạm vào cột ngày bất kỳ để xem chi tiết doanh thu, đơn đã thanh toán và học viên mới</span>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <div class="bz-report-grid">
+        <section class="mf-card" aria-labelledby="revenue-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="revenue-title">Doanh thu và đơn hàng</h2>
+            <span class="mf-result-count mf-num">{{ formatPrice(overview()?.totalRevenueVnd) }}</span>
+          </div>
+          <div class="bz-subchart-body">
+            @if (canOrders() && !orderTotalsError()) {
+              <div class="bz-donut-row">
+                <div class="bz-donut-wrap">
+                  <svg viewBox="0 0 128 128" class="bz-donut-svg" aria-label="Phân bổ trạng thái đơn hàng">
+                    <circle cx="64" cy="64" r="52" fill="none" stroke="var(--mf-bg-muted)" stroke-width="14" />
+                    @for (slice of orderDonutSlices(); track slice.key) {
+                      @if (slice.count > 0) {
+                        <circle
+                          cx="64"
+                          cy="64"
+                          r="52"
+                          fill="none"
+                          [attr.stroke]="slice.color"
+                          stroke-width="14"
+                          stroke-linecap="butt"
+                          [attr.stroke-dasharray]="slice.dashArray"
+                          [attr.stroke-dashoffset]="slice.dashOffset"
+                          transform="rotate(-90 64 64)"
+                        />
+                      }
+                    }
+                  </svg>
+                  <div class="bz-donut-center">
+                    <span class="bz-donut-num mf-num">{{ formatCount(overview()?.totalOrders ?? 0) }}</span>
+                    <span class="bz-donut-caption">đơn hàng</span>
+                  </div>
+                </div>
+
+                <ul class="bz-donut-legend">
+                  @for (slice of orderDonutSlices(); track slice.key) {
+                    <li class="bz-legend-item">
+                      <span class="bz-legend-dot" [style.background-color]="slice.color"></span>
+                      <span class="bz-legend-label">{{ slice.label }}</span>
+                      <span class="bz-legend-val mf-num">{{ formatCount(slice.count) }} ({{ slice.percent }}%)</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else if (orderTotalsError()) {
+              <p class="bz-report-note is-error" role="alert">{{ orderTotalsError() }}</p>
+            }
+
+            <div class="bz-bar-metrics">
+              <div class="bz-bar-item">
+                <div class="bz-bar-head">
+                  <span class="bz-bar-title">Tỷ lệ đơn được thanh toán</span>
+                  <span class="bz-bar-value mf-num">{{ paidRate() }}</span>
+                </div>
+                <div class="bz-share-track">
+                  <span class="bz-share-fill" [style.width.%]="paidPercent()"></span>
+                </div>
+              </div>
+              <div class="bz-kpi-inline">
+                <span class="bz-bar-title">Giá trị trung bình mỗi đơn đã thanh toán</span>
+                <span class="bz-kpi-inline-val mf-num">{{ formatPrice(averageOrderValue()) }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mf-card" aria-labelledby="learner-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="learner-title">Học viên và thuê bao</h2>
+            <span class="mf-result-count mf-num">{{ formatCount(overview()?.totalUsers ?? 0) }} học viên</span>
+          </div>
+          <div class="bz-subchart-body">
+            <div class="bz-bar-metrics">
+              <div class="bz-bar-item">
+                <div class="bz-bar-head">
+                  <span class="bz-bar-title">Tài khoản đang hoạt động</span>
+                  <span class="bz-bar-value mf-num">{{ formatCount(overview()?.totalActiveLearners) }} / {{ formatCount(overview()?.totalUsers) }} ({{ activeLearnerRate() }})</span>
+                </div>
+                <div class="bz-share-track">
+                  <span class="bz-share-fill" [style.width.%]="activeLearnerPercent()"></span>
+                </div>
+              </div>
+
+              <div class="bz-bar-item">
+                <div class="bz-bar-head">
+                  <span class="bz-bar-title">Học viên có thuê bao hiệu lực</span>
+                  <span class="bz-bar-value mf-num">{{ formatCount(overview()?.activeSubscriptions) }} / {{ formatCount(overview()?.totalUsers) }} ({{ proRate() }})</span>
+                </div>
+                <div class="bz-share-track">
+                  <span class="bz-share-fill" [style.width.%]="proPercent()"></span>
+                </div>
+                <span class="mf-sub">Tổng lượt đăng ký từ trước đến nay: {{ formatCount(overview()?.totalSubscriptions) }}</span>
+              </div>
+
+              <div class="bz-bar-item">
+                <div class="bz-bar-head">
+                  <span class="bz-bar-title">Lượt gọi AI hôm nay trên tổng lượt</span>
+                  <span class="bz-bar-value mf-num">{{ formatCount(overview()?.aiCallsToday) }} / {{ formatCount(overview()?.aiCallsTotal) }}</span>
+                </div>
+                <div class="bz-share-track">
+                  <span class="bz-share-fill" [style.width.%]="aiTodayPercent()"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bz-content-summary">
+              <div class="bz-mini-stat">
+                <span class="bz-metric-label">Từ vựng trong kho</span>
+                <span class="bz-metric-val mf-num">{{ formatCount(overview()?.totalVocabularies) }}</span>
+              </div>
+              <div class="bz-mini-stat">
+                <span class="bz-metric-label">Đề thi</span>
+                <span class="bz-metric-val mf-num">{{ formatCount(overview()?.totalExams) }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="mf-table-wrap">
-        <table class="mf-table">
-          <thead>
-            <tr>
-              <th>Học viên</th>
-              <th>Vai trò</th>
-              <th>Trạng thái</th>
-              <th class="is-right">Ngày tạo</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (u of recentUsers(); track u.id) {
-              <tr>
-                <td>
-                  <div class="bz-identity">
-                    <span class="mf-avatar">{{ (u.username || 'U').charAt(0).toUpperCase() }}</span>
-                    <div class="min-w-0">
-                      <a [routerLink]="['/dashboard/crm/users', u.id]" class="mf-entity-link">{{ u.username }}</a>
-                      <div class="mf-sub">{{ u.email }}</div>
+
+      <div class="bz-report-grid" [class.is-single]="!canBilling()">
+        @if (canBilling()) {
+          <section class="mf-card" aria-labelledby="plan-share-title">
+            <div class="mf-card-header">
+              <h2 class="mf-card-title" id="plan-share-title">Thuê bao đang hiệu lực theo gói</h2>
+              <span class="mf-result-count">Tính trên <b>{{ planSampleSize() }}</b> thuê bao mới nhất</span>
+            </div>
+            @if (planSharesError()) {
+              <app-error-state [message]="planSharesError()" (retry)="loadPlanShares()"></app-error-state>
+            } @else if (planShares().length === 0) {
+              <div class="mf-state"><p class="mf-state-text">Chưa có thuê bao nào đang hiệu lực.</p></div>
+            } @else {
+              <div class="bz-subchart-body">
+                <div class="bz-donut-row">
+                  <div class="bz-donut-wrap">
+                    <svg viewBox="0 0 128 128" class="bz-donut-svg" aria-label="Phân bổ thuê bao đang hiệu lực theo gói">
+                      <circle cx="64" cy="64" r="52" fill="none" stroke="var(--mf-bg-muted)" stroke-width="14" />
+                      @for (slice of planDonutSlices(); track slice.key) {
+                        @if (slice.count > 0) {
+                          <circle
+                            cx="64"
+                            cy="64"
+                            r="52"
+                            fill="none"
+                            [attr.stroke]="slice.color"
+                            stroke-width="14"
+                            stroke-linecap="butt"
+                            [attr.stroke-dasharray]="slice.dashArray"
+                            [attr.stroke-dashoffset]="slice.dashOffset"
+                            transform="rotate(-90 64 64)"
+                          />
+                        }
+                      }
+                    </svg>
+                    <div class="bz-donut-center">
+                      <span class="bz-donut-num mf-num">{{ formatCount(planSampleSize()) }}</span>
+                      <span class="bz-donut-caption">thuê bao</span>
                     </div>
                   </div>
-                </td>
-                <td>{{ u.role | mfLabel:'role' }}</td>
-                <td>
-                  <app-badge [tone]="u.status === 'ACTIVE' ? 'success' : u.status === 'BANNED' ? 'danger' : 'warning'">
-                    {{ u.status | mfLabel:'userStatus' }}
-                  </app-badge>
-                </td>
-                <td class="is-right is-nowrap mf-num">{{ formatDate(u.created_at) }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="4" class="is-state">
-                  <div class="mf-state"><p class="mf-state-text">{{ isLoading() ? 'Đang tải...' : 'Chưa có học viên nào đăng ký.' }}</p></div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-</div>
 
-<ng-template #queueValue let-queue>
-  @if (queue.error) {
-    <span class="bz-queue-error" [attr.title]="queue.error">Không tải được</span>
-  } @else if (queue.count === null) {
-    <span class="mf-spinner is-sm"></span>
+                  <ul class="bz-donut-legend">
+                    @for (slice of planDonutSlices(); track slice.key) {
+                      <li class="bz-legend-item">
+                        <span class="bz-legend-dot" [style.background-color]="slice.color"></span>
+                        <span class="bz-legend-label">
+                          {{ slice.label }}
+                          @if (slice.subLabel) {
+                            <span class="mf-sub mf-code">· {{ slice.subLabel }}</span>
+                          }
+                        </span>
+                        <span class="bz-legend-val mf-num">{{ formatCount(slice.count) }} ({{ slice.percent }}%)</span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+          </section>
+        }
+
+        <section class="mf-card" aria-labelledby="qbank-part-title">
+          <div class="mf-card-header">
+            <h2 class="mf-card-title" id="qbank-part-title">Câu hỏi theo TOEIC Part</h2>
+            <span class="mf-result-count mf-num"><b>{{ formatCount(totalQuestionsCount()) }}</b> câu hỏi</span>
+          </div>
+          @if (partBars().length === 0) {
+            <div class="mf-state"><p class="mf-state-text">Chưa có câu hỏi nào.</p></div>
+          } @else {
+            <div class="bz-subchart-body">
+              <div class="bz-part-chart" [style.grid-template-columns]="'repeat(' + partBars().length + ', minmax(0, 1fr))'">
+                @for (item of partBars(); track item.part) {
+                  <div class="bz-part-col" [title]="item.fullLabel + ': ' + formatCount(item.count) + ' câu hỏi (' + item.percent + '%)'">
+                    <span class="bz-part-count mf-num">{{ formatCount(item.count) }}</span>
+                    <span class="bz-part-track">
+                      <span class="bz-part-fill" [style.height.%]="item.heightPct"></span>
+                    </span>
+                    <span class="bz-part-label">{{ item.shortLabel }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+    }
   } @else {
-    <span class="bz-queue-count" [class.is-zero]="queue.count === 0">{{ queue.count }}</span>
+    <section class="mf-card">
+      <div class="mf-state"><p class="mf-state-text">Chọn chức năng ở thanh điều hướng bên trái để bắt đầu làm việc.</p></div>
+    </section>
   }
-  <mat-icon class="bz-queue-chevron" aria-hidden="true">chevron_right</mat-icon>
-</ng-template>
+</div>

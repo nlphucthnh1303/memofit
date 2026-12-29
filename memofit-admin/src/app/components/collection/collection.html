@@ -61,8 +61,8 @@
                 <td class="is-num">{{ col.order_index ?? 0 }}</td>
                 <td>
                   <div class="content-entity-cell">
-                    @if (col.cover_image) {
-                      <img class="mf-thumb" [src]="col.cover_image" alt="" />
+                    @if (resolveAssetUrl(col.cover_image); as coverSrc) {
+                      <img class="mf-thumb" [src]="coverSrc" alt="" />
                     }
                     <div class="min-w-0">
                       <a class="mf-entity-link" [routerLink]="['/dashboard/vocabulary', col.id]">{{ col.title }}</a>

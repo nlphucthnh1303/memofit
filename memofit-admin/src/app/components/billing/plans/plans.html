@@ -146,10 +146,10 @@
           <legend>Giá và thời hạn</legend>
           <div class="mf-form-grid">
             <app-form-field label="Giá niêm yết" [required]="true" forId="plan-price">
-              <app-input placeholder="Ví dụ: 499000" type="number" inputId="plan-price" name="planPrice" suffix="₫" [min]="0" [stepSize]="1000" [ngModel]="form().price" (ngModelChange)="patchForm({ price: $event })" />
+              <app-input placeholder="Ví dụ: 499,000" type="number" [thousandsSeparator]="true" inputId="plan-price" name="planPrice" suffix="₫" [min]="0" [stepSize]="1000" [ngModel]="form().price" (ngModelChange)="patchForm({ price: $event })" />
             </app-form-field>
             <app-form-field label="Giá khuyến mãi" forId="plan-discount">
-              <app-input type="number" inputId="plan-discount" name="planDiscount" suffix="₫" [min]="0" [stepSize]="1000" placeholder="Không giảm giá" [ngModel]="form().discount_price" (ngModelChange)="patchForm({ discount_price: $event })" />
+              <app-input type="number" [thousandsSeparator]="true" inputId="plan-discount" name="planDiscount" suffix="₫" [min]="0" [stepSize]="1000" placeholder="Không giảm giá" [ngModel]="form().discount_price" (ngModelChange)="patchForm({ discount_price: $event })" />
             </app-form-field>
             <app-form-field label="Thời hạn" [required]="true" forId="plan-duration">
               <app-select

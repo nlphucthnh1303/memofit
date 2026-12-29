@@ -10,15 +10,41 @@ exports.getReadingPassages = async (query = {}) => {
   } else if (query.includeUnapproved !== 'true') {
     where.is_approved = true;
   }
-  const [total, passages] = await Promise.all([
+  if (query.is_ai_generated === 'true' || query.is_ai_generated === 'false') {
+    where.is_ai_generated = query.is_ai_generated === 'true';
+  }
+  if (query.level) {
+    where.level = query.level;
+  }
+  if (query.search && String(query.search).trim()) {
+    const keyword = String(query.search).trim();
+    where.OR = [
+      { title: { contains: keyword, mode: 'insensitive' } },
+      { content: { contains: keyword, mode: 'insensitive' } }
+    ];
+  }
+  const [total, rawPassages] = await Promise.all([
     prisma.reading_passages.count({ where }),
     prisma.reading_passages.findMany({
       where,
       skip,
       take,
+      include: {
+        _count: {
+          select: {
+            questions: {
+              where: { is_delete: '0' }
+            }
+          }
+        }
+      },
       orderBy: { id: 'desc' }
     })
   ]);
+  const passages = rawPassages.map(({ _count, ...rest }) => ({
+    ...rest,
+    question_count: _count?.questions ?? 0
+  }));
   return {
     passages,
     meta: buildMeta(page, limit, total)
@@ -64,4 +90,24 @@ exports.updateReadingPassage = async (id, data) => {
       ...(data.is_approved !== undefined && { is_approved: Boolean(data.is_approved) })
     }
   });
+};
+
+exports.deleteReadingPassage = async (id) => {
+  const pid = Number(id);
+  const existing = await prisma.reading_passages.findFirst({
+    where: { id: pid, is_delete: '0' }
+  });
+  if (!existing) {
+    throw notFound('Không tìm thấy bài đọc');
+  }
+  return prisma.$transaction([
+    prisma.questions.updateMany({
+      where: { passage_id: pid },
+      data: { passage_id: null }
+    }),
+    prisma.reading_passages.update({
+      where: { id: pid },
+      data: { is_delete: '1' }
+    })
+  ]);
 };

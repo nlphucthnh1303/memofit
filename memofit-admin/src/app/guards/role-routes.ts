@@ -9,7 +9,6 @@ export interface StoredAdminSession {
 }
 
 const ROUTE_MODULE_RULES: { prefix: string; module: string }[] = [
-  { prefix: '/dashboard/executive-analytics', module: 'ANALYTICS' },
   { prefix: '/dashboard/path-setup', module: 'TOEIC_STUDIO' },
   { prefix: '/dashboard/toeic-studio', module: 'TOEIC_STUDIO' },
   { prefix: '/dashboard/vocabulary', module: 'VOCABULARY' },
@@ -99,6 +98,7 @@ export function isRouteAllowedForSession(session: StoredAdminSession, url: strin
     cleanUrl === '/dashboard' ||
     cleanUrl === '/dashboard/' ||
     cleanUrl === '/dashboard/overview' ||
+    cleanUrl === '/dashboard/executive-analytics' ||
     cleanUrl === '/dashboard/account'
   ) {
     return true;

@@ -3,11 +3,13 @@ export interface ReadingPassage {
   title: string;
   content: string;
   level?: string;
-  audio_url?: string;
+  audio_url?: string | null;
   passage_type?: 'SINGLE' | 'DOUBLE' | 'TRIPLE';
   sections?: { label?: string; title?: string; content: string }[] | null;
   is_ai_generated?: boolean;
   is_approved?: boolean;
+  question_count?: number;
+  created_at?: string;
 }
 
 export interface PathStage {

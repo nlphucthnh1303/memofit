@@ -37,7 +37,7 @@ export const routes: Routes = [
       { path: 'billing/orders', loadComponent: () => import('./components/billing/orders/orders').then((m) => m.OrdersComponent), data: { headerTitle: 'Đơn hàng Stripe' } },
       { path: 'crm/users', loadComponent: () => import('./components/crm/users/users').then((m) => m.UsersCrmComponent), data: { headerTitle: 'Học viên' } },
       { path: 'crm/users/:id', loadComponent: () => import('./components/crm/user-detail/user-detail').then((m) => m.UserProfile360Component), data: { headerTitle: 'Hồ sơ học viên' } },
-      { path: 'executive-analytics', loadComponent: () => import('./components/analytics/executive-analytics').then((m) => m.ExecutiveAnalyticsComponent), data: { headerTitle: 'Báo cáo điều hành' } },
+      { path: 'executive-analytics', redirectTo: 'overview', pathMatch: 'full' },
       { path: 'vocabulary', loadComponent: () => import('./components/collection/collection').then((m) => m.Collection), data: { headerTitle: 'Kho từ vựng' } },
       { path: 'vocabulary/:id', loadComponent: () => import('./components/vocabulary/vocabulary').then((m) => m.Vocabulary), data: { headerTitle: 'Từ vựng' } },
       { path: 'settings', loadComponent: () => import('./components/global-configs/global-configs').then((m) => m.GlobalConfigsComponent), data: { headerTitle: 'Cài đặt' } },

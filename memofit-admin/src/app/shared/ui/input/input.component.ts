@@ -100,6 +100,7 @@ export class InputComponent implements ControlValueAccessor {
   readonly mono = input<boolean>(false);
   readonly uppercase = input<boolean>(false);
   readonly narrow = input<boolean>(false);
+  readonly thousandsSeparator = input<boolean>(false);
   readonly min = input<number>();
   readonly max = input<number>();
   readonly stepSize = input<number>(1);
@@ -124,7 +125,11 @@ export class InputComponent implements ControlValueAccessor {
   });
   readonly displayValue = computed(() => {
     const current = this.value();
-    return current === null || current === undefined ? '' : String(current);
+    if (current === null || current === undefined) return '';
+    if (this.type() === 'number' && this.thousandsSeparator() && typeof current === 'number' && !Number.isNaN(current)) {
+      return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.trunc(current));
+    }
+    return String(current);
   });
 
   private onChange: (value: InputValue) => void = () => undefined;
@@ -153,6 +158,20 @@ export class InputComponent implements ControlValueAccessor {
   onInput(raw: string): void {
     if (this.type() !== 'number') {
       this.commit(raw);
+      return;
+    }
+    if (this.thousandsSeparator()) {
+      const digits = raw.replace(/[^\d]/g, '');
+      if (digits === '') {
+        this.commit(null);
+        return;
+      }
+      const parsed = Number(digits);
+      this.commit(parsed);
+      const formatted = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(parsed);
+      if (this.field().nativeElement.value !== formatted) {
+        this.field().nativeElement.value = formatted;
+      }
       return;
     }
     const trimmed = raw.trim();

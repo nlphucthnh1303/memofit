@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ClockCounterClockwise,
-  Crown,
   Image as ImageIcon,
   Lock,
   PencilSimpleLine,
@@ -467,15 +466,13 @@ export const WritingView: React.FC<WritingViewProps> = ({ onOpenPayment }) => {
                 <Card className="border-accent-edge/40 bg-accent-soft/40">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Crown className="size-5 text-accent" />
                       <span>{title}</span>
                     </CardTitle>
                     <CardDescription>Đề viết này thuộc gói PRO.</CardDescription>
                   </CardHeader>
                   {onOpenPayment && (
                     <CardContent>
-                      <Button variant="accent" size="sm" onClick={onOpenPayment}>
-                        <Crown data-icon="inline-start" />
+                      <Button variant="primary" size="sm" onClick={onOpenPayment}>
                         <span>Mở khóa PRO</span>
                       </Button>
                     </CardContent>
