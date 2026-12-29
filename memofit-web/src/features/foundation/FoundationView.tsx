@@ -207,6 +207,7 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
         return {
           ...prev,
           vocabularies: nextVocabs,
+          learnedCount: nextVocabs.filter((v) => Boolean(v.progress)).length,
           masteredCount: nextVocabs.filter((v) => v.progress?.status === 'mastered').length
         };
       });
@@ -223,21 +224,25 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
             return {
               ...lesson,
               vocabularies: nextVocabs,
+              learnedCount: nextVocabs.filter((v) => Boolean(v.progress)).length,
               masteredCount: nextVocabs.filter((v) => v.progress?.status === 'mastered').length
             };
           });
           return {
             ...unit,
             lessons: nextLessons,
+            learnedCount: nextLessons.reduce((sum, l) => sum + (l.learnedCount ?? l.vocabularies.filter((v) => Boolean(v.progress)).length), 0),
             masteredCount: nextLessons.reduce((sum, l) => sum + (l.masteredCount || 0), 0)
           };
         })
       );
 
       refreshStreak().catch(() => {});
+      return true;
     } catch (err) {
       const apiError = err as ApiError;
       showToast(apiError?.message || 'Không thể lưu đánh giá từ vựng', 'error');
+      return false;
     } finally {
       setRatingVocabId(null);
     }
@@ -399,14 +404,19 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {activeUnit.lessons.map((lesson) => {
           const lessonImg = resolveAssetUrl(lesson.image_url);
+          const learnedCount =
+            lesson.learnedCount ?? lesson.vocabularies.filter((v) => Boolean(v.progress)).length;
           const lessonPercent =
             lesson.totalVocabularies > 0
-              ? Math.round((lesson.masteredCount / lesson.totalVocabularies) * 100)
+              ? Math.round((learnedCount / lesson.totalVocabularies) * 100)
               : 0;
+          const isCompleted =
+            !lesson.isLocked && lesson.totalVocabularies > 0 && learnedCount >= lesson.totalVocabularies;
+          const hasPartial = !lesson.isLocked && !isCompleted && learnedCount > 0;
           return (
             <Card
               key={lesson.id}
-              className="justify-between hover:border-primary/60 transition-colors"
+              className={`justify-between hover:border-primary/60 transition-colors${isCompleted ? ' border-success-line/60' : ''}`}
               data-testid={`lesson-card-${lesson.lesson_number}`}
             >
               <CardHeader className="pb-2">
@@ -423,10 +433,22 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <Badge variant="brand" size="sm">
-                        Lesson {activeUnit.unit_number}.{lesson.lesson_number}
-                      </Badge>
+                    <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-extrabold text-brand-ink">
+                          Lesson {activeUnit.unit_number}.{lesson.lesson_number}
+                        </span>
+                        {isCompleted && (
+                          <Badge variant="success" size="sm" data-testid={`lesson-done-${lesson.id}`}>
+                            Đã học
+                          </Badge>
+                        )}
+                        {hasPartial && (
+                          <Badge variant="secondary" size="sm">
+                            Đang học {learnedCount}/{lesson.totalVocabularies}
+                          </Badge>
+                        )}
+                      </div>
                       <span className="text-xs font-extrabold text-ink-muted tabular-nums">
                         {lesson.totalVocabularies} từ
                       </span>
@@ -605,7 +627,7 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-heading font-extrabold text-ink">{preview.word}</span>
-                      {preview.pos && <Badge variant="neutral" size="sm">{preview.pos}</Badge>}
+                      {preview.pos && <span className="text-xs italic text-ink-muted">{preview.pos}</span>}
                     </div>
                     <div className="text-xs text-ink-muted">{preview.ipa} · {preview.meaning}</div>
                   </div>
@@ -627,9 +649,11 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
             savedWordIds={savedWordIds}
             savingWordId={savingWordId}
             ratingVocabId={ratingVocabId}
+            completeLabel="Quay lại danh sách bài học"
             onSpeak={speak}
             onSaveWord={handleSaveWord}
             onRateWord={handleRateWord}
+            onComplete={() => setIsUnitFlashcardMode(false)}
           />
         </div>
       ) : activeLesson ? (
@@ -651,9 +675,11 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
               savedWordIds={savedWordIds}
               savingWordId={savingWordId}
               ratingVocabId={ratingVocabId}
+              completeLabel="Quay lại danh sách bài học"
               onSpeak={speak}
               onSaveWord={handleSaveWord}
               onRateWord={handleRateWord}
+              onComplete={handleBackToLessons}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -684,9 +710,9 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                                 {vocab.word}
                               </span>
                               {vocab.pos && (
-                                <Badge variant="brand" size="sm">
+                                <span className="text-xs font-medium italic text-ink-muted">
                                   {vocab.pos}
-                                </Badge>
+                                </span>
                               )}
                               <Badge variant={statusMeta.variant} size="sm" data-testid="vocab-list-status">
                                 {statusMeta.label}
@@ -732,13 +758,10 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                         )}
 
                         {Array.isArray(vocab.collocations) && vocab.collocations.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {vocab.collocations.map((col, idx) => (
-                              <Badge key={idx} variant="outline" size="sm">
-                                {col.pair} · {col.meaning}
-                              </Badge>
-                            ))}
-                          </div>
+                          <p className="text-xs text-ink-soft m-0 leading-relaxed">
+                            <span className="font-semibold text-ink-muted">Cụm từ: </span>
+                            {vocab.collocations.map((col) => `${col.pair} (${col.meaning})`).join(' · ')}
+                          </p>
                         )}
 
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -798,7 +821,7 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                       <BookOpenText className="size-5 text-brand" />
                       <span>{note.title}</span>
                     </CardTitle>
-                    <div className="mt-1 inline-flex w-fit rounded-lg bg-brand-soft border border-brand-line px-3 py-1 font-mono text-xs font-bold text-brand-ink">
+                    <div className="mt-1 inline-flex w-fit rounded-lg bg-brand-soft px-3 py-1 font-mono text-xs font-bold text-brand-ink">
                       {note.formula}
                     </div>
                   </CardHeader>
@@ -841,9 +864,9 @@ export const FoundationView: React.FC<FoundationViewProps> = ({ onOpenPayment })
                   <Card key={ex.id}>
                     <CardHeader>
                       <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <Badge variant="brand" size="sm">
+                        <span className="text-xs font-extrabold text-brand-ink">
                           {formatQuestionType(ex.question_type)}
-                        </Badge>
+                        </span>
                         {ex.grammar_point && <span className="text-xs font-semibold text-ink-muted">{ex.grammar_point}</span>}
                       </div>
                       <CardTitle className="mt-2 text-base font-bold text-ink">{ex.question_text}</CardTitle>

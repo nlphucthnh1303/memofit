@@ -77,15 +77,18 @@ export const LearnerDashboardView: React.FC = () => {
         }`}
         actions={
           <div className="flex items-center gap-2 flex-wrap">
-            {data.accessContext.enabledMenus.includes('srs') && summary.dueSrsCount > 0 && (
-              <Button size="sm" variant="primary" onClick={() => setActiveTab('srs')}>
-                <span>Ôn {summary.dueSrsCount} từ đến hạn</span>
+            {data.accessContext.enabledMenus.includes('srs') && (
+              <Button
+                size="sm"
+                variant={summary.dueSrsCount > 0 ? 'primary' : 'outline'}
+                onClick={() => setActiveTab('srs')}
+              >
+                <span>
+                  {summary.dueSrsCount > 0 ? `Ôn ${summary.dueSrsCount} từ đến hạn` : 'Ôn tập từ vựng'}
+                </span>
                 <ArrowRight data-icon="inline-end" />
               </Button>
             )}
-            <Button size="sm" variant="outline" onClick={() => setActiveTab('adaptive')}>
-              <span>Mục tiêu & Lỗi sai</span>
-            </Button>
           </div>
         }
       />
@@ -187,22 +190,14 @@ export const LearnerDashboardView: React.FC = () => {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
                   <CardTitle className="text-sm">{item.label}</CardTitle>
-                  <div className="flex items-center gap-1.5">
-                    {item.accuracyRate !== null && item.accuracyRate !== undefined && (
-                      <Badge variant="success" size="sm">
-                        Đúng {item.accuracyRate}%
-                      </Badge>
-                    )}
-                    {item.aiAvgScore !== null && item.aiAvgScore !== undefined && (
-                      <Badge variant="brand" size="sm">
-                        AI {item.aiAvgScore}/100
-                      </Badge>
-                    )}
-                    <Badge variant="neutral" size="sm">{item.completionRate}%</Badge>
-                  </div>
+                  <span className="font-heading text-sm font-extrabold text-ink tabular-nums shrink-0">
+                    {item.completionRate}%
+                  </span>
                 </div>
                 <CardDescription className="tabular-nums">
                   Đã luyện {item.attempted} / {item.total} {item.skill === 'FOUNDATION' ? 'mục' : 'bài'}
+                  {item.accuracyRate !== null && item.accuracyRate !== undefined ? ` · Đúng ${item.accuracyRate}%` : ''}
+                  {item.aiAvgScore !== null && item.aiAvgScore !== undefined ? ` · AI ${item.aiAvgScore}/100` : ''}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
@@ -238,12 +233,12 @@ export const LearnerDashboardView: React.FC = () => {
             {data.dailyMix.map((task) => (
               <Card key={task.id} className="flex flex-col justify-between">
                 <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant={task.priority === 'HIGH' ? 'accent' : 'neutral'}>
-                      {task.priority === 'HIGH' ? 'Ưu tiên' : 'Gợi ý'}
-                    </Badge>
-                  </div>
-                  <CardTitle className="text-sm mt-2">{formatPartLabel(task.title)}</CardTitle>
+                  {task.priority === 'HIGH' && (
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <Badge variant="accent" size="sm">Ưu tiên</Badge>
+                    </div>
+                  )}
+                  <CardTitle className="text-sm">{formatPartLabel(task.title)}</CardTitle>
                   <CardDescription>{formatPartLabel(task.reason)}</CardDescription>
                 </CardHeader>
                 <CardContent>

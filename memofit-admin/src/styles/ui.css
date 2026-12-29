@@ -344,7 +344,12 @@ input[type="radio"] {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 6px;
+}
+
+.mf-row-actions .cat-link {
+  margin-right: 6px;
+  white-space: nowrap;
 }
 
 .mf-card {

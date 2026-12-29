@@ -42,9 +42,9 @@ const getMaxIntervalDays = async (tx = prisma) => {
   return value;
 };
 
-const resolveStatus = (quality, previousRepetitions, nextIntervalDays, masteredIntervalDays) => {
+const resolveStatus = (quality, nextIntervalDays, masteredIntervalDays) => {
   if (quality < PASSING_QUALITY) {
-    return previousRepetitions > 0 ? 'warning' : 'learning';
+    return 'warning';
   }
   if (masteredIntervalDays !== null && nextIntervalDays >= masteredIntervalDays) {
     return 'mastered';
@@ -98,13 +98,58 @@ const calculateSM2 = (quality, repetitions, intervalDays, easeFactor, masteredIn
     interval_days: nextInterval,
     ease_factor: parseFloat(nextEase.toFixed(2)),
     next_review_date: nextReviewDate,
-    status: resolveStatus(quality, previousRepetitions, nextInterval, masteredIntervalDays),
+    status: resolveStatus(quality, nextInterval, masteredIntervalDays),
     last_reviewed_at: reviewedAt
   };
 };
 
+const upsertVocabularyProgress = async (
+  tx,
+  { userId, vocabularyId, quality, masteredIntervalDays, maxIntervalDays, includeVocabulary = false }
+) => {
+  const uid = Number(userId);
+  const vid = Number(vocabularyId);
+  const existing = await tx.user_vocabulary_progress.findFirst({
+    where: {
+      user_id: uid,
+      vocabulary_id: vid,
+      is_delete: '0'
+    }
+  });
+
+  const sm2 = calculateSM2(
+    quality,
+    existing?.repetitions ?? 0,
+    existing?.interval_days ?? 0,
+    existing?.ease_factor || INITIAL_EASE_FACTOR,
+    masteredIntervalDays,
+    maxIntervalDays
+  );
+
+  const includeOption = includeVocabulary ? { include: { vocabularies: true } } : {};
+
+  const progress = existing
+    ? await tx.user_vocabulary_progress.update({
+        where: { id: existing.id },
+        data: sm2,
+        ...includeOption
+      })
+    : await tx.user_vocabulary_progress.create({
+        data: {
+          user_id: uid,
+          vocabulary_id: vid,
+          ...sm2,
+          is_delete: '0'
+        },
+        ...includeOption
+      });
+
+  return { progress, sm2, existing };
+};
+
 module.exports = {
   calculateSM2,
+  upsertVocabularyProgress,
   getMasteredIntervalDays,
   getMaxIntervalDays,
   resolveStatus,

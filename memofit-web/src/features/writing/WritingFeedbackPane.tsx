@@ -231,7 +231,7 @@ export const WritingFeedbackPane: React.FC<WritingFeedbackPaneProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-sm font-semibold text-ink">{item.word}</span>
-                          {item.pos && <Badge variant="outline" size="sm">{item.pos}</Badge>}
+                          {item.pos && <span className="text-xs italic text-ink-muted">({item.pos})</span>}
                           {item.ipa && <span className="text-xs font-mono text-ink-muted">{item.ipa}</span>}
                         </div>
                         <p className="text-xs text-ink-soft mt-1">{item.meaning}</p>

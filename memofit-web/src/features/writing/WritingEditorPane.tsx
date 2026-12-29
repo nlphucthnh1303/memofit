@@ -6,7 +6,6 @@ import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { ChoiceCard } from '../../components/ui/ChoiceCard';
 import { IconButton } from '../../components/ui/IconButton';
-import { Badge } from '../../components/ui/badge';
 import { formatPartLabel } from '../../lib/toeicLabels';
 
 interface WritingEditorPaneProps {
@@ -116,16 +115,13 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
     <div className="rounded-2xl border-2 border-line bg-surface flex flex-col overflow-hidden">
       <div className="px-5 py-4 bg-sunken/60 border-b border-line flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2">
-            {toeicPart && (
-              <Badge variant="default" size="sm">
-                {formatPartLabel(toeicPart)}
-              </Badge>
-            )}
-            {level && (
-              <Badge variant="brand" size="sm">
-                CEFR {level}
-              </Badge>
+          <div className="flex items-center gap-2 flex-wrap">
+            {(toeicPart || level) && (
+              <span className="text-xs font-extrabold text-brand-ink">
+                {toeicPart ? formatPartLabel(toeicPart) : ''}
+                {toeicPart && level ? ' · ' : ''}
+                {level ? `CEFR ${level}` : ''}
+              </span>
             )}
             <span className="text-xs text-ink-muted tabular-nums">
               Mục tiêu {minWords}–{maxWords} từ
@@ -216,9 +212,9 @@ export const WritingEditorPane: React.FC<WritingEditorPaneProps> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-ink">{selectedVocabInfo.word}</span>
                 {selectedVocabInfo.pos && (
-                  <Badge variant="outline" size="sm">
-                    {selectedVocabInfo.pos}
-                  </Badge>
+                  <span className="text-xs italic text-ink-muted">
+                    ({selectedVocabInfo.pos})
+                  </span>
                 )}
                 {selectedVocabInfo.ipa && (
                   <span className="text-xs font-mono text-ink-muted">{selectedVocabInfo.ipa}</span>

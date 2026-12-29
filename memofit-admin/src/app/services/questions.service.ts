@@ -53,18 +53,7 @@ export class QuestionsService {
     return this.http.delete<ApiResponse>(`${this.baseApi}/${id}`);
   }
 
-  generateAiQuestions(vocabularyList: unknown[], config: unknown): Observable<ApiResponse> {
-    return this.http.post<ApiResponse>(`${this.baseApi}/generate-ai`, {
-      vocabulary_list: vocabularyList,
-      config: config
-    });
-  }
-
   createMultipleQuestions(data: Questions[]): Observable<ApiResponse> {
     return this.http.post<ApiResponse>(`${this.baseApi}/multiple`, data);
-  }
-
-  getQuizBySessionIdAndExamId(examId: number, sessionId: number): Observable<ApiResponse> {
-    return this.http.get<ApiResponse>(`${this.baseApi}/quizs/${examId}/${sessionId}`);
   }
 }

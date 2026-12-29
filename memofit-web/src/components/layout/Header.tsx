@@ -89,13 +89,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPayment }) => {
 
           <div className="flex items-center gap-2 shrink-0">
             {aiCreditsRemaining === null ? (
-              <Badge variant="accent" size="md" className="hidden md:inline-flex">
+              <span className="hidden md:inline-flex items-center text-xs font-semibold text-ink-soft">
                 AI không giới hạn
-              </Badge>
+              </span>
             ) : (
-              <Badge variant="outline" size="md" className="hidden md:inline-flex tabular-nums">
+              <span className="hidden md:inline-flex items-center text-xs font-medium text-ink-muted tabular-nums">
                 Còn {aiCreditsRemaining}{aiDailyLimit !== null ? `/${aiDailyLimit}` : ''} lượt AI hôm nay
-              </Badge>
+              </span>
             )}
 
             {streak !== null && (
@@ -115,9 +115,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenPayment }) => {
                 title="Tài khoản đã đăng ký gói PRO"
                 aria-label="Đã đăng ký PRO"
                 data-testid="header-pro-tag"
-                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-xl bg-accent-soft border border-accent-edge/50 text-xs font-extrabold text-accent-ink hover:opacity-90 transition-opacity"
+                className="inline-flex items-center h-8 px-3 rounded-lg bg-primary text-on-primary text-xs font-bold tracking-tight hover:bg-primary-hover transition-colors"
               >
-                <Crown weight="fill" className="size-3.5 text-accent shrink-0" />
+                <span className="sm:hidden">PRO</span>
                 <span className="hidden sm:inline">Đã đăng ký PRO</span>
               </button>
             ) : (

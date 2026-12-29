@@ -34,7 +34,7 @@ import { ChoiceCard } from '../../components/ui/ChoiceCard';
 import { IconButton } from '../../components/ui/IconButton';
 import partFilters from '../../content/partFilters.json';
 import { resolveAssetUrl } from '../../lib/assetUrl';
-import { formatAccessTier, formatPartLabel } from '../../lib/toeicLabels';
+import { formatPartLabel } from '../../lib/toeicLabels';
 import {
   DECK_PAGE_SIZE,
   DeckPagination,
@@ -372,8 +372,10 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
                       <CardHeader>
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <Badge variant="brand" size="sm">{formatPartLabel(activePrompt.toeic_part)}</Badge>
-                            {activePrompt.level && <Badge variant="outline" size="sm">CEFR {activePrompt.level}</Badge>}
+                            <span className="text-xs font-extrabold text-brand-ink">
+                              {formatPartLabel(activePrompt.toeic_part)}
+                              {activePrompt.level ? ` · CEFR ${activePrompt.level}` : ''}
+                            </span>
                           </div>
                           <div className="flex items-center gap-1.5 text-xs font-bold text-ink-muted tabular-nums">
                             <Clock className="size-3.5" />
@@ -393,7 +395,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
 
                           <div className={cn('flex flex-col gap-4', imageSrc ? 'lg:col-span-7' : '')}>
                             {activePrompt.context_text && (
-                              <div className="rounded-xl border border-brand-line bg-brand-soft/60 p-3.5 text-xs sm:text-sm whitespace-pre-line font-semibold text-ink">
+                              <div className="rounded-xl bg-brand-soft/60 p-3.5 text-xs sm:text-sm whitespace-pre-line font-semibold text-ink">
                                 {activePrompt.context_text}
                               </div>
                             )}
@@ -427,7 +429,7 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
                             )}
 
                             {speechError && (
-                              <div className="rounded-xl border border-accent-edge/40 bg-accent-soft p-3 text-xs font-semibold text-accent-ink">
+                              <div className="rounded-xl bg-accent-soft p-3 text-xs font-semibold text-accent-ink">
                                 {speechError}
                               </div>
                             )}
@@ -573,13 +575,15 @@ export const SpeakingView: React.FC<SpeakingViewProps> = ({ onOpenPayment }) => 
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="brand" size="sm">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-extrabold text-brand-ink">
                               Đề {startIndex + idx + 1} · {formatPartLabel(p.toeic_part)}
-                            </Badge>
-                            <Badge variant={p.access_tier === 'PRO' ? 'accent' : 'default'} size="sm">
-                              {formatAccessTier(p.access_tier)}
-                            </Badge>
+                            </span>
+                            {p.access_tier === 'PRO' && (
+                              <Badge variant="pro" size="sm">
+                                PRO
+                              </Badge>
+                            )}
                             {!p.isLocked && isDone && (
                               <Badge variant="success" size="sm">Đã làm</Badge>
                             )}

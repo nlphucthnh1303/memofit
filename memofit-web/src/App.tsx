@@ -12,10 +12,10 @@ import { ListeningView } from './features/listening/ListeningView';
 import { ReadingView } from './features/reading/ReadingView';
 import { SpeakingView } from './features/speaking/SpeakingView';
 import { WritingView } from './features/writing/WritingView';
-import { AdaptiveView } from './features/adaptive/AdaptiveView';
 import { PaymentModal } from './features/payment/PaymentModal';
 import { SrsReviewView } from './features/srs/SrsReviewView';
 import { NotebookView } from './features/notebook/NotebookView';
+import { ExamView } from './features/exam/ExamView';
 import { UserProfileView } from './features/profile/UserProfileView';
 import { useGameStore } from './stores/gameStore';
 import { useAuthStore } from './stores/authStore';
@@ -156,9 +156,9 @@ export function App() {
             {activeTab === 'reading' && <ReadingView onOpenPayment={() => setIsPaymentOpen(true)} />}
             {activeTab === 'speaking' && <SpeakingView onOpenPayment={() => setIsPaymentOpen(true)} />}
             {activeTab === 'writing' && <WritingView onOpenPayment={() => setIsPaymentOpen(true)} />}
-            {activeTab === 'adaptive' && <AdaptiveView />}
             {activeTab === 'srs' && <SrsReviewView />}
             {activeTab === 'notebook' && <NotebookView />}
+            {activeTab === 'exam' && <ExamView onOpenPayment={() => setIsPaymentOpen(true)} />}
             {activeTab === 'profile' && <UserProfileView onOpenPayment={() => setIsPaymentOpen(true)} />}
           </>
         ) : (

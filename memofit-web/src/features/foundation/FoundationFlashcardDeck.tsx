@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookmarkSimple,
+  CheckCircle,
   Shuffle,
   SpeakerHigh
 } from '@phosphor-icons/react';
@@ -24,9 +25,11 @@ interface FoundationFlashcardDeckProps {
   savedWordIds: Set<number>;
   savingWordId: number | null;
   ratingVocabId?: number | null;
+  completeLabel?: string;
   onSpeak: (text: string, rate?: number, audioUrl?: string | null) => void;
   onSaveWord: (vocabId: number, word: string) => void;
-  onRateWord?: (vocabId: number, rating: number) => Promise<void> | void;
+  onRateWord?: (vocabId: number, rating: number) => Promise<boolean | void> | boolean | void;
+  onComplete?: () => void;
 }
 
 const toneClass: Record<string, string> = {
@@ -43,13 +46,16 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
   savedWordIds,
   savingWordId,
   ratingVocabId = null,
+  completeLabel = 'Kết thúc',
   onSpeak,
   onSaveWord,
-  onRateWord
+  onRateWord,
+  onComplete
 }) => {
   const [deck, setDeck] = useState<FoundationVocab[]>(vocabularies);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const deckIdsKey = useMemo(
     () => vocabularies.map((v) => v.id).sort((a, b) => a - b).join(','),
@@ -63,6 +69,7 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
       setDeck(vocabularies);
       setCurrentIndex(0);
       setIsFlipped(false);
+      setIsCompleted(false);
       return;
     }
 
@@ -75,12 +82,23 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
   const goToIndex = useCallback(
     (nextIndex: number) => {
       if (deck.length === 0) return;
-      const clamped = (nextIndex + deck.length) % deck.length;
-      setCurrentIndex(clamped);
+      if (nextIndex >= deck.length) {
+        setIsFlipped(false);
+        setIsCompleted(true);
+        return;
+      }
+      const bounded = Math.max(0, nextIndex);
+      setCurrentIndex(bounded);
       setIsFlipped(false);
     },
     [deck.length]
   );
+
+  const handleRestartDeck = useCallback(() => {
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setIsCompleted(false);
+  }, []);
 
   const handleFlip = useCallback(() => {
     setIsFlipped((prev) => !prev);
@@ -96,22 +114,26 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
     setDeck(shuffled);
     setCurrentIndex(0);
     setIsFlipped(false);
+    setIsCompleted(false);
   };
 
   const handleRate = useCallback(
     async (rating: number) => {
       if (!currentVocab || !onRateWord || ratingVocabId !== null) return;
-      await onRateWord(currentVocab.id, rating);
-      if (deck.length > 1) {
+      const result = await onRateWord(currentVocab.id, rating);
+      if (result === false) return;
+      if (currentIndex < deck.length - 1) {
         goToIndex(currentIndex + 1);
       } else {
         setIsFlipped(false);
+        setIsCompleted(true);
       }
     },
     [currentVocab, onRateWord, ratingVocabId, deck.length, goToIndex, currentIndex]
   );
 
   useEffect(() => {
+    if (isCompleted) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       if (event.key === ' ') {
@@ -122,7 +144,7 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
         goToIndex(currentIndex + 1);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        goToIndex(currentIndex - 1);
+        if (currentIndex > 0) goToIndex(currentIndex - 1);
       } else if (isFlipped && onRateWord && ratingVocabId === null) {
         const matched = ratingOptions.find((opt) => opt.shortcut === event.key);
         if (matched) {
@@ -133,12 +155,77 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentIndex, goToIndex, handleFlip, handleRate, isFlipped, onRateWord, ratingVocabId]);
+  }, [currentIndex, goToIndex, handleFlip, handleRate, isCompleted, isFlipped, onRateWord, ratingVocabId]);
 
   if (!currentVocab) {
     return (
       <div className="rounded-2xl border-2 border-line bg-surface p-8 text-center text-sm text-ink-muted">
         Chưa có thẻ từ vựng nào để luyện tập.
+      </div>
+    );
+  }
+
+  if (isCompleted) {
+    const masteredTotal = deck.filter((v) => v.progress?.status === 'mastered').length;
+    const warningTotal = deck.filter((v) => v.progress?.status === 'warning').length;
+    const learningTotal = deck.filter((v) => v.progress?.status === 'learning').length;
+
+    return (
+      <div
+        className="w-full max-w-xl mx-auto rounded-2xl border-2 border-line bg-surface p-6 sm:p-8 flex flex-col items-center text-center gap-6"
+        data-testid="foundation-flashcard-complete"
+      >
+        <div className="size-16 rounded-2xl bg-success-soft text-success-ink flex items-center justify-center">
+          <CheckCircle className="size-8" weight="duotone" />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <h2 className="font-heading text-xl font-extrabold text-ink m-0">
+            Hoàn thành {deck.length} thẻ từ vựng
+          </h2>
+          <p className="text-sm text-ink-soft m-0">
+            Những từ bạn chọn Học lại đã được đưa vào mục Ôn tập từ vựng để nhắc lại ngay.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 w-full">
+          <div className="rounded-xl bg-success-soft p-3">
+            <div className="font-heading text-xl font-extrabold text-success-ink tabular-nums">{masteredTotal}</div>
+            <div className="text-xs font-bold text-success-ink">Đã thuộc</div>
+          </div>
+          <div className="rounded-xl bg-sunken p-3">
+            <div className="font-heading text-xl font-extrabold text-ink tabular-nums">{learningTotal}</div>
+            <div className="text-xs font-bold text-ink-soft">Đang học</div>
+          </div>
+          <div className="rounded-xl bg-danger-soft p-3">
+            <div className="font-heading text-xl font-extrabold text-danger-ink tabular-nums">{warningTotal}</div>
+            <div className="text-xs font-bold text-danger-ink">Hay quên</div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full">
+          {onComplete && (
+            <Button
+              variant="brand"
+              size="lg"
+              className="flex-1"
+              onClick={onComplete}
+              data-testid="foundation-flashcard-finish-button"
+            >
+              <CheckCircle data-icon="inline-start" />
+              <span>{completeLabel}</span>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={handleRestartDeck}
+            data-testid="foundation-flashcard-restart-button"
+          >
+            <ArrowClockwise data-icon="inline-start" />
+            <span>Học lại từ đầu</span>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -182,6 +269,7 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
+            e.stopPropagation();
             handleFlip();
           }
         }}
@@ -194,11 +282,11 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
         >
           <div className="flip-face absolute inset-0 rounded-2xl bg-surface border-2 border-line p-6 flex flex-col items-center justify-between text-center">
             <div className="w-full flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
                 {currentVocab.pos && (
-                  <Badge variant="brand" size="sm">
+                  <span className="text-xs font-medium italic text-ink-muted">
                     {currentVocab.pos}
-                  </Badge>
+                  </span>
                 )}
                 <Badge variant={statusMeta.variant} size="sm" data-testid="vocab-status-badge">
                   {statusMeta.label}
@@ -258,9 +346,6 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
             <div className="w-full flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs font-extrabold text-brand-ink">Nghĩa & ngữ cảnh sử dụng</span>
-                <Badge variant={statusMeta.variant} size="sm">
-                  {statusMeta.label}
-                </Badge>
               </div>
               <div className="flex items-center gap-1.5">
                 <IconButton
@@ -317,13 +402,9 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
               )}
 
               {Array.isArray(currentVocab.collocations) && currentVocab.collocations.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {currentVocab.collocations.map((col, idx) => (
-                    <Badge key={idx} variant="outline" size="sm">
-                      {col.pair} · {col.meaning}
-                    </Badge>
-                  ))}
-                </div>
+                <p className="text-xs text-ink-soft m-0 leading-relaxed text-center">
+                  {currentVocab.collocations.map((col) => `${col.pair} · ${col.meaning}`).join(' | ')}
+                </p>
               )}
             </div>
 
@@ -363,15 +444,27 @@ export const FoundationFlashcardDeck: React.FC<FoundationFlashcardDeckProps> = (
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <Button variant="outline" size="md" onClick={() => goToIndex(currentIndex - 1)} disabled={deck.length <= 1}>
+        <Button variant="outline" size="md" onClick={() => goToIndex(currentIndex - 1)} disabled={currentIndex <= 0}>
           <ArrowLeft data-icon="inline-start" />
           <span>Thẻ trước</span>
         </Button>
 
-        <Button variant="primary" size="md" onClick={() => goToIndex(currentIndex + 1)} disabled={deck.length <= 1}>
-          <span>Thẻ tiếp</span>
-          <ArrowRight data-icon="inline-end" />
-        </Button>
+        {currentIndex >= deck.length - 1 ? (
+          <Button
+            variant="brand"
+            size="md"
+            onClick={() => setIsCompleted(true)}
+            data-testid="foundation-flashcard-complete-step"
+          >
+            <CheckCircle data-icon="inline-start" />
+            <span>Hoàn thành</span>
+          </Button>
+        ) : (
+          <Button variant="primary" size="md" onClick={() => goToIndex(currentIndex + 1)}>
+            <span>Thẻ tiếp</span>
+            <ArrowRight data-icon="inline-end" />
+          </Button>
+        )}
       </div>
     </div>
   );

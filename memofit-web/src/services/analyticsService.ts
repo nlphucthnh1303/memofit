@@ -10,20 +10,6 @@ export interface UserStreakInfo {
   totalMinutes: number;
 }
 
-export interface HeatmapDay {
-  date: string;
-  count: number;
-  wordsCount: number;
-  minutes: number;
-  level: 0 | 1 | 2 | 3 | 4;
-}
-
-export interface HeatmapData {
-  year: number;
-  totalDaysActive: number;
-  records: HeatmapDay[];
-}
-
 export interface StudyGoals {
   id?: number;
   userId?: number;
@@ -60,11 +46,6 @@ export interface UserProfileData {
 export const analyticsService = {
   getStreak: async (): Promise<UserStreakInfo> => {
     const res: any = await apiClient.get('/analytics/streak');
-    return res.data;
-  },
-
-  getHeatmap: async (year?: number): Promise<HeatmapData> => {
-    const res: any = await apiClient.get('/analytics/heatmap', { params: { year } });
     return res.data;
   },
 

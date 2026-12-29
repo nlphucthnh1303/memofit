@@ -74,11 +74,6 @@ export const WritingHistoryList: React.FC<WritingHistoryListProps> = ({
                     <h3 className="text-sm font-extrabold text-ink truncate">
                       {item.title || item.prompt?.title || 'Bài viết tự do'}
                     </h3>
-                    {item.prompt?.level && (
-                      <Badge variant="outline" size="sm">
-                        {item.prompt.level}
-                      </Badge>
-                    )}
                     {item.status === 'EVALUATED' ? (
                       <Badge variant="success" size="sm">
                         Đã chấm{typeof item.score === 'number' ? ` · ${item.score}/100` : ''}

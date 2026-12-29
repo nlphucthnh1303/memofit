@@ -5,7 +5,6 @@ import { useGameStore } from '../../stores/gameStore';
 import { Skeleton } from '../../components/feedback/Skeleton';
 import { Modal } from '../../components/ui/Modal';
 import { Button } from '../../components/ui/button';
-import { Badge } from '../../components/ui/badge';
 import { useSpeech } from '../../hooks/useSpeech';
 
 interface VocabularyNotebookModalProps {
@@ -163,9 +162,9 @@ export const VocabularyNotebookModal: React.FC<VocabularyNotebookModalProps> = (
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-base text-ink">{vocab.word}</span>
                         {vocab.pos && (
-                          <Badge variant="outline" size="sm">
-                            {vocab.pos}
-                          </Badge>
+                          <span className="text-xs italic text-ink-muted">
+                            ({vocab.pos})
+                          </span>
                         )}
                         {vocab.ipa && <span className="text-xs text-ink-muted font-mono">{vocab.ipa}</span>}
                         <button

@@ -126,9 +126,19 @@ export const DashboardVocabSection: React.FC<DashboardVocabSectionProps> = ({
                         <span className="font-bold text-ink">{item.word}</span>
                         <span className="text-ink-muted"> · {item.meaning}</span>
                       </div>
-                      <Badge variant={statusMeta.variant} size="sm" className="shrink-0">
+                      <span
+                        className={`text-xs font-semibold shrink-0 ${
+                          statusMeta.variant === 'success'
+                            ? 'text-success-ink'
+                            : statusMeta.variant === 'danger'
+                              ? 'text-danger-ink'
+                              : statusMeta.variant === 'accent'
+                                ? 'text-brand-ink'
+                                : 'text-ink-muted'
+                        }`}
+                      >
                         {statusMeta.label}
-                      </Badge>
+                      </span>
                     </div>
                   );
                 })}

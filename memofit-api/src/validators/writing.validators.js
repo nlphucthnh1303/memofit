@@ -1,11 +1,8 @@
 const { z } = require('zod');
+const { idParamSchema } = require('./common.validators');
 
 const CEFR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const WRITING_PARTS = ['WRITING_PART_1', 'WRITING_PART_2', 'WRITING_PART_3'];
-
-const idParamSchema = z.object({
-  id: z.coerce.number().int().positive('ID phải là số nguyên dương')
-});
 
 const listWritingPromptsQuerySchema = z.object({
   level: z.enum(CEFR_LEVELS).optional(),

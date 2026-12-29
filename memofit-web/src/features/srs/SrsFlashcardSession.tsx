@@ -6,7 +6,6 @@ import { useGameStore } from '../../stores/gameStore';
 import { useToast } from '../../components/feedback/ToastContainer';
 import { type ApiError } from '../../services/apiClient';
 import { Button } from '../../components/ui/button';
-import { Badge } from '../../components/ui/badge';
 import { ProgressBar } from '../../components/ui/ProgressBar';
 import { FormError } from '../../components/ui/FormError';
 import { ChoiceCard } from '../../components/ui/ChoiceCard';
@@ -177,7 +176,7 @@ export const SrsFlashcardSession: React.FC<SrsFlashcardSessionProps> = ({ items,
         >
           <div className="flip-face absolute inset-0 rounded-2xl bg-surface border-2 border-line p-6 flex flex-col items-center justify-between text-center">
             <div className="w-full flex items-center justify-between">
-              <Badge variant="outline" size="sm">{vocab.pos || 'từ vựng'}</Badge>
+              <span className="text-xs font-medium italic text-ink-muted">{vocab.pos || ''}</span>
               <IconButton variant="soft" size="md" label="Phát âm" onClick={handleSpeak}>
                 <SpeakerHigh />
               </IconButton>

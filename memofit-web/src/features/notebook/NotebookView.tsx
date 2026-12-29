@@ -6,7 +6,6 @@ import { Skeleton } from '../../components/feedback/Skeleton';
 import { ErrorAlert } from '../../components/feedback/ErrorAlert';
 import { useToast } from '../../components/feedback/ToastContainer';
 import { Button } from '../../components/ui/button';
-import { Badge } from '../../components/ui/badge';
 import { Card, CardContent } from '../../components/ui/card';
 import { useSpeech } from '../../hooks/useSpeech';
 import { type ApiError } from '../../services/apiClient';
@@ -228,7 +227,7 @@ export const NotebookView: React.FC = () => {
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-base font-extrabold text-ink">{vocab.word}</span>
-                      {vocab.pos && <Badge variant="neutral">{vocab.pos}</Badge>}
+                      {vocab.pos && <span className="text-xs italic text-ink-muted">({vocab.pos})</span>}
                       {vocab.ipa && <span className="text-xs text-ink-muted font-mono">{vocab.ipa}</span>}
                     </div>
                     <div className="flex items-center gap-1">

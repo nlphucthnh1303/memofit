@@ -3,18 +3,7 @@ const prisma = require('../lib/prisma');
 const { sendOtpEmail } = require('./email.service');
 const jwtService = require('./jwt.service');
 const { AppError } = require('../utils/apiResponse');
-
-const requirePositiveIntEnv = (name) => {
-  const value = process.env[name];
-  if (!value || !value.trim()) {
-    throw new Error(`Missing environment variable: ${name}`);
-  }
-  const val = Number(value.trim());
-  if (!Number.isInteger(val) || val <= 0) {
-    throw new Error(`Invalid positive integer environment variable: ${name}`);
-  }
-  return val;
-};
+const { requirePositiveIntEnv } = require('../utils/env');
 
 const OTP_MAX_ATTEMPTS = requirePositiveIntEnv('OTP_MAX_ATTEMPTS');
 const OTP_TTL_SECONDS = requirePositiveIntEnv('OTP_TTL_SECONDS');

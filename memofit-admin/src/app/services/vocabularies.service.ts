@@ -41,10 +41,6 @@ export class VocabulariesService {
     return this.http.get<ApiResponse<Vocabularies[]>>(`${this.baseApi}/detail/collection/${collectionId}`);
   }
 
-  getVocabularyDetail(vocabularyId: number): Observable<ApiResponse<Vocabularies>> {
-    return this.http.get<ApiResponse<Vocabularies>>(`${this.baseApi}/detail/${vocabularyId}`);
-  }
-
   downloadImportTemplate(): Observable<Blob> {
     return this.http.get(`${this.baseApi}/import/template`, {
       responseType: 'blob'
@@ -63,9 +59,5 @@ export class VocabulariesService {
       user_id: userId,
       vocabularies: vocabularies
     });
-  }
-
-  getVocabulariesSearch(keyword = ' ', limit = 10): Observable<ApiResponse<Vocabularies[]>> {
-    return this.http.get<ApiResponse<Vocabularies[]>>(`${this.baseApi}/search/${keyword}/${limit}`);
   }
 }

@@ -139,17 +139,17 @@ router.post(
   toeicController.submitSpeakingAttempt
 );
 
-router.get('/adaptive/overview', requireMenuAccess('adaptive'), toeicController.getAdaptiveOverview);
-router.get('/adaptive/drills', requireMenuAccess('adaptive'), toeicController.getAdaptiveDrills);
+router.get('/adaptive/overview', requireMenuAccess('srs'), toeicController.getAdaptiveOverview);
+router.get('/adaptive/drills', requireMenuAccess('srs'), toeicController.getAdaptiveDrills);
 router.post(
   '/adaptive/generate-drill',
-  requireMenuAccess('adaptive'),
+  requireMenuAccess('srs'),
   validate({ body: generateAdaptiveDrillSchema }),
   toeicController.generateAdaptiveDrill
 );
 router.patch(
   '/adaptive/errors/:id/resolve',
-  requireMenuAccess('adaptive'),
+  requireMenuAccess('srs'),
   validate({ params: idParamSchema }),
   toeicController.resolveErrorLog
 );

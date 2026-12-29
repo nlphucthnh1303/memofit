@@ -2,7 +2,6 @@ const { securitySchemes, schemas } = require('./components');
 const authPaths = require('./auth');
 const rbacPaths = require('./rbac');
 const systemConfigurationsPaths = require('./system-configurations');
-const dashboardPaths = require('./dashboard');
 const usersPaths = require('./users');
 const collectionsPaths = require('./collections');
 const vocabulariesPaths = require('./vocabularies');
@@ -10,10 +9,8 @@ const userVocabularyProgressPaths = require('./user-vocabulary-progress');
 const examsPaths = require('./exams');
 const examQuestionsPaths = require('./exam-questions');
 const questionsPaths = require('./questions');
-const quizSessionsPaths = require('./quiz-sessions');
-const quizResultsPaths = require('./quiz-results');
 const subscriptionsPaths = require('./subscriptions');
-const notificationsPaths = require('./notifications');
+const referenceDataPaths = require('./reference-data');
 const mediaPaths = require('./media');
 const curriculumPaths = require('./curriculum');
 const aiPaths = require('./ai');
@@ -38,7 +35,6 @@ const paths = mergePaths(
   authPaths,
   rbacPaths,
   systemConfigurationsPaths,
-  dashboardPaths,
   usersPaths,
   collectionsPaths,
   vocabulariesPaths,
@@ -46,10 +42,8 @@ const paths = mergePaths(
   examsPaths,
   examQuestionsPaths,
   questionsPaths,
-  quizSessionsPaths,
-  quizResultsPaths,
   subscriptionsPaths,
-  notificationsPaths,
+  referenceDataPaths,
   mediaPaths,
   curriculumPaths,
   aiPaths,
@@ -74,25 +68,22 @@ const openApiSpec = {
   tags: [
     { name: 'auth', description: 'Xác thực và phân quyền tài khoản' },
     { name: 'users', description: 'Quản lý người dùng và hồ sơ cá nhân' },
-    { name: 'curriculum', description: 'Lộ trình học tập, chặng học và bài đọc' },
-    { name: 'vocabularies', description: 'Quản lý từ vựng và nhập dữ liệu' },
+    { name: 'curriculum', description: 'Bài đọc ngữ cảnh' },
+    { name: 'vocabularies', description: 'Quản lý từ vựng, sổ tay và nhập dữ liệu' },
     { name: 'collections', description: 'Bộ sưu tập từ vựng' },
     { name: 'questions', description: 'Ngân hàng câu hỏi khảo thí' },
     { name: 'exams', description: 'Bài thi và kiểm tra năng lực' },
     { name: 'exam-questions', description: 'Cấu hình câu hỏi trong đề thi' },
-    { name: 'quiz-sessions', description: 'Phiên làm bài trắc nghiệm' },
-    { name: 'quiz-results', description: 'Kết quả và lịch sử làm bài' },
     { name: 'user-vocabulary-progress', description: 'Tiến độ học và ôn tập ngắt quãng (SM-2)' },
-    { name: 'analytics', description: 'Thống kê hoạt động học tập, streak và heatmap' },
-    { name: 'subscriptions', description: 'Gói dịch vụ và thanh toán PayOS' },
-    { name: 'media', description: 'Quản lý video, phụ đề và tải lên tệp' },
-    { name: 'ai', description: 'Tính năng sinh nội dung tự động bằng AI' },
+    { name: 'analytics', description: 'Thống kê hoạt động học tập, streak và báo cáo điều hành' },
+    { name: 'subscriptions', description: 'Gói dịch vụ, mã kích hoạt và thanh toán Stripe' },
+    { name: 'reference-data', description: 'Dữ liệu danh mục tham chiếu cho hệ thống quản trị' },
+    { name: 'media', description: 'Tải lên tệp và tổng hợp giọng đọc TTS' },
+    { name: 'ai', description: 'Tính năng sinh nội dung và gia sư AI' },
     { name: 'writing', description: 'Luyện viết đoạn văn và phân tích bài viết' },
     { name: 'toeic', description: 'Kiến trúc 5 trụ cột TOEIC 4 kỹ năng, Adaptive Loop & Isomorphic AI' },
-    { name: 'rbac', description: 'Phân quyền vai trò quản trị hệ thống' },
-    { name: 'system-configurations', description: 'Cấu hình hệ thống động' },
-    { name: 'notifications', description: 'Thông báo và nhắc nhở học tập' },
-    { name: 'dashboard', description: 'Tổng quan bảng điều khiển quản trị' }
+    { name: 'rbac', description: 'Phân quyền vai trò quản trị và tính năng gói' },
+    { name: 'system-configurations', description: 'Cấu hình hệ thống động' }
   ],
   components: {
     securitySchemes,

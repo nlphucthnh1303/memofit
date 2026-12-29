@@ -9,7 +9,6 @@ import {
   XCircle
 } from '@phosphor-icons/react';
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
 import { Card, CardContent } from '../ui/card';
 import { ProgressBar } from '../ui/ProgressBar';
 
@@ -39,12 +38,12 @@ export const PracticeDeckResultView: React.FC<PracticeDeckResultViewProps> = ({
   return (
     <Card className="max-w-2xl mx-auto w-full" data-testid="practice-deck-result">
       <CardContent className="p-6 sm:p-8 flex flex-col items-center text-center gap-6">
-        <div className="size-20 rounded-2xl bg-brand-soft border-2 border-brand-line text-brand-ink flex flex-col items-center justify-center">
+        <div className="size-20 rounded-2xl bg-brand-soft text-brand-ink flex flex-col items-center justify-center">
           <Trophy className="size-8" weight="duotone" />
         </div>
 
         <div className="flex flex-col items-center gap-2">
-          <Badge variant="brand" size="md">{partLabel}</Badge>
+          <span className="text-xs font-extrabold text-brand-ink">{partLabel}</span>
           <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-ink m-0 leading-snug">
             {deckTitle}
           </h2>
@@ -64,7 +63,7 @@ export const PracticeDeckResultView: React.FC<PracticeDeckResultViewProps> = ({
         </div>
 
         <div className="grid grid-cols-3 gap-3 w-full">
-          <div className="rounded-2xl border-2 border-success-line bg-success-soft p-4 flex flex-col items-center gap-1">
+          <div className="rounded-2xl bg-success-soft p-4 flex flex-col items-center gap-1">
             <CheckCircle className="size-6 text-success-ink" weight="fill" />
             <span className="font-heading text-2xl font-extrabold text-success-ink tabular-nums" data-testid="result-correct-count">
               {correctCount}
@@ -72,7 +71,7 @@ export const PracticeDeckResultView: React.FC<PracticeDeckResultViewProps> = ({
             <span className="text-xs font-bold text-success-ink">Câu đúng</span>
           </div>
 
-          <div className="rounded-2xl border-2 border-danger-line bg-danger-soft p-4 flex flex-col items-center gap-1">
+          <div className="rounded-2xl bg-danger-soft p-4 flex flex-col items-center gap-1">
             <XCircle className="size-6 text-danger-ink" weight="fill" />
             <span className="font-heading text-2xl font-extrabold text-danger-ink tabular-nums" data-testid="result-wrong-count">
               {wrongCount}
@@ -80,7 +79,7 @@ export const PracticeDeckResultView: React.FC<PracticeDeckResultViewProps> = ({
             <span className="text-xs font-bold text-danger-ink">Câu sai</span>
           </div>
 
-          <div className="rounded-2xl border-2 border-line bg-surface p-4 flex flex-col items-center gap-1">
+          <div className="rounded-2xl bg-sunken p-4 flex flex-col items-center gap-1">
             <ListChecks className="size-6 text-ink-soft" />
             <span className="font-heading text-2xl font-extrabold text-ink tabular-nums" data-testid="result-total-count">
               {totalQuestions}

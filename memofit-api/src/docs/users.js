@@ -86,14 +86,6 @@ const usersPaths = {
       responses: createResponses(200, 'Cập nhật mục tiêu học tập thành công')
     }
   },
-  '/users/reset-data': {
-    post: {
-      tags: ['users'],
-      summary: 'Đặt lại toàn bộ dữ liệu học tập cá nhân',
-      security: defaultSecurity,
-      responses: createResponses(200, 'Đặt lại dữ liệu học tập thành công')
-    }
-  },
   '/users': {
     get: {
       tags: ['users'],
@@ -199,6 +191,23 @@ const usersPaths = {
         }
       ],
       responses: createResponses(200, 'Xóa người dùng thành công')
+    }
+  },
+  '/users/{id}/password-reset': {
+    post: {
+      tags: ['users'],
+      summary: 'Gửi email đặt lại mật khẩu cho tài khoản được chỉ định',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 2 },
+          description: 'ID người dùng'
+        }
+      ],
+      responses: createResponses(200, 'Đã gửi email đặt lại mật khẩu')
     }
   }
 };

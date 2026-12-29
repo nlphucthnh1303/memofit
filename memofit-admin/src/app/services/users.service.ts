@@ -80,19 +80,7 @@ export class UsersService {
     return this.http.put<ApiResponse<UserProfileItem>>(`${this.baseApi}/users/${id}`, data);
   }
 
-  updateOtpVerifyById(data: { isOtpVerify: boolean }, id: number): Observable<ApiResponse<{ message?: string }>> {
-    return this.http.put<ApiResponse<{ message?: string }>>(`${this.baseApi}/users/${id}/otp-verify-id`, data);
-  }
-
-  updateOtpVerifyByEmail(data: { isOtpVerify: boolean }, email: string): Observable<ApiResponse<{ message?: string }>> {
-    return this.http.put<ApiResponse<{ message?: string }>>(`${this.baseApi}/users/${email}/otp-verify-email`, data);
-  }
-
   deleteUser(id: number): Observable<ApiResponse<{ message?: string }>> {
     return this.http.delete<ApiResponse<{ message?: string }>>(`${this.baseApi}/users/${id}`);
-  }
-
-  resetUserData(): Observable<ApiResponse<{ message?: string }>> {
-    return this.http.post<ApiResponse<{ message?: string }>>(`${this.baseApi}/users/reset-data`, {});
   }
 }

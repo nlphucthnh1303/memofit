@@ -119,47 +119,6 @@ const vocabulariesPaths = {
       responses: createResponses(200, 'Lấy chi tiết danh sách từ vựng thành công')
     }
   },
-  '/vocabularies/detail/{vocabulary_id}': {
-    get: {
-      tags: ['vocabularies'],
-      summary: 'Lấy thông tin chi tiết đầy đủ của một từ vựng',
-      security: defaultSecurity,
-      parameters: [
-        {
-          name: 'vocabulary_id',
-          in: 'path',
-          required: true,
-          schema: { type: 'integer', example: 1 },
-          description: 'ID từ vựng'
-        }
-      ],
-      responses: createResponses(200, 'Lấy thông tin từ vựng thành công')
-    }
-  },
-  '/vocabularies/search/{keyword}/{limit}': {
-    get: {
-      tags: ['vocabularies'],
-      summary: 'Tìm kiếm từ vựng theo từ khóa và giới hạn số lượng',
-      security: defaultSecurity,
-      parameters: [
-        {
-          name: 'keyword',
-          in: 'path',
-          required: true,
-          schema: { type: 'string', example: 'sustain' },
-          description: 'Từ khóa tìm kiếm'
-        },
-        {
-          name: 'limit',
-          in: 'path',
-          required: true,
-          schema: { type: 'integer', example: 10 },
-          description: 'Số lượng kết quả tối đa'
-        }
-      ],
-      responses: createResponses(200, 'Tìm kiếm từ vựng thành công')
-    }
-  },
   '/vocabularies/import/template': {
     get: {
       tags: ['vocabularies'],

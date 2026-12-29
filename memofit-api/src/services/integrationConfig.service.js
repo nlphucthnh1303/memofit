@@ -1,8 +1,7 @@
 const prisma = require('../lib/prisma');
 const { badRequest, notFound } = require('../utils/apiResponse');
 const { encryptSecret, decryptSecret, maskSecret, isMaskedPlaceholder } = require('../utils/secretCrypto');
-
-const FORBIDDEN_DB_KEYS = new Set(['DATABASE_URL', 'SHADOW_DATABASE_URL', 'DIRECT_URL', 'PGHOST', 'PGUSER', 'PGPASSWORD', 'PGDATABASE']);
+const { FORBIDDEN_DB_KEYS } = require('./config.service');
 
 const DEFAULT_INTEGRATION_ITEMS = [
   {

@@ -1,5 +1,7 @@
 const prisma = require('../lib/prisma');
 const { AppError } = require('../utils/apiResponse');
+const { readFeatureStates } = require('./featureState.service');
+const { isStaffAccount } = require('../utils/requestContext');
 
 const LEARNER_MENU_ITEMS = [
   { key: 'dashboard', label: 'Tổng quan tiến độ', description: 'Theo dõi tiến độ kỹ năng, Daily Mix và bản đồ điểm yếu' },
@@ -8,15 +10,13 @@ const LEARNER_MENU_ITEMS = [
   { key: 'reading', label: 'Reading (Part 5–7)', description: 'Luyện đọc hiểu TOEIC và gia sư AI' },
   { key: 'speaking', label: 'Speaking (11 câu)', description: 'Luyện nói TOEIC và chấm phát âm AI' },
   { key: 'writing', label: 'Writing (8 câu)', description: 'Luyện viết TOEIC và chấm Rubric AI' },
-  { key: 'srs', label: 'Ôn tập từ vựng', description: 'Ôn tập ngắt quãng SM-2' },
-  { key: 'adaptive', label: 'Mục tiêu & Lỗi sai', description: 'Tổng hợp lỗi sai và bài luyện thích ứng' },
+  { key: 'srs', label: 'Ôn tập từ vựng', description: 'Ôn tập ngắt quãng SM-2 và khắc phục lỗi sai' },
   { key: 'notebook', label: 'Sổ tay từ vựng', description: 'Lưu từ vựng và ghi chú cá nhân' },
   { key: 'exam', label: 'Đề thi thử', description: 'Làm đề thi thử TOEIC đầy đủ' },
   { key: 'profile', label: 'Hồ sơ học viên', description: 'Xem thông tin cá nhân và gói đang dùng' }
 ];
 
 const ALL_MENU_KEYS = LEARNER_MENU_ITEMS.map((item) => item.key);
-const STAFF_ROLES = ['ADMIN', 'SUPER_ADMIN', 'MODERATOR'];
 
 const startOfLocalDay = (date = new Date()) => {
   const copy = new Date(date);
@@ -24,23 +24,7 @@ const startOfLocalDay = (date = new Date()) => {
   return copy;
 };
 
-const readFeatureStates = async () => {
-  const row = await prisma.system_configurations.findUnique({
-    where: { config_key: 'FEATURE_STATES' }
-  });
-  if (!row || !row.config_value) {
-    return {};
-  }
-  try {
-    const parsed = JSON.parse(row.config_value);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-const isStaffPrincipal = (user) =>
-  Boolean(user && (STAFF_ROLES.includes(user.role) || user.isSuperAdmin || Boolean(user.role_id)));
+const isStaffPrincipal = (user) => isStaffAccount(user);
 
 const resolveEnabledMenus = (baseMenus, menuOverrides) => {
   const activeSet = new Set(Array.isArray(baseMenus) ? baseMenus : ALL_MENU_KEYS);

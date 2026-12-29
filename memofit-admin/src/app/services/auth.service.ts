@@ -92,4 +92,8 @@ export class AuthService {
   changePassword(data: ChangePasswordRequest): Observable<AuthApiResponse<null>> {
     return this.http.put<AuthApiResponse<null>>(`${environment.apiUrl}/users/me/password`, data);
   }
+
+  logout(): Observable<AuthApiResponse<{ loggedOut?: boolean }>> {
+    return this.http.post<AuthApiResponse<{ loggedOut?: boolean }>>(`${this.baseApi}/logout`, {});
+  }
 }

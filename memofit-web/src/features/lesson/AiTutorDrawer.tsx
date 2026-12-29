@@ -109,7 +109,7 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
                 )}
 
                 {feedback?.evidence_clue && (
-                  <div className="rounded-xl border border-brand-line bg-brand-soft px-3.5 py-2.5 text-xs text-brand-ink">
+                  <div className="rounded-xl bg-brand-soft px-3.5 py-2.5 text-xs text-brand-ink">
                     <span className="font-bold">Dẫn chứng: </span>
                     <span>{feedback.evidence_clue}</span>
                   </div>

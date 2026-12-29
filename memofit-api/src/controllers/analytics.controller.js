@@ -1,52 +1,33 @@
 const analyticsService = require('../services/analytics.service');
 const { sendSuccess } = require('../utils/apiResponse');
+const { resolveUserId } = require('../utils/requestContext');
 
-exports.getStreak = async (req, res, next) => {
-  try {
-    const userId = Number(req.user.userId || req.user.id);
-    const data = await analyticsService.getUserStreak(userId);
-    return sendSuccess(res, data);
-  } catch (error) {
-    return next(error);
-  }
+exports.getStreak = async (req, res) => {
+  const data = await analyticsService.getUserStreak(resolveUserId(req));
+  return sendSuccess(res, data);
 };
 
-exports.getHeatmap = async (req, res, next) => {
-  try {
-    const userId = Number(req.user.userId || req.user.id);
-    const year = req.query.year === undefined ? new Date().getFullYear() : Number(req.query.year);
-    const data = await analyticsService.getHeatmapData(userId, year);
-    return sendSuccess(res, data);
-  } catch (error) {
-    return next(error);
-  }
+exports.getHeatmap = async (req, res) => {
+  const year = req.query.year === undefined ? new Date().getFullYear() : Number(req.query.year);
+  const data = await analyticsService.getHeatmapData(resolveUserId(req), year);
+  return sendSuccess(res, data);
 };
 
-exports.recordActivity = async (req, res, next) => {
-  try {
-    const userId = Number(req.user.userId || req.user.id);
-    const { wordsLearned = 0, studyTimeSeconds = 0 } = req.body || {};
-    const data = await analyticsService.recordDailyActivity(userId, { wordsLearned, studyTimeSeconds });
-    return sendSuccess(res, data);
-  } catch (error) {
-    return next(error);
-  }
+exports.recordActivity = async (req, res) => {
+  const { wordsLearned = 0, studyTimeSeconds = 0 } = req.body || {};
+  const data = await analyticsService.recordDailyActivity(resolveUserId(req), {
+    wordsLearned,
+    studyTimeSeconds
+  });
+  return sendSuccess(res, data);
 };
 
-exports.getExecutiveOverview = async (req, res, next) => {
-  try {
-    const data = await analyticsService.getExecutiveAnalytics();
-    return sendSuccess(res, data);
-  } catch (error) {
-    return next(error);
-  }
+exports.getExecutiveOverview = async (req, res) => {
+  const data = await analyticsService.getExecutiveAnalytics();
+  return sendSuccess(res, data);
 };
 
-exports.getExecutiveSeries = async (req, res, next) => {
-  try {
-    const data = await analyticsService.getExecutiveSeries(req.query.days);
-    return sendSuccess(res, data);
-  } catch (error) {
-    return next(error);
-  }
+exports.getExecutiveSeries = async (req, res) => {
+  const data = await analyticsService.getExecutiveSeries(req.query.days);
+  return sendSuccess(res, data);
 };

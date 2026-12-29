@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { CalendarBlank, ChartBar } from '@phosphor-icons/react';
 import { type LearnerDashboardData } from '../../../services/toeicService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card';
-import { Badge } from '../../../components/ui/badge';
 
 interface DashboardActivitySectionProps {
   weeklyActivity: LearnerDashboardData['weeklyActivity'];
@@ -101,13 +100,10 @@ export const DashboardActivitySection: React.FC<DashboardActivitySectionProps> =
               <ChartBar className="size-4 text-brand" />
               <span>Hoạt động 7 ngày gần nhất</span>
             </CardTitle>
-            <div className="flex items-center gap-1.5">
-              <Badge variant="brand" size="sm">
-                {weekWords} từ
-              </Badge>
-              <Badge variant="neutral" size="sm">
-                {weekCorrect}/{weekAttempts} câu đúng
-              </Badge>
+            <div className="flex items-center gap-2 text-xs font-medium text-ink-soft tabular-nums">
+              <span>{weekWords} từ</span>
+              <span className="text-ink-muted">·</span>
+              <span>{weekCorrect}/{weekAttempts} câu đúng</span>
             </div>
           </div>
           <CardDescription>Số câu luyện tập & từ vựng ghi nhận mỗi ngày</CardDescription>
@@ -181,13 +177,10 @@ export const DashboardActivitySection: React.FC<DashboardActivitySectionProps> =
               <CalendarBlank className="size-4 text-brand" />
               <span>Nhịp độ học tập 24 tuần</span>
             </CardTitle>
-            <div className="flex items-center gap-1.5">
-              <Badge variant="success" size="sm">
-                {totalActiveDays} ngày học
-              </Badge>
-              <Badge variant="neutral" size="sm">
-                {totalStudyMinutes} phút
-              </Badge>
+            <div className="flex items-center gap-2 text-xs font-medium text-ink-soft tabular-nums">
+              <span>{totalActiveDays} ngày học</span>
+              <span className="text-ink-muted">·</span>
+              <span>{totalStudyMinutes} phút</span>
             </div>
           </div>
           <CardDescription>Mức độ duy trì thói quen học tập hàng ngày theo tuần</CardDescription>

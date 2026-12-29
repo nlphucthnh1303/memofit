@@ -13,10 +13,11 @@ const badgeVariants = cva(
         neutral: "bg-muted text-ink-soft",
         secondary: "bg-muted text-ink-soft",
         accent: "bg-accent-soft text-accent-ink",
+        pro: "bg-primary text-on-primary",
         success: "bg-success-soft text-success-ink",
         danger: "bg-danger-soft text-danger-ink",
         destructive: "bg-danger-soft text-danger-ink",
-        outline: "bg-muted text-ink-soft",
+        outline: "border border-line bg-surface text-ink-soft",
         ghost: "bg-transparent text-muted-foreground",
         link: "text-brand underline-offset-4 hover:underline"
       },

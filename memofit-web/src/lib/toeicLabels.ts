@@ -49,5 +49,3 @@ export const formatMasteryStatus = (status?: string | null): string => {
   if (!status) return '';
   return masteryLabels[status.toLowerCase()] || status;
 };
-
-export const formatAccessTier = (tier?: string | null): string => (tier === 'PRO' ? 'PRO' : 'Miễn phí');

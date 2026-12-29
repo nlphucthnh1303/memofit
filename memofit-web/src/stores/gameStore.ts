@@ -9,9 +9,9 @@ export type ActiveTab =
   | "reading"
   | "speaking"
   | "writing"
-  | "adaptive"
   | "srs"
   | "notebook"
+  | "exam"
   | "profile";
 
 const DEFAULT_ENABLED_MENUS: ActiveTab[] = [
@@ -21,9 +21,9 @@ const DEFAULT_ENABLED_MENUS: ActiveTab[] = [
   "reading",
   "speaking",
   "writing",
-  "adaptive",
   "srs",
   "notebook",
+  "exam",
   "profile"
 ];
 

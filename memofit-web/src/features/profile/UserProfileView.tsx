@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { EnvelopeSimple, CalendarDots, Crown, Target, Ticket } from '@phosphor-icons/react';
+import { EnvelopeSimple, CalendarDots, Target, Ticket } from '@phosphor-icons/react';
 import {
   analyticsService,
   type UserProfileData,
@@ -36,14 +36,14 @@ const statusLabels: Record<string, string> = {
 const menuLabels: Record<string, string> = {
   dashboard: 'Tổng quan',
   foundation: 'Nền tảng',
-  srs: 'Ôn tập SRS',
+  srs: 'Ôn tập từ vựng',
   notebook: 'Sổ tay từ vựng',
   listening: 'Luyện nghe',
   reading: 'Luyện đọc',
   speaking: 'Luyện nói AI',
   writing: 'Luyện viết AI',
   exam: 'Thi thử TOEIC',
-  adaptive: 'Lộ trình lỗi sai'
+  profile: 'Hồ sơ học viên'
 };
 
 export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment }) => {
@@ -140,18 +140,16 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
 
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-5 border-b-2 border-line">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-16 h-16 shrink-0 rounded-2xl bg-brand-soft border-2 border-brand-line text-brand-ink flex items-center justify-center font-heading text-2xl font-extrabold">
+          <div className="w-16 h-16 shrink-0 rounded-2xl bg-brand-soft text-brand-ink flex items-center justify-center font-heading text-2xl font-extrabold">
             {username.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-extrabold tracking-tight text-ink truncate">{username}</h1>
               {isPro ? (
-                <Badge variant="accent">
-                  <Crown weight="fill" className="w-3.5 h-3.5" /> Đã đăng ký PRO
-                </Badge>
+                <Badge variant="pro">Đã đăng ký PRO</Badge>
               ) : (
-                <Badge variant="neutral">Tài khoản Miễn phí</Badge>
+                <Badge variant="neutral">Tài khoản miễn phí</Badge>
               )}
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
@@ -217,9 +215,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
       <section aria-labelledby="plan-title" className="rounded-2xl border-2 border-line bg-surface p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 id="plan-title" className="text-base font-extrabold text-ink">Gói tài khoản & Hạn mức AI</h2>
-          <Badge variant={isPro ? 'accent' : 'neutral'}>
+          <span className="text-sm font-bold text-ink-soft">
             {profile?.activeSubscription?.plan?.name || accessContext?.planCode || (isPro ? 'PRO' : 'Miễn phí')}
-          </Badge>
+          </span>
         </div>
 
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -246,13 +244,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({ onOpenPayment 
         {enabledMenus.length > 0 && (
           <div className="flex flex-col gap-2">
             <span className="text-xs font-bold text-ink-soft">Tính năng đang được mở</span>
-            <div className="flex flex-wrap gap-2">
+            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 text-sm text-ink-soft list-disc list-inside m-0 p-0">
               {enabledMenus.map((menuKey) => (
-                <Badge key={menuKey} variant="neutral">
-                  {menuLabels[menuKey] || menuKey}
-                </Badge>
+                <li key={menuKey}>{menuLabels[menuKey] || menuKey}</li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 

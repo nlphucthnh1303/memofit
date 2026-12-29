@@ -28,7 +28,7 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { ChoiceCard } from '../../components/ui/ChoiceCard';
 import partFilters from '../../content/partFilters.json';
 import { resolveAssetUrl } from '../../lib/assetUrl';
-import { formatAccessTier, formatPartLabel } from '../../lib/toeicLabels';
+import { formatPartLabel } from '../../lib/toeicLabels';
 import { WritingEditorPane } from './WritingEditorPane';
 import { WritingFeedbackPane } from './WritingFeedbackPane';
 import { WritingHistoryList } from './WritingHistoryList';
@@ -563,13 +563,15 @@ export const WritingView: React.FC<WritingViewProps> = ({ onOpenPayment }) => {
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="brand" size="sm">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-extrabold text-brand-ink">
                               Đề {startIndex + idx + 1} · {formatPartLabel(p.toeic_part || 'WRITING_PART_3')}
-                            </Badge>
-                            <Badge variant={p.access_tier === 'PRO' ? 'accent' : 'default'} size="sm">
-                              {formatAccessTier(p.access_tier)}
-                            </Badge>
+                            </span>
+                            {p.access_tier === 'PRO' && (
+                              <Badge variant="pro" size="sm">
+                                PRO
+                              </Badge>
+                            )}
                             {!p.isLocked && isDone && (
                               <Badge variant="success" size="sm">Đã làm</Badge>
                             )}

@@ -1,55 +1,9 @@
 const { z } = require('zod');
 const { registerSchema } = require('./auth.validators');
-
-const idParamSchema = z.object({
-  id: z.string().regex(/^[1-9]\d*$/, 'ID phải là số nguyên dương')
-});
+const { idParamSchema } = require('./common.validators');
 
 const configKeyParamSchema = z.object({
   configKey: z.string().trim().min(1, 'configKey không được để trống')
-});
-
-const createPathSchema = z.object({
-  title: z.string().trim().min(1, 'Tiêu đề không được để trống'),
-  target_band: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], {
-    errorMap: () => ({ message: 'target_band phải là một trong A1, A2, B1, B2, C1, C2' })
-  }),
-  order_index: z.number().int().min(0, 'order_index phải lớn hơn hoặc bằng 0').default(0),
-  description: z.string().optional().nullable()
-});
-
-const updatePathSchema = z.object({
-  title: z.string().trim().min(1).optional(),
-  target_band: z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']).optional(),
-  order_index: z.number().int().min(0).optional(),
-  description: z.string().optional().nullable()
-});
-
-const createStageSchema = z.object({
-  path_id: z.number().int().positive('path_id phải là số nguyên dương'),
-  title: z.string().trim().min(1, 'Tiêu đề không được để trống'),
-  order_index: z.number().int().min(0, 'order_index phải lớn hơn hoặc bằng 0').default(0),
-  topic_id: z.number().int().positive().optional().nullable(),
-  passage_id: z.number().int().positive().optional().nullable(),
-  collection_id: z.number().int().positive().optional().nullable(),
-  video_id: z.number().int().positive().optional().nullable(),
-  exam_id: z.number().int().positive().optional().nullable()
-});
-
-const updateStageSchema = z.object({
-  path_id: z.number().int().positive().optional(),
-  title: z.string().trim().min(1).optional(),
-  order_index: z.number().int().min(0).optional(),
-  topic_id: z.number().int().positive().optional().nullable(),
-  passage_id: z.number().int().positive().optional().nullable(),
-  collection_id: z.number().int().positive().optional().nullable(),
-  video_id: z.number().int().positive().optional().nullable(),
-  exam_id: z.number().int().positive().optional().nullable()
-});
-
-const completeStageSessionSchema = z.object({
-  score: z.number().min(0, 'Điểm số phải từ 0 đến 100').max(100, 'Điểm số phải từ 0 đến 100'),
-  studyTimeSeconds: z.number().int().min(0).optional()
 });
 
 const passageSectionSchema = z.object({
@@ -242,45 +196,6 @@ const changePasswordSchema = z.object({
   path: ['newPassword']
 });
 
-const createQuizSessionSchema = z.object({
-  user_id: z.number().int().positive().optional(),
-  mode: z.string().trim().min(1, 'mode không được để trống'),
-  started_at: z.string().or(z.date()).optional(),
-  ended_at: z.string().or(z.date()).optional().nullable(),
-  exam_id: z.number().int().positive().optional().nullable()
-});
-
-const updateQuizSessionSchema = z.object({
-  user_id: z.number().int().positive().optional(),
-  mode: z.string().trim().min(1).optional(),
-  started_at: z.string().or(z.date()).optional(),
-  ended_at: z.string().or(z.date()).optional().nullable(),
-  exam_id: z.number().int().positive().optional().nullable()
-});
-
-const updateTimeEndQuizSessionSchema = z.object({
-  ended_at: z.string().or(z.date()).optional()
-});
-
-const createQuizResultSchema = z.object({
-  session_id: z.number().int().positive('session_id phải là số nguyên dương'),
-  vocabulary_id: z.number().int().positive().optional().nullable(),
-  question_id: z.number().int().positive().optional().nullable(),
-  user_answer: z.string(),
-  is_correct: z.boolean(),
-  response_time_ms: z.number().int().min(0)
-});
-
-const updateQuizResultSchema = z.object({
-  session_id: z.number().int().positive().optional(),
-  vocabulary_id: z.number().int().positive().optional().nullable(),
-  question_id: z.number().int().positive().optional().nullable(),
-  user_answer: z.string().optional(),
-  is_correct: z.boolean().optional(),
-  response_time_ms: z.number().int().min(0).optional(),
-  sm2_score: z.number().int().min(0).max(5).optional()
-});
-
 const recordReviewSchema = z.object({
   vocabulary_id: z.number().int().positive('vocabulary_id phải là số nguyên dương'),
   rating: z.number().int().min(0, 'rating phải từ 0 đến 5').max(5, 'rating phải từ 0 đến 5'),
@@ -325,11 +240,6 @@ const recordActivitySchema = z.object({
 module.exports = {
   idParamSchema,
   configKeyParamSchema,
-  createPathSchema,
-  updatePathSchema,
-  createStageSchema,
-  updateStageSchema,
-  completeStageSessionSchema,
   createReadingPassageSchema,
   updateReadingPassageSchema,
   createPlanSchema,
@@ -349,11 +259,6 @@ module.exports = {
   updateStudyGoalsSchema,
   updateProfileSchema,
   changePasswordSchema,
-  createQuizSessionSchema,
-  updateQuizSessionSchema,
-  updateTimeEndQuizSessionSchema,
-  createQuizResultSchema,
-  updateQuizResultSchema,
   recordReviewSchema,
   createUserVocabularyProgressSchema,
   updateUserVocabularyProgressSchema,

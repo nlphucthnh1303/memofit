@@ -1,6 +1,8 @@
 const prisma = require('../lib/prisma');
 const { notFound } = require('../utils/apiResponse');
 const subscriptionGuard = require('./subscriptionGuard.service');
+const { buildDueReviewWhere } = require('./srsReview.service');
+const { formatToeicPartLabel } = require('../utils/textMetrics');
 
 const logUserError = async (
   {
@@ -65,11 +67,6 @@ const logUserError = async (
   });
 };
 
-const formatPartLabelText = (part) => {
-  if (!part) return '';
-  return String(part).replace(/(?:[A-Z]+_)?PART_(\d)/g, 'Part $1');
-};
-
 const getAdaptiveOverview = async (userId) => {
   const uid = Number(userId);
   const now = new Date();
@@ -105,12 +102,7 @@ const getAdaptiveOverview = async (userId) => {
         take: 10
       }),
       prisma.user_vocabulary_progress.count({
-        where: {
-          user_id: uid,
-          is_delete: '0',
-          vocabularies: { is_delete: '0' },
-          OR: [{ next_review_date: { lte: now } }, { next_review_date: null }]
-        }
+        where: buildDueReviewWhere(uid, now)
       }),
       prisma.collections.findFirst({
         where: { skill_category: 'FOUNDATION', is_delete: '0', is_public: true },
@@ -168,7 +160,7 @@ const getAdaptiveOverview = async (userId) => {
     },
     readingSample && {
       tab: 'reading',
-      label: `Reading ${formatPartLabelText(readingSample.toeic_part) || 'Part 5'}`,
+      label: `Reading ${formatToeicPartLabel(readingSample.toeic_part) || 'Part 5'}`,
       title: readingSample.grammar_point || 'Luyện đọc hiểu ngữ cảnh',
       subtitle: readingSample.question_text?.slice(0, 72) || '',
       targetId: readingSample.id,
@@ -176,7 +168,7 @@ const getAdaptiveOverview = async (userId) => {
     },
     listeningSample && {
       tab: 'listening',
-      label: `Listening ${formatPartLabelText(listeningSample.toeic_part) || 'Part 1'}`,
+      label: `Listening ${formatToeicPartLabel(listeningSample.toeic_part) || 'Part 1'}`,
       title: 'Luyện nghe TOEIC',
       subtitle: listeningSample.question_text?.slice(0, 72) || '',
       targetId: listeningSample.id,
@@ -184,7 +176,7 @@ const getAdaptiveOverview = async (userId) => {
     },
     writingSample && {
       tab: 'writing',
-      label: `Writing ${formatPartLabelText(writingSample.toeic_part) || 'Part 1'}`,
+      label: `Writing ${formatToeicPartLabel(writingSample.toeic_part) || 'Part 1'}`,
       title: writingSample.title || 'Luyện viết theo từ khóa',
       subtitle: `Trình độ ${writingSample.level || 'B1'}`,
       targetId: writingSample.id,

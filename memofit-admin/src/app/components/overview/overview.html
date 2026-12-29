@@ -51,7 +51,7 @@
           <a routerLink="/dashboard/billing/orders" class="bz-queue-row">
             <span class="bz-queue-text">
               <span class="bz-queue-name">Đơn hàng chờ thanh toán</span>
-              <span class="mf-sub">Đơn PayOS chưa ghi nhận tiền về</span>
+              <span class="mf-sub">Đơn Stripe chưa ghi nhận tiền về</span>
             </span>
             <ng-container *ngTemplateOutlet="queueValue; context: { $implicit: queues().pendingOrders }" />
           </a>

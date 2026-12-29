@@ -1,29 +1,12 @@
 const rbacService = require('../services/rbac.service');
-
-const ROLES = Object.freeze({
-  USER: 'USER',
-  PRO_USER: 'PRO_USER',
-  MODERATOR: 'MODERATOR',
-  ADMIN: 'ADMIN',
-  SUPER_ADMIN: 'SUPER_ADMIN'
-});
-
-const STAFF_ADMIN = Object.freeze([ROLES.SUPER_ADMIN, ROLES.ADMIN]);
-const STAFF_CONTENT = Object.freeze([ROLES.SUPER_ADMIN, ROLES.ADMIN, ROLES.MODERATOR]);
-
-const sendError = (res, status, code, message) => res.status(status).json({
-  success: false,
-  error: { code, message },
-  timestamp: new Date().toISOString()
-});
-
-const isSuperAdminUser = (user) => Boolean(
-  user && (user.role === ROLES.SUPER_ADMIN || user.isSuperAdmin || user.roleCode === 'SUPER_ADMIN')
-);
-
-const isStaffAccount = (user) => Boolean(
-  user && (isSuperAdminUser(user) || user.role === ROLES.ADMIN || user.role === ROLES.MODERATOR || Boolean(user.role_id))
-);
+const { sendError } = require('../utils/apiResponse');
+const {
+  ROLES,
+  STAFF_ADMIN,
+  STAFF_CONTENT,
+  isSuperAdminUser,
+  isStaffAccount
+} = require('../utils/requestContext');
 
 const requireRole = (...roles) => {
   const allowedRoles = roles.flat();

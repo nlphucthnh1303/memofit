@@ -18,7 +18,6 @@ const {
   updateUser,
   deleteUser,
   sendUserPasswordReset,
-  resetUserData,
   getProfile,
   updateProfile,
   changePassword,
@@ -33,7 +32,6 @@ router.put('/me', validate({ body: updateProfileSchema }), updateProfile);
 router.put('/me/password', validate({ body: changePasswordSchema }), changePassword);
 router.get('/me/study-goals', getStudyGoals);
 router.put('/me/study-goals', validate({ body: updateStudyGoalsSchema }), updateStudyGoals);
-router.post('/reset-data', resetUserData);
 
 router.route('/')
   .get(requirePermission('USERS', 'READ'), getUsers)

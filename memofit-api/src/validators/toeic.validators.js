@@ -1,8 +1,5 @@
 const { z } = require('zod');
-
-const idParamSchema = z.object({
-  id: z.coerce.number().int().positive('ID phải là số nguyên dương')
-});
+const { idParamSchema } = require('./common.validators');
 
 const listPracticeQuerySchema = z.object({
   skill: z.enum(['FOUNDATION', 'LISTENING', 'READING', 'SPEAKING', 'WRITING']).optional(),

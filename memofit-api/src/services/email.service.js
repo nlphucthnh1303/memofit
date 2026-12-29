@@ -2,20 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const nodemailer = require('nodemailer');
 const integrationConfigService = require('./integrationConfig.service');
+const { requirePositiveIntEnv } = require('../utils/env');
 
 const LOGO_PATH = path.resolve(__dirname, '../assets/logo-mark.png');
-
-const requirePositiveIntEnv = (name, fallback) => {
-  const value = process.env[name];
-  if (!value || !value.trim()) {
-    return fallback;
-  }
-  const val = Number(value.trim());
-  if (!Number.isInteger(val) || val <= 0) {
-    return fallback;
-  }
-  return val;
-};
 
 const OTP_TTL_SECONDS = requirePositiveIntEnv('OTP_TTL_SECONDS', 300);
 

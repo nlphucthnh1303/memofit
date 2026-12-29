@@ -1,7 +1,17 @@
 const prisma = require('../lib/prisma');
 const { notFound, badRequest } = require('../utils/apiResponse');
 
-const FORBIDDEN_DB_KEYS = new Set(['DATABASE_URL', 'SHADOW_DATABASE_URL', 'DIRECT_URL']);
+const FORBIDDEN_DB_KEYS = new Set([
+  'DATABASE_URL',
+  'SHADOW_DATABASE_URL',
+  'DIRECT_URL',
+  'PGHOST',
+  'PGUSER',
+  'PGPASSWORD',
+  'PGDATABASE'
+]);
+
+exports.FORBIDDEN_DB_KEYS = FORBIDDEN_DB_KEYS;
 
 exports.getAllConfigs = async (onlyPublic = false) => {
   const where = onlyPublic ? { is_public: true } : {};

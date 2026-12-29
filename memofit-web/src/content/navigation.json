@@ -53,13 +53,6 @@
       "icon": "penLine"
     },
     {
-      "id": "adaptive",
-      "label": "Mục tiêu & Lỗi sai",
-      "shortLabel": "Mục tiêu",
-      "group": "progress",
-      "icon": "target"
-    },
-    {
       "id": "srs",
       "label": "Ôn tập từ vựng",
       "shortLabel": "Ôn tập",
@@ -72,6 +65,13 @@
       "shortLabel": "Sổ tay",
       "group": "progress",
       "icon": "bookOpen"
+    },
+    {
+      "id": "exam",
+      "label": "Đề thi",
+      "shortLabel": "Đề thi",
+      "group": "progress",
+      "icon": "clipboardCheck"
     },
     {
       "id": "profile",

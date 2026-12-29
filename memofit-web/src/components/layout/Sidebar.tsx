@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crown, Moon, Sun } from '@phosphor-icons/react';
+import { Moon, Sun } from '@phosphor-icons/react';
 import { useGameStore } from '../../stores/gameStore';
 import { useAuthStore } from '../../stores/authStore';
 import { useTheme } from '../theme/ThemeProvider';
@@ -59,27 +59,21 @@ export const Sidebar: React.FC = () => {
             className="w-full rounded-xl border border-line bg-sunken/50 hover:bg-sunken px-2.5 py-2 flex items-center gap-2.5 text-left transition-colors"
             data-testid="sidebar-account-card"
           >
-            <div className="size-8 rounded-lg bg-brand-soft border border-brand-line text-brand-ink flex items-center justify-center font-heading text-xs font-extrabold shrink-0">
+            <div className="size-8 rounded-lg bg-brand-soft text-brand-ink flex items-center justify-center font-heading text-xs font-extrabold shrink-0">
               {avatarInitial}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-1.5">
                 <span className="text-xs font-bold text-ink truncate">{displayName}</span>
-                <Badge
-                  variant={isPro ? 'accent' : 'neutral'}
-                  size="sm"
-                  data-testid="sidebar-plan-tag"
-                  className="shrink-0"
-                >
-                  {isPro ? (
-                    <>
-                      <Crown weight="fill" />
-                      <span>PRO</span>
-                    </>
-                  ) : (
-                    <span>Miễn phí</span>
-                  )}
-                </Badge>
+                {isPro ? (
+                  <Badge variant="pro" size="sm" data-testid="sidebar-plan-tag" className="shrink-0">
+                    PRO
+                  </Badge>
+                ) : (
+                  <span data-testid="sidebar-plan-tag" className="text-[11px] font-medium text-ink-muted shrink-0">
+                    Miễn phí
+                  </span>
+                )}
               </div>
               {user.email && (
                 <p className="text-[11px] text-ink-muted truncate m-0 mt-0.5">{user.email}</p>

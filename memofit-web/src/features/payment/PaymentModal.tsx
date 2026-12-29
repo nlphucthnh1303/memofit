@@ -191,16 +191,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({ onClose }) => {
                           )}
                         </div>
                         {p.description && <p className="text-sm text-ink-soft mt-1 leading-relaxed">{p.description}</p>}
-                        <div className="flex flex-wrap gap-1.5 mt-2">
-                          <Badge variant="outline" size="sm">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-2 text-xs text-ink-muted tabular-nums">
+                          <span>
                             {p.ai_daily_limit === null || p.ai_daily_limit === undefined
                               ? 'AI không giới hạn'
                               : `${p.ai_daily_limit} lượt AI/ngày`}
-                          </Badge>
+                          </span>
                           {Array.isArray(p.allowed_menus) && p.allowed_menus.length > 0 && (
-                            <Badge variant="secondary" size="sm">
-                              {p.allowed_menus.length} tính năng mở khóa
-                            </Badge>
+                            <span>· {p.allowed_menus.length} tính năng mở khóa</span>
                           )}
                         </div>
                       </div>

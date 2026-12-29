@@ -15,8 +15,6 @@ const ROUTE_MODULE_RULES: { prefix: string; module: string }[] = [
   { prefix: '/dashboard/vocabulary', module: 'VOCABULARY' },
   { prefix: '/dashboard/question-bank', module: 'QUESTIONS' },
   { prefix: '/dashboard/exams', module: 'EXAMS' },
-  { prefix: '/dashboard/curriculum', module: 'CURRICULUM' },
-  { prefix: '/dashboard/media', module: 'MEDIA' },
   { prefix: '/dashboard/ai-studio/prompt-templates', module: 'AI_PROMPTS' },
   { prefix: '/dashboard/ai-studio', module: 'AI_STUDIO' },
   { prefix: '/dashboard/crm', module: 'USERS' },

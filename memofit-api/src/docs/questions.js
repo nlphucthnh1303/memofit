@@ -39,84 +39,6 @@ const questionsPaths = {
       responses: createResponses(201, 'Tạo nhiều câu hỏi thành công')
     }
   },
-  '/questions/generate-ai': {
-    post: {
-      tags: ['questions'],
-      summary: 'Sinh câu hỏi tự động bằng AI từ danh sách từ vựng',
-      security: defaultSecurity,
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              required: ['vocabulary_list'],
-              properties: {
-                vocabulary_list: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    required: ['id', 'word', 'meaning'],
-                    properties: {
-                      id: { type: 'integer', example: 1 },
-                      word: { type: 'string', example: 'resilience' },
-                      meaning: { type: 'string', example: 'khả năng phục hồi' }
-                    }
-                  }
-                },
-                config: {
-                  type: 'object',
-                  properties: {
-                    question_types: { type: 'string', example: 'MULTIPLE_CHOICE' }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      responses: createResponses(200, 'Sinh câu hỏi bằng AI thành công')
-    }
-  },
-  '/questions/generate-static': {
-    post: {
-      tags: ['questions'],
-      summary: 'Sinh câu hỏi cố định từ danh sách từ vựng',
-      security: defaultSecurity,
-      requestBody: {
-        required: true,
-        content: {
-          'application/json': {
-            schema: {
-              type: 'object',
-              required: ['vocabulary_list'],
-              properties: {
-                vocabulary_list: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    required: ['id', 'word', 'meaning'],
-                    properties: {
-                      id: { type: 'integer', example: 1 },
-                      word: { type: 'string', example: 'resilience' },
-                      meaning: { type: 'string', example: 'khả năng phục hồi' }
-                    }
-                  }
-                },
-                config: {
-                  type: 'object',
-                  properties: {
-                    question_types: { type: 'string', example: 'SEE_WORD_TYPE_MEANING' }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      responses: createResponses(200, 'Sinh câu hỏi cố định thành công')
-    }
-  },
   '/questions/{id}/moderate': {
     put: {
       tags: ['questions'],
@@ -147,30 +69,6 @@ const questionsPaths = {
         }
       },
       responses: createResponses(200, 'Kiểm duyệt câu hỏi thành công')
-    }
-  },
-  '/questions/quizs/{exam_id}/{session_id}': {
-    get: {
-      tags: ['questions'],
-      summary: 'Lấy danh sách câu hỏi làm bài cho phiên thi cụ thể',
-      security: defaultSecurity,
-      parameters: [
-        {
-          name: 'exam_id',
-          in: 'path',
-          required: true,
-          schema: { type: 'integer', example: 1 },
-          description: 'ID đề thi'
-        },
-        {
-          name: 'session_id',
-          in: 'path',
-          required: true,
-          schema: { type: 'integer', example: 10 },
-          description: 'ID phiên làm bài'
-        }
-      ],
-      responses: createResponses(200, 'Lấy danh sách câu hỏi phiên thi thành công')
     }
   },
   '/questions': {

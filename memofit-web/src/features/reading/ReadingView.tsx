@@ -34,7 +34,7 @@ import {
   type TierFilter
 } from '../../components/toeic/DeckFilterAndPagination';
 import partFilters from '../../content/partFilters.json';
-import { formatAccessTier, formatPartLabel, formatQuestionType } from '../../lib/toeicLabels';
+import { formatPartLabel } from '../../lib/toeicLabels';
 import {
   groupPracticeDecks,
   isOptionCorrectAnswer,
@@ -319,18 +319,17 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onOpenPayment }) => {
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="brand" size="sm">Câu {questionNumber}</Badge>
-            <Badge variant="outline" size="sm">{formatQuestionType(item.question_type)}</Badge>
+            <span className="font-heading text-sm font-extrabold text-brand-ink">Câu {questionNumber}</span>
+            {item.grammar_point && (
+              <span className="text-xs font-medium text-ink-muted">· {item.grammar_point}</span>
+            )}
             {isReview && (
               <Badge variant={result.isCorrect ? 'success' : 'danger'} size="sm">
                 {result.isCorrect ? 'Đúng' : selected ? 'Sai' : 'Chưa trả lời'}
               </Badge>
             )}
-            {item.grammar_point && (
-              <span className="text-xs font-semibold text-ink-muted">{item.grammar_point}</span>
-            )}
           </div>
-          {item.cefr_level && <Badge variant="secondary" size="sm">{item.cefr_level}</Badge>}
+          {item.cefr_level && <span className="text-xs font-semibold text-ink-muted">{item.cefr_level}</span>}
         </div>
 
         <h2 className="font-heading text-base font-extrabold text-ink leading-snug m-0">
@@ -476,13 +475,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onOpenPayment }) => {
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="brand" size="sm">
-                              Đề {startIndex + idx + 1} · {formatPartLabel(partFilter)}
-                            </Badge>
-                            <Badge variant={deck.accessTier === 'PRO' ? 'accent' : 'default'} size="sm">
-                              {formatAccessTier(deck.accessTier)}
-                            </Badge>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-extrabold text-brand-ink">
+                              Đề {startIndex + idx + 1}
+                            </span>
+                            {deck.accessTier === 'PRO' && (
+                              <Badge variant="pro" size="sm">
+                                PRO
+                              </Badge>
+                            )}
                             {!deck.isLocked && isDone && (
                               <Badge variant="success" size="sm" data-testid={`reading-done-${deck.id}`}>
                                 Đã làm
@@ -638,7 +639,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onOpenPayment }) => {
                     <Card key={group.key} className="border-accent-edge/40 bg-accent-soft/40">
                       <CardHeader>
                         <div className="flex items-center justify-between">
-                          <Badge variant="accent" size="sm">PRO · {formatPartLabel(partFilter)}</Badge>
+                          <Badge variant="pro" size="sm">PRO · {formatPartLabel(partFilter)}</Badge>
                           <Lock className="size-4 text-accent" />
                         </div>
                         <CardTitle className="mt-1 flex items-center gap-2">

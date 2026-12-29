@@ -1,8 +1,5 @@
 const { z } = require('zod');
-
-const idParamSchema = z.object({
-  id: z.coerce.number().int().positive()
-});
+const { idParamSchema } = require('./common.validators');
 
 const vocabIdParamSchema = z.object({
   vocabId: z.coerce.number().int().positive()
@@ -12,18 +9,9 @@ const collectionIdParamSchema = z.object({
   collection_id: z.coerce.number().int().positive()
 });
 
-const vocabularyIdParamSchema = z.object({
-  vocabulary_id: z.coerce.number().int().positive()
-});
-
-const searchVocabParamSchema = z.object({
-  keyword: z.string().min(1),
-  limit: z.coerce.number().int().positive()
-});
-
-const quizParamSchema = z.object({
-  exam_id: z.coerce.number().int().positive(),
-  session_id: z.coerce.number().int().positive()
+const examSessionParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  sessionId: z.coerce.number().int().positive()
 });
 
 const createCollectionSchema = z.object({
@@ -263,7 +251,8 @@ const submitExamSchema = z.object({
   answers: z.array(z.object({
     question_id: z.coerce.number().int().positive(),
     user_answer: z.string()
-  }))
+  })),
+  time_spent_seconds: z.coerce.number().int().nonnegative().optional()
 });
 
 const createExamQuestionSchema = z.object({
@@ -280,48 +269,15 @@ const updateExamQuestionSchema = z.object({
 
 const createMultipleExamQuestionsSchema = z.array(createExamQuestionSchema).min(1);
 
-const subtitleItemSchema = z.object({
-  start_time: z.coerce.number().nonnegative(),
-  end_time: z.coerce.number().positive(),
-  text_en: z.string().min(1),
-  text_vi: z.string().optional().nullable()
-}).refine((data) => data.start_time < data.end_time, {
-  message: 'start_time phải nhỏ hơn end_time',
-  path: ['start_time']
-});
-
-const createVideoSchema = z.object({
-  title: z.string().min(1).max(255),
-  video_url: z.string().url(),
-  level: z.string().min(1).max(50),
-  category: z.string().min(1).max(100),
-  duration_s: z.coerce.number().int().nonnegative().optional().nullable(),
-  subtitles: z.array(subtitleItemSchema).optional()
-});
-
-const updateVideoSchema = z.object({
-  title: z.string().min(1).max(255).optional(),
-  video_url: z.string().url().optional(),
-  level: z.string().min(1).max(50).optional(),
-  category: z.string().min(1).max(100).optional(),
-  duration_s: z.coerce.number().int().nonnegative().optional().nullable()
-});
-
-const saveSubtitlesSchema = z.object({
-  subtitles: z.array(subtitleItemSchema)
-});
-
 const ttsBodySchema = z.object({
   text: z.string().trim().min(1, "Nội dung cần đọc không được để trống").max(500, "Nội dung tối đa 500 ký tự")
 });
 
 module.exports = {
   idParamSchema,
+  examSessionParamSchema,
   vocabIdParamSchema,
   collectionIdParamSchema,
-  vocabularyIdParamSchema,
-  searchVocabParamSchema,
-  quizParamSchema,
   createCollectionSchema,
   updateCollectionSchema,
   singleVocabularySchema,
@@ -341,9 +297,5 @@ module.exports = {
   createExamQuestionSchema,
   updateExamQuestionSchema,
   createMultipleExamQuestionsSchema,
-  subtitleItemSchema,
-  createVideoSchema,
-  updateVideoSchema,
-  saveSubtitlesSchema,
   ttsBodySchema
 };

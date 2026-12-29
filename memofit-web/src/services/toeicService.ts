@@ -155,6 +155,7 @@ export interface FoundationLesson {
   order_index: number;
   isLocked: boolean;
   totalVocabularies: number;
+  learnedCount?: number;
   masteredCount: number;
   vocabularies: FoundationVocab[];
 }
@@ -172,6 +173,7 @@ export interface FoundationUnit {
   isLocked: boolean;
   totalLessons: number;
   totalVocabularies: number;
+  learnedCount?: number;
   masteredCount: number;
   grammar_notes: GrammarNote[];
   exercises: ToeicExercise[];
@@ -235,6 +237,7 @@ export interface FoundationTopic {
   access_tier: string;
   isLocked: boolean;
   totalVocabularies: number;
+  learnedCount?: number;
   masteredCount: number;
   grammar_notes: GrammarNote[];
   vocabularies: FoundationVocab[];

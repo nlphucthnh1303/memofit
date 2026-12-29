@@ -6,6 +6,7 @@ const { requireMenuAccess } = require("../services/subscriptionGuard.service");
 const validate = require("../middleware/validate");
 const {
   idParamSchema,
+  examSessionParamSchema,
   createExamSchema,
   updateExamSchema,
   submitExamSchema
@@ -16,12 +17,14 @@ const {
   createExam,
   updateExam,
   deleteExam,
-  submitExam
+  submitExam,
+  getExamSessionReview
 } = require("../controllers/exams.controller");
 
 router.use(auth);
 
 router.post("/:id/submit", requireMenuAccess("exam"), validate({ params: idParamSchema, body: submitExamSchema }), submitExam);
+router.get("/:id/sessions/:sessionId", requireMenuAccess("exam"), validate({ params: examSessionParamSchema }), getExamSessionReview);
 
 router.route("/")
   .get(requireMenuAccess("exam"), getExams)

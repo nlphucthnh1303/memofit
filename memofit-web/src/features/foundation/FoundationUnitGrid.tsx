@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Books, Cards, Lock } from '@phosphor-icons/react';
 import { type FoundationUnit } from '../../services/toeicService';
 import { CEFR_LEVELS } from '../../constants/cefrLevels';
-import { formatAccessTier } from '../../lib/toeicLabels';
 import { Badge } from '../../components/ui/badge';
 import { ChoiceCard } from '../../components/ui/ChoiceCard';
 import { ProgressBar } from '../../components/ui/ProgressBar';
@@ -99,28 +98,50 @@ export const FoundationUnitGrid: React.FC<FoundationUnitGridProps> = ({ units, o
         data-testid={`cefr-group-${activeGroup.code}`}
       >
         {activeGroup.units.map((unit) => {
+          const learnedCount =
+            unit.learnedCount ??
+            unit.lessons.reduce(
+              (sum, lesson) =>
+                sum + (lesson.learnedCount ?? lesson.vocabularies.filter((v) => Boolean(v.progress)).length),
+              0
+            );
           const percent =
-            unit.totalVocabularies > 0 ? Math.round((unit.masteredCount / unit.totalVocabularies) * 100) : 0;
+            unit.totalVocabularies > 0 ? Math.round((learnedCount / unit.totalVocabularies) * 100) : 0;
+          const isCompleted =
+            !unit.isLocked && unit.totalVocabularies > 0 && learnedCount >= unit.totalVocabularies;
+          const hasPartial = !unit.isLocked && !isCompleted && learnedCount > 0;
 
           return (
             <ChoiceCard
               key={unit.id}
               onClick={() => onSelectUnit(unit)}
               data-testid={`unit-card-${unit.unit_number}`}
-              className="flex flex-col justify-between gap-4 p-5 h-full hover:border-primary/60 transition-colors"
+              className={`flex flex-col justify-between gap-4 p-5 h-full hover:border-primary/60 transition-colors${isCompleted ? ' border-success-line/60' : ''}`}
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <Badge variant="brand" size="sm">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-extrabold text-brand-ink">
                         Unit {unit.unit_number}
-                      </Badge>
-                      <Badge variant={unit.access_tier === 'PRO' ? 'accent' : 'default'} size="sm">
-                        {formatAccessTier(unit.access_tier)}
-                      </Badge>
+                      </span>
+                      {unit.access_tier === 'PRO' && (
+                        <Badge variant="pro" size="sm">
+                          PRO
+                        </Badge>
+                      )}
+                      {isCompleted && (
+                        <Badge variant="success" size="sm">
+                          Đã học
+                        </Badge>
+                      )}
+                      {hasPartial && (
+                        <Badge variant="secondary" size="sm">
+                          Đang học
+                        </Badge>
+                      )}
                     </div>
-                    <h2 className="mt-2 font-heading text-base font-extrabold text-ink leading-snug line-clamp-2">
+                    <h2 className="mt-1.5 font-heading text-base font-extrabold text-ink leading-snug line-clamp-2">
                       {unit.title}
                     </h2>
                   </div>

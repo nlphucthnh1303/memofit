@@ -33,13 +33,38 @@ const examsPaths = {
                       user_answer: { type: 'string', example: 'sustainable' }
                     }
                   }
-                }
+                },
+                time_spent_seconds: { type: 'integer', example: 320 }
               }
             }
           }
         }
       },
       responses: createResponses(200, 'Nộp bài thi thành công')
+    }
+  },
+  '/exams/{id}/sessions/{sessionId}': {
+    get: {
+      tags: ['exams'],
+      summary: 'Lấy chi tiết kết quả và đáp án một lần làm đề thi',
+      security: defaultSecurity,
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 1 },
+          description: 'ID bài thi'
+        },
+        {
+          name: 'sessionId',
+          in: 'path',
+          required: true,
+          schema: { type: 'integer', example: 12 },
+          description: 'ID phiên làm bài'
+        }
+      ],
+      responses: createResponses(200, 'Lấy chi tiết kết quả bài thi thành công')
     }
   },
   '/exams': {
@@ -49,7 +74,8 @@ const examsPaths = {
       security: defaultSecurity,
       parameters: [
         { name: 'page', in: 'query', schema: { type: 'integer', default: 1 }, description: 'Số trang' },
-        { name: 'limit', in: 'query', schema: { type: 'integer', default: 20 }, description: 'Số lượng bài thi mỗi trang' },
+        { name: 'limit', in: 'query', schema: { type: 'integer', default: 12 }, description: 'Số lượng bài thi mỗi trang' },
+        { name: 'search', in: 'query', schema: { type: 'string' }, description: 'Tìm theo tiêu đề đề thi' },
         { name: 'exam_type', in: 'query', schema: { type: 'string', enum: ['PART_PRACTICE', 'FULL_MOCK'] } },
         { name: 'skill', in: 'query', schema: { type: 'string' } },
         { name: 'toeic_part', in: 'query', schema: { type: 'string' } },
@@ -72,8 +98,14 @@ const examsPaths = {
               properties: {
                 title: { type: 'string', example: 'Bài kiểm tra năng lực B1 - Đề số 1' },
                 description: { type: 'string', example: 'Đánh giá kỹ năng từ vựng và đọc hiểu trình độ B1' },
+                exam_type: { type: 'string', enum: ['PART_PRACTICE', 'FULL_MOCK'] },
+                skill: { type: 'string', enum: ['LISTENING', 'READING', 'SPEAKING', 'WRITING'] },
+                toeic_part: { type: 'string', example: 'PART_7' },
+                status: { type: 'string', enum: ['DRAFT', 'PUBLISHED'] },
+                access_tier: { type: 'string', enum: ['FREE', 'PRO'] },
                 total_questions: { type: 'integer', example: 40 },
                 time_limit_minutes: { type: 'integer', example: 60 },
+                duration_minutes: { type: 'integer', example: 60 },
                 passing_score: { type: 'integer', example: 70 }
               }
             }

@@ -39,7 +39,7 @@ import partFilters from '../../content/partFilters.json';
 import { cn } from 'cn';
 import { type ApiError } from '../../services/apiClient';
 import { resolveAssetUrl } from '../../lib/assetUrl';
-import { formatAccessTier, formatPartLabel, formatQuestionType } from '../../lib/toeicLabels';
+import { formatPartLabel } from '../../lib/toeicLabels';
 import {
   groupPracticeDecks,
   isOptionCorrectAnswer,
@@ -322,8 +322,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="brand" size="sm">Câu {questionNumber}</Badge>
-            <Badge variant="outline" size="sm">{formatQuestionType(item.question_type)}</Badge>
+            <span className="font-heading text-sm font-extrabold text-brand-ink">Câu {questionNumber}</span>
             {isReview && (
               <Badge variant={result.isCorrect ? 'success' : 'danger'} size="sm">
                 {result.isCorrect
@@ -334,7 +333,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
               </Badge>
             )}
           </div>
-          {item.cefr_level && <Badge variant="secondary" size="sm">{item.cefr_level}</Badge>}
+          {item.cefr_level && <span className="text-xs font-semibold text-ink-muted">{item.cefr_level}</span>}
         </div>
 
         <h3 className="font-heading text-base font-extrabold text-ink leading-snug m-0">
@@ -371,7 +370,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
             {item.question_type === 'GAP_FILL_AUDIO' && (
               <div className="flex flex-col gap-3">
                 {item.metadata?.templateSentence && (
-                  <p className="rounded-xl bg-brand-soft/60 border border-brand-line p-3 text-sm font-semibold text-ink">
+                  <p className="rounded-xl bg-brand-soft/60 p-3 text-sm font-semibold text-ink">
                     {item.metadata.templateSentence}
                   </p>
                 )}
@@ -558,13 +557,15 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
                     >
                       <div className="flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="brand" size="sm">
-                              Đề {startIndex + idx + 1} · {formatPartLabel(partFilter)}
-                            </Badge>
-                            <Badge variant={deck.accessTier === 'PRO' ? 'accent' : 'default'} size="sm">
-                              {formatAccessTier(deck.accessTier)}
-                            </Badge>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-extrabold text-brand-ink">
+                              Đề {startIndex + idx + 1}
+                            </span>
+                            {deck.accessTier === 'PRO' && (
+                              <Badge variant="pro" size="sm">
+                                PRO
+                              </Badge>
+                            )}
                             {!deck.isLocked && isDone && (
                               <Badge variant="success" size="sm" data-testid={`listening-done-${deck.id}`}>
                                 Đã làm
@@ -747,7 +748,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
                     <Card key={group.key} className="border-accent-edge/40 bg-accent-soft/40">
                       <CardHeader>
                         <div className="flex items-center justify-between">
-                          <Badge variant="accent" size="sm">PRO · {formatPartLabel(partFilter)}</Badge>
+                          <Badge variant="pro" size="sm">PRO · {formatPartLabel(partFilter)}</Badge>
                           <Lock className="size-4 text-accent" />
                         </div>
                         <CardTitle className="mt-1 flex items-center gap-2">
@@ -777,10 +778,10 @@ export const ListeningView: React.FC<ListeningViewProps> = ({ onOpenPayment }) =
                     {group.audioUrl && (
                       <CardHeader className="border-b border-line bg-sunken/70 pb-4">
                         <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-                          <Badge variant="brand" size="sm">
+                          <span className="text-xs font-extrabold text-brand-ink">
                             {formatPartLabel(partFilter)} · Câu {group.items[0].number}
                             {group.items.length > 1 ? `–${group.items[group.items.length - 1].number}` : ''}
-                          </Badge>
+                          </span>
                         </div>
                         <AudioPlayer src={group.audioUrl} label="Audio bài nghe" playbackRate={speed} />
                       </CardHeader>

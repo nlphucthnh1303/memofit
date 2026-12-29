@@ -42,24 +42,28 @@ const subscriptionsPaths = {
   '/subscriptions/webhook': {
     post: {
       tags: ['subscriptions'],
-      summary: 'Nhận webhook thanh toán từ cổng PayOS',
+      summary: 'Nhận webhook thanh toán từ cổng Stripe',
       requestBody: {
         required: true,
         content: {
           'application/json': {
             schema: {
               type: 'object',
-              required: ['code', 'desc', 'data'],
+              required: ['type', 'data'],
               properties: {
-                code: { type: 'string', example: '00' },
-                desc: { type: 'string', example: 'success' },
+                id: { type: 'string', example: 'evt_1QStripeWebhookSample' },
+                type: { type: 'string', example: 'checkout.session.completed' },
                 data: {
                   type: 'object',
-                  required: ['orderCode', 'amount', 'status'],
                   properties: {
-                    orderCode: { type: 'integer', example: 123456 },
-                    amount: { type: 'integer', example: 99000 },
-                    status: { type: 'string', example: 'PAID' }
+                    object: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'string', example: 'cs_test_123456' },
+                        payment_status: { type: 'string', example: 'paid' },
+                        client_reference_id: { type: 'string', example: '123456' }
+                      }
+                    }
                   }
                 }
               }
@@ -129,7 +133,7 @@ const subscriptionsPaths = {
   '/subscriptions/checkout': {
     post: {
       tags: ['subscriptions'],
-      summary: 'Tạo phiên thanh toán PayOS đăng ký gói dịch vụ',
+      summary: 'Tạo phiên thanh toán Stripe đăng ký gói dịch vụ',
       security: defaultSecurity,
       requestBody: {
         required: true,
@@ -243,6 +247,49 @@ const subscriptionsPaths = {
       summary: 'Học viên nhập mã kích hoạt gói Pro',
       security: defaultSecurity,
       responses: createResponses(200, 'Kích hoạt gói Pro thành công')
+    }
+  },
+  '/subscriptions/verify-session': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Xác thực trạng thái phiên thanh toán Stripe sau khi redirect về ứng dụng',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Xác thực phiên thanh toán thành công')
+    }
+  },
+  '/subscriptions/admin/subscriptions': {
+    get: {
+      tags: ['subscriptions'],
+      summary: 'Lấy danh sách thuê bao lọc theo trạng thái (quản trị)',
+      security: defaultSecurity,
+      responses: createResponses(200, 'Lấy danh sách thuê bao thành công')
+    }
+  },
+  '/subscriptions/admin/subscriptions/{id}/extend': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Gia hạn thêm ngày sử dụng cho thuê bao',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Đã gia hạn thuê bao')
+    }
+  },
+  '/subscriptions/admin/subscriptions/{id}/cancel': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Hủy hiệu lực thuê bao',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Đã hủy thuê bao')
+    }
+  },
+  '/subscriptions/admin/orders/{id}/reconcile': {
+    post: {
+      tags: ['subscriptions'],
+      summary: 'Đối soát lại trạng thái đơn hàng với Stripe',
+      security: defaultSecurity,
+      parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'integer' } }],
+      responses: createResponses(200, 'Đã đối soát đơn hàng')
     }
   }
 };
