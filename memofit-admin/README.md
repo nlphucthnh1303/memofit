@@ -1,20 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Memofit Admin Portal
 
-# Run and deploy your AI Studio app
+Trang quản trị hệ thống học tiếng Anh và luyện thi TOEIC Memofit (xây dựng bằng Angular).
 
-This contains everything you need to run your app locally.
+## Cài đặt và chạy dự án
 
-View your app in AI Studio: https://ai.studio/apps/bd26140a-3a01-4cd8-93fa-15e863fbde02
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Cài đặt dependencies:
+   ```bash
+   npm install
+   ```
+2. Chạy môi trường phát triển (mặc định cổng `4200`):
+   ```bash
+   npm start
+   ```
+3. Build production:
+   ```bash
+   npm run build
+   ```
+4. Kiểm tra lint và unit test:
+   ```bash
+   npm run lint
+   npm test
+   ```

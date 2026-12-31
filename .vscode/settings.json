@@ -10,21 +10,5 @@
       "connectionTimeout": 15,
       "previewLimit": 50
     }
-  ],
-  "files.exclude": {
-    "**/.agent": true,
-    "**/.agents": true,
-    "**/.claude": true,
-    "**/.codex": true,
-    "**/.impeccable": true,
-    "**/AGENTS.md": true,
-    "**/CLAUDE.md": true,
-    ".cursorrules": true,
-    ".agyignore": true,
-    "WORKSPACE.md": true,
-    "AI_FRAMEWORK_PORTABLE.md": true,
-    "DESIGN.md": true,
-    "skills-lock.json": true,
-    "Gemini_Generated_Image_*.png": true
-  }
+  ]
 }
